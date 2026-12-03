@@ -8,10 +8,10 @@
 #   install-linux.sh --uninstall    remove the app and the menu entry (your settings and runners are kept)
 #
 # Without the source folder, e.g.:
-#   curl -fsSL https://raw.githubusercontent.com/kgbcupcake/AmericasLauncher/main/scripts/install-linux.sh | bash -s -- --release
+#   curl -fsSL https://raw.githubusercontent.com/kgbcupcake/AmericasLauncher-Linux/avalonia-port/scripts/install-linux.sh | bash -s -- --release
 set -euo pipefail
 
-REPO_SLUG="${AL_REPO:-kgbcupcake/AmericasLauncher}"   # the GitHub repository the releases come from
+REPO_SLUG="${AL_REPO:-kgbcupcake/AmericasLauncher-Linux}"   # the GitHub repository the releases come from
 APP_DIR="$HOME/.local/opt/americas-launcher"
 DESKTOP="$HOME/.local/share/applications/americas-launcher.desktop"
 ICON="$HOME/.local/share/icons/hicolor/256x256/apps/americas-launcher.png"

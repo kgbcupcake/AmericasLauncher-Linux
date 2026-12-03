@@ -5,7 +5,7 @@
 
 **Windows Build:** ✅ Working (upstream); this fork's Avalonia version still needs testing on Windows &nbsp;·&nbsp; 
 
-**Linux Build:** 🧪 Testing: native Linux app (this fork, branch [`avalonia-port`](https://github.com/kgbcupcake/AmericasLauncher/tree/avalonia-port)); see [Linux](#linux) &nbsp;·&nbsp; 
+**Linux Build:** 🧪 Testing: native Linux app (this fork, branch [`avalonia-port`](https://github.com/kgbcupcake/AmericasLauncher-Linux/tree/avalonia-port)); see [Linux](#linux) &nbsp;·&nbsp; 
 
 **Mac Build:** ✅ Supported, maintained by [JzM1ckey](https://github.com/JzM1ckey): [AmericasLauncher-MacOS](https://github.com/JzM1ckey/AmericasLauncher-MacOS)
 
@@ -83,13 +83,13 @@ Americas Launcher runs on Linux as a native app. The runners (XCL, the VIctory f
 The quickest way, no .NET needed (downloads the newest release from this fork and adds **Americas Launcher** to your application menu). This needs a published release: until the first one, install from source below.
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/kgbcupcake/AmericasLauncher/avalonia-port/scripts/install-linux.sh | bash -s -- --release
+curl -fsSL https://raw.githubusercontent.com/kgbcupcake/AmericasLauncher-Linux/avalonia-port/scripts/install-linux.sh | bash -s -- --release
 ```
 
 From source (needs the [.NET 8 SDK](https://dotnet.microsoft.com/download)):
 
 ```bash
-git clone -b avalonia-port https://github.com/kgbcupcake/AmericasLauncher.git
+git clone -b avalonia-port https://github.com/kgbcupcake/AmericasLauncher-Linux.git
 cd AmericasLauncher
 scripts/install-linux.sh
 ```
@@ -285,7 +285,7 @@ The **Port Status** tab fetches live data directly from **[Portwatch VI](https:/
 The solution `AmericasLauncher.sln` has the app (`src/AmericasLauncher`, Avalonia), its shared code (`src/AmericasLauncher.Core`: runners, builds, launching, the Windows and Linux platforms) and the tests.
 
 ```bash
-git clone -b avalonia-port https://github.com/kgbcupcake/AmericasLauncher.git
+git clone -b avalonia-port https://github.com/kgbcupcake/AmericasLauncher-Linux.git
 cd AmericasLauncher/src/AmericasLauncher
 dotnet run
 ```
