@@ -31,7 +31,7 @@
 - [License](#license)
 - [Disclaimer](#disclaimer)
 
-# Americas Launcher
+# Americas Launcher for Windows & Linux
 
 A modern launcher for **Windows and Linux** that automatically sets up, updates, builds, and launches Xbox Series X|S (GDK) compatibility layers — with live port progress tracking built in. On Linux the runners are built with cargo-xwin and run through Proton, from the same app and the same buttons.
 
