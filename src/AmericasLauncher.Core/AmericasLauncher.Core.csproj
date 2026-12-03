@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Everything that is not UI: runners, builds, launching, settings, translations. Shared by Windows and Linux. -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>AmericasLauncher</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="AmericasLauncher" />
+    <InternalsVisibleTo Include="AmericasLauncher.Core.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="Data\runners.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Link>Data\runners.json</Link>
+    </Content>
+  </ItemGroup>
+
+</Project>

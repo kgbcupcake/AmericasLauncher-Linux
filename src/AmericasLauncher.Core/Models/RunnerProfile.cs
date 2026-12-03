@@ -61,8 +61,13 @@ public sealed class RunnerProfile : INotifyPropertyChanged
             _healthState = value;
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(HealthState)));
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(StatusColor)));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsHealthInstalled)));
         }
     }
+
+    /// <summary>False while the runner is not installed (the card hides its launch-options button).</summary>
+    [JsonIgnore]
+    public bool IsHealthInstalled => HealthState != RunnerHealthState.NotInstalled;
 
     [JsonIgnore]
     public string StatusColor => HealthState switch

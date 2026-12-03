@@ -2,15 +2,17 @@
 using System.Diagnostics;
 using System.IO;
 using AmericasLauncher.Models;
+using AmericasLauncher.Platform;
 
 namespace AmericasLauncher.Services;
 
 public enum UpdateStatus { NotInstalled, UpToDate, UpdateAvailable, Unknown }
 
-/// <summary>Installs requirements, downloads the runner's source with git and builds it.</summary>
+/// <summary>Installs requirements, downloads the runner's source with git and builds it (the platform does the parts
+/// that differ between Windows and Linux).</summary>
 public sealed class RunnerService
 {
-    private readonly DependencyService _dependencies = new();
+    private static IPlatform Platform => Platforms.Current;
 
     public static string CustomRunnersRoot { get; set; } = "";
     public static string CustomCacheRoot { get; set; } = "";
@@ -19,14 +21,11 @@ public sealed class RunnerService
         !string.IsNullOrWhiteSpace(CustomRunnersRoot) ? CustomRunnersRoot : Paths.Root;
 
     public static string SourceDir(RunnerProfile p) => Path.Combine(EffectiveRunnersRoot, "sources", p.Id);
-    public static string ExePath(RunnerProfile p) => Path.Combine(SourceDir(p), p.Exe);
+    public static string ExePath(RunnerProfile p) => Path.Combine(SourceDir(p), Platform.ExeRelativePath(p));
     public static string PipelineCacheDir =>
         !string.IsNullOrWhiteSpace(CustomCacheRoot)
             ? CustomCacheRoot
-            : Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "victory",
-                "cache");
+            : Path.Combine(Platform.RunnerLocalAppData, "victory", "cache");
 
     public static long GetDirectorySize(string path)
     {
@@ -114,29 +113,7 @@ public sealed class RunnerService
     }
 
     /// <summary>Running processes that were started from this runner's own built exe. The caller disposes them.</summary>
-    private static List<Process> FindRunnerProcesses(RunnerProfile p)
-    {
-        var exePath = Path.GetFullPath(ExePath(p));
-        var found = new List<Process>();
-
-        foreach (var proc in Process.GetProcessesByName(Path.GetFileNameWithoutExtension(exePath)))
-        {
-            try
-            {
-                var path = proc.MainModule?.FileName;
-                if (path != null && string.Equals(Path.GetFullPath(path), exePath, StringComparison.OrdinalIgnoreCase))
-                {
-                    found.Add(proc);
-                    continue;
-                }
-            }
-            catch { /* access denied, or the process already exited */ }
-
-            proc.Dispose();
-        }
-
-        return found;
-    }
+    private static List<Process> FindRunnerProcesses(RunnerProfile p) => Platform.FindRunnerProcesses(ExePath(p));
 
     /// <summary>Short git revision of the installed source, or "" if unknown.</summary>
     public async Task<string> GetInstalledVersionAsync(RunnerProfile p, CancellationToken ct = default)
@@ -246,7 +223,7 @@ public sealed class RunnerService
         foreach (var dependency in p.Dependencies.Where(d =>
                      string.Equals(d.Check, "command:git", StringComparison.OrdinalIgnoreCase)))
         {
-            if (!await _dependencies.EnsureAsync(dependency, log, ct)) return false;
+            if (!await Platform.EnsureDependencyAsync(dependency, log, ct)) return false;
         }
 
         var dir = SourceDir(p);
@@ -336,13 +313,7 @@ public sealed class RunnerService
 
         // 1) Requirements (git, build tools, rust ...)
         log($"=== {p.Name}: checking requirements ===");
-        foreach (var dependency in p.Dependencies)
-        {
-            if (!await _dependencies.EnsureAsync(dependency, log, ct)) return false;
-        }
-        // Rust needs the MSVC linker AND the Windows SDK libraries; Build Tools installed by hand often lack the SDK.
-        if (p.Dependencies.Any(d => d.Check == "vsbuildtools") && !await DependencyService.EnsureWindowsSdkAsync(log, ct))
-            return false;
+        if (!await Platform.EnsureBuildRequirementsAsync(p, log, ct)) return false;
 
         var dir = SourceDir(p);
         var after = await GetHeadAsync(dir, ct);
@@ -363,67 +334,7 @@ public sealed class RunnerService
 
         // 2) Build
         log($"=== Building {after} from the local source (this can take several minutes) ===");
-        var buildEnv = await AgilityService.BuildEnvironmentAsync(log, dir, ct);
-        var vcvars = await DependencyService.FindVcvars64Async(ct) ?? FindVcvars64();
-        // No vcvars64.bat (a Visual Studio layout that lacks it): LIB and INCLUDE are set from the MSVC and Windows SDK folders.
-        var manualEnv = vcvars == null ? DependencyService.FindMsvcEnvironment() : null;
-        if (vcvars == null && manualEnv == null)
-            log("[!!] vcvars64.bat was not found and the MSVC / Windows SDK folders could not be used: the build may fail to find link.exe or msvcrt.lib.");
-        else if (manualEnv != null)
-            log("[..] vcvars64.bat was not found: using the MSVC and Windows SDK folders directly.");
-        var buildScript = Path.Combine(Path.GetTempPath(), "AmericasLauncher-build.cmd");
-        foreach (var command in p.BuildCommands)
-        {
-            log($"> {command}");
-            // Run through a script file instead of one long "cmd /c" line: no quoting surprises with "(x86)" paths,
-            // vcvars' own noise ("The system cannot find the file specified.") is hidden, and a missing LIB is reported.
-            var lines = new List<string> { "@echo off", "chcp 65001 >NUL" };
-            if (vcvars != null)
-            {
-                lines.Add("set \"VSCMD_SKIP_SENDTELEMETRY=1\"");
-                lines.Add($"call \"{vcvars}\" >NUL 2>&1");
-                lines.Add("if not defined LIB echo [!!] vcvars did not set LIB: the Windows SDK or C++ tools are not installed correctly.");
-            }
-            if (manualEnv is { } env)
-            {
-                lines.Add($"set \"LIB={env.Lib};%LIB%\"");
-                lines.Add($"set \"INCLUDE={env.Include};%INCLUDE%\"");
-            }
-            // The build commands use "rustup" and "cargo +toolchain", which only rustup's proxies understand. Put
-            // rustup's bin folder first so another cargo on PATH (Chocolatey, MSYS2, a standalone Rust) is not used.
-            lines.Add("set \"AL_CARGO_BIN=%USERPROFILE%\\.cargo\\bin\"");
-            lines.Add("if defined CARGO_HOME set \"AL_CARGO_BIN=%CARGO_HOME%\\bin\"");
-            lines.Add("if exist \"%AL_CARGO_BIN%\\rustup.exe\" set \"PATH=%AL_CARGO_BIN%;%PATH%\"");
-            lines.Add(command);
-            lines.Add("exit /b %ERRORLEVEL%");
-            await File.WriteAllLinesAsync(buildScript, lines, new System.Text.UTF8Encoding(false), ct);
-
-            var duplicateSymbols = false;
-            void BuildLog(string line)
-            {
-                if (line.Contains("LNK2005", StringComparison.Ordinal) || line.Contains("LNK1169", StringComparison.Ordinal))
-                    duplicateSymbols = true;
-                log(line);
-            }
-
-            var code = await ProcessRunner.RunAsync("cmd.exe", $"/d /c \"\"{buildScript}\"\"", dir, BuildLog, ct, buildEnv);
-            if (code != 0 && duplicateSymbols && buildEnv != null)
-            {
-                // The runner already defines the Agility SDK symbols (its source was not recognised): link without
-                // the launcher's exports object and use the runner's own runtime version.
-                log("[!!] Duplicate D3D12SDKVersion / D3D12SDKPath symbols: the runner exports them itself. Building again without the launcher's exports.");
-                buildEnv = null;
-                code = await ProcessRunner.RunAsync("cmd.exe", $"/d /c \"\"{buildScript}\"\"", dir, log, ct, null);
-            }
-            if (code != 0)
-            {
-                log($"[!!] Command failed with exit code {code}.");
-                if (code == 1181 || !DependencyService.HasWindowsSdk())
-                    log("[!!] LNK1181 means the linker cannot find a system library. Install \"Windows 11 SDK\" (or Windows 10 SDK) " +
-                        "with the Visual Studio Installer (Modify on Build Tools), then run Install / Update (or Build) again.");
-                return false;
-            }
-        }
+        if (!await Platform.RunBuildCommandsAsync(p, dir, log, ct)) return false;
 
         if (!IsInstalled(p))
         {
@@ -452,28 +363,5 @@ public sealed class RunnerService
             "git", full ? "rev-parse HEAD" : "rev-parse --short HEAD", dir, s => { lock (lines) lines.Add(s); }, ct);
 
         lock (lines) return code == 0 ? (lines.FirstOrDefault()?.Trim() ?? "") : "";
-    }
-
-    private static string? FindVcvars64()
-    {
-        var pf86 = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86);
-        var pf = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
-        string[] roots = [pf86, pf];
-        string[] years = ["2022", "2019", "18"];
-        string[] editions = ["BuildTools", "Community", "Professional", "Enterprise"];
-
-        foreach (var root in roots)
-        {
-            if (string.IsNullOrEmpty(root)) continue;
-            foreach (var year in years)
-            {
-                foreach (var ed in editions)
-                {
-                    var candidate = Path.Combine(root, "Microsoft Visual Studio", year, ed, "VC", "Auxiliary", "Build", "vcvars64.bat");
-                    if (File.Exists(candidate)) return candidate;
-                }
-            }
-        }
-        return null;
     }
 }

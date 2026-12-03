@@ -1,7 +1,15 @@
 // SPDX-License-Identifier: GPL-2.0-only
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.Layout;
+using Avalonia.Media;
+using Avalonia.Threading;
+using AmericasLauncher.Platform;
 using System.Diagnostics;
 using System.IO;
-using System.Windows;
 using AmericasLauncher.Services;
 
 namespace AmericasLauncher;
@@ -16,12 +24,12 @@ public partial class MainWindow
     {
         var overrideHome = Environment.GetEnvironmentVariable("VICTORY_HOME");
         if (!string.IsNullOrWhiteSpace(overrideHome)) return overrideHome;
-        return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "darner");
+        return Path.Combine(Platforms.Current.RunnerLocalAppData, "darner");
     }
 
     /// <summary>The Victory based runners' home: %LOCALAPPDATA%\victory (their saves and mods live here).</summary>
     private static string VictoryBasedHome() =>
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "victory");
+        Path.Combine(Platforms.Current.RunnerLocalAppData, "victory");
 
     /// <summary>
     /// The saves folder: data\&lt;TITLE_ID&gt;\saves inside the given data folder. The title ID differs per computer and there is
@@ -67,10 +75,10 @@ public partial class MainWindow
         return string.Join(Environment.NewLine, names);
     }
 
-    private static void OpenFolder(string path)
+    private static async void OpenFolder(string path)
     {
-        try { Process.Start(new ProcessStartInfo("explorer.exe", $"\"{path}\"") { UseShellExecute = true }); }
-        catch (Exception ex) { LocBox.Show("Could not open the folder: " + ex.Message, "Open folder", MessageBoxButton.OK, MessageBoxImage.Warning); }
+        try { Platforms.Current.OpenFolder(path); }
+        catch (Exception ex) { await LocBox.Show("Could not open the folder: " + ex.Message, "Open folder", MessageBoxButton.OK, MessageBoxImage.Warning); }
     }
 
     private string? _savesFolder;
@@ -82,18 +90,18 @@ public partial class MainWindow
         SaveOpenButton.IsEnabled = _savesFolder != null;
         if (_savesFolder == null)
         {
-            SavePathBox.Text = Path.Combine(VictoryHome(), "data", "<TITLE_ID>", "saves");
+            SavePathBox.Text = Win(Path.Combine(VictoryHome(), "data", "<TITLE_ID>", "saves"));
             SaveInfoText.Text = "No save folder yet. Install the Darner runner and run the game once; the folder is created automatically.";
-            SaveInfoText.Visibility = Visibility.Visible;
+            SaveInfoText.IsVisible = true;
             return;
         }
-        SavePathBox.Text = _savesFolder;
-        SaveInfoText.Visibility = Visibility.Collapsed;
+        SavePathBox.Text = Win(_savesFolder);
+        SaveInfoText.IsVisible = false;
     }
 
-    private void SaveRefresh_Click(object sender, RoutedEventArgs e) => RefreshSavePage();
+    private void SaveRefresh_Click(object? sender, RoutedEventArgs e) => RefreshSavePage();
 
-    private void SaveOpen_Click(object sender, RoutedEventArgs e)
+    private void SaveOpen_Click(object? sender, RoutedEventArgs e)
     {
         if (_savesFolder != null && Directory.Exists(_savesFolder)) OpenFolder(_savesFolder);
     }
@@ -108,21 +116,21 @@ public partial class MainWindow
         catch (Exception ex)
         {
             ModsOpenButton.IsEnabled = false;
-            ModsPathBox.Text = _modsFolder;
+            ModsPathBox.Text = Win(_modsFolder);
             ModsInfoText.Text = "The mods folder could not be created: " + ex.Message;
             ModsListBox.Text = "";
             return;
         }
         ModsOpenButton.IsEnabled = true;
-        ModsPathBox.Text = _modsFolder;
+        ModsPathBox.Text = Win(_modsFolder);
         var text = FileListText(_modsFolder, out var count, filesOnly: false);
         ModsInfoText.Text = count == 0 ? "No mods are installed." : $"Installed in the mods folder: {count}";
         ModsListBox.Text = count == 0 ? "No mods are installed." : text;
     }
 
-    private void ModsRefresh_Click(object sender, RoutedEventArgs e) => RefreshModsPage();
+    private void ModsRefresh_Click(object? sender, RoutedEventArgs e) => RefreshModsPage();
 
-    private void ModsOpen_Click(object sender, RoutedEventArgs e)
+    private void ModsOpen_Click(object? sender, RoutedEventArgs e)
     {
         if (_modsFolder != null && Directory.Exists(_modsFolder)) OpenFolder(_modsFolder);
     }
@@ -139,18 +147,18 @@ public partial class MainWindow
         SaveVicOpenButton.IsEnabled = _vicSavesFolder != null;
         if (_vicSavesFolder == null)
         {
-            SaveVicPathBox.Text = Path.Combine(data, "<TITLE_ID>", "saves");
+            SaveVicPathBox.Text = Win(Path.Combine(data, "<TITLE_ID>", "saves"));
             SaveVicInfoText.Text = "No save folder yet. Run a Victory-based runner once; the folder is created automatically.";
-            SaveVicInfoText.Visibility = Visibility.Visible;
+            SaveVicInfoText.IsVisible = true;
             return;
         }
-        SaveVicPathBox.Text = _vicSavesFolder;
-        SaveVicInfoText.Visibility = Visibility.Collapsed;
+        SaveVicPathBox.Text = Win(_vicSavesFolder);
+        SaveVicInfoText.IsVisible = false;
     }
 
-    private void SaveVicRefresh_Click(object sender, RoutedEventArgs e) => RefreshVictorySavePage();
+    private void SaveVicRefresh_Click(object? sender, RoutedEventArgs e) => RefreshVictorySavePage();
 
-    private void SaveVicOpen_Click(object sender, RoutedEventArgs e)
+    private void SaveVicOpen_Click(object? sender, RoutedEventArgs e)
     {
         if (_vicSavesFolder != null && Directory.Exists(_vicSavesFolder)) OpenFolder(_vicSavesFolder);
     }
@@ -165,21 +173,21 @@ public partial class MainWindow
         catch (Exception ex)
         {
             ModsVicOpenButton.IsEnabled = false;
-            ModsVicPathBox.Text = _vicModsFolder;
+            ModsVicPathBox.Text = Win(_vicModsFolder);
             ModsVicInfoText.Text = "The mods folder could not be created: " + ex.Message;
             ModsVicListBox.Text = "";
             return;
         }
         ModsVicOpenButton.IsEnabled = true;
-        ModsVicPathBox.Text = _vicModsFolder;
+        ModsVicPathBox.Text = Win(_vicModsFolder);
         var text = FileListText(_vicModsFolder, out var count, filesOnly: false);
         ModsVicInfoText.Text = count == 0 ? "No mods are installed." : $"Installed in the mods folder: {count}";
         ModsVicListBox.Text = count == 0 ? "No mods are installed." : text;
     }
 
-    private void ModsVicRefresh_Click(object sender, RoutedEventArgs e) => RefreshVictoryModsPage();
+    private void ModsVicRefresh_Click(object? sender, RoutedEventArgs e) => RefreshVictoryModsPage();
 
-    private void ModsVicOpen_Click(object sender, RoutedEventArgs e)
+    private void ModsVicOpen_Click(object? sender, RoutedEventArgs e)
     {
         if (_vicModsFolder != null && Directory.Exists(_vicModsFolder)) OpenFolder(_vicModsFolder);
     }

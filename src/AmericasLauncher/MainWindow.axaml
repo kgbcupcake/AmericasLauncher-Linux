@@ -1,584 +1,16 @@
-<Window x:Class="AmericasLauncher.MainWindow"
-        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+<Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:controls="clr-namespace:AmericasLauncher.Controls"
+        x:Class="AmericasLauncher.MainWindow"
         Title="Americas Launcher"
-        Icon="/assets/americas-logo.ico"
+        Icon="avares://AmericasLauncher/assets/americas-logo.ico"
         Width="1600"
         Height="900"
         MinWidth="1024"
         MinHeight="620"
         WindowStartupLocation="CenterScreen"
         Background="#191E29"
-        Foreground="#F8FAFC"
-        FontFamily="Segoe UI">
-
-    <WindowChrome.WindowChrome>
-        <WindowChrome CaptionHeight="36"
-                      ResizeBorderThickness="6"
-                      GlassFrameThickness="0"
-                      CornerRadius="0"/>
-    </WindowChrome.WindowChrome>
-
-    <Window.Resources>
-        <!-- Caption Window Control Buttons -->
-        <Style x:Key="CaptionButtonStyle" TargetType="Button">
-            <Setter Property="Width" Value="46"/>
-            <Setter Property="Height" Value="36"/>
-            <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="Foreground" Value="#CBD5E1"/>
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="FontSize" Value="12"/>
-            <Setter Property="WindowChrome.IsHitTestVisibleInChrome" Value="True"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="Bd" Background="{TemplateBinding Background}">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#252E42"/>
-                                <Setter Property="Foreground" Value="#FFFFFF"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <Style x:Key="CloseCaptionButtonStyle" TargetType="Button" BasedOn="{StaticResource CaptionButtonStyle}">
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="Bd" Background="{TemplateBinding Background}">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#DC2626"/>
-                                <Setter Property="Foreground" Value="#FFFFFF"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <!-- Sidebar Navigation Style -->
-        <Style x:Key="NavRadioStyle" TargetType="RadioButton">
-            <Setter Property="Foreground" Value="#CBD5E1"/>
-            <Setter Property="FontSize" Value="14"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Height" Value="46"/>
-            <Setter Property="Margin" Value="0,4"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="RadioButton">
-                        <Border x:Name="Root"
-                                Background="Transparent"
-                                CornerRadius="10"
-                                BorderThickness="1"
-                                BorderBrush="Transparent"
-                                Padding="14,0">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="4"/>
-                                    <ColumnDefinition Width="12"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-                                <Border x:Name="Indicator"
-                                        Grid.Column="0"
-                                        Height="22"
-                                        CornerRadius="2"
-                                        Background="Transparent"
-                                        VerticalAlignment="Center"/>
-                                <ContentPresenter Grid.Column="2"
-                                                  VerticalAlignment="Center"
-                                                  HorizontalAlignment="Left"/>
-                            </Grid>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Root" Property="Background" Value="#212838"/>
-                                <Setter Property="Foreground" Value="#FFFFFF"/>
-                            </Trigger>
-                            <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="Root" Property="Background" Value="#252E42"/>
-                                <Setter TargetName="Root" Property="BorderBrush" Value="#3B5998"/>
-                                <Setter TargetName="Indicator" Property="Background" Value="#DC2626"/>
-                                <Setter Property="Foreground" Value="#FFFFFF"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <!-- Primary Patriot Blue Button -->
-        <Style x:Key="PatriotBlueButton" TargetType="Button">
-            <Setter Property="Background" Value="#1E40AF"/>
-            <Setter Property="Foreground" Value="#FFFFFF"/>
-            <Setter Property="FontSize" Value="13.5"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Padding" Value="18,10"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="BorderBrush" Value="#3B82F6"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="Bd"
-                                Background="{TemplateBinding Background}"
-                                BorderBrush="{TemplateBinding BorderBrush}"
-                                BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="8"
-                                Padding="{TemplateBinding Padding}">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#2563EB"/>
-                            </Trigger>
-                            <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#1D4ED8"/>
-                            </Trigger>
-                            <Trigger Property="IsEnabled" Value="False">
-                                <Setter TargetName="Bd" Property="Opacity" Value="0.45"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <!-- Patriot Crimson Launch Button -->
-        <Style x:Key="PatriotRedButton" TargetType="Button" BasedOn="{StaticResource PatriotBlueButton}">
-            <Setter Property="Background" Value="#B91C1C"/>
-            <Setter Property="BorderBrush" Value="#EF4444"/>
-            <Style.Triggers>
-                <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Background" Value="#DC2626"/>
-                </Trigger>
-            </Style.Triggers>
-        </Style>
-
-        <!-- Secondary Slate Button -->
-        <Style x:Key="SecondaryButton" TargetType="Button" BasedOn="{StaticResource PatriotBlueButton}">
-            <Setter Property="Background" Value="#232B3B"/>
-            <Setter Property="BorderBrush" Value="#3B4963"/>
-            <Setter Property="Foreground" Value="#F1F5F9"/>
-            <Style.Triggers>
-                <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Background" Value="#2D374D"/>
-                </Trigger>
-            </Style.Triggers>
-        </Style>
-
-        <!-- On/off switch button -->
-        <Style x:Key="SwitchToggleStyle" TargetType="ToggleButton">
-            <Setter Property="Background" Value="#232B3B"/>
-            <Setter Property="Foreground" Value="#94A3B8"/>
-            <Setter Property="BorderBrush" Value="#3B4963"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="FontSize" Value="13"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Padding" Value="14,10"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Content" Value="OFF"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="ToggleButton">
-                        <Border x:Name="Bd"
-                                Background="{TemplateBinding Background}"
-                                BorderBrush="{TemplateBinding BorderBrush}"
-                                BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="8"
-                                Padding="{TemplateBinding Padding}">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#1E3A8A"/>
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="#3B82F6"/>
-                                <Setter Property="Foreground" Value="#FFFFFF"/>
-                                <Setter Property="Content" Value="ON"/>
-                            </Trigger>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Opacity" Value="0.9"/>
-                            </Trigger>
-                            <Trigger Property="IsEnabled" Value="False">
-                                <Setter TargetName="Bd" Property="Opacity" Value="0.45"/>
-                                <Setter Property="Content" Value="N/A"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <!-- Collapsible card: the header (title + description) is always shown, the content opens on click -->
-        <Style x:Key="CardExpanderStyle" TargetType="Expander">
-            <Setter Property="Foreground" Value="#F8FAFC"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Expander">
-                        <DockPanel>
-                            <ToggleButton x:Name="HeaderToggle"
-                                          DockPanel.Dock="Top"
-                                          Content="{TemplateBinding Header}"
-                                          IsChecked="{Binding IsExpanded, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
-                                          Cursor="Hand"
-                                          Focusable="False"
-                                          FocusVisualStyle="{x:Null}">
-                                <ToggleButton.Template>
-                                    <ControlTemplate TargetType="ToggleButton">
-                                        <Grid Background="Transparent">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*"/>
-                                                <ColumnDefinition Width="Auto"/>
-                                            </Grid.ColumnDefinitions>
-                                            <ContentPresenter Grid.Column="0" HorizontalAlignment="Stretch" VerticalAlignment="Center"/>
-                                            <Border x:Name="ChevronBox" Grid.Column="1" Width="30" Height="30" CornerRadius="15"
-                                                    Background="#2A3448" Margin="14,0,0,0" VerticalAlignment="Top">
-                                                <Path x:Name="Chevron" Data="M0,0 L5,5 L10,0" Stroke="#CBD5E1" StrokeThickness="2"
-                                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
-                                                      HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5"/>
-                                            </Border>
-                                        </Grid>
-                                        <ControlTemplate.Triggers>
-                                            <Trigger Property="IsMouseOver" Value="True">
-                                                <Setter TargetName="ChevronBox" Property="Background" Value="#33405A"/>
-                                            </Trigger>
-                                            <Trigger Property="IsChecked" Value="True">
-                                                <Setter TargetName="Chevron" Property="RenderTransform">
-                                                    <Setter.Value>
-                                                        <RotateTransform Angle="180"/>
-                                                    </Setter.Value>
-                                                </Setter>
-                                            </Trigger>
-                                        </ControlTemplate.Triggers>
-                                    </ControlTemplate>
-                                </ToggleButton.Template>
-                            </ToggleButton>
-                            <ContentPresenter x:Name="ExpandSite" Visibility="Collapsed" Margin="0,16,0,0"/>
-                        </DockPanel>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsExpanded" Value="True">
-                                <Setter TargetName="ExpandSite" Property="Visibility" Value="Visible"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <!-- Every CheckBox is a sliding switch: green when on, gray when off -->
-        <Style TargetType="CheckBox">
-            <Setter Property="Foreground" Value="#E2E8F0"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="CheckBox">
-                        <StackPanel Orientation="Horizontal" Background="Transparent">
-                            <Grid Width="42" Height="22" VerticalAlignment="Center">
-                                <Border x:Name="Track" CornerRadius="11" Background="#475569"/>
-                                <Ellipse x:Name="Knob" Width="16" Height="16" Fill="#FFFFFF" HorizontalAlignment="Left" Margin="3,0,0,0">
-                                    <Ellipse.RenderTransform>
-                                        <TranslateTransform x:Name="KnobShift" X="0"/>
-                                    </Ellipse.RenderTransform>
-                                </Ellipse>
-                            </Grid>
-                            <ContentPresenter Margin="10,0,0,0" VerticalAlignment="Center" RecognizesAccessKey="True"/>
-                        </StackPanel>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="Track" Property="Background" Value="#22C55E"/>
-                                <Trigger.EnterActions>
-                                    <BeginStoryboard>
-                                        <Storyboard>
-                                            <DoubleAnimation Storyboard.TargetName="KnobShift" Storyboard.TargetProperty="X" To="20" Duration="0:0:0.15"/>
-                                        </Storyboard>
-                                    </BeginStoryboard>
-                                </Trigger.EnterActions>
-                                <Trigger.ExitActions>
-                                    <BeginStoryboard>
-                                        <Storyboard>
-                                            <DoubleAnimation Storyboard.TargetName="KnobShift" Storyboard.TargetProperty="X" To="0" Duration="0:0:0.15"/>
-                                        </Storyboard>
-                                    </BeginStoryboard>
-                                </Trigger.ExitActions>
-                            </Trigger>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Track" Property="Opacity" Value="0.88"/>
-                            </Trigger>
-                            <Trigger Property="IsEnabled" Value="False">
-                                <Setter Property="Opacity" Value="0.5"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <!-- Modern Dark TextBox -->
-        <Style x:Key="ModernTextBox" TargetType="TextBox">
-            <Setter Property="Background" Value="#141923"/>
-            <Setter Property="Foreground" Value="#E2E8F0"/>
-            <Setter Property="BorderBrush" Value="#2F3B52"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Padding" Value="12,10"/>
-            <Setter Property="FontSize" Value="13"/>
-            <Setter Property="VerticalContentAlignment" Value="Center"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="TextBox">
-                        <Border Background="{TemplateBinding Background}"
-                                BorderBrush="{TemplateBinding BorderBrush}"
-                                BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="8">
-                            <ScrollViewer x:Name="PART_ContentHost" Margin="2"/>
-                        </Border>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <!-- Small icon button on a runner card (opens that runner's launch options); hidden until installed -->
-        <Style x:Key="CardIconButton" TargetType="Button">
-            <Setter Property="Foreground" Value="#94A3B8"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Width" Value="20"/>
-            <Setter Property="Height" Value="20"/>
-            <Setter Property="HorizontalAlignment" Value="Left"/>
-            <Setter Property="VerticalAlignment" Value="Bottom"/>
-            <Setter Property="Margin" Value="-6,0,0,-5"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="Bd" Background="Transparent" CornerRadius="6">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#1E40AF"/>
-                                <Setter Property="Foreground" Value="#FFFFFF"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-            <Style.Triggers>
-                <DataTrigger Binding="{Binding HealthState}" Value="NotInstalled">
-                    <Setter Property="Visibility" Value="Collapsed"/>
-                </DataTrigger>
-            </Style.Triggers>
-        </Style>
-
-        <!-- Pencil in the top-right corner of a Custom Runner card -->
-        <Style x:Key="CardPencilButton" TargetType="Button">
-            <Setter Property="Foreground" Value="#94A3B8"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Width" Value="20"/>
-            <Setter Property="Height" Value="20"/>
-            <Setter Property="HorizontalAlignment" Value="Right"/>
-            <Setter Property="VerticalAlignment" Value="Top"/>
-            <Setter Property="Margin" Value="0,-5,5,0"/>
-            <Setter Property="Visibility" Value="Collapsed"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="Bd" Background="Transparent" CornerRadius="6">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#1E40AF"/>
-                                <Setter Property="Foreground" Value="#FFFFFF"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-            <Style.Triggers>
-                <DataTrigger Binding="{Binding IsCustom}" Value="True">
-                    <Setter Property="Visibility" Value="Visible"/>
-                </DataTrigger>
-            </Style.Triggers>
-        </Style>
-
-        <!-- A name or value box in a Launch Options row; red border when the row cannot be saved -->
-        <Style x:Key="EnvRowBox" TargetType="TextBox" BasedOn="{StaticResource ModernTextBox}">
-            <Setter Property="FontFamily" Value="Consolas"/>
-            <Setter Property="FontSize" Value="12.5"/>
-            <Setter Property="Padding" Value="10,4"/>
-            <Style.Triggers>
-                <DataTrigger Binding="{Binding HasError}" Value="True">
-                    <Setter Property="BorderBrush" Value="#EF4444"/>
-                </DataTrigger>
-            </Style.Triggers>
-        </Style>
-
-        <!-- Section label inside a settings card -->
-        <Style x:Key="FieldLabel" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="11"/>
-            <Setter Property="FontWeight" Value="Bold"/>
-            <Setter Property="Foreground" Value="#94A3B8"/>
-            <Setter Property="Margin" Value="0,0,0,6"/>
-        </Style>
-
-        <!-- Modern Dark ComboBox (matches ModernTextBox) -->
-        <Style x:Key="ModernComboBox" TargetType="ComboBox">
-            <Setter Property="Foreground" Value="#E2E8F0"/>
-            <Setter Property="FontSize" Value="13"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="MaxDropDownHeight" Value="320"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="ComboBox">
-                        <Grid>
-                            <ToggleButton Focusable="False"
-                                          ClickMode="Press"
-                                          IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
-                                <ToggleButton.Template>
-                                    <ControlTemplate TargetType="ToggleButton">
-                                        <Border x:Name="Bd"
-                                                Background="#141923"
-                                                BorderBrush="#2F3B52"
-                                                BorderThickness="1"
-                                                CornerRadius="8">
-                                            <Path Data="M0,0 L4.5,4.5 L9,0"
-                                                  Stroke="#94A3B8"
-                                                  StrokeThickness="1.6"
-                                                  HorizontalAlignment="Right"
-                                                  VerticalAlignment="Center"
-                                                  Margin="0,0,14,0"/>
-                                        </Border>
-                                        <ControlTemplate.Triggers>
-                                            <Trigger Property="IsMouseOver" Value="True">
-                                                <Setter TargetName="Bd" Property="BorderBrush" Value="#3B82F6"/>
-                                            </Trigger>
-                                        </ControlTemplate.Triggers>
-                                    </ControlTemplate>
-                                </ToggleButton.Template>
-                            </ToggleButton>
-                            <ContentPresenter IsHitTestVisible="False"
-                                              Content="{TemplateBinding SelectionBoxItem}"
-                                              ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
-                                              Margin="14,10,36,10"
-                                              HorizontalAlignment="Left"
-                                              VerticalAlignment="Center"/>
-                            <Popup x:Name="PART_Popup"
-                                   IsOpen="{TemplateBinding IsDropDownOpen}"
-                                   Placement="Bottom"
-                                   AllowsTransparency="True"
-                                   Focusable="False"
-                                   PopupAnimation="Fade">
-                                <Border Background="#141923"
-                                        BorderBrush="#2F3B52"
-                                        BorderThickness="1"
-                                        CornerRadius="8"
-                                        Margin="0,4,0,0"
-                                        MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}"
-                                        MaxHeight="{TemplateBinding MaxDropDownHeight}">
-                                    <ScrollViewer Margin="4">
-                                        <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/>
-                                    </ScrollViewer>
-                                </Border>
-                            </Popup>
-                        </Grid>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsEnabled" Value="False">
-                                <Setter Property="Opacity" Value="0.45"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-            <Setter Property="ItemContainerStyle">
-                <Setter.Value>
-                    <Style TargetType="ComboBoxItem">
-                        <Setter Property="Foreground" Value="#E2E8F0"/>
-                        <Setter Property="Template">
-                            <Setter.Value>
-                                <ControlTemplate TargetType="ComboBoxItem">
-                                    <Border x:Name="Bd" Background="Transparent" CornerRadius="6" Padding="12,8">
-                                        <ContentPresenter/>
-                                    </Border>
-                                    <ControlTemplate.Triggers>
-                                        <Trigger Property="IsSelected" Value="True">
-                                            <Setter TargetName="Bd" Property="Background" Value="#1E293B"/>
-                                        </Trigger>
-                                        <Trigger Property="IsHighlighted" Value="True">
-                                            <Setter TargetName="Bd" Property="Background" Value="#1E3A8A"/>
-                                        </Trigger>
-                                    </ControlTemplate.Triggers>
-                                </ControlTemplate>
-                            </Setter.Value>
-                        </Setter>
-                    </Style>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <!-- Runner list: transparent, and only dimmed (never turned white) while it is disabled -->
-        <Style x:Key="RunnerListStyle" TargetType="ListBox">
-            <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="ListBox">
-                        <Border x:Name="Bd"
-                                Background="Transparent"
-                                BorderThickness="0"
-                                Padding="{TemplateBinding Padding}">
-                            <ItemsPresenter SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsEnabled" Value="False">
-                                <Setter TargetName="Bd" Property="Opacity" Value="0.55"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <!-- Runner Card Item Container -->
-        <Style x:Key="RunnerCardStyle" TargetType="ListBoxItem">
-            <Setter Property="Margin" Value="4"/>
-            <Setter Property="Padding" Value="0"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-            <Setter Property="VerticalContentAlignment" Value="Stretch"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="ListBoxItem">
-                        <Border x:Name="CardBorder"
-                                Background="#212838"
-                                BorderBrush="#2E3A52"
-                                BorderThickness="1.5"
-                                CornerRadius="10"
-                                Padding="10,8">
-                            <ContentPresenter/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="CardBorder" Property="Background" Value="#273044"/>
-                                <Setter TargetName="CardBorder" Property="BorderBrush" Value="#475B80"/>
-                            </Trigger>
-                            <Trigger Property="IsSelected" Value="True">
-                                <Setter TargetName="CardBorder" Property="Background" Value="#24304A"/>
-                                <Setter TargetName="CardBorder" Property="BorderBrush" Value="#3B82F6"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-    </Window.Resources>
+        Foreground="#F8FAFC">
 
     <Grid x:Name="RootGrid">
         <Grid.RowDefinitions>
@@ -590,14 +22,15 @@
         </Grid.RowDefinitions>
 
         <!-- CUSTOM DARK TITLE BAR -->
-        <Border Grid.Row="0" Background="#141822" BorderBrush="#252E42" BorderThickness="0,0,0,1">
+        <Border Grid.Row="0" Background="#141822" BorderBrush="#252E42" BorderThickness="0,0,0,1"
+                PointerPressed="TitleBar_PointerPressed" DoubleTapped="TitleBar_DoubleTapped">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
                 <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
-                    <Image Source="/assets/logo.png" Width="18" Height="18" Stretch="Uniform" Margin="0,0,10,0"/>
+                    <Image Source="avares://AmericasLauncher/assets/logo.png" Width="18" Height="18" Stretch="Uniform" Margin="0,0,10,0"/>
                     <TextBlock x:Name="TitleBarText"
                                Text="Americas Launcher"
                                FontSize="12.5"
@@ -606,31 +39,31 @@
                                VerticalAlignment="Center"/>
                     <TextBlock x:Name="TitleUpdateText"
                                Text="- New Update available"
-                               Visibility="Collapsed"
+                               IsVisible="False"
                                Margin="8,0,0,0"
                                FontSize="12.5"
                                FontWeight="SemiBold"
                                Foreground="#EAB308"
                                VerticalAlignment="Center"/>
                 </StackPanel>
-                <StackPanel Grid.Column="1" Orientation="Horizontal">
-                    <Button Style="{StaticResource CaptionButtonStyle}" Click="Minimize_Click" ToolTip="Minimize">
-                        <Path Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                <StackPanel x:Name="CaptionButtons" Grid.Column="1" Orientation="Horizontal">
+                    <Button Theme="{StaticResource CaptionButtonStyle}" Click="Minimize_Click" ToolTip.Tip="Minimize">
+                        <Path Stroke="{Binding $parent[Button].Foreground}"
                               StrokeThickness="1.3"
                               Data="M0,5 L10,5"
                               Width="10" Height="10"
                               VerticalAlignment="Center" HorizontalAlignment="Center"/>
                     </Button>
-                    <Button Style="{StaticResource CaptionButtonStyle}" Click="Maximize_Click" ToolTip="Maximize / Restore">
+                    <Button Theme="{StaticResource CaptionButtonStyle}" Click="Maximize_Click" ToolTip.Tip="Maximize / Restore">
                         <Path x:Name="MaxRestoreIcon"
-                              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                              Stroke="{Binding $parent[Button].Foreground}"
                               StrokeThickness="1.3"
                               Data="M0,0 H9 V9 H0 Z"
                               Width="10" Height="10"
                               VerticalAlignment="Center" HorizontalAlignment="Center"/>
                     </Button>
-                    <Button Style="{StaticResource CloseCaptionButtonStyle}" Click="Close_Click" ToolTip="Close">
-                        <Path Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                    <Button Theme="{StaticResource CloseCaptionButtonStyle}" Click="Close_Click" ToolTip.Tip="Close">
+                        <Path Stroke="{Binding $parent[Button].Foreground}"
                               StrokeThickness="1.3"
                               Data="M0,0 L9,9 M9,0 L0,9"
                               Width="10" Height="10"
@@ -642,7 +75,7 @@
 
         <Border Grid.Row="1">
             <Border.Background>
-                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%">
                     <GradientStop Color="#B91C1C" Offset="0.0"/>
                     <GradientStop Color="#F8FAFC" Offset="0.5"/>
                     <GradientStop Color="#1D4ED8" Offset="1.0"/>
@@ -657,7 +90,7 @@
             </Grid.ColumnDefinitions>
 
             <!-- Background picture: slightly transparent, behind everything -->
-            <Image Grid.ColumnSpan="2" Source="/assets/background.jpg" Stretch="UniformToFill" Opacity="0.30" IsHitTestVisible="False"/>
+            <Image Grid.ColumnSpan="2" Source="avares://AmericasLauncher/assets/background.jpg" Stretch="UniformToFill" Opacity="0.30" IsHitTestVisible="False"/>
 
             <!-- LEFT SIDEBAR -->
             <Border Grid.Column="0"
@@ -676,24 +109,21 @@
 
                     <!-- Top-Left Transparent Logo -->
                     <StackPanel Grid.Row="0" HorizontalAlignment="Center">
-                        <Image Source="/assets/logo.png"
+                        <Image Source="avares://AmericasLauncher/assets/logo.png"
                                Width="96"
                                Height="96"
                                Stretch="Uniform"
-                               RenderOptions.BitmapScalingMode="HighQuality"/>
+                               RenderOptions.BitmapInterpolationMode="HighQuality"/>
                         <TextBlock Text="AMERICAS LAUNCHER"
                                    Margin="0,12,0,2"
                                    FontSize="14"
                                    FontWeight="Bold"
                                    Foreground="#F8FAFC"
                                    HorizontalAlignment="Center"/>
-                        <TextBlock FontSize="11.5" HorizontalAlignment="Center">
-                            <Hyperlink NavigateUri="https://github.com/isaac-btw/AmericasLauncher"
-                                       Foreground="#60A5FA"
-                                       RequestNavigate="Hyperlink_RequestNavigate">
-                                <Run Text="Github Page"/>
-                            </Hyperlink>
-                        </TextBlock>
+                        <Button Theme="{StaticResource LinkButton}" FontSize="11.5" HorizontalAlignment="Center"
+                                Tag="https://github.com/isaac-btw/AmericasLauncher" Click="Link_Click">
+                            <TextBlock Text="Github Page" TextDecorations="Underline"/>
+                        </Button>
                     </StackPanel>
 
                     <Border Grid.Row="1" Height="1" Background="#252E42" VerticalAlignment="Center"/>
@@ -702,7 +132,7 @@
                     <StackPanel Grid.Row="2">
                         <!-- Home -->
                         <RadioButton x:Name="HomeNavButton" GroupName="Nav"
-                                     Style="{StaticResource NavRadioStyle}"
+                                     Theme="{StaticResource NavRadioStyle}"
                                      IsChecked="True"
                                      Checked="Nav_Checked">
                             <StackPanel Orientation="Horizontal">
@@ -712,7 +142,7 @@
                         </RadioButton>
 
                         <RadioButton x:Name="LaunchNavButton" GroupName="Nav"
-                                     Style="{StaticResource NavRadioStyle}"
+                                     Theme="{StaticResource NavRadioStyle}"
                                      Checked="Nav_Checked">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="🚀" Margin="0,0,10,0" VerticalAlignment="Center"/>
@@ -722,7 +152,7 @@
 
                         <!-- Darner: a sub-page of Launch -->
                         <RadioButton x:Name="NvidiaNavButton" GroupName="Nav"
-                                     Style="{StaticResource NavRadioStyle}"
+                                     Theme="{StaticResource NavRadioStyle}"
                                      Margin="22,-2,0,4"
                                      Height="38"
                                      FontSize="13"
@@ -735,7 +165,7 @@
 
                         <!-- FoxHound: a sub-page of Launch (standalone program) -->
                         <RadioButton x:Name="FoxHoundNavButton" GroupName="Nav"
-                                     Style="{StaticResource NavRadioStyle}"
+                                     Theme="{StaticResource NavRadioStyle}"
                                      Margin="22,-2,0,4"
                                      Height="38"
                                      FontSize="13"
@@ -747,25 +177,25 @@
                         </RadioButton>
 
                         <!-- Save and Mods (Darner based runners) -->
-                        <RadioButton x:Name="SaveNavButton" GroupName="Nav" Style="{StaticResource NavRadioStyle}" Checked="Nav_Checked">
+                        <RadioButton x:Name="SaveNavButton" GroupName="Nav" Theme="{StaticResource NavRadioStyle}" Checked="Nav_Checked">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="💾" Margin="0,0,10,0" VerticalAlignment="Center"/>
                                 <TextBlock Text="Darner Save" VerticalAlignment="Center"/>
                             </StackPanel>
                         </RadioButton>
-                        <RadioButton x:Name="SaveVictoryNavButton" GroupName="Nav" Style="{StaticResource NavRadioStyle}" Checked="Nav_Checked">
+                        <RadioButton x:Name="SaveVictoryNavButton" GroupName="Nav" Theme="{StaticResource NavRadioStyle}" Checked="Nav_Checked">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="💾" Margin="0,0,10,0" VerticalAlignment="Center"/>
                                 <TextBlock Text="VIctory Based Runners Save" VerticalAlignment="Center"/>
                             </StackPanel>
                         </RadioButton>
-                        <RadioButton x:Name="ModsNavButton" GroupName="Nav" Style="{StaticResource NavRadioStyle}" Checked="Nav_Checked">
+                        <RadioButton x:Name="ModsNavButton" GroupName="Nav" Theme="{StaticResource NavRadioStyle}" Checked="Nav_Checked">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="🧩" Margin="0,0,10,0" VerticalAlignment="Center"/>
                                 <TextBlock Text="Darner Mods" VerticalAlignment="Center"/>
                             </StackPanel>
                         </RadioButton>
-                        <RadioButton x:Name="ModsVictoryNavButton" GroupName="Nav" Style="{StaticResource NavRadioStyle}" Checked="Nav_Checked">
+                        <RadioButton x:Name="ModsVictoryNavButton" GroupName="Nav" Theme="{StaticResource NavRadioStyle}" Checked="Nav_Checked">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="🧩" Margin="0,0,10,0" VerticalAlignment="Center"/>
                                 <TextBlock Text="VIctory Based Runners Mods" VerticalAlignment="Center"/>
@@ -777,7 +207,7 @@
                     <StackPanel Grid.Row="3" VerticalAlignment="Bottom" Margin="0,0,0,10">
                         <!-- Port Status -->
                         <RadioButton x:Name="PortStatusNavButton" GroupName="Nav"
-                                     Style="{StaticResource NavRadioStyle}"
+                                     Theme="{StaticResource NavRadioStyle}"
                                      Checked="Nav_Checked">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="📡" Margin="0,0,10,0" VerticalAlignment="Center"/>
@@ -787,7 +217,7 @@
 
                         <!-- Runners -->
                         <RadioButton x:Name="RunnersNavButton" GroupName="Nav"
-                                     Style="{StaticResource NavRadioStyle}"
+                                     Theme="{StaticResource NavRadioStyle}"
                                      Checked="Nav_Checked">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="📦" Margin="0,0,10,0" VerticalAlignment="Center"/>
@@ -796,38 +226,34 @@
                         </RadioButton>
 
                         <RadioButton x:Name="SettingsNavButton" GroupName="Nav"
-                                     Style="{StaticResource NavRadioStyle}"
+                                     Theme="{StaticResource NavRadioStyle}"
                                      Checked="Nav_Checked">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="⚙" Margin="0,0,10,0" VerticalAlignment="Center"/>
                                 <TextBlock Text="Settings" VerticalAlignment="Center"/>
                                 <Ellipse x:Name="SettingsUpdateDot" Width="9" Height="9" Fill="#EAB308"
-                                         Margin="8,1,0,0" VerticalAlignment="Center" Visibility="Collapsed"
-                                         ToolTip="A new launcher update is available"/>
+                                         Margin="8,1,0,0" VerticalAlignment="Center" IsVisible="False"
+                                         ToolTip.Tip="A new launcher update is available"/>
                             </StackPanel>
                         </RadioButton>
                     </StackPanel>
 
                     <!-- Simple Launcher Version & Discussions Link -->
                     <StackPanel Grid.Row="4" HorizontalAlignment="Center">
-                        <TextBlock FontSize="11" HorizontalAlignment="Center" Margin="0,0,0,6" TextAlignment="Center">
-                            <Hyperlink NavigateUri="https://github.com/isaac-btw/AmericasLauncher/discussions"
-                                       RequestNavigate="Hyperlink_RequestNavigate"
-                                       Foreground="#60A5FA"
-                                       TextDecorations="None">
-                                <Run Text="Questions &amp; Requests?"/>
+                        <Button Theme="{StaticResource LinkButton}" FontSize="11" HorizontalAlignment="Center" Margin="0,0,0,6"
+                                Tag="https://github.com/isaac-btw/AmericasLauncher/discussions" Click="Link_Click">
+                            <TextBlock TextAlignment="Center"><Run Text="Questions &amp; Requests?"/>
                                 <LineBreak/>
-                                <Run Text="Click here"/>
-                            </Hyperlink>
-                        </TextBlock>
+                                <Run Text="Click here"/></TextBlock>
+                        </Button>
                         <TextBlock x:Name="SidebarVersionText"
                                    Text=""
                                    FontSize="12"
                                    Foreground="#64748B"
                                    HorizontalAlignment="Center"/>
                         <!-- Launcher language -->
-                        <ComboBox x:Name="LanguageBox" Style="{StaticResource ModernComboBox}" Width="130" Margin="0,8,0,0"
-                                  HorizontalAlignment="Center" SelectedIndex="0" ToolTip="Language" SelectionChanged="Language_Changed">
+                        <ComboBox x:Name="LanguageBox" Theme="{StaticResource ModernComboBox}" Width="130" Margin="0,8,0,0"
+                                  HorizontalAlignment="Center" SelectedIndex="0" ToolTip.Tip="Language" SelectionChanged="Language_Changed">
                             <ComboBoxItem Tag="en" Content="English"/>
                             <ComboBoxItem Tag="ru" Content="Русский"/>
                             <ComboBoxItem Tag="es" Content="Español"/>
@@ -845,7 +271,7 @@
             <Grid Grid.Column="1" Margin="24,20">
 
                 <!-- VIEW 1: LAUNCH -->
-                <Grid x:Name="LaunchView" Visibility="Collapsed">
+                <Grid x:Name="LaunchView" IsVisible="False">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="300"/>
                         <RowDefinition Height="Auto"/>
@@ -863,10 +289,10 @@
 
                         <ListBox x:Name="RunnerBox"
                                  Grid.Column="0"
-                                 Style="{StaticResource RunnerListStyle}"
+                                 Theme="{StaticResource RunnerListStyle}"
                                  ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                                  ScrollViewer.VerticalScrollBarVisibility="Disabled"
-                                 ItemContainerStyle="{StaticResource RunnerCardStyle}"
+                                 ItemContainerTheme="{StaticResource RunnerCardStyle}"
                                  Margin="-5,0,8,0">
                             <ListBox.ItemsPanel>
                                 <ItemsPanelTemplate>
@@ -900,21 +326,23 @@
                                                 Margin="0,2,0,2"/>
                                         <!-- Pencil (Custom Runners only): rename the runner -->
                                         <Button Grid.Column="0"
-                                                Style="{StaticResource CardPencilButton}"
+                                                Theme="{StaticResource CardPencilButton}"
+                                                IsVisible="{Binding IsCustom}"
                                                 Tag="{Binding}"
-                                                ToolTip="Rename this runner"
+                                                ToolTip.Tip="Rename this runner"
                                                 AutomationProperties.Name="Rename runner"
                                                 Click="RenameRunner_Click">
-                                            <TextBlock Text="&#xE70F;" FontFamily="Segoe MDL2 Assets" FontSize="11"/>
+                                            <TextBlock Text="✎" FontSize="12"/>
                                         </Button>
                                         <!-- Gear in the bottom-left corner, laid over the card so the text keeps its place -->
                                         <Button Grid.Column="0"
-                                                Style="{StaticResource CardIconButton}"
+                                                Theme="{StaticResource CardIconButton}"
+                                                IsVisible="{Binding IsHealthInstalled}"
                                                 Tag="{Binding}"
-                                                ToolTip="Launch options for this runner"
+                                                ToolTip.Tip="Launch options for this runner"
                                                 AutomationProperties.Name="Launch options"
                                                 Click="OpenRunnerSettings_Click">
-                                            <TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" FontSize="11"/>
+                                            <TextBlock Text="⚙" FontSize="12"/>
                                         </Button>
                                     </Grid>
                                 </DataTemplate>
@@ -971,7 +399,7 @@
                                         </Grid.ColumnDefinitions>
                                         <Button x:Name="GpuButton"
                                                 Grid.Column="0"
-                                                Style="{StaticResource PatriotBlueButton}"
+                                                Theme="{StaticResource PatriotBlueButton}"
                                                 Content="GPU: AMD"
                                                 Height="30"
                                                 FontSize="11"
@@ -979,7 +407,7 @@
                                                 Click="Gpu_Click"/>
                                         <Button x:Name="ConsoleButton"
                                                 Grid.Column="2"
-                                                Style="{StaticResource PatriotBlueButton}"
+                                                Theme="{StaticResource PatriotBlueButton}"
                                                 Content="Xbox Series X"
                                                 Height="30"
                                                 FontSize="11"
@@ -1002,24 +430,24 @@
                         <StackPanel Grid.Column="0" Orientation="Horizontal">
                             <!-- Shown only with "Review Before Build" on (Settings) -->
                             <Button x:Name="UpdateSourceButton"
-                                    Style="{StaticResource PatriotBlueButton}"
+                                    Theme="{StaticResource PatriotBlueButton}"
                                     Content="↻  Update Source"
                                     Margin="0,0,10,0"
-                                    Visibility="Collapsed"
-                                    ToolTip="Download or update the runner's source with git. Nothing is built or run."
+                                    IsVisible="False"
+                                    ToolTip.Tip="Download or update the runner's source with git. Nothing is built or run."
                                     Click="UpdateSource_Click"/>
                             <Button x:Name="InstallButton"
-                                    Style="{StaticResource PatriotBlueButton}"
+                                    Theme="{StaticResource PatriotBlueButton}"
                                     Content="Install / Update"
                                     Click="Install_Click"/>
-                            <Button x:Name="LeilaInstallLastButton" Style="{StaticResource PatriotBlueButton}" Content="Install last"
-                                    Visibility="Collapsed" ToolTip="Downloads the newest leila.exe into the folder you choose."
+                            <Button x:Name="LeilaInstallLastButton" Theme="{StaticResource PatriotBlueButton}" Content="Install last"
+                                    IsVisible="False" ToolTip.Tip="Downloads the newest leila.exe into the folder you choose."
                                     Click="LeilaInstallLast_Click"/>
-                            <Button x:Name="LeilaInstallOldButton" Style="{StaticResource SecondaryButton}" Content="Install old"
-                                    Margin="10,0,0,0" Visibility="Collapsed" ToolTip="Pick an earlier release of leila.exe."
+                            <Button x:Name="LeilaInstallOldButton" Theme="{StaticResource SecondaryButton}" Content="Install old"
+                                    Margin="10,0,0,0" IsVisible="False" ToolTip.Tip="Pick an earlier release of leila.exe."
                                     Click="LeilaInstallOld_Click"/>
                             <Button x:Name="LaunchButton"
-                                    Style="{StaticResource PatriotRedButton}"
+                                    Theme="{StaticResource PatriotRedButton}"
                                     Content="▶  Launch Game"
                                     Margin="10,0,0,0"
                                     Click="Launch_Click"/>
@@ -1057,7 +485,7 @@
                                 CornerRadius="8"
                                 Padding="14,10"
                                 Margin="0,0,0,8"
-                                Visibility="Collapsed">
+                                IsVisible="False">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="⚠" FontSize="14" Foreground="#FCA5A5" Margin="0,0,10,0" VerticalAlignment="Center"/>
                                 <TextBlock Text="Game Folder and Game Exe are not selected. Please select them in Settings."
@@ -1097,9 +525,7 @@
                                      Background="Transparent"
                                      Foreground="#E2E8F0"
                                      BorderThickness="0"
-                                     IsReadOnly="True"
-                                     VerticalScrollBarVisibility="Auto"
-                                     FontFamily="Consolas"
+                                     FontFamily="Cascadia Mono,Consolas,DejaVu Sans Mono,monospace"
                                      FontSize="12.5"
                                      Padding="10"/>
                             <Grid x:Name="LogInputPanel"
@@ -1116,13 +542,13 @@
                                          CaretBrush="#F8FAFC"
                                          BorderBrush="#2E3A52"
                                          BorderThickness="1"
-                                         FontFamily="Consolas"
+                                         FontFamily="Cascadia Mono,Consolas,DejaVu Sans Mono,monospace"
                                          FontSize="12.5"
                                          Padding="8,5"
                                          KeyDown="LogInputBox_KeyDown"/>
                                 <Button Grid.Column="1"
                                         Content="Send"
-                                        Style="{StaticResource PatriotBlueButton}"
+                                        Theme="{StaticResource PatriotBlueButton}"
                                         Padding="14,5"
                                         Margin="8,0,0,0"
                                         Click="LogInputSend_Click"/>
@@ -1132,7 +558,7 @@
                 </Grid>
 
                 <!-- VIEW: HOME -->
-                <ScrollViewer x:Name="HomeView" Visibility="Visible" VerticalScrollBarVisibility="Auto">
+                <ScrollViewer x:Name="HomeView" IsVisible="True" VerticalScrollBarVisibility="Auto">
                     <Grid>
                     <StackPanel>
 
@@ -1158,24 +584,24 @@
                                                 <TextBlock Text="Quick Play" FontSize="18" FontWeight="Bold" Foreground="#F8FAFC"/>
                                                 <TextBlock x:Name="OneClickInfoText" FontSize="12.5" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,4,0,12"/>
                                                 <WrapPanel>
-                                                    <Button x:Name="OneClickSetupButton" Style="{StaticResource PatriotBlueButton}" Content="Start setup" Margin="0,0,10,8" Click="OneClickNewSetup_Click"/>
-                                                    <Button x:Name="OneClickCheckButton" Style="{StaticResource PatriotBlueButton}" Content="Check Update" Margin="0,0,10,8" Click="OneClickCheck_Click"/>
-                                                    <Button x:Name="OneClickBuildButton" Style="{StaticResource SecondaryButton}" Content="Build" Margin="0,0,10,8" Click="OneClickBuild_Click"/>
-                                                    <Button x:Name="OneClickPlayButton" Style="{StaticResource PatriotRedButton}" Content="Play" Margin="0,0,10,8" Click="OneClickPlay_Click"/>
+                                                    <Button x:Name="OneClickSetupButton" Theme="{StaticResource PatriotBlueButton}" Content="Start setup" Margin="0,0,10,8" Click="OneClickNewSetup_Click"/>
+                                                    <Button x:Name="OneClickCheckButton" Theme="{StaticResource PatriotBlueButton}" Content="Check Update" Margin="0,0,10,8" Click="OneClickCheck_Click"/>
+                                                    <Button x:Name="OneClickBuildButton" Theme="{StaticResource SecondaryButton}" Content="Build" Margin="0,0,10,8" Click="OneClickBuild_Click"/>
+                                                    <Button x:Name="OneClickPlayButton" Theme="{StaticResource PatriotRedButton}" Content="Play" Margin="0,0,10,8" Click="OneClickPlay_Click"/>
                                                 </WrapPanel>
                                                 <TextBlock x:Name="OneClickStatusText" FontSize="12" Foreground="#94A3B8" TextWrapping="Wrap"/>
                                             </StackPanel>
-                                            <Button x:Name="OneClickGearButton" Grid.Column="1" VerticalAlignment="Top" Style="{StaticResource SecondaryButton}"
-                                                    Padding="10,4" ToolTip="Quick Play settings" Click="OneClickGear_Click">
-                                                <TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" FontSize="14"/>
+                                            <Button x:Name="OneClickGearButton" Grid.Column="1" VerticalAlignment="Top" Theme="{StaticResource SecondaryButton}"
+                                                    Padding="10,4" ToolTip.Tip="Quick Play settings" Click="OneClickGear_Click">
+                                                <TextBlock Text="⚙" FontSize="16"/>
                                             </Button>
-                                            <Popup x:Name="OneClickMenu" PlacementTarget="{Binding ElementName=OneClickGearButton}" Placement="Left"
-                                                   HorizontalOffset="-6" StaysOpen="False" AllowsTransparency="True">
+                                            <Popup x:Name="OneClickMenu" PlacementTarget="{Binding #OneClickGearButton}" Placement="Left"
+                                                   HorizontalOffset="-6" IsLightDismissEnabled="True">
                                                 <Border Background="#1A2030" BorderBrush="#2E3A52" BorderThickness="1" CornerRadius="10" Padding="8">
                                                     <StackPanel MinWidth="180">
-                                                        <Button x:Name="OneClickChangeButton" Style="{StaticResource SecondaryButton}" Content="Change Settings" Margin="0,0,0,6" Click="OneClickChange_Click"/>
-                                                        <Button x:Name="OneClickNewButton" Style="{StaticResource SecondaryButton}" Content="New Setup" Margin="0,0,0,6" Click="OneClickNewSetup_Click"/>
-                                                        <Button x:Name="OneClickDeleteButton" Style="{StaticResource SecondaryButton}" Content="Delete Setup" Click="OneClickDelete_Click"/>
+                                                        <Button x:Name="OneClickChangeButton" Theme="{StaticResource SecondaryButton}" Content="Change Settings" Margin="0,0,0,6" Click="OneClickChange_Click"/>
+                                                        <Button x:Name="OneClickNewButton" Theme="{StaticResource SecondaryButton}" Content="New Setup" Margin="0,0,0,6" Click="OneClickNewSetup_Click"/>
+                                                        <Button x:Name="OneClickDeleteButton" Theme="{StaticResource SecondaryButton}" Content="Delete Setup" Click="OneClickDelete_Click"/>
                                                     </StackPanel>
                                                 </Border>
                                             </Popup>
@@ -1207,20 +633,20 @@
                     </StackPanel>
                         <!-- Buy me a coffee: top right of Home, opens the link from the README -->
                         <Button x:Name="CoffeeButton" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,0,4,0" Cursor="Hand"
-                                ToolTip="https://buymeacoffee.com/americaslauncher" Click="Coffee_Click" Panel.ZIndex="5">
+                                ToolTip.Tip="https://buymeacoffee.com/americaslauncher" Click="Coffee_Click" ZIndex="5">
+                            <Button.Styles>
+                                <Style Selector="Button:pointerover /template/ Border#Bd">
+                                    <Setter Property="Background" Value="#33FBBF24"/>
+                                </Style>
+                            </Button.Styles>
                             <Button.Template>
-                                <ControlTemplate TargetType="Button">
-                                    <Border x:Name="Bd" Background="Transparent" CornerRadius="10" Padding="12,6">
+                                <ControlTemplate>
+                                    <Border Name="Bd" Background="Transparent" CornerRadius="10" Padding="12,6">
                                         <StackPanel HorizontalAlignment="Center">
-                                            <TextBlock Text="☕" FontFamily="Segoe UI Emoji" FontSize="30" HorizontalAlignment="Center" Foreground="#FBBF24"/>
+                                            <TextBlock Text="☕" FontFamily="Segoe UI Emoji,Noto Color Emoji" FontSize="30" HorizontalAlignment="Center" Foreground="#FBBF24"/>
                                             <TextBlock Text="Buy me a coffee" FontSize="12.5" FontWeight="Bold" Foreground="#FBBF24" Margin="0,2,0,0"/>
                                         </StackPanel>
                                     </Border>
-                                    <ControlTemplate.Triggers>
-                                        <Trigger Property="IsMouseOver" Value="True">
-                                            <Setter TargetName="Bd" Property="Background" Value="#33FBBF24"/>
-                                        </Trigger>
-                                    </ControlTemplate.Triggers>
                                 </ControlTemplate>
                             </Button.Template>
                         </Button>
@@ -1228,7 +654,7 @@
                 </ScrollViewer>
 
                 <!-- VIEW: NVIDIA - VICTORY BASED (a sub-page of Launch; darner.exe runs here and logs to its own log) -->
-                <Grid x:Name="NvidiaView" Visibility="Collapsed">
+                <Grid x:Name="NvidiaView" IsVisible="False">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="*"/>
                         <RowDefinition Height="Auto"/>
@@ -1244,16 +670,16 @@
 
                         <Border Background="#E0212838" BorderBrush="#2E3A52" BorderThickness="1" CornerRadius="12" Padding="20,14" Margin="0,0,0,10">
                             <Grid>
-                            <Button x:Name="NvidiaGearButton" HorizontalAlignment="Right" VerticalAlignment="Top" Style="{StaticResource SecondaryButton}"
-                                    Padding="10,4" ToolTip="More options" Click="NvidiaGear_Click" Panel.ZIndex="5">
-                                <TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" FontSize="14"/>
+                            <Button x:Name="NvidiaGearButton" HorizontalAlignment="Right" VerticalAlignment="Top" Theme="{StaticResource SecondaryButton}"
+                                    Padding="10,4" ToolTip.Tip="More options" Click="NvidiaGear_Click" ZIndex="5">
+                                <TextBlock Text="⚙" FontSize="16"/>
                             </Button>
-                            <Popup x:Name="NvidiaGearMenu" PlacementTarget="{Binding ElementName=NvidiaGearButton}" Placement="Left"
-                                   HorizontalOffset="-6" StaysOpen="False" AllowsTransparency="True">
+                            <Popup x:Name="NvidiaGearMenu" PlacementTarget="{Binding #NvidiaGearButton}" Placement="Left"
+                                   HorizontalOffset="-6" IsLightDismissEnabled="True">
                                 <Border Background="#1A2030" BorderBrush="#2E3A52" BorderThickness="1" CornerRadius="10" Padding="8">
                                     <StackPanel MinWidth="200">
-                                        <Button Style="{StaticResource SecondaryButton}" Content="Delete darner.exe in folder"
-                                                ToolTip="Deletes the darner.exe in the folder you chose." Click="NvidiaDeleteExe_Click"/>
+                                        <Button Theme="{StaticResource SecondaryButton}" Content="Delete darner.exe in folder"
+                                                ToolTip.Tip="Deletes the darner.exe in the folder you chose." Click="NvidiaDeleteExe_Click"/>
                                     </StackPanel>
                                 </Border>
                             </Popup>
@@ -1261,42 +687,42 @@
                                 <TextBlock Text="1. Get the runner" FontSize="14" FontWeight="Bold" Foreground="#F8FAFC"/>
                                 <TextBlock x:Name="NvidiaStatusText" Text="" FontSize="12" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,4,0,8"/>
                                 <WrapPanel>
-                                    <Button x:Name="NvidiaInstallButton" Style="{StaticResource PatriotBlueButton}" Content="Install ▾"
-                                            Margin="0,0,10,0" ToolTip="Install last downloads the newest darner.exe. Install old lets you pick an earlier release. Both ask where to save it." Click="NvidiaInstall_Click"/>
-                                    <Popup x:Name="NvidiaInstallMenu" PlacementTarget="{Binding ElementName=NvidiaInstallButton}" Placement="Bottom"
-                                           StaysOpen="False" AllowsTransparency="True">
+                                    <Button x:Name="NvidiaInstallButton" Theme="{StaticResource PatriotBlueButton}" Content="Install ▾"
+                                            Margin="0,0,10,0" ToolTip.Tip="Install last downloads the newest darner.exe. Install old lets you pick an earlier release. Both ask where to save it." Click="NvidiaInstall_Click"/>
+                                    <Popup x:Name="NvidiaInstallMenu" PlacementTarget="{Binding #NvidiaInstallButton}" Placement="Bottom"
+                                           IsLightDismissEnabled="True">
                                         <Border Background="#1A2030" BorderBrush="#2E3A52" BorderThickness="1" CornerRadius="10" Padding="8" Margin="0,4,0,0">
                                             <StackPanel MinWidth="170">
-                                                <Button x:Name="NvidiaInstallLastButton" Style="{StaticResource SecondaryButton}" Content="Install last" Margin="0,0,0,6"
-                                                        ToolTip="Downloads the newest darner.exe." Click="NvidiaInstallLast_Click"/>
-                                                <Button x:Name="NvidiaInstallOldButton" Style="{StaticResource SecondaryButton}" Content="Install old"
-                                                        ToolTip="Pick an earlier release of darner.exe, for when the newest one is broken." Click="NvidiaInstallOld_Click"/>
+                                                <Button x:Name="NvidiaInstallLastButton" Theme="{StaticResource SecondaryButton}" Content="Install last" Margin="0,0,0,6"
+                                                        ToolTip.Tip="Downloads the newest darner.exe." Click="NvidiaInstallLast_Click"/>
+                                                <Button x:Name="NvidiaInstallOldButton" Theme="{StaticResource SecondaryButton}" Content="Install old"
+                                                        ToolTip.Tip="Pick an earlier release of darner.exe, for when the newest one is broken." Click="NvidiaInstallOld_Click"/>
                                             </StackPanel>
                                         </Border>
                                     </Popup>
-                                    <Button x:Name="NvidiaCheckButton" Style="{StaticResource SecondaryButton}" Content="Check for updates"
-                                            Margin="0,0,10,0" ToolTip="Checks whether the runner has a newer release." Click="NvidiaCheck_Click"/>
+                                    <Button x:Name="NvidiaCheckButton" Theme="{StaticResource SecondaryButton}" Content="Check for updates"
+                                            Margin="0,0,10,0" ToolTip.Tip="Checks whether the runner has a newer release." Click="NvidiaCheck_Click"/>
                                 </WrapPanel>
                             </StackPanel>
                             </Grid>
                         </Border>
 
                         <Border Background="#E0212838" BorderBrush="#2E3A52" BorderThickness="1" CornerRadius="12" Padding="20,14" Margin="0,0,0,10">
-                            <Expander x:Name="NvSettingsExpander" Style="{StaticResource CardExpanderStyle}" IsExpanded="False" Expanded="NvSettingsExpander_Expanded">
+                            <Expander x:Name="NvSettingsExpander" Theme="{StaticResource CardExpanderStyle}" IsExpanded="False" Expanded="NvSettingsExpander_Expanded">
                                 <Expander.Header>
                                     <TextBlock Text="2. Game Settings" FontSize="14" FontWeight="Bold" Foreground="#F8FAFC"/>
                                 </Expander.Header>
                                 <StackPanel Margin="0,8,0,0">
                                     <TextBlock Text="The same settings as the game's F1 menu, saved to darner-settings.txt (only these are changed; the rest of the file stays as it is). Applies at the next start."
                                                FontSize="12" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,0,0,12"/>
-                                    <TextBlock x:Name="NvSettingsLockText" Visibility="Collapsed" FontSize="12.5" FontWeight="SemiBold" Foreground="#FBBF24"
+                                    <TextBlock x:Name="NvSettingsLockText" IsVisible="False" FontSize="12.5" FontWeight="SemiBold" Foreground="#FBBF24"
                                                TextWrapping="Wrap" Margin="0,0,0,12"
                                                Text="To change these settings, install the Darner runner and run the game once. The settings file is created automatically when it runs."/>
                                     <StackPanel x:Name="NvSettingsBody">
                                 <WrapPanel>
                                     <StackPanel Margin="0,0,24,12" Width="270">
                                         <TextBlock Text="DLSS" FontSize="11.5" FontWeight="SemiBold" Foreground="#94A3B8" Margin="0,0,0,4"/>
-                                        <ComboBox x:Name="NvDlssBox" Style="{StaticResource ModernComboBox}" Width="260" HorizontalAlignment="Left" SelectedIndex="0" SelectionChanged="NvDlss_Changed">
+                                        <ComboBox x:Name="NvDlssBox" Theme="{StaticResource ModernComboBox}" Width="260" HorizontalAlignment="Left" SelectedIndex="0" SelectionChanged="NvDlss_Changed">
                                             <ComboBoxItem Tag="quality" Content="Quality"/>
                                             <ComboBoxItem Tag="balanced" Content="Balanced"/>
                                             <ComboBoxItem Tag="performance" Content="Performance"/>
@@ -1307,7 +733,7 @@
                                     </StackPanel>
                                     <StackPanel Margin="0,0,24,12" Width="270">
                                         <TextBlock Text="FRAME GENERATION" FontSize="11.5" FontWeight="SemiBold" Foreground="#94A3B8" Margin="0,0,0,4"/>
-                                        <ComboBox x:Name="NvFramegenBox" Style="{StaticResource ModernComboBox}" Width="260" HorizontalAlignment="Left" SelectedIndex="0" SelectionChanged="NvSetting_Changed">
+                                        <ComboBox x:Name="NvFramegenBox" Theme="{StaticResource ModernComboBox}" Width="260" HorizontalAlignment="Left" SelectedIndex="0" SelectionChanged="NvSetting_Changed">
                                             <ComboBoxItem Tag="0" Content="Off"/>
                                             <ComboBoxItem Tag="2" Content="2x"/>
                                             <ComboBoxItem Tag="3" Content="3x"/>
@@ -1318,7 +744,7 @@
                                     </StackPanel>
                                     <StackPanel Margin="0,0,24,12" Width="270">
                                         <TextBlock Text="FRAME GEN TYPE" FontSize="11.5" FontWeight="SemiBold" Foreground="#94A3B8" Margin="0,0,0,4"/>
-                                        <ComboBox x:Name="NvFgTypeBox" Style="{StaticResource ModernComboBox}" Width="260" HorizontalAlignment="Left" SelectedIndex="0" SelectionChanged="NvSetting_Changed">
+                                        <ComboBox x:Name="NvFgTypeBox" Theme="{StaticResource ModernComboBox}" Width="260" HorizontalAlignment="Left" SelectedIndex="0" SelectionChanged="NvSetting_Changed">
                                             <ComboBoxItem Tag="auto" Content="Auto"/>
                                             <ComboBoxItem Tag="dlss" Content="DLSS"/>
                                             <ComboBoxItem Tag="fsr" Content="FSR 3 (older cards)"/>
@@ -1327,7 +753,7 @@
                                     </StackPanel>
                                     <StackPanel Margin="0,0,24,12" Width="270">
                                         <TextBlock Text="FRAME RATE CAP" FontSize="11.5" FontWeight="SemiBold" Foreground="#94A3B8" Margin="0,0,0,4"/>
-                                        <ComboBox x:Name="NvFpsBox" Style="{StaticResource ModernComboBox}" Width="260" HorizontalAlignment="Left" SelectedIndex="0" SelectionChanged="NvSetting_Changed">
+                                        <ComboBox x:Name="NvFpsBox" Theme="{StaticResource ModernComboBox}" Width="260" HorizontalAlignment="Left" SelectedIndex="0" SelectionChanged="NvSetting_Changed">
                                             <ComboBoxItem Tag="1000" Content="None"/>
                                             <ComboBoxItem Tag="120" Content="120"/>
                                             <ComboBoxItem Tag="60" Content="60"/>
@@ -1336,14 +762,14 @@
                                     </StackPanel>
                                     <StackPanel Margin="0,0,24,12" Width="270">
                                         <TextBlock Text="CONSOLE" FontSize="11.5" FontWeight="SemiBold" Foreground="#94A3B8" Margin="0,0,0,4"/>
-                                        <ComboBox x:Name="NvConsoleBox" Style="{StaticResource ModernComboBox}" Width="260" HorizontalAlignment="Left" SelectedIndex="0" SelectionChanged="NvConsole_Changed">
+                                        <ComboBox x:Name="NvConsoleBox" Theme="{StaticResource ModernComboBox}" Width="260" HorizontalAlignment="Left" SelectedIndex="0" SelectionChanged="NvConsole_Changed">
                                             <ComboBoxItem Tag="series-x" Content="Series X"/>
                                             <ComboBoxItem Tag="series-s" Content="Series S (faster)"/>
                                         </ComboBox>
                                     </StackPanel>
                                     <StackPanel x:Name="NvXResRow" Margin="0,0,24,12" Width="270">
                                         <TextBlock Text="SERIES X PICTURE" FontSize="11.5" FontWeight="SemiBold" Foreground="#94A3B8" Margin="0,0,0,4"/>
-                                        <ComboBox x:Name="NvXResBox" Style="{StaticResource ModernComboBox}" Width="260" HorizontalAlignment="Left" SelectedIndex="0" SelectionChanged="NvSetting_Changed">
+                                        <ComboBox x:Name="NvXResBox" Theme="{StaticResource ModernComboBox}" Width="260" HorizontalAlignment="Left" SelectedIndex="0" SelectionChanged="NvSetting_Changed">
                                             <ComboBoxItem Tag="1440" Content="2560x1440"/>
                                             <ComboBoxItem Tag="1080to1440" Content="1080p to 1440p"/>
                                             <ComboBoxItem Tag="4k" Content="3840x2160"/>
@@ -1351,7 +777,7 @@
                                     </StackPanel>
                                     <StackPanel x:Name="NvSResRow" Margin="0,0,24,12" Width="270">
                                         <TextBlock Text="SERIES S PICTURE (sets the DLSS mode)" FontSize="11.5" FontWeight="SemiBold" Foreground="#94A3B8" Margin="0,0,0,4"/>
-                                        <ComboBox x:Name="NvSResBox" Style="{StaticResource ModernComboBox}" Width="260" HorizontalAlignment="Left" SelectedIndex="1" SelectionChanged="NvSRes_Changed">
+                                        <ComboBox x:Name="NvSResBox" Theme="{StaticResource ModernComboBox}" Width="260" HorizontalAlignment="Left" SelectedIndex="1" SelectionChanged="NvSRes_Changed">
                                             <ComboBoxItem Tag="1080" Content="1920x1080 (DLAA)"/>
                                             <ComboBoxItem Tag="720" Content="1280x720 (Quality)"/>
                                             <ComboBoxItem Tag="626" Content="1113x626 (Balanced)"/>
@@ -1361,7 +787,7 @@
                                     </StackPanel>
                                     <StackPanel Margin="0,0,24,12" Width="270">
                                         <TextBlock Text="DLSS MODEL" FontSize="11.5" FontWeight="SemiBold" Foreground="#94A3B8" Margin="0,0,0,4"/>
-                                        <ComboBox x:Name="NvModelBox" Style="{StaticResource ModernComboBox}" Width="260" HorizontalAlignment="Left" SelectedIndex="0" SelectionChanged="NvSetting_Changed">
+                                        <ComboBox x:Name="NvModelBox" Theme="{StaticResource ModernComboBox}" Width="260" HorizontalAlignment="Left" SelectedIndex="0" SelectionChanged="NvSetting_Changed">
                                             <ComboBoxItem Tag="" Content="Default"/>
                                             <ComboBoxItem Tag="auto" Content="Auto (by mode)"/>
                                             <ComboBoxItem Tag="k" Content="K"/>
@@ -1372,8 +798,8 @@
                                     </StackPanel>
                                     <StackPanel Margin="0,0,24,12" Width="270">
                                         <TextBlock Text="TEXTURE QUALITY (lower uses less video memory)" FontSize="11.5" FontWeight="SemiBold" Foreground="#94A3B8" Margin="0,0,0,4"/>
-                                        <ComboBox x:Name="NvTexQualityBox" Style="{StaticResource ModernComboBox}" Width="260" HorizontalAlignment="Left" SelectedIndex="0" SelectionChanged="NvSetting_Changed"
-                                                  ToolTip="Needs a restart. Loading screens and menu art stay at full resolution on every setting.">
+                                        <ComboBox x:Name="NvTexQualityBox" Theme="{StaticResource ModernComboBox}" Width="260" HorizontalAlignment="Left" SelectedIndex="0" SelectionChanged="NvSetting_Changed"
+                                                  ToolTip.Tip="Needs a restart. Loading screens and menu art stay at full resolution on every setting.">
                                             <ComboBoxItem Tag="full" Content="Full (default)"/>
                                             <ComboBoxItem Tag="high" Content="High"/>
                                             <ComboBoxItem Tag="medium" Content="Medium"/>
@@ -1384,25 +810,25 @@
                                 </WrapPanel>
                                 <WrapPanel Margin="0,2,0,0">
                                     <CheckBox x:Name="NvMfgCheck" Content="MFG Unlocker (mod, RTX 20/30)" Foreground="#E2E8F0" FontSize="13" Margin="0,0,24,10" Width="270"
-                                              ToolTip="A mod, not from this project: DLSS frame generation on RTX 20 and 30 cards." Checked="NvSetting_Changed" Unchecked="NvSetting_Changed"/>
+                                              ToolTip.Tip="A mod, not from this project: DLSS frame generation on RTX 20 and 30 cards." Checked="NvSetting_Changed" Unchecked="NvSetting_Changed"/>
                                     <CheckBox x:Name="NvFpsLineCheck" Content="FPS at the top" Foreground="#E2E8F0" FontSize="13" Margin="0,0,24,10" Width="270"
-                                              ToolTip="Shows the frame rate at the top of the picture." Checked="NvSetting_Changed" Unchecked="NvSetting_Changed"/>
+                                              ToolTip.Tip="Shows the frame rate at the top of the picture." Checked="NvSetting_Changed" Unchecked="NvSetting_Changed"/>
                                     <CheckBox x:Name="NvPanelCheck" Content="Stats panel (F3)" Foreground="#E2E8F0" FontSize="13" Margin="0,0,24,10" Width="270"
-                                              ToolTip="The stats panel in the game." Checked="NvSetting_Changed" Unchecked="NvSetting_Changed"/>
+                                              ToolTip.Tip="The stats panel in the game." Checked="NvSetting_Changed" Unchecked="NvSetting_Changed"/>
                                     <CheckBox x:Name="NvFullscreenCheck" Content="Fullscreen (no border)" Foreground="#E2E8F0" FontSize="13" Margin="0,0,24,10" Width="270"
-                                              ToolTip="" Checked="NvSetting_Changed" Unchecked="NvSetting_Changed"/>
+                                              ToolTip.Tip="" Checked="NvSetting_Changed" Unchecked="NvSetting_Changed"/>
                                     <CheckBox x:Name="NvMouseCheck" Content="Mouse capture" Foreground="#E2E8F0" FontSize="13" Margin="0,0,24,10" Width="270"
-                                              ToolTip="" Checked="NvSetting_Changed" Unchecked="NvSetting_Changed"/>
+                                              ToolTip.Tip="" Checked="NvSetting_Changed" Unchecked="NvSetting_Changed"/>
                                     <StackPanel Orientation="Horizontal" Margin="0,0,24,10" Width="270">
                                         <CheckBox x:Name="NvMnkCheck" Content="Mouse and keyboard" Foreground="#E2E8F0" FontSize="13" VerticalAlignment="Center"
-                                                  ToolTip="Plays with mouse and keyboard (F1 > KEY BINDINGS in the game changes the keys)." Checked="NvSetting_Changed" Unchecked="NvSetting_Changed"/>
-                                        <Button Content="Keybinds" Style="{StaticResource SecondaryButton}" Padding="12,3" Margin="12,0,0,0" Click="NvKeybinds_Click"/>
+                                                  ToolTip.Tip="Plays with mouse and keyboard (F1 > KEY BINDINGS in the game changes the keys)." Checked="NvSetting_Changed" Unchecked="NvSetting_Changed"/>
+                                        <Button Content="Keybinds" Theme="{StaticResource SecondaryButton}" Padding="12,3" Margin="12,0,0,0" Click="NvKeybinds_Click"/>
                                     </StackPanel>
                                     <CheckBox x:Name="NvPreloadCheck" Content="Preload shaders (next start only)" Foreground="#E2E8F0" FontSize="13" Margin="0,0,24,10" Width="270"
-                                              ToolTip="Makes every shader before the game starts: takes a while, maybe a long time. Done once, at the next Play with Framegen." Checked="NvSetting_Changed" Unchecked="NvSetting_Changed"/>
+                                              ToolTip.Tip="Makes every shader before the game starts: takes a while, maybe a long time. Done once, at the next Play with Framegen." Checked="NvSetting_Changed" Unchecked="NvSetting_Changed"/>
                                 </WrapPanel>
                                 <Border Background="#182030" BorderBrush="#2B364D" BorderThickness="1" CornerRadius="10" Padding="16,12" Margin="0,8,0,14">
-                                    <Expander x:Name="NvOtherExpander" Style="{StaticResource CardExpanderStyle}" IsExpanded="False">
+                                    <Expander x:Name="NvOtherExpander" Theme="{StaticResource CardExpanderStyle}" IsExpanded="False">
                                         <Expander.Header>
                                             <StackPanel>
                                                 <TextBlock Text="Other settings" FontSize="13.5" FontWeight="Bold" Foreground="#F8FAFC"/>
@@ -1414,7 +840,7 @@
                                     </Expander>
                                 </Border>
                                 <WrapPanel Margin="0,6,0,0">
-                                    <Button x:Name="NvSaveSettingsButton" Style="{StaticResource PatriotBlueButton}" Content="Save settings"
+                                    <Button x:Name="NvSaveSettingsButton" Theme="{StaticResource PatriotBlueButton}" Content="Save settings"
                                             Margin="0,0,12,0" Click="NvSaveSettings_Click"/>
                                     <TextBlock x:Name="NvSettingsStatus" Text="" FontSize="12" Foreground="#94A3B8" VerticalAlignment="Center" TextWrapping="Wrap"/>
                                 </WrapPanel>
@@ -1436,17 +862,16 @@
                                 <RowDefinition Height="Auto"/>
                             </Grid.RowDefinitions>
                             <controls:AnsiLogBox x:Name="NvidiaLogBox" Grid.Row="0" Background="Transparent" Foreground="#E2E8F0" BorderThickness="0"
-                                     IsReadOnly="True" VerticalScrollBarVisibility="Auto"
-                                     FontFamily="Consolas" FontSize="12.5" Padding="10"/>
+                                     FontFamily="Cascadia Mono,Consolas,DejaVu Sans Mono,monospace" FontSize="12.5" Padding="10"/>
                             <Grid Grid.Row="1" Margin="6,4,6,6">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
                                 <TextBox x:Name="NvidiaInputBox" Grid.Column="0" Background="#141822" Foreground="#F8FAFC" CaretBrush="#F8FAFC"
-                                         BorderBrush="#2E3A52" BorderThickness="1" FontFamily="Consolas" FontSize="12.5" Padding="8,5"
+                                         BorderBrush="#2E3A52" BorderThickness="1" FontFamily="Cascadia Mono,Consolas,DejaVu Sans Mono,monospace" FontSize="12.5" Padding="8,5"
                                          KeyDown="NvidiaInputBox_KeyDown"/>
-                                <Button Grid.Column="1" Content="Send" Style="{StaticResource PatriotBlueButton}" Padding="14,5"
+                                <Button Grid.Column="1" Content="Send" Theme="{StaticResource PatriotBlueButton}" Padding="14,5"
                                         Margin="8,0,0,0" Click="NvidiaInputSend_Click"/>
                             </Grid>
                         </Grid>
@@ -1460,17 +885,17 @@
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
-                                <Button x:Name="NvidiaStopButton" Style="{StaticResource SecondaryButton}" Content="Stop"
+                                <Button x:Name="NvidiaStopButton" Theme="{StaticResource SecondaryButton}" Content="Stop"
                                         Margin="0,0,12,0" IsEnabled="False" Click="NvidiaStop_Click"/>
-                                <Button x:Name="NvidiaFramegenButton" Style="{StaticResource PatriotRedButton}" Content="Launch Game"
-                                        FontSize="15" FontWeight="Bold" Padding="34,13" ToolTip="Starts the downloaded darner.exe." Click="NvidiaFramegen_Click"/>
+                                <Button x:Name="NvidiaFramegenButton" Theme="{StaticResource PatriotRedButton}" Content="Launch Game"
+                                        FontSize="15" FontWeight="Bold" Padding="34,13" ToolTip.Tip="Starts the downloaded darner.exe." Click="NvidiaFramegen_Click"/>
                             </StackPanel>
                         </Grid>
                     </Border>
                 </Grid>
 
                 <!-- VIEW 2: PORT STATUS (the top 10 of "The race" on portwatch-vi.xyz) -->
-                <Grid x:Name="PortStatusView" Visibility="Collapsed">
+                <Grid x:Name="PortStatusView" IsVisible="False">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
@@ -1485,21 +910,21 @@
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0" VerticalAlignment="Center">
                             <TextBlock Text="Port Status" FontSize="22" FontWeight="Bold" Foreground="#F8FAFC"/>
-                            <TextBlock FontSize="12.5" Foreground="#94A3B8" Margin="0,4,0,0">
-                                <Run Text="Top 10 of The race, from "/>
-                                <Hyperlink NavigateUri="https://portwatch-vi.xyz/"
-                                           Foreground="#60A5FA"
-                                           RequestNavigate="Hyperlink_RequestNavigate">
-                                    <Run Text="portwatch-vi.xyz"/>
-                                </Hyperlink>
-                                <Run Text=" · "/>
-                                <Run x:Name="PortUpdatedText" Text="Loading..."/>
-                            </TextBlock>
+                            <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                <TextBlock FontSize="12.5" Foreground="#94A3B8" Text="Top 10 of The race, from "/>
+                                <Button Theme="{StaticResource LinkButton}" FontSize="12.5" Tag="https://portwatch-vi.xyz/" Click="Link_Click">
+                                    <TextBlock Text="portwatch-vi.xyz"/>
+                                </Button>
+                                <TextBlock FontSize="12.5" Foreground="#94A3B8">
+                                    <Run Text=" · "/>
+                                    <Run x:Name="PortUpdatedText" Text="Loading..."/>
+                                </TextBlock>
+                            </StackPanel>
                         </StackPanel>
-                        <Button x:Name="PortReportButton" Grid.Column="1" Style="{StaticResource SecondaryButton}"
+                        <Button x:Name="PortReportButton" Grid.Column="1" Theme="{StaticResource SecondaryButton}"
                                 Content="Report a test" Margin="0,0,10,0" VerticalAlignment="Center"
-                                ToolTip="Opens portwatch-vi.xyz in your browser to report a test." Click="PortReport_Click"/>
-                        <Button x:Name="PortRefreshButton" Grid.Column="2" Style="{StaticResource SecondaryButton}"
+                                ToolTip.Tip="Opens portwatch-vi.xyz in your browser to report a test." Click="PortReport_Click"/>
+                        <Button x:Name="PortRefreshButton" Grid.Column="2" Theme="{StaticResource SecondaryButton}"
                                 Content="Refresh" VerticalAlignment="Center" Click="PortRefresh_Click"/>
                     </Grid>
 
@@ -1541,22 +966,13 @@
                                             </Grid.RowDefinitions>
 
                                             <StackPanel Grid.Row="0" Grid.Column="0" Orientation="Horizontal">
-                                                <TextBlock Text="{Binding Rank, StringFormat=\#{0}}" FontSize="13" FontWeight="Bold" Foreground="#64748B" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                                <TextBlock Text="{Binding Rank, StringFormat='#{0}'}" FontSize="13" FontWeight="Bold" Foreground="#64748B" VerticalAlignment="Center" Margin="0,0,10,0"/>
                                                 <TextBlock Text="{Binding Name}" FontSize="16" FontWeight="Bold" Foreground="#F8FAFC" VerticalAlignment="Center"/>
                                                 <Border Background="#1E3A8A" CornerRadius="4" Padding="6,2" Margin="10,0,0,0" VerticalAlignment="Center">
                                                     <TextBlock Text="{Binding Reached}" FontSize="11" FontWeight="SemiBold" Foreground="#DBEAFE"/>
                                                 </Border>
-                                                <Border Background="#3B1D1D" CornerRadius="4" Padding="6,2" Margin="8,0,0,0" VerticalAlignment="Center">
-                                                    <Border.Style>
-                                                        <Style TargetType="Border">
-                                                            <Setter Property="Visibility" Value="Collapsed"/>
-                                                            <Style.Triggers>
-                                                                <DataTrigger Binding="{Binding Status}" Value="">
-                                                                    <Setter Property="Visibility" Value="Collapsed"/>
-                                                                </DataTrigger>
-                                                            </Style.Triggers>
-                                                        </Style>
-                                                    </Border.Style>
+                                                <!-- Hidden in the WPF version too (its style collapsed it in every case). -->
+                                                <Border Background="#3B1D1D" CornerRadius="4" Padding="6,2" Margin="8,0,0,0" VerticalAlignment="Center" IsVisible="False">
                                                     <TextBlock Text="{Binding Status}" FontSize="11" FontWeight="SemiBold" Foreground="#FCA5A5"/>
                                                 </Border>
                                             </StackPanel>
@@ -1596,14 +1012,14 @@
 
                                             <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal"
                                                         VerticalAlignment="Bottom" HorizontalAlignment="Right">
-                                                <Button Style="{StaticResource SecondaryButton}" Content="Report a test" Padding="12,6"
+                                                <Button Theme="{StaticResource SecondaryButton}" Content="Report a test" Padding="12,6"
                                                         Margin="0,0,8,0"
                                                         Tag="{Binding ReportUrl}"
-                                                        ToolTip="Open this build's test report on portwatch-vi.xyz"
+                                                        ToolTip.Tip="Open this build's test report on portwatch-vi.xyz"
                                                         Click="PortRepo_Click"/>
-                                                <Button Style="{StaticResource SecondaryButton}" Content="GitHub ↗" Padding="12,6"
+                                                <Button Theme="{StaticResource SecondaryButton}" Content="GitHub ↗" Padding="12,6"
                                                         Tag="{Binding RepoUrl}" IsEnabled="{Binding HasRepo}"
-                                                        ToolTip="Open this project's repository"
+                                                        ToolTip.Tip="Open this project's repository"
                                                         Click="PortRepo_Click"/>
                                             </StackPanel>
                                         </Grid>
@@ -1615,7 +1031,7 @@
                 </Grid>
 
                 <!-- VIEW 2.5: RUNNERS -->
-                <Grid x:Name="RunnersView" Visibility="Collapsed">
+                <Grid x:Name="RunnersView" IsVisible="False">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
@@ -1672,7 +1088,7 @@
                 </Grid>
 
                 <!-- VIEW: FOXHOUND (a sub-page of Launch; a standalone program with its own settings window) -->
-                <ScrollViewer x:Name="FoxHoundView" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+                <ScrollViewer x:Name="FoxHoundView" IsVisible="False" VerticalScrollBarVisibility="Auto">
                     <StackPanel>
                         <TextBlock VerticalAlignment="Center">
                             <Run Text="FoxHound" FontSize="22" FontWeight="Bold" Foreground="#F8FAFC"/>
@@ -1686,22 +1102,22 @@
                                 <TextBlock Text="1. Get FoxHound" FontSize="14" FontWeight="Bold" Foreground="#F8FAFC"/>
                                 <TextBlock x:Name="FoxHoundStatusText" Text="" FontSize="12" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,4,0,8"/>
                                 <WrapPanel>
-                                    <Button x:Name="FoxHoundInstallButton" Style="{StaticResource PatriotBlueButton}" Content="Install ▾"
-                                            Margin="0,0,10,0" ToolTip="Install last downloads the newest stable FoxHound. Install old lets you pick any release, experimental ones included." Click="FoxHoundInstall_Click"/>
-                                    <Popup x:Name="FoxHoundInstallMenu" PlacementTarget="{Binding ElementName=FoxHoundInstallButton}" Placement="Bottom"
-                                           StaysOpen="False" AllowsTransparency="True">
+                                    <Button x:Name="FoxHoundInstallButton" Theme="{StaticResource PatriotBlueButton}" Content="Install ▾"
+                                            Margin="0,0,10,0" ToolTip.Tip="Install last downloads the newest stable FoxHound. Install old lets you pick any release, experimental ones included." Click="FoxHoundInstall_Click"/>
+                                    <Popup x:Name="FoxHoundInstallMenu" PlacementTarget="{Binding #FoxHoundInstallButton}" Placement="Bottom"
+                                           IsLightDismissEnabled="True">
                                         <Border Background="#1A2030" BorderBrush="#2E3A52" BorderThickness="1" CornerRadius="10" Padding="8" Margin="0,4,0,0">
                                             <StackPanel MinWidth="170">
-                                                <Button x:Name="FoxHoundInstallLastButton" Style="{StaticResource SecondaryButton}" Content="Install last" Margin="0,0,0,6"
-                                                        ToolTip="Downloads the newest stable foxhound-windows-x64.zip. Experimental releases are not used." Click="FoxHoundInstallLast_Click"/>
-                                                <Button x:Name="FoxHoundInstallOldButton" Style="{StaticResource SecondaryButton}" Content="Install old"
-                                                        ToolTip="Pick any FoxHound release, including experimental ones." Click="FoxHoundInstallOld_Click"/>
+                                                <Button x:Name="FoxHoundInstallLastButton" Theme="{StaticResource SecondaryButton}" Content="Install last" Margin="0,0,0,6"
+                                                        ToolTip.Tip="Downloads the newest stable foxhound-windows-x64.zip. Experimental releases are not used." Click="FoxHoundInstallLast_Click"/>
+                                                <Button x:Name="FoxHoundInstallOldButton" Theme="{StaticResource SecondaryButton}" Content="Install old"
+                                                        ToolTip.Tip="Pick any FoxHound release, including experimental ones." Click="FoxHoundInstallOld_Click"/>
                                             </StackPanel>
                                         </Border>
                                     </Popup>
-                                    <Button x:Name="FoxHoundCheckButton" Style="{StaticResource SecondaryButton}" Content="Check for updates"
+                                    <Button x:Name="FoxHoundCheckButton" Theme="{StaticResource SecondaryButton}" Content="Check for updates"
                                             Margin="0,0,10,0" Click="FoxHoundCheck_Click"/>
-                                    <Button Style="{StaticResource SecondaryButton}" Content="Releases page"
+                                    <Button Theme="{StaticResource SecondaryButton}" Content="Releases page"
                                             Margin="0,0,10,0" Click="FoxHoundReleases_Click"/>
                                 </WrapPanel>
                             </StackPanel>
@@ -1711,15 +1127,15 @@
                             <StackPanel>
                                 <TextBlock Text="2. Play" FontSize="14" FontWeight="Bold" Foreground="#F8FAFC"/>
                                 <WrapPanel Margin="0,8,0,0">
-                                    <Button x:Name="FoxHoundOpenButton" Style="{StaticResource PatriotRedButton}" Content="Open FoxHound"
-                                            Margin="0,0,10,0" ToolTip="Starts Foxhound.exe. Its settings (resolution, DLSS, folders ...) are in its own window." Click="FoxHoundOpen_Click"/>
+                                    <Button x:Name="FoxHoundOpenButton" Theme="{StaticResource PatriotRedButton}" Content="Open FoxHound"
+                                            Margin="0,0,10,0" ToolTip.Tip="Starts Foxhound.exe. Its settings (resolution, DLSS, folders ...) are in its own window." Click="FoxHoundOpen_Click"/>
                                 </WrapPanel>
                             </StackPanel>
                         </Border>
 
                         <!-- FoxHound settings: the same values as its launcher window, written to launcher.ini -->
                         <Border Background="#E0212838" BorderBrush="#2E3A52" BorderThickness="1" CornerRadius="12" Padding="20,14" Margin="0,0,0,10">
-                            <Expander x:Name="FoxSettingsExpander" Style="{StaticResource CardExpanderStyle}" IsExpanded="False">
+                            <Expander x:Name="FoxSettingsExpander" Theme="{StaticResource CardExpanderStyle}" IsExpanded="False">
                                 <Expander.Header>
                                     <TextBlock Text="3. Settings" FontSize="14" FontWeight="Bold" Foreground="#F8FAFC"/>
                                 </Expander.Header>
@@ -1729,70 +1145,70 @@
                                     <StackPanel Margin="0,0,0,12" Width="560" HorizontalAlignment="Left">
                                         <TextBlock Text="GAME EXE (game_scarlett_master.exe)" FontSize="11.5" FontWeight="SemiBold" Foreground="#94A3B8" Margin="0,0,0,4"/>
                                         <DockPanel>
-                                            <Button DockPanel.Dock="Right" Style="{StaticResource SecondaryButton}" Content="Browse..." Padding="12,6" Margin="8,0,0,0" Click="FoxBrowseExe_Click"/>
-                                            <TextBox x:Name="FoxGameExeBox" Style="{StaticResource ModernTextBox}"/>
+                                            <Button DockPanel.Dock="Right" Theme="{StaticResource SecondaryButton}" Content="Browse..." Padding="12,6" Margin="8,0,0,0" Click="FoxBrowseExe_Click"/>
+                                            <TextBox x:Name="FoxGameExeBox" Theme="{StaticResource ModernTextBox}"/>
                                         </DockPanel>
                                     </StackPanel>
                                     <StackPanel Margin="0,0,0,12" Width="560" HorizontalAlignment="Left">
                                         <TextBlock Text="STREAMLINE FOLDER (for DLSS; bin\x64 of NVIDIA's Streamline SDK)" FontSize="11.5" FontWeight="SemiBold" Foreground="#94A3B8" Margin="0,0,0,4"/>
                                         <DockPanel>
-                                            <Button DockPanel.Dock="Right" Style="{StaticResource SecondaryButton}" Content="Browse..." Padding="12,6" Margin="8,0,0,0" Click="FoxBrowseStreamline_Click"/>
-                                            <TextBox x:Name="FoxStreamlineBox" Style="{StaticResource ModernTextBox}"/>
+                                            <Button DockPanel.Dock="Right" Theme="{StaticResource SecondaryButton}" Content="Browse..." Padding="12,6" Margin="8,0,0,0" Click="FoxBrowseStreamline_Click"/>
+                                            <TextBox x:Name="FoxStreamlineBox" Theme="{StaticResource ModernTextBox}"/>
                                         </DockPanel>
                                     </StackPanel>
                                 </StackPanel>
                                 <WrapPanel>
                                     <StackPanel Margin="0,0,24,12" Width="270">
                                         <TextBlock Text="RESOLUTION" FontSize="11.5" FontWeight="SemiBold" Foreground="#94A3B8" Margin="0,0,0,4"/>
-                                        <ComboBox x:Name="FoxResBox" Style="{StaticResource ModernComboBox}" Width="260" HorizontalAlignment="Left"/>
+                                        <ComboBox x:Name="FoxResBox" Theme="{StaticResource ModernComboBox}" Width="260" HorizontalAlignment="Left"/>
                                     </StackPanel>
                                     <StackPanel Margin="0,0,24,12" Width="270">
                                         <TextBlock Text="DLSS" FontSize="11.5" FontWeight="SemiBold" Foreground="#94A3B8" Margin="0,0,0,4"/>
-                                        <ComboBox x:Name="FoxDlssBox" Style="{StaticResource ModernComboBox}" Width="260" HorizontalAlignment="Left"/>
+                                        <ComboBox x:Name="FoxDlssBox" Theme="{StaticResource ModernComboBox}" Width="260" HorizontalAlignment="Left"/>
                                     </StackPanel>
                                     <StackPanel Margin="0,0,24,12" Width="270">
                                         <TextBlock Text="FRAME GENERATION" FontSize="11.5" FontWeight="SemiBold" Foreground="#94A3B8" Margin="0,0,0,4"/>
-                                        <ComboBox x:Name="FoxFramegenBox" Style="{StaticResource ModernComboBox}" Width="260" HorizontalAlignment="Left"/>
+                                        <ComboBox x:Name="FoxFramegenBox" Theme="{StaticResource ModernComboBox}" Width="260" HorizontalAlignment="Left"/>
                                     </StackPanel>
                                     <StackPanel Margin="0,0,24,12" Width="270">
                                         <TextBlock Text="DISPLAY" FontSize="11.5" FontWeight="SemiBold" Foreground="#94A3B8" Margin="0,0,0,4"/>
-                                        <ComboBox x:Name="FoxDisplayBox" Style="{StaticResource ModernComboBox}" Width="260" HorizontalAlignment="Left"/>
+                                        <ComboBox x:Name="FoxDisplayBox" Theme="{StaticResource ModernComboBox}" Width="260" HorizontalAlignment="Left"/>
                                     </StackPanel>
                                     <StackPanel Margin="0,0,24,12" Width="270">
                                         <TextBlock Text="FRAME RATE" FontSize="11.5" FontWeight="SemiBold" Foreground="#94A3B8" Margin="0,0,0,4"/>
-                                        <ComboBox x:Name="FoxFpsBox" Style="{StaticResource ModernComboBox}" Width="260" HorizontalAlignment="Left"/>
+                                        <ComboBox x:Name="FoxFpsBox" Theme="{StaticResource ModernComboBox}" Width="260" HorizontalAlignment="Left"/>
                                     </StackPanel>
                                     <StackPanel Margin="0,0,24,12" Width="270">
                                         <TextBlock Text="TEXTURE LOADING" FontSize="11.5" FontWeight="SemiBold" Foreground="#94A3B8" Margin="0,0,0,4"/>
-                                        <ComboBox x:Name="FoxTexBox" Style="{StaticResource ModernComboBox}" Width="260" HorizontalAlignment="Left"/>
+                                        <ComboBox x:Name="FoxTexBox" Theme="{StaticResource ModernComboBox}" Width="260" HorizontalAlignment="Left"/>
                                     </StackPanel>
                                     <StackPanel Margin="0,0,24,12" Width="270">
                                         <TextBlock Text="PROCESS PRIORITY" FontSize="11.5" FontWeight="SemiBold" Foreground="#94A3B8" Margin="0,0,0,4"/>
-                                        <ComboBox x:Name="FoxPriorityBox" Style="{StaticResource ModernComboBox}" Width="260" HorizontalAlignment="Left"/>
+                                        <ComboBox x:Name="FoxPriorityBox" Theme="{StaticResource ModernComboBox}" Width="260" HorizontalAlignment="Left"/>
                                     </StackPanel>
                                     <StackPanel Margin="0,0,24,12" Width="270">
                                         <TextBlock Text="PROFILE" FontSize="11.5" FontWeight="SemiBold" Foreground="#94A3B8" Margin="0,0,0,4"/>
-                                        <ComboBox x:Name="FoxProfileBox" Style="{StaticResource ModernComboBox}" Width="260" HorizontalAlignment="Left"/>
+                                        <ComboBox x:Name="FoxProfileBox" Theme="{StaticResource ModernComboBox}" Width="260" HorizontalAlignment="Left"/>
                                     </StackPanel>
                                     <StackPanel Margin="0,0,24,12" Width="270">
                                         <TextBlock Text="VRAM LIMIT (GB, or auto)" FontSize="11.5" FontWeight="SemiBold" Foreground="#94A3B8" Margin="0,0,0,4"/>
-                                        <TextBox x:Name="FoxVramBox" Style="{StaticResource ModernTextBox}" Width="260" HorizontalAlignment="Left"/>
+                                        <TextBox x:Name="FoxVramBox" Theme="{StaticResource ModernTextBox}" Width="260" HorizontalAlignment="Left"/>
                                     </StackPanel>
                                     <StackPanel Margin="0,0,24,12" Width="270">
                                         <TextBlock Text="DARK AREAS (number, e.g. 0.8)" FontSize="11.5" FontWeight="SemiBold" Foreground="#94A3B8" Margin="0,0,0,4"/>
-                                        <TextBox x:Name="FoxAmbientBox" Style="{StaticResource ModernTextBox}" Width="260" HorizontalAlignment="Left"/>
+                                        <TextBox x:Name="FoxAmbientBox" Theme="{StaticResource ModernTextBox}" Width="260" HorizontalAlignment="Left"/>
                                     </StackPanel>
                                     <StackPanel Margin="0,0,24,12" Width="270">
                                         <TextBlock Text="WATER (value from launcher.ini)" FontSize="11.5" FontWeight="SemiBold" Foreground="#94A3B8" Margin="0,0,0,4"/>
-                                        <TextBox x:Name="FoxWaterBox" Style="{StaticResource ModernTextBox}" Width="260" HorizontalAlignment="Left" ToolTip="Written as it is. Use the value your launcher.ini already has."/>
+                                        <TextBox x:Name="FoxWaterBox" Theme="{StaticResource ModernTextBox}" Width="260" HorizontalAlignment="Left" ToolTip.Tip="Written as it is. Use the value your launcher.ini already has."/>
                                     </StackPanel>
                                     <StackPanel Margin="0,0,24,12" Width="270">
                                         <TextBlock Text="LOG (e.g. warn)" FontSize="11.5" FontWeight="SemiBold" Foreground="#94A3B8" Margin="0,0,0,4"/>
-                                        <TextBox x:Name="FoxLogBox" Style="{StaticResource ModernTextBox}" Width="260" HorizontalAlignment="Left"/>
+                                        <TextBox x:Name="FoxLogBox" Theme="{StaticResource ModernTextBox}" Width="260" HorizontalAlignment="Left"/>
                                     </StackPanel>
                                 </WrapPanel>
                                 <WrapPanel Margin="0,6,0,0">
-                                    <Button x:Name="FoxSaveButton" Style="{StaticResource PatriotBlueButton}" Content="Save settings"
+                                    <Button x:Name="FoxSaveButton" Theme="{StaticResource PatriotBlueButton}" Content="Save settings"
                                             Margin="0,0,12,0" Click="FoxSave_Click"/>
                                     <TextBlock x:Name="FoxSettingsStatus" FontSize="12" Foreground="#94A3B8" VerticalAlignment="Center" TextWrapping="Wrap"/>
                                 </WrapPanel>
@@ -1808,7 +1224,7 @@
                 </ScrollViewer>
 
                 <!-- VIEW: DARNER SAVE (the folder is shown and can be opened, never changed) -->
-                <ScrollViewer x:Name="SaveView" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+                <ScrollViewer x:Name="SaveView" IsVisible="False" VerticalScrollBarVisibility="Auto">
                     <StackPanel MaxWidth="820" HorizontalAlignment="Left" Width="820" Margin="0,0,0,16">
                         <TextBlock Text="Darner Save" FontSize="22" FontWeight="Bold" Foreground="#F8FAFC"/>
                         <TextBlock Text="All Victory-based runners support this page."
@@ -1818,19 +1234,19 @@
                                 <TextBlock Text="Save folder" FontSize="14" FontWeight="Bold" Foreground="#F8FAFC"/>
                                 <TextBlock Text="Found automatically: %LOCALAPPDATA%\darner\data\&lt;TITLE_ID&gt;\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here."
                                            FontSize="12" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,4,0,10"/>
-                                <TextBox x:Name="SavePathBox" IsReadOnly="True" Style="{StaticResource ModernTextBox}" FontFamily="Consolas" FontSize="12.5" Margin="0,0,0,10"/>
+                                <TextBox x:Name="SavePathBox" IsReadOnly="True" Theme="{StaticResource ModernTextBox}" FontFamily="Cascadia Mono,Consolas,DejaVu Sans Mono,monospace" FontSize="12.5" Margin="0,0,0,10"/>
                                 <WrapPanel Margin="0,0,0,8">
-                                    <Button x:Name="SaveOpenButton" Style="{StaticResource PatriotBlueButton}" Content="Open save folder" Margin="0,0,10,0" Click="SaveOpen_Click"/>
-                                    <Button Style="{StaticResource SecondaryButton}" Content="Refresh" Click="SaveRefresh_Click"/>
+                                    <Button x:Name="SaveOpenButton" Theme="{StaticResource PatriotBlueButton}" Content="Open save folder" Margin="0,0,10,0" Click="SaveOpen_Click"/>
+                                    <Button Theme="{StaticResource SecondaryButton}" Content="Refresh" Click="SaveRefresh_Click"/>
                                 </WrapPanel>
-                                <TextBlock x:Name="SaveInfoText" FontSize="12" Foreground="#94A3B8" TextWrapping="Wrap" Visibility="Collapsed"/>
+                                <TextBlock x:Name="SaveInfoText" FontSize="12" Foreground="#94A3B8" TextWrapping="Wrap" IsVisible="False"/>
                             </StackPanel>
                         </Border>
                     </StackPanel>
                 </ScrollViewer>
 
                 <!-- VIEW: MODS (Darner based runner only; the folder is shown and can be opened, never changed) -->
-                <ScrollViewer x:Name="ModsView" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+                <ScrollViewer x:Name="ModsView" IsVisible="False" VerticalScrollBarVisibility="Auto">
                     <StackPanel MaxWidth="820" HorizontalAlignment="Left" Width="820" Margin="0,0,0,16">
                         <TextBlock Text="Only works with the Darner based runner."
                                    FontSize="13" FontWeight="SemiBold" Foreground="#FBBF24" TextWrapping="Wrap" Margin="0,0,0,6"/>
@@ -1840,16 +1256,16 @@
                                 <TextBlock Text="Mods folder" FontSize="14" FontWeight="Bold" Foreground="#F8FAFC"/>
                                 <TextBlock Text="%LOCALAPPDATA%\darner\mods. The launcher creates it if it is missing. The runner loads every .dll in it at the next start. The folder cannot be changed here."
                                            FontSize="12" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,4,0,10"/>
-                                <TextBox x:Name="ModsPathBox" IsReadOnly="True" Style="{StaticResource ModernTextBox}" FontFamily="Consolas" FontSize="12.5" Margin="0,0,0,10"/>
+                                <TextBox x:Name="ModsPathBox" IsReadOnly="True" Theme="{StaticResource ModernTextBox}" FontFamily="Cascadia Mono,Consolas,DejaVu Sans Mono,monospace" FontSize="12.5" Margin="0,0,0,10"/>
                                 <WrapPanel Margin="0,0,0,12">
-                                    <Button x:Name="ModsOpenButton" Style="{StaticResource PatriotBlueButton}" Content="Open mods folder" Margin="0,0,10,0" Click="ModsOpen_Click"/>
-                                    <Button Style="{StaticResource SecondaryButton}" Content="Refresh" Click="ModsRefresh_Click"/>
+                                    <Button x:Name="ModsOpenButton" Theme="{StaticResource PatriotBlueButton}" Content="Open mods folder" Margin="0,0,10,0" Click="ModsOpen_Click"/>
+                                    <Button Theme="{StaticResource SecondaryButton}" Content="Refresh" Click="ModsRefresh_Click"/>
                                 </WrapPanel>
                                 <TextBlock x:Name="ModsInfoText" FontSize="12" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,0,0,6"/>
                                 <Border Background="#0F131C" BorderBrush="#273145" BorderThickness="1" CornerRadius="10" Padding="4">
                                     <TextBox x:Name="ModsListBox" IsReadOnly="True" Height="220" Background="Transparent" BorderThickness="0"
-                                             Foreground="#E2E8F0" FontFamily="Consolas" FontSize="12.5" TextWrapping="NoWrap"
-                                             HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"/>
+                                             Foreground="#E2E8F0" FontFamily="Cascadia Mono,Consolas,DejaVu Sans Mono,monospace" FontSize="12.5" TextWrapping="NoWrap"
+                                             ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto"/>
                                 </Border>
                             </StackPanel>
                         </Border>
@@ -1857,7 +1273,7 @@
                 </ScrollViewer>
 
                 <!-- VIEW: VICTORY BASED RUNNERS SAVE (the folder is shown and can be opened, never changed) -->
-                <ScrollViewer x:Name="SaveVictoryView" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+                <ScrollViewer x:Name="SaveVictoryView" IsVisible="False" VerticalScrollBarVisibility="Auto">
                     <StackPanel MaxWidth="820" HorizontalAlignment="Left" Width="820" Margin="0,0,0,16">
                         <TextBlock Text="VIctory Based Runners Save" FontSize="22" FontWeight="Bold" Foreground="#F8FAFC"/>
                         <TextBlock Text="All Victory-based runners support this page."
@@ -1867,19 +1283,19 @@
                                 <TextBlock Text="Save folder" FontSize="14" FontWeight="Bold" Foreground="#F8FAFC"/>
                                 <TextBlock Text="Found automatically: %LOCALAPPDATA%\victory\data\&lt;TITLE_ID&gt;\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here."
                                            FontSize="12" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,4,0,10"/>
-                                <TextBox x:Name="SaveVicPathBox" IsReadOnly="True" Style="{StaticResource ModernTextBox}" FontFamily="Consolas" FontSize="12.5" Margin="0,0,0,10"/>
+                                <TextBox x:Name="SaveVicPathBox" IsReadOnly="True" Theme="{StaticResource ModernTextBox}" FontFamily="Cascadia Mono,Consolas,DejaVu Sans Mono,monospace" FontSize="12.5" Margin="0,0,0,10"/>
                                 <WrapPanel Margin="0,0,0,8">
-                                    <Button x:Name="SaveVicOpenButton" Style="{StaticResource PatriotBlueButton}" Content="Open save folder" Margin="0,0,10,0" Click="SaveVicOpen_Click"/>
-                                    <Button Style="{StaticResource SecondaryButton}" Content="Refresh" Click="SaveVicRefresh_Click"/>
+                                    <Button x:Name="SaveVicOpenButton" Theme="{StaticResource PatriotBlueButton}" Content="Open save folder" Margin="0,0,10,0" Click="SaveVicOpen_Click"/>
+                                    <Button Theme="{StaticResource SecondaryButton}" Content="Refresh" Click="SaveVicRefresh_Click"/>
                                 </WrapPanel>
-                                <TextBlock x:Name="SaveVicInfoText" FontSize="12" Foreground="#94A3B8" TextWrapping="Wrap" Visibility="Collapsed"/>
+                                <TextBlock x:Name="SaveVicInfoText" FontSize="12" Foreground="#94A3B8" TextWrapping="Wrap" IsVisible="False"/>
                             </StackPanel>
                         </Border>
                     </StackPanel>
                 </ScrollViewer>
 
                 <!-- VIEW: MODS (Darner based runner only; the folder is shown and can be opened, never changed) -->
-                <ScrollViewer x:Name="ModsVictoryView" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+                <ScrollViewer x:Name="ModsVictoryView" IsVisible="False" VerticalScrollBarVisibility="Auto">
                     <StackPanel MaxWidth="820" HorizontalAlignment="Left" Width="820" Margin="0,0,0,16">
                         <TextBlock Text="Works with the Victory based runners."
                                    FontSize="13" FontWeight="SemiBold" Foreground="#FBBF24" TextWrapping="Wrap" Margin="0,0,0,6"/>
@@ -1889,16 +1305,16 @@
                                 <TextBlock Text="Mods folder" FontSize="14" FontWeight="Bold" Foreground="#F8FAFC"/>
                                 <TextBlock Text="%LOCALAPPDATA%\victory\mods. The launcher creates it if it is missing. The folder cannot be changed here."
                                            FontSize="12" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,4,0,10"/>
-                                <TextBox x:Name="ModsVicPathBox" IsReadOnly="True" Style="{StaticResource ModernTextBox}" FontFamily="Consolas" FontSize="12.5" Margin="0,0,0,10"/>
+                                <TextBox x:Name="ModsVicPathBox" IsReadOnly="True" Theme="{StaticResource ModernTextBox}" FontFamily="Cascadia Mono,Consolas,DejaVu Sans Mono,monospace" FontSize="12.5" Margin="0,0,0,10"/>
                                 <WrapPanel Margin="0,0,0,12">
-                                    <Button x:Name="ModsVicOpenButton" Style="{StaticResource PatriotBlueButton}" Content="Open mods folder" Margin="0,0,10,0" Click="ModsVicOpen_Click"/>
-                                    <Button Style="{StaticResource SecondaryButton}" Content="Refresh" Click="ModsVicRefresh_Click"/>
+                                    <Button x:Name="ModsVicOpenButton" Theme="{StaticResource PatriotBlueButton}" Content="Open mods folder" Margin="0,0,10,0" Click="ModsVicOpen_Click"/>
+                                    <Button Theme="{StaticResource SecondaryButton}" Content="Refresh" Click="ModsVicRefresh_Click"/>
                                 </WrapPanel>
                                 <TextBlock x:Name="ModsVicInfoText" FontSize="12" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,0,0,6"/>
                                 <Border Background="#0F131C" BorderBrush="#273145" BorderThickness="1" CornerRadius="10" Padding="4">
                                     <TextBox x:Name="ModsVicListBox" IsReadOnly="True" Height="220" Background="Transparent" BorderThickness="0"
-                                             Foreground="#E2E8F0" FontFamily="Consolas" FontSize="12.5" TextWrapping="NoWrap"
-                                             HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"/>
+                                             Foreground="#E2E8F0" FontFamily="Cascadia Mono,Consolas,DejaVu Sans Mono,monospace" FontSize="12.5" TextWrapping="NoWrap"
+                                             ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto"/>
                                 </Border>
                             </StackPanel>
                         </Border>
@@ -1906,7 +1322,7 @@
                 </ScrollViewer>
 
                 <!-- VIEW 3: SETTINGS -->
-                <ScrollViewer x:Name="SettingsView" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+                <ScrollViewer x:Name="SettingsView" IsVisible="False" VerticalScrollBarVisibility="Auto">
                     <StackPanel MaxWidth="820" HorizontalAlignment="Left" Width="820" Margin="0,0,0,16">
                         <TextBlock Text="Settings"
                                    FontSize="22"
@@ -1933,12 +1349,12 @@
                                 </Grid.ColumnDefinitions>
                                 <Button x:Name="CheckLauncherUpdateButton"
                                         Grid.Column="0"
-                                        Style="{StaticResource PatriotBlueButton}"
+                                        Theme="{StaticResource PatriotBlueButton}"
                                         Content="Check for Updates"
                                         Click="CheckLauncherUpdate_Click"/>
                                 <ToggleButton x:Name="AutoUpdateToggle"
                                               Grid.Column="1"
-                                              Style="{StaticResource SwitchToggleStyle}"
+                                              Theme="{StaticResource SwitchToggleStyle}"
                                               Content="Auto Update: OFF"
                                               IsChecked="False"
                                               Checked="AutoUpdate_Changed"
@@ -1954,9 +1370,9 @@
                                            TextWrapping="Wrap"/>
                                 <Button x:Name="OpenReleaseButton"
                                         Grid.Column="3"
-                                        Style="{StaticResource PatriotRedButton}"
+                                        Theme="{StaticResource PatriotRedButton}"
                                         Content="Update Now"
-                                        Visibility="Collapsed"
+                                        IsVisible="False"
                                         Click="OpenRelease_Click"/>
                             </Grid>
                         </Border>
@@ -1968,6 +1384,15 @@
                                 Padding="20"
                                 Margin="0,0,0,16">
                             <StackPanel>
+                                <!-- Find game: searches the drives for unpacked Xbox games and fills in both boxes -->
+                                <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,14">
+                                    <Button x:Name="FindGameButton" Grid.Column="0" Content="🔍 Find game" Theme="{StaticResource PatriotBlueButton}"
+                                            Click="FindGame_Click"
+                                            ToolTip.Tip="Searches your drives for unpacked Xbox Series games (MicrosoftGame.config or game_scarlett*.exe) and fills in the folder and exe."/>
+                                    <TextBlock x:Name="FindGameStatus" Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center"
+                                               FontSize="12.5" Foreground="#94A3B8" TextWrapping="Wrap"
+                                               Text="Or pick them below. Paths can also be typed or pasted, Windows (Z:\…) or Linux (/home/…)."/>
+                                </Grid>
                                 <!-- Game Folder: Button on LEFT, Path on RIGHT -->
                                 <TextBlock Text="Game Folder"
                                            FontSize="13"
@@ -1980,13 +1405,12 @@
                                         <ColumnDefinition Width="*"/>
                                     </Grid.ColumnDefinitions>
                                     <Button Grid.Column="0"
-                                            Style="{StaticResource PatriotBlueButton}"
+                                            Theme="{StaticResource PatriotBlueButton}"
                                             Content="Select Game Folder"
                                             Click="BrowseFolder_Click"/>
                                     <TextBox x:Name="GameFolderBox"
                                              Grid.Column="1"
-                                             Style="{StaticResource ModernTextBox}"
-                                             IsReadOnly="True"
+                                             Theme="{StaticResource ModernTextBox}"
                                              Margin="12,0,0,0"/>
                                 </Grid>
 
@@ -2002,16 +1426,62 @@
                                         <ColumnDefinition Width="*"/>
                                     </Grid.ColumnDefinitions>
                                     <Button Grid.Column="0"
-                                            Style="{StaticResource SecondaryButton}"
+                                            Theme="{StaticResource SecondaryButton}"
                                             Content="Select Game Exe"
                                             Click="BrowseExe_Click"/>
                                     <TextBox x:Name="GameExeBox"
                                              Grid.Column="1"
-                                             Style="{StaticResource ModernTextBox}"
-                                             IsReadOnly="True"
+                                             Theme="{StaticResource ModernTextBox}"
                                              Margin="12,0,0,0"/>
                                 </Grid>
                             </StackPanel>
+                        </Border>
+
+<!-- Linux: how runners are built (cargo-xwin) and started (Proton through umu-run). Hidden on Windows. -->
+                        <Border x:Name="LinuxCard"
+                                IsVisible="False"
+                                Background="#212838"
+                                BorderBrush="#2E3A52"
+                                BorderThickness="1"
+                                CornerRadius="12"
+                                Padding="20,16,20,18"
+                                Margin="0,0,0,16">
+                            <Expander x:Name="LinuxExpander" Theme="{StaticResource CardExpanderStyle}" IsExpanded="True">
+                                <Expander.Header>
+                                    <StackPanel>
+                                        <TextBlock Text="Linux" FontSize="15" FontWeight="Bold" Foreground="#F8FAFC"/>
+                                        <TextBlock Text="Runners are Windows programs: they are built with cargo-xwin and started through Proton (umu-run), in the launcher's own Wine prefix."
+                                                   FontSize="12" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                                    </StackPanel>
+                                </Expander.Header>
+                                <StackPanel>
+                                    <TextBlock Text="PROTON" Theme="{StaticResource FieldLabel}"/>
+                                    <ComboBox x:Name="ProtonBox" Theme="{StaticResource ModernComboBox}" SelectionChanged="ProtonBox_SelectionChanged"
+                                              ToolTip.Tip="Newest GE-Proton: umu-run downloads it when it is not on this machine."/>
+
+                                    <TextBlock Text="WINE PREFIX" Theme="{StaticResource FieldLabel}" Margin="0,14,0,6"/>
+                                    <Grid ColumnDefinitions="*,Auto,Auto">
+                                        <TextBox x:Name="WinePrefixBox" Grid.Column="0" Theme="{StaticResource ModernTextBox}"/>
+                                        <Button Grid.Column="1" Content="Browse" Theme="{StaticResource SecondaryButton}" Margin="10,0,0,0" Click="BrowseWinePrefix_Click"/>
+                                        <Button Grid.Column="2" Content="Reset" Theme="{StaticResource SecondaryButton}" Margin="8,0,0,0" Click="ResetWinePrefix_Click"/>
+                                    </Grid>
+
+                                    <TextBlock Text="DXC (XCL COMPILES SHADERS WITH IT)" Theme="{StaticResource FieldLabel}" Margin="0,14,0,6"/>
+                                    <Grid ColumnDefinitions="*,Auto,Auto">
+                                        <TextBox x:Name="DxcDirBox" Grid.Column="0" Theme="{StaticResource ModernTextBox}"/>
+                                        <Button x:Name="DownloadDxcButton" Grid.Column="1" Content="Download DXC" Theme="{StaticResource PatriotBlueButton}" Margin="10,0,0,0" Click="DownloadDxc_Click"
+                                                ToolTip.Tip="Downloads the newest DirectXShaderCompiler release from Microsoft's GitHub page."/>
+                                        <Button Grid.Column="2" Content="Browse" Theme="{StaticResource SecondaryButton}" Margin="8,0,0,0" Click="BrowseDxc_Click"/>
+                                    </Grid>
+                                    <TextBlock x:Name="DxcStatusText" FontSize="12" Foreground="#94A3B8" Margin="0,6,0,0" TextWrapping="Wrap"/>
+
+                                    <CheckBox x:Name="XwinLicenseToggle" Margin="0,16,0,0" IsCheckedChanged="XwinLicense_Changed">
+                                        <TextBlock TextWrapping="Wrap" FontSize="12.5" Foreground="#E2E8F0"
+                                                   Text="I accept Microsoft's license for the MSVC CRT and Windows SDK that cargo-xwin downloads to build the runners."/>
+                                    </CheckBox>
+                                    <TextBlock x:Name="LinuxToolsText" FontSize="12" Foreground="#94A3B8" Margin="0,12,0,0" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </Expander>
                         </Border>
 
 <!-- Custom Runners 1-3: GitHub URL without .git (collapsed until clicked) -->
@@ -2022,7 +1492,7 @@
                                 CornerRadius="12"
                                 Padding="20,16,20,18"
                                 Margin="0,0,0,16">
-                            <Expander x:Name="CustomRunnersExpander" Style="{StaticResource CardExpanderStyle}" IsExpanded="False">
+                            <Expander x:Name="CustomRunnersExpander" Theme="{StaticResource CardExpanderStyle}" IsExpanded="False">
                                 <Expander.Header>
                                     <StackPanel>
                                         <TextBlock Text="Custom Runners" FontSize="15" FontWeight="Bold" Foreground="#F8FAFC"/>
@@ -2049,7 +1519,7 @@
                                     <Button Grid.Column="1"
                                             Content="Save"
                                             Tag="custom"
-                                            Style="{StaticResource PatriotBlueButton}"
+                                            Theme="{StaticResource PatriotBlueButton}"
                                             Margin="10,0,0,0"
                                             Padding="18,8"
                                             Click="CustomRunnerUrlSave_Click"/>
@@ -2076,7 +1546,7 @@
                                     <Button Grid.Column="1"
                                             Content="Save"
                                             Tag="custom2"
-                                            Style="{StaticResource PatriotBlueButton}"
+                                            Theme="{StaticResource PatriotBlueButton}"
                                             Margin="10,0,0,0"
                                             Padding="18,8"
                                             Click="CustomRunnerUrlSave_Click"/>
@@ -2103,7 +1573,7 @@
                                     <Button Grid.Column="1"
                                             Content="Save"
                                             Tag="custom3"
-                                            Style="{StaticResource PatriotBlueButton}"
+                                            Theme="{StaticResource PatriotBlueButton}"
                                             Margin="10,0,0,0"
                                             Padding="18,8"
                                             Click="CustomRunnerUrlSave_Click"/>
@@ -2125,7 +1595,7 @@
                                 CornerRadius="12"
                                 Padding="20,16,20,18"
                                 Margin="0,0,0,16">
-                            <Expander x:Name="RunnerSettingsExpander" Style="{StaticResource CardExpanderStyle}" IsExpanded="False">
+                            <Expander x:Name="RunnerSettingsExpander" Theme="{StaticResource CardExpanderStyle}" IsExpanded="False">
                                 <Expander.Header>
                                     <StackPanel>
                                         <TextBlock Text="Recommended Settings &amp; Launch Options" FontSize="15" FontWeight="Bold" Foreground="#F8FAFC"/>
@@ -2136,7 +1606,7 @@
                                 <StackPanel>
                                     <TextBlock Text="Recommended settings" FontSize="13.5" FontWeight="Bold" Foreground="#F8FAFC" Margin="0,0,0,8"/>
                                     <ToggleButton x:Name="UseRecommendedToggle"
-                                                  Style="{StaticResource SwitchToggleStyle}"
+                                                  Theme="{StaticResource SwitchToggleStyle}"
                                                   Content="Recommended settings: ON"
                                                   HorizontalAlignment="Left"
                                                   Height="34" Padding="14,0"
@@ -2144,31 +1614,31 @@
                                                   Unchecked="UseRecommended_Changed"/>
                                     <TextBlock x:Name="RecommendedTitleText" FontSize="13" FontWeight="SemiBold" Foreground="#F8FAFC" Margin="0,14,0,6"/>
                                     <TextBox x:Name="RecommendedBodyText"
-                                             IsReadOnly="True" TextWrapping="Wrap" FontFamily="Consolas" FontSize="11.5"
+                                             IsReadOnly="True" TextWrapping="Wrap" FontFamily="Cascadia Mono,Consolas,DejaVu Sans Mono,monospace" FontSize="11.5"
                                              Foreground="#CBD5E1" Background="#131823" BorderBrush="#2E3A52"
-                                             Padding="10,8" MaxHeight="260" VerticalScrollBarVisibility="Auto"/>
+                                             Padding="10,8" MaxHeight="260" ScrollViewer.VerticalScrollBarVisibility="Auto"/>
 
                                     <Border Height="1" Background="#2E3A52" Margin="0,18,0,16"/>
 
                                     <TextBlock Text="Launch options" FontSize="13.5" FontWeight="Bold" Foreground="#F8FAFC" Margin="0,0,0,12"/>
-                                    <TextBlock Text="RUNNER" Style="{StaticResource FieldLabel}"/>
+                                    <TextBlock Text="RUNNER" Theme="{StaticResource FieldLabel}"/>
                                     <ComboBox x:Name="LaunchOptionsRunnerBox"
-                                              Style="{StaticResource ModernComboBox}"
-                                              DisplayMemberPath="Name"
+                                              Theme="{StaticResource ModernComboBox}"
+                                              DisplayMemberBinding="{Binding Name}"
                                               AutomationProperties.Name="Runner"
                                               Margin="0,0,0,16"
                                               SelectionChanged="LaunchOptionsRunner_SelectionChanged"/>
 
-                                    <TextBlock Text="EXTRA ARGUMENTS" Style="{StaticResource FieldLabel}"/>
+                                    <TextBlock Text="EXTRA ARGUMENTS" Theme="{StaticResource FieldLabel}"/>
                                     <TextBox x:Name="LaunchOptionsArgsBox"
-                                             Style="{StaticResource ModernTextBox}"
-                                             FontFamily="Consolas"
+                                             Theme="{StaticResource ModernTextBox}"
+                                             FontFamily="Cascadia Mono,Consolas,DejaVu Sans Mono,monospace"
                                              AutomationProperties.Name="Extra arguments"
-                                             ToolTip="Added after the runner's own arguments, e.g. --console series-s"
+                                             ToolTip.Tip="Added after the runner's own arguments, e.g. --console series-s"
                                              Margin="0,0,0,16"
                                              TextChanged="LaunchOptionsArgs_TextChanged"/>
 
-                                    <TextBlock Text="ENVIRONMENT VARIABLES" Style="{StaticResource FieldLabel}"/>
+                                    <TextBlock Text="ENVIRONMENT VARIABLES" Theme="{StaticResource FieldLabel}"/>
 
                                     <!-- Column headers -->
                                     <Grid x:Name="LaunchEnvHeader" Margin="0,0,0,4">
@@ -2186,7 +1656,7 @@
                                     <ItemsControl x:Name="LaunchEnvRows">
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate>
-                                                <Grid Margin="0,0,0,4" ToolTip="{Binding Error}">
+                                                <Grid Margin="0,0,0,4" ToolTip.Tip="{Binding Error}">
                                                     <Grid.ColumnDefinitions>
                                                         <ColumnDefinition Width="3*"/>
                                                         <ColumnDefinition Width="22"/>
@@ -2194,27 +1664,29 @@
                                                         <ColumnDefinition Width="44"/>
                                                     </Grid.ColumnDefinitions>
                                                     <TextBox Grid.Column="0"
-                                                             Style="{StaticResource EnvRowBox}"
+                                                             Theme="{StaticResource EnvRowBox}"
                                                              AutomationProperties.Name="Variable name"
-                                                             Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}"/>
+                                                             Classes.error="{Binding HasError}"
+                                                             Text="{Binding Name}"/>
                                                     <TextBlock Grid.Column="1"
                                                                Text="="
-                                                               FontFamily="Consolas"
+                                                               FontFamily="Cascadia Mono,Consolas,DejaVu Sans Mono,monospace"
                                                                FontSize="14"
                                                                Foreground="#64748B"
                                                                HorizontalAlignment="Center"
                                                                VerticalAlignment="Center"/>
                                                     <TextBox Grid.Column="2"
-                                                             Style="{StaticResource EnvRowBox}"
+                                                             Theme="{StaticResource EnvRowBox}"
                                                              AutomationProperties.Name="Variable value"
-                                                             Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}"/>
+                                                             Classes.error="{Binding HasError}"
+                                                             Text="{Binding Value}"/>
                                                     <Button Grid.Column="3"
-                                                            Style="{StaticResource SecondaryButton}"
+                                                            Theme="{StaticResource SecondaryButton}"
                                                             Content="✕"
                                                             FontSize="12"
                                                             Padding="0,4"
                                                             Margin="8,0,0,0"
-                                                            ToolTip="Remove"
+                                                            ToolTip.Tip="Remove"
                                                             AutomationProperties.Name="Remove variable"
                                                             Tag="{Binding}"
                                                             Click="RemoveEnvRow_Click"/>
@@ -2231,32 +1703,32 @@
 
                                     <WrapPanel Margin="0,6,0,12">
                                         <Button x:Name="AddEnvRowButton"
-                                                Style="{StaticResource PatriotBlueButton}"
+                                                Theme="{StaticResource PatriotBlueButton}"
                                                 Content="+ Add"
                                                 Padding="14,6"
                                                 Margin="0,0,8,6"
-                                                ToolTip="Add a variable"
+                                                ToolTip.Tip="Add a variable"
                                                 Click="AddEnvRow_Click"/>
                                         <Button x:Name="PasteEnvListButton"
-                                                Style="{StaticResource SecondaryButton}"
+                                                Theme="{StaticResource SecondaryButton}"
                                                 Content="Paste list"
                                                 Padding="14,6"
                                                 Margin="0,0,8,6"
-                                                ToolTip="Add NAME=value lines from the clipboard"
+                                                ToolTip.Tip="Add NAME=value lines from the clipboard"
                                                 Click="PasteEnvList_Click"/>
                                         <Button x:Name="CopyEnvListButton"
-                                                Style="{StaticResource SecondaryButton}"
+                                                Theme="{StaticResource SecondaryButton}"
                                                 Content="Copy list"
                                                 Padding="14,6"
                                                 Margin="0,0,8,6"
-                                                ToolTip="Copy these variables as NAME=value lines"
+                                                ToolTip.Tip="Copy these variables as NAME=value lines"
                                                 Click="CopyEnvList_Click"/>
                                         <Button x:Name="RemoveAllEnvRowsButton"
-                                                Style="{StaticResource PatriotRedButton}"
+                                                Theme="{StaticResource PatriotRedButton}"
                                                 Content="Remove all"
                                                 Padding="14,6"
                                                 Margin="0,0,0,6"
-                                                ToolTip="Remove every variable for this runner"
+                                                ToolTip.Tip="Remove every variable for this runner"
                                                 Click="RemoveAllEnvRows_Click"/>
                                     </WrapPanel>
 
@@ -2276,7 +1748,7 @@
                                 CornerRadius="12"
                                 Padding="20,16,20,18"
                                 Margin="0,0,0,16">
-                            <Expander x:Name="StorageExpander" Style="{StaticResource CardExpanderStyle}" IsExpanded="False">
+                            <Expander x:Name="StorageExpander" Theme="{StaticResource CardExpanderStyle}" IsExpanded="False">
                                 <Expander.Header>
                                     <StackPanel>
                                         <TextBlock Text="Storage &amp; Cache" FontSize="15" FontWeight="Bold" Foreground="#F8FAFC"/>
@@ -2286,13 +1758,13 @@
                                 </Expander.Header>
                                 <StackPanel>
                                 <WrapPanel Margin="0,0,0,12">
-                                    <Button Style="{StaticResource PatriotRedButton}"
+                                    <Button Theme="{StaticResource PatriotRedButton}"
                                             Content="Cool Start (Reset)"
                                             Padding="12,6"
                                             Margin="0,0,8,0"
-                                            ToolTip="Delete all runners, cache, and Americas Launcher local files to start fresh"
+                                            ToolTip.Tip="Delete all runners, cache, and Americas Launcher local files to start fresh"
                                             Click="CoolStart_Click"/>
-                                    <Button Style="{StaticResource SecondaryButton}"
+                                    <Button Theme="{StaticResource SecondaryButton}"
                                             Content="Refresh Sizes"
                                             Padding="12,6"
                                             Click="RefreshStorage_Click"/>
@@ -2315,9 +1787,9 @@
                                                 <ColumnDefinition Width="Auto"/>
                                             </Grid.ColumnDefinitions>
                                             <TextBlock Grid.Column="0" Text="Runners Folder" FontSize="12" Foreground="#94A3B8" VerticalAlignment="Center"/>
-                                            <TextBox x:Name="CustomRunnersDirBox" Grid.Column="1" Style="{StaticResource ModernTextBox}" IsReadOnly="True" Height="44" FontSize="12.5" Padding="10,8" VerticalContentAlignment="Center" Margin="0,0,8,0"/>
-                                            <Button Grid.Column="2" Style="{StaticResource SecondaryButton}" Content="Browse..." Padding="10,4" Margin="0,0,6,0" Click="BrowseCustomRunnersDir_Click"/>
-                                            <Button Grid.Column="3" Style="{StaticResource SecondaryButton}" Content="Reset" Padding="10,4" Click="ResetCustomRunnersDir_Click"/>
+                                            <TextBox x:Name="CustomRunnersDirBox" Grid.Column="1" Theme="{StaticResource ModernTextBox}" Height="44" FontSize="12.5" Padding="10,8" VerticalContentAlignment="Center" Margin="0,0,8,0"/>
+                                            <Button Grid.Column="2" Theme="{StaticResource SecondaryButton}" Content="Browse..." Padding="10,4" Margin="0,0,6,0" Click="BrowseCustomRunnersDir_Click"/>
+                                            <Button Grid.Column="3" Theme="{StaticResource SecondaryButton}" Content="Reset" Padding="10,4" Click="ResetCustomRunnersDir_Click"/>
                                         </Grid>
                                         <Grid>
                                             <Grid.ColumnDefinitions>
@@ -2327,9 +1799,9 @@
                                                 <ColumnDefinition Width="Auto"/>
                                             </Grid.ColumnDefinitions>
                                             <TextBlock Grid.Column="0" Text="Pipeline Cache" FontSize="12" Foreground="#94A3B8" VerticalAlignment="Center"/>
-                                            <TextBox x:Name="CustomCacheDirBox" Grid.Column="1" Style="{StaticResource ModernTextBox}" IsReadOnly="True" Height="44" FontSize="12.5" Padding="10,8" VerticalContentAlignment="Center" Margin="0,0,8,0"/>
-                                            <Button Grid.Column="2" Style="{StaticResource SecondaryButton}" Content="Browse..." Padding="10,4" Margin="0,0,6,0" Click="BrowseCustomCacheDir_Click"/>
-                                            <Button Grid.Column="3" Style="{StaticResource SecondaryButton}" Content="Reset" Padding="10,4" Click="ResetCustomCacheDir_Click"/>
+                                            <TextBox x:Name="CustomCacheDirBox" Grid.Column="1" Theme="{StaticResource ModernTextBox}" Height="44" FontSize="12.5" Padding="10,8" VerticalContentAlignment="Center" Margin="0,0,8,0"/>
+                                            <Button Grid.Column="2" Theme="{StaticResource SecondaryButton}" Content="Browse..." Padding="10,4" Margin="0,0,6,0" Click="BrowseCustomCacheDir_Click"/>
+                                            <Button Grid.Column="3" Theme="{StaticResource SecondaryButton}" Content="Reset" Padding="10,4" Click="ResetCustomCacheDir_Click"/>
                                         </Grid>
                                     </StackPanel>
                                 </Border>
@@ -2361,7 +1833,7 @@
                                                    Margin="16,0"/>
                                         <Button x:Name="DeletePipelineCacheButton"
                                                 Grid.Column="2"
-                                                Style="{StaticResource PatriotRedButton}"
+                                                Theme="{StaticResource PatriotRedButton}"
                                                 Content="Delete Cache"
                                                 Padding="12,6"
                                                 Click="DeletePipelineCache_Click"/>
@@ -2403,7 +1875,7 @@
                                                                VerticalAlignment="Center"
                                                                Margin="16,0"/>
                                                     <Button Grid.Column="2"
-                                                            Style="{StaticResource PatriotRedButton}"
+                                                            Theme="{StaticResource PatriotRedButton}"
                                                             Content="Delete"
                                                             Padding="12,6"
                                                             IsEnabled="{Binding CanDelete}"
@@ -2433,7 +1905,7 @@
                                 </Grid.ColumnDefinitions>
                                 <ToggleButton x:Name="ReviewBeforeBuildToggle"
                                               Grid.Column="0"
-                                              Style="{StaticResource SwitchToggleStyle}"
+                                              Theme="{StaticResource SwitchToggleStyle}"
                                               Content="Review Before Build: OFF"
                                               IsChecked="False"
                                               Checked="ReviewBeforeBuild_Changed"
@@ -2455,7 +1927,7 @@
         </Grid>
 
         <!-- Shown while Auto Update downloads a new version at startup -->
-        <Border x:Name="AutoUpdateBanner" Grid.Row="2" Visibility="Collapsed" Panel.ZIndex="99"
+        <Border x:Name="AutoUpdateBanner" Grid.Row="2" IsVisible="False" ZIndex="99"
                 Background="#1E293B" BorderBrush="#3B82F6" BorderThickness="1" CornerRadius="12" Padding="18,12"
                 Margin="0,0,16,16" VerticalAlignment="Bottom" HorizontalAlignment="Right" MaxWidth="420">
             <TextBlock x:Name="AutoUpdateBannerText" FontSize="13" FontWeight="SemiBold" Foreground="#F8FAFC" TextWrapping="Wrap"/>

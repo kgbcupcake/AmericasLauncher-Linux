@@ -1,7 +1,14 @@
 // SPDX-License-Identifier: GPL-2.0-only
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.Layout;
+using Avalonia.Media;
+using Avalonia.Threading;
+using AmericasLauncher.Platform;
 using System.IO;
-using System.Windows;
-using System.Windows.Controls;
 using AmericasLauncher.Services;
 
 namespace AmericasLauncher;
@@ -30,7 +37,7 @@ public partial class MainWindow
         }
         catch (Exception ex)
         {
-            LocBox.Show("Could not load the releases: " + ex.Message, "Install old", MessageBoxButton.OK, MessageBoxImage.Warning);
+            await LocBox.Show("Could not load the releases: " + ex.Message, "Install old", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
         finally
@@ -41,7 +48,7 @@ public partial class MainWindow
 
         if (releases.Count == 0)
         {
-            LocBox.Show("No releases with a darner.exe were found.", "Install old", MessageBoxButton.OK, MessageBoxImage.Information);
+            await LocBox.Show("No releases with a darner.exe were found.", "Install old", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
 
@@ -53,11 +60,11 @@ public partial class MainWindow
             var button = new Button
             {
                 Content = installed ? $"{label}  (installed)" : label,
-                Style = (Style)FindResource("SecondaryButton"),
+                Theme = Dialogs.Theme("SecondaryButton"),
                 HorizontalContentAlignment = HorizontalAlignment.Left,
                 Padding = new Thickness(14, 8, 14, 8),
                 Margin = new Thickness(0, 0, 0, 6),
-                ToolTip = tag
+                [ToolTip.TipProperty] = tag
             };
             button.Click += async (_, _) =>
             {
@@ -67,8 +74,8 @@ public partial class MainWindow
             list.Children.Add(button);
         }
         var scroll = new ScrollViewer { Content = list, Height = 410, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
-        var close = new Button { Content = "Close", Style = (Style)FindResource("SecondaryButton"), Padding = new Thickness(18, 8, 18, 8), IsCancel = true };
-        win.Content = DialogLayout(new UIElement[] { Txt("Choose a release of darner.exe to download:", 14, "#F8FAFC"), scroll }, close);
-        win.ShowDialog();
+        var close = new Button { Content = "Close", Theme = Dialogs.Theme("SecondaryButton"), Padding = new Thickness(18, 8, 18, 8), IsCancel = true };
+        win.Content = DialogLayout(new Control[] { Txt("Choose a release of darner.exe to download:", 14, "#F8FAFC"), scroll }, close);
+        await Dialogs.ShowAsync(win, this);
     }
 }

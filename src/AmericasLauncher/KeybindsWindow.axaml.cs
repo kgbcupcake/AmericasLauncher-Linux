@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-only
-using System.Windows;
-using System.Windows.Input;
+using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Interactivity;
 
 namespace AmericasLauncher;
 
@@ -9,10 +10,12 @@ public partial class KeybindsWindow : Window
 {
     public sealed record KeybindRow(string Action, string[] Keys);
 
+    public KeybindsWindow() : this("") { }   // for the XAML loader
+
     public KeybindsWindow(string settingsFolder)
     {
         InitializeComponent();
-        Loaded += (_, _) => AmericasLauncher.Services.Localizer.Apply(this);   // the launcher language
+        Opened += (_, _) => LocalizerScreen.Apply(this);   // the launcher language
         KeyRows.ItemsSource = new KeybindRow[]
         {
             new("Sensitivity", new[] { "0.135" }),
@@ -41,14 +44,14 @@ public partial class KeybindsWindow : Window
                         "They are saved in bindings.ini in " + settingsFolder + ".";
     }
 
-    private void Close_Click(object sender, RoutedEventArgs e) => Close();
+    private void Close_Click(object? sender, RoutedEventArgs e) => Close();
 
-    private void Title_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    private void Title_PointerPressed(object? sender, PointerPressedEventArgs e)
     {
-        if (e.ButtonState == MouseButtonState.Pressed) DragMove();
+        if (e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) BeginMoveDrag(e);
     }
 
-    private void Window_KeyDown(object sender, KeyEventArgs e)
+    private void Window_KeyDown(object? sender, KeyEventArgs e)
     {
         if (e.Key == Key.Escape) Close();
     }

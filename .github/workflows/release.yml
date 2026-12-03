@@ -40,6 +40,7 @@ jobs:
           -r win-x64
           --self-contained true
           -p:Version=${{ steps.ver.outputs.version }}
+          -p:UpdateRepository=${{ github.repository }}
           -p:PublishSingleFile=true
           -p:IncludeNativeLibrariesForSelfExtract=true
           -p:DebugType=none
@@ -48,22 +49,84 @@ jobs:
       - name: Zip output
         run: Compress-Archive -Path publish\* -DestinationPath AmericasLauncher-${{ github.ref_name }}-win-x64.zip
 
+      - name: Upload Windows build
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: AmericasLauncher-${{ github.ref_name }}-win-x64.zip
+
+  # Linux: the same launcher (Avalonia), self-contained. A .tar.gz keeps the executable bit, which the
+  # self-updater and scripts/install-linux.sh rely on. Runners are built and started through Proton by the app.
+  build-linux:
+    name: Build Linux Release
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Test
+        run: dotnet test tests/AmericasLauncher.Core.Tests -c Release
+
+      - name: Publish (self-contained)
+        run: >
+          dotnet publish src/AmericasLauncher/AmericasLauncher.csproj
+          -c Release
+          -r linux-x64
+          --self-contained true
+          -p:Version=${GITHUB_REF_NAME#v}
+          -p:UpdateRepository=${{ github.repository }}
+          -p:DebugType=none
+          -o publish
+
+      - name: Pack output
+        run: |
+          chmod +x publish/AmericasLauncher
+          tar -czf AmericasLauncher-${{ github.ref_name }}-linux-x64.tar.gz -C publish .
+
+      - name: Upload Linux build
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: AmericasLauncher-${{ github.ref_name }}-linux-x64.tar.gz
+
+  release:
+    name: Create GitHub Release
+    needs: [build-windows, build-linux]
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download builds
+        uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
       # These notes are also what the launcher shows in its "Updated to ..." popup.
       - name: Prepare release notes
-        shell: pwsh
         run: |
-          $file = "release-notes/${{ github.ref_name }}.md"
-          if (Test-Path $file) {
-            Copy-Item $file notes.md
-          } else {
-            "See the README for installation instructions: https://github.com/${{ github.repository }}#readme" | Out-File notes.md -Encoding utf8
-          }
+          file="release-notes/${{ github.ref_name }}.md"
+          if [ -f "$file" ]; then
+            cp "$file" notes.md
+          else
+            echo "See the README for installation instructions: https://github.com/${{ github.repository }}#readme" > notes.md
+          fi
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           name: Americas Launcher ${{ github.ref_name }}
           body_path: notes.md
-          files: AmericasLauncher-${{ github.ref_name }}-win-x64.zip
+          files: |
+            dist/AmericasLauncher-${{ github.ref_name }}-win-x64.zip
+            dist/AmericasLauncher-${{ github.ref_name }}-linux-x64.tar.gz
           draft: false
           prerelease: false

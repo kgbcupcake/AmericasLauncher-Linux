@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-only
 using System.Diagnostics;
+using System.Formats.Tar;
 using System.IO;
 using System.IO.Compression;
+using System.Reflection;
 using System.Net;
 using System.Net.Http;
 using System.Security.Cryptography;
@@ -21,7 +23,9 @@ public sealed record LauncherUpdateResult(
     string? Sha256 = null);
 
 /// <summary>
-/// Self-update from the GitHub releases (the win-x64 zip release.yml publishes: AmericasLauncher.exe plus Data\).
+/// Self-update from the GitHub releases of <see cref="Repository"/>: on Windows the win-x64 zip release.yml publishes
+/// (AmericasLauncher.exe plus Data\), on Linux the linux-x64 .tar.gz (AmericasLauncher plus Data/; a tar keeps the
+/// executable bit).
 /// A running exe can't be overwritten but it can be renamed, so the files are swapped in place: each old file
 /// becomes *.update-old and the new one is copied next to it (rolled back if a copy fails half way). The new
 /// version is then started with "--wait-pid &lt;pid&gt;"; once this process has exited it deletes the *.update-old files.
@@ -42,8 +46,16 @@ public sealed class LauncherUpdateService
         return v == null ? "0.0.0" : $"{v.Major}.{v.Minor}.{Math.Max(v.Build, 0)}";
     }
 
-    private const string LatestReleaseApi = "https://api.github.com/repos/isaac-btw/AmericasLauncher/releases/latest";
-    private const string ExeName = "AmericasLauncher.exe";
+    /// <summary>
+    /// "owner/name" of the GitHub repository the releases come from: set at build time (UpdateRepository in
+    /// src/Directory.Build.props; the release workflow passes the repository that builds the release).
+    /// </summary>
+    public static readonly string Repository =
+        typeof(LauncherUpdateService).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>()
+            .FirstOrDefault(a => a.Key == "UpdateRepository")?.Value is { Length: > 0 } repo ? repo : "isaac-btw/AmericasLauncher";
+
+    private static string LatestReleaseApi => $"https://api.github.com/repos/{Repository}/releases/latest";
+    private static readonly string ExeName = OperatingSystem.IsWindows() ? "AmericasLauncher.exe" : "AmericasLauncher";
     private const string OldSuffix = ".update-old";
 
     /// <summary>"--wait-pid &lt;pid&gt;": the updated launcher waits for the old one to exit, then cleans up.</summary>
@@ -81,7 +93,8 @@ public sealed class LauncherUpdateService
 
     /// <summary>
     /// False when running from the source tree (dotnet run / bin\Debug): installing there would overwrite the build
-    /// output, so the update opens the release page instead.
+    /// output, so the update opens the release page instead. Also false when the install folder cannot be written
+    /// (e.g. a system-wide install on Linux, which the package manager updates).
     /// </summary>
     public static bool CanSelfUpdate
     {
@@ -89,7 +102,14 @@ public sealed class LauncherUpdateService
         {
             for (var dir = new DirectoryInfo(InstallDir); dir != null; dir = dir.Parent)
                 if (File.Exists(Path.Combine(dir.FullName, "AmericasLauncher.csproj"))) return false;
-            return true;
+            try
+            {
+                var probe = Path.Combine(InstallDir, ".update-probe");
+                File.WriteAllText(probe, "");
+                File.Delete(probe);
+                return true;
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return false; }
         }
     }
 
@@ -115,7 +135,7 @@ public sealed class LauncherUpdateService
         var tag = Str(root, "tag_name")?.Trim() ?? "";
         var url = Str(root, "html_url");
         var notes = Str(root, "body");
-        var asset = FindZipAsset(root);
+        var asset = FindAsset(root, OperatingSystem.IsWindows());
         var downloadUrl = asset is { } a ? Str(a, "browser_download_url") : null;
         long size = asset is { } s && s.TryGetProperty("size", out var sizeEl) && sizeEl.TryGetInt64(out var n) ? n : 0;
         // GitHub adds "digest": "sha256:<hex>" to every asset; the download is checked against it.
@@ -138,15 +158,25 @@ public sealed class LauncherUpdateService
         return Result(false, $"Latest release: {tag} (current: v{CurrentVersionString}).");
     }
 
-    /// <summary>Releases are Windows-only: the win-x64 zip, or any zip (pre-v1.7.0 single-asset releases).</summary>
-    private static JsonElement? FindZipAsset(JsonElement release)
+    /// <summary>
+    /// The download for this system. Windows: the win-x64 zip, or any zip (pre-v1.7.0 single-asset releases).
+    /// Linux: only the linux-x64 .tar.gz (a release without one has no Linux build: never the Windows zip).
+    /// </summary>
+    internal static JsonElement? FindAsset(JsonElement release, bool windows)
     {
         if (!release.TryGetProperty("assets", out var assets) || assets.ValueKind != JsonValueKind.Array) return null;
         JsonElement? anyZip = null;
         foreach (var asset in assets.EnumerateArray())
         {
             var name = Str(asset, "name") ?? "";
-            if (!name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase) || Str(asset, "browser_download_url") == null) continue;
+            if (Str(asset, "browser_download_url") == null) continue;
+            if (!windows)
+            {
+                if (name.Contains("linux-x64", StringComparison.OrdinalIgnoreCase) && name.EndsWith(".tar.gz", StringComparison.OrdinalIgnoreCase))
+                    return asset;
+                continue;
+            }
+            if (!name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase)) continue;
             if (name.Contains("win-x64", StringComparison.OrdinalIgnoreCase)) return asset;
             anyZip ??= asset;
         }
@@ -182,7 +212,7 @@ public sealed class LauncherUpdateService
         var work = Path.Combine(Path.GetTempPath(), "AmericasLauncherUpdate");
         if (Directory.Exists(work)) Directory.Delete(work, recursive: true);
         Directory.CreateDirectory(work);
-        var zip = Path.Combine(work, "update.zip");
+        var zip = Path.Combine(work, OperatingSystem.IsWindows() ? "update.zip" : "update.tar.gz");
 
         onStatus("Downloading update...");
         using (var resp = await Http.GetAsync(release.DownloadUrl, HttpCompletionOption.ResponseHeadersRead, ct))
@@ -220,13 +250,14 @@ public sealed class LauncherUpdateService
 
         onStatus("Extracting update...");
         var staging = Path.Combine(work, "files");
-        await Task.Run(() => ZipFile.ExtractToDirectory(zip, staging), ct);
+        await Task.Run(() => Extract(zip, staging), ct);
         var newRoot = FindAppRoot(staging) ?? throw new InvalidDataException(
-            $"{ExeName} was not found in the downloaded zip. The wrong platform zip may have been downloaded. Please update manually.");
+            $"{ExeName} was not found in the download. The wrong platform's build may have been downloaded. Please update manually.");
 
         onStatus("Installing update...");
         var installDir = InstallDir;
         await Task.Run(() => Apply(newRoot, installDir), ct);
+        if (!OperatingSystem.IsWindows()) MakeExecutable(Path.Combine(installDir, ExeName));
 
         onStatus("Restarting launcher...");
         Process.Start(new ProcessStartInfo(Path.Combine(installDir, ExeName), $"{WaitPidArg} {Environment.ProcessId}")
@@ -239,8 +270,32 @@ public sealed class LauncherUpdateService
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { /* %TEMP%, harmless */ }
     }
 
-    /// <summary>The zip has the files at its root; tolerate one wrapping folder.</summary>
-    private static string? FindAppRoot(string staging)
+    /// <summary>Unpacks a release download: a .tar.gz (Linux, keeps the file modes) or a zip (Windows).</summary>
+    internal static void Extract(string package, string staging)
+    {
+        Directory.CreateDirectory(staging);
+        if (package.EndsWith(".tar.gz", StringComparison.OrdinalIgnoreCase))
+        {
+            using var file = File.OpenRead(package);
+            using var gzip = new GZipStream(file, CompressionMode.Decompress);
+            TarFile.ExtractToDirectory(gzip, staging, overwriteFiles: true);
+        }
+        else
+        {
+            ZipFile.ExtractToDirectory(package, staging);
+        }
+    }
+
+    // File.Copy keeps the mode, but an exe from an older install or an odd archive must still start.
+    [System.Runtime.Versioning.UnsupportedOSPlatform("windows")]
+    private static void MakeExecutable(string exe)
+    {
+        if (!File.Exists(exe)) return;
+        File.SetUnixFileMode(exe, File.GetUnixFileMode(exe) | UnixFileMode.UserExecute | UnixFileMode.GroupExecute | UnixFileMode.OtherExecute);
+    }
+
+    /// <summary>The download has the files at its root; tolerate one wrapping folder.</summary>
+    internal static string? FindAppRoot(string staging)
     {
         if (File.Exists(Path.Combine(staging, ExeName))) return staging;
         var dirs = Directory.GetDirectories(staging);
@@ -251,7 +306,7 @@ public sealed class LauncherUpdateService
     /// Copies the new files over the install folder. A file that exists (the running exe too) is renamed to
     /// *.update-old first; if any step fails, everything done so far is put back and the error is rethrown.
     /// </summary>
-    private static void Apply(string newRoot, string installDir)
+    internal static void Apply(string newRoot, string installDir)
     {
         // (target, its *.update-old backup or null when the file is new) to roll back if a copy fails half way
         var done = new List<(string Target, string? Old)>();

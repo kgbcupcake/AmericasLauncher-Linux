@@ -58,4 +58,20 @@ public sealed class AppConfig
 
     /// <summary>Runner id -> installed source revision (short git hash).</summary>
     public Dictionary<string, string> InstalledVersions { get; set; } = new();
+
+    // ---------------------------------------------------------------- Linux (runners start through Proton)
+
+    /// <summary>Proton to start runners with: a folder name in compatibilitytools.d (e.g. "GE-Proton11-16-x86_64")
+    /// or a folder path. Empty: the newest GE-Proton (umu-run downloads it when it is missing).</summary>
+    public string ProtonVersion { get; set; } = "";
+
+    /// <summary>Wine prefix for the runners. Empty: the "prefix" folder in the launcher's data folder.</summary>
+    public string WinePrefix { get; set; } = "";
+
+    /// <summary>Folder with DXC's dxcompiler.dll and dxil.dll (XCL compiles shaders with it). Empty: "dxc/bin/x64"
+    /// in the launcher's data folder.</summary>
+    public string DxcDir { get; set; } = "";
+
+    /// <summary>The user accepted the Microsoft license of the MSVC CRT and Windows SDK that cargo-xwin downloads.</summary>
+    public bool XwinLicenseAccepted { get; set; }
 }

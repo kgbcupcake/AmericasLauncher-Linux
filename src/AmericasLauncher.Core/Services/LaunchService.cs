@@ -2,6 +2,7 @@
 using System.Diagnostics;
 using System.IO;
 using AmericasLauncher.Models;
+using AmericasLauncher.Platform;
 
 namespace AmericasLauncher.Services;
 
@@ -23,6 +24,8 @@ public sealed class LaunchService
         if (!File.Exists(gameExe)) throw new FileNotFoundException("Game exe not found.", gameExe);
 
         var workDir = Path.GetDirectoryName(exe)!;
+        var platform = Platforms.Current;
+        if (platform.LaunchProblem() is { } problem) throw new InvalidOperationException(problem);
 
         // Windows 10: the runner needs the D3D12 Agility SDK (AgilityService).
         if (AgilityService.Needed)
@@ -53,11 +56,11 @@ public sealed class LaunchService
         }
         options = merged;
 
-        var env = LaunchOptionsService.ResolveEnv(options, RunnerService.SourceDir(p), gameFolder, gameExe, log);
+        var env = LaunchOptionsService.ResolveEnv(options, RunnerService.SourceDir(p), gameFolder, gameExe, log, platform.ToRunnerPath);
         if (!env.ContainsKey("VICTORY_NO_WATCHDOG"))
             env["VICTORY_NO_WATCHDOG"] = "1";
         if (!string.IsNullOrWhiteSpace(RunnerService.CustomCacheRoot) && !env.ContainsKey("VICTORY_CACHE_DIR"))
-            env["VICTORY_CACHE_DIR"] = RunnerService.CustomCacheRoot;
+            env["VICTORY_CACHE_DIR"] = platform.ToRunnerPath(RunnerService.CustomCacheRoot);
         if (preset != null)
             log($"Recommended settings: {p.Name} / {(gpu == "nvidia" ? "Nvidia" : "AMD")} ({preset.Env.Count} variable(s)" +
                 (string.IsNullOrWhiteSpace(preset.Args) ? "" : $", arguments: {preset.Args}") + ")");
@@ -67,12 +70,12 @@ public sealed class LaunchService
             log($"Your launch options for {p.Name}: {userOptions.Env.Count} environment variable(s)" +
                 (string.IsNullOrWhiteSpace(userOptions.ExtraArgs) ? "" : $", extra arguments: {userOptions.ExtraArgs.Trim()}"));
 
-        // Start the game itself.
-        // The game's output goes straight into a log file (cmd redirects it), NOT through a pipe owned by the launcher.
-        // With a pipe, a slow reader (the launcher's UI) fills the small pipe buffer and the game's logging threads
-        // block inside victory.exe. A file never blocks the game, and the game also survives the launcher closing.
+        // Start the game itself. Its output goes into a log file, not a pipe (IPlatform.GameStartInfo says why).
         ct.ThrowIfCancellationRequested();
-        var args = FormatArgs(LaunchOptionsService.ComposeArgs(p.LaunchArgs, options), gameFolder, gameExe);
+        foreach (var warning in platform.LaunchWarnings(p)) log(warning);
+        if (!await platform.PrepareAsync(log, ct)) throw new InvalidOperationException("The Wine prefix could not be set up.");
+        var args = FormatArgs(LaunchOptionsService.ComposeArgs(p.LaunchArgs, options),
+            platform.ToRunnerPath(gameFolder), platform.ToRunnerPath(gameExe));
         var envConsole = (p.UsesConsoleEnv && consoleMode != "off")
             ? (consoleMode == "s" ? "lockhart" : "anaconda")
             : null;
@@ -85,19 +88,8 @@ public sealed class LaunchService
         Directory.CreateDirectory(Path.GetDirectoryName(GameLogPath)!);
         try { File.WriteAllText(GameLogPath, ""); } catch { /* the old log is still locked: append to it */ }
 
-        var psi = new ProcessStartInfo
-        {
-            FileName = Environment.GetEnvironmentVariable("ComSpec") ?? "cmd.exe",
-            Arguments = "/d /c \"\"%AL_EXE%\" %AL_ARGS% >>\"%AL_LOG%\" 2>&1\"",
-            WorkingDirectory = workDir,
-            UseShellExecute = false,
-            CreateNoWindow = true,
-            RedirectStandardInput = true   // the Launch log's input box writes to the game
-        };
+        var psi = platform.GameStartInfo(exe, args, workDir, GameLogPath);
         LaunchOptionsService.Apply(psi.Environment, env);
-        psi.Environment["AL_EXE"] = exe;
-        psi.Environment["AL_ARGS"] = args;
-        psi.Environment["AL_LOG"] = GameLogPath;
         if (envConsole != null) psi.Environment["XCL_DEVICE_TYPE"] = envConsole;
 
         var process = new Process { StartInfo = psi, EnableRaisingEvents = true };

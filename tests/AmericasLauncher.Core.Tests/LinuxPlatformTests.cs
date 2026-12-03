@@ -1,0 +1,189 @@
+// SPDX-License-Identifier: GPL-2.0-only
+using System.Text.Json;
+using AmericasLauncher.Models;
+using AmericasLauncher.Platform;
+
+namespace AmericasLauncher.Core.Tests;
+
+public class LinuxPlatformTests
+{
+    [Theory]
+    [InlineData("cargo +stable-x86_64-pc-windows-msvc build --release --workspace",
+        "cargo xwin build --release --workspace --target x86_64-pc-windows-msvc")]
+    [InlineData("cargo build --locked --release -p victory",
+        "cargo xwin build --locked --release -p victory --target x86_64-pc-windows-msvc")]
+    [InlineData("cargo build --release --target x86_64-pc-windows-msvc",
+        "cargo xwin build --release --target x86_64-pc-windows-msvc")]
+    [InlineData("cargo --locked build --release",
+        "cargo --locked xwin build --release --target x86_64-pc-windows-msvc")]
+    public void Cargo_builds_go_through_cargo_xwin(string command, string expected)
+    {
+        var rewritten = LinuxPlatform.RewriteBuildCommand(command);
+        Assert.NotNull(rewritten);
+        Assert.Equal(expected, string.Join(" ", rewritten.Value.Words!));
+    }
+
+    [Fact]
+    public void Rustup_msvc_toolchain_install_is_skipped() =>
+        Assert.Null(LinuxPlatform.RewriteBuildCommand("rustup toolchain install stable-x86_64-pc-windows-msvc --profile minimal"));
+
+    [Fact]
+    public void Other_commands_run_unchanged_in_a_shell()
+    {
+        var rewritten = LinuxPlatform.RewriteBuildCommand("python3 scripts/gen.py --out x");
+        Assert.NotNull(rewritten);
+        Assert.Null(rewritten.Value.Words);
+        Assert.Equal("python3 scripts/gen.py --out x", rewritten.Value.Shell);
+    }
+
+    [Theory]
+    [InlineData("target\\release\\victory.exe", "target/x86_64-pc-windows-msvc/release/victory.exe")]
+    [InlineData("target/release/xcl.exe", "target/x86_64-pc-windows-msvc/release/xcl.exe")]
+    [InlineData("leila.exe", "leila.exe")]
+    [InlineData("bin\\tool.exe", "bin/tool.exe")]
+    public void Exe_paths_follow_the_cross_build(string exe, string expected) =>
+        Assert.Equal(expected, LinuxPlatform.MapExePath(exe));
+
+    [Theory]
+    [InlineData("/home/me/Games/Forza", "Z:\\home\\me\\Games\\Forza")]
+    [InlineData("/pfx/drive_c/users/steamuser/AppData/Local/victory", "C:\\users\\steamuser\\AppData\\Local\\victory")]
+    [InlineData("/pfx/drive_c", "C:\\")]
+    [InlineData("/pfx/drive_cx/a", "Z:\\pfx\\drive_cx\\a")]
+    [InlineData("relative/path", "relative/path")]
+    public void Paths_are_shown_as_Wine_sees_them(string host, string expected) =>
+        Assert.Equal(expected, LinuxPlatform.ToWinePath("/pfx", host));
+
+    [Theory]
+    [InlineData("Z:\\home\\me\\Games\\Forza", "/home/me/Games/Forza")]
+    [InlineData("z:/home/me/Games/Forza.exe", "/home/me/Games/Forza.exe")]
+    [InlineData("C:\\users\\steamuser\\AppData\\Local\\victory", "/pfx/drive_c/users/steamuser/AppData/Local/victory")]
+    [InlineData("\"Z:\\My Games\\game.exe\"", "/My Games/game.exe")]
+    [InlineData("  /home/me/Games  ", "/home/me/Games")]
+    [InlineData("'/home/me/My Games'", "/home/me/My Games")]
+    [InlineData("file:///home/me/My%20Games/game.exe", "/home/me/My Games/game.exe")]
+    [InlineData("C:\\", "/pfx/drive_c")]
+    [InlineData("", "")]
+    public void Typed_paths_may_be_Windows_or_Linux_paths(string typed, string expected) =>
+        Assert.Equal(expected, LinuxPlatform.FromWinePath("/pfx", typed));
+
+    [Fact]
+    public void Home_shortcut_is_expanded() =>
+        Assert.Equal(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Games"),
+            LinuxPlatform.FromWinePath("/pfx", "~/Games"));
+
+    [Fact]
+    public void Other_drive_letters_follow_the_prefix_dosdevices_link()
+    {
+        var prefix = Path.Combine(Path.GetTempPath(), "al-test-dos-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            Directory.CreateDirectory(Path.Combine(prefix, "dosdevices"));
+            File.CreateSymbolicLink(Path.Combine(prefix, "dosdevices", "d:"), "/mnt/games");
+            Assert.Equal("/mnt/games/Forza/game.exe", LinuxPlatform.FromWinePath(prefix, "D:\\Forza\\game.exe"));
+        }
+        finally { Directory.Delete(prefix, true); }
+    }
+
+    [Fact]
+    public void Running_runners_are_found_whatever_drive_Wine_shows_them_on()
+    {
+        // GE-Proton maps the home folder as X: (dosdevices/x: -> /home/user): the same exe as Z:\home\user\….
+        var prefix = Path.Combine(Path.GetTempPath(), "al-test-x-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            Directory.CreateDirectory(Path.Combine(prefix, "dosdevices"));
+            File.CreateSymbolicLink(Path.Combine(prefix, "dosdevices", "x:"), "/home/user");
+            Assert.Equal("/home/user/.local/xcl.exe", LinuxPlatform.FromWinePath(prefix, "X:\\.local\\xcl.exe"));
+            Assert.Equal("/home/user/.local/xcl.exe", LinuxPlatform.FromWinePath(prefix, "Z:\\home\\user\\.local\\xcl.exe"));
+        }
+        finally { Directory.Delete(prefix, true); }
+    }
+
+    [Theory]
+    [InlineData("/home/me/Games/Forza")]
+    [InlineData("/pfx/drive_c/users/steamuser/AppData/Local")]
+    public void Paths_survive_the_way_there_and_back(string host) =>
+        Assert.Equal(host, LinuxPlatform.FromWinePath("/pfx", LinuxPlatform.ToWinePath("/pfx", host)));
+
+    [Fact]
+    public void Runner_appdata_is_inside_the_prefix() =>
+        Assert.Equal("/pfx/drive_c/users/steamuser/AppData/Local", LinuxPlatform.PrefixLocalAppData("/pfx"));
+
+    [Fact]
+    public void Newest_GE_Proton_is_picked_by_version_number()
+    {
+        var installed = new List<(string, string)>
+        {
+            ("GE-Proton11-9-x86_64", "/c/9"), ("GE-Proton11-16-x86_64", "/c/16"), ("GE-Proton10-30", "/c/10"), ("Proton 10.0", "/c/p10")
+        };
+        Assert.Equal("/c/16", LinuxPlatform.ResolveProtonDir("GE-Proton", installed));
+        Assert.Equal("/c/p10", LinuxPlatform.ResolveProtonDir("Proton 10.0", installed));
+        Assert.Null(LinuxPlatform.ResolveProtonDir("UMU-Proton-11", installed));
+    }
+
+    [Fact]
+    public void Prebuilt_exes_start_through_umu_run_in_the_launchers_prefix()
+    {
+        var prefix = Path.Combine(Path.GetTempPath(), "al-test-prefix-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var linux = new LinuxPlatform(() => new AppConfig { WinePrefix = prefix, ProtonVersion = "GE-Proton11-16-x86_64" });
+            var psi = linux.ExeStartInfo("/games/darner.exe", "--flag \"Z:\\My Game\"", "/games");
+            Assert.EndsWith("umu-run", psi.FileName);
+            Assert.Equal(["/games/darner.exe", "--flag", "Z:\\My Game"], psi.ArgumentList);
+            Assert.Equal(prefix, psi.Environment["WINEPREFIX"]);
+            Assert.Equal("GE-Proton11-16-x86_64", psi.Environment["PROTONPATH"]);
+            Assert.Equal("umu-0", psi.Environment["GAMEID"]);
+            Assert.Equal("runinprefix", psi.Environment["PROTON_VERB"]);
+            Assert.StartsWith(LinuxPlatform.ProtonDllOverrides, psi.Environment["WINEDLLOVERRIDES"]);
+            Assert.Contains("d3d12,d3d12core=n", psi.Environment["WINEDLLOVERRIDES"]);
+            Assert.Equal("/games", psi.WorkingDirectory);
+            Assert.False(psi.UseShellExecute);
+        }
+        finally { if (Directory.Exists(prefix)) Directory.Delete(prefix, true); }
+    }
+
+    [Fact]
+    public void C_flags_force_include_string_h_for_libudis86()
+    {
+        var flags = LinuxPlatform.WindowsCFlags("/cache/xwin");
+        Assert.Contains("/FIstring.h", flags);
+        Assert.Contains("/imsvc /cache/xwin/sdk/include/um", flags);
+        Assert.StartsWith("--target=x86_64-pc-windows-msvc", flags);
+    }
+
+    [Fact]
+    public void Every_cargo_runner_in_runners_json_builds_with_cargo_xwin()
+    {
+        var json = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Data", "runners.json"));
+        var runners = JsonSerializer.Deserialize<List<RunnerProfile>>(json)!;
+        Assert.NotEmpty(runners);
+        foreach (var runner in runners.Where(r => r.BuildCommands.Any(c => c.StartsWith("cargo"))))
+        {
+            var builds = runner.BuildCommands.Select(LinuxPlatform.RewriteBuildCommand).Where(r => r?.Words != null).ToList();
+            Assert.All(builds, b => Assert.Equal(["cargo", "xwin"], b!.Value.Words!.Take(2)));
+            Assert.All(builds, b => Assert.Contains("x86_64-pc-windows-msvc", b!.Value.Words!));
+            Assert.StartsWith("target/x86_64-pc-windows-msvc/release/", LinuxPlatform.MapExePath(runner.Exe));
+        }
+    }
+}
+
+public class CommandLineTests
+{
+    [Theory]
+    [InlineData("run \"Z:\\Games\\My Game\\game.exe\" --execute", new[] { "run", "Z:\\Games\\My Game\\game.exe", "--execute" })]
+    [InlineData("run \"Z:\\Games\\Forza\"", new[] { "run", "Z:\\Games\\Forza" })]
+    [InlineData("a\\\\\"b c\" d", new[] { "a\\b c", "d" })]
+    [InlineData("say \\\"hi\\\"", new[] { "say", "\"hi\"" })]
+    [InlineData("  ", new string[0])]
+    [InlineData("\"\"", new[] { "" })]
+    public void Splits_like_Windows_programs(string commandLine, string[] expected) =>
+        Assert.Equal(expected, CommandLine.Split(commandLine));
+
+    [Fact]
+    public void Quoted_words_survive_the_process_argument_string()
+    {
+        string[] words = ["build", "--release", "with space", "back\\slash", "quo\"te", ""];
+        Assert.Equal(words, CommandLine.Split(LinuxPlatform.Quote(words)));
+    }
+}

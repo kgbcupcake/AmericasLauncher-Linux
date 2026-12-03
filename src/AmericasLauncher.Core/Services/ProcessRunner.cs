@@ -117,17 +117,24 @@ public static class ProcessRunner
         IReadOnlyDictionary<string, string?>? environment = null,
         bool closeInput = false)
     {
-        var psi = new ProcessStartInfo
-        {
-            FileName = fileName,
-            Arguments = arguments,
-            RedirectStandardInput = true,
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-            UseShellExecute = false,
-            CreateNoWindow = true
-        };
+        var psi = new ProcessStartInfo { FileName = fileName, Arguments = arguments };
         if (!string.IsNullOrEmpty(workingDirectory)) psi.WorkingDirectory = workingDirectory;
+        return await RunInteractiveAsync(psi, log, setInputSender, ct, environment, closeInput);
+    }
+
+    /// <summary>The same for a prepared start (e.g. <see cref="Platform.IPlatform.ExeStartInfo"/>: through Proton on Linux).</summary>
+    public static async Task<int> RunInteractiveAsync(
+        ProcessStartInfo psi,
+        Action<string> log, Action<Action<string>?> setInputSender,
+        CancellationToken ct = default,
+        IReadOnlyDictionary<string, string?>? environment = null,
+        bool closeInput = false)
+    {
+        psi.RedirectStandardInput = true;
+        psi.RedirectStandardOutput = true;
+        psi.RedirectStandardError = true;
+        psi.UseShellExecute = false;
+        psi.CreateNoWindow = true;
         NoGitPrompts(psi.Environment);
         if (environment != null) LaunchOptionsService.Apply(psi.Environment, environment);
 

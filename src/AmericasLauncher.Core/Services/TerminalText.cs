@@ -1,32 +1,35 @@
 // SPDX-License-Identifier: GPL-2.0-only
 using System.Text.RegularExpressions;
-using System.Windows.Media;
+
 
 namespace AmericasLauncher.Services;
 
-internal static partial class TerminalText
+/// <summary>A 24-bit colour from the terminal output (the UI turns it into a brush).</summary>
+public readonly record struct Rgb(byte R, byte G, byte B);
+
+public static partial class TerminalText
 {
-    private static readonly Color[] Palette =
+    private static readonly Rgb[] Palette =
     [
-        Color.FromRgb(25, 27, 33), Color.FromRgb(241, 76, 76), Color.FromRgb(35, 209, 139), Color.FromRgb(229, 206, 81),
-        Color.FromRgb(86, 156, 255), Color.FromRgb(188, 63, 188), Color.FromRgb(41, 184, 219), Color.FromRgb(204, 204, 204),
-        Color.FromRgb(116, 124, 142), Color.FromRgb(255, 113, 113), Color.FromRgb(79, 232, 164), Color.FromRgb(255, 226, 117),
-        Color.FromRgb(132, 181, 255), Color.FromRgb(221, 121, 221), Color.FromRgb(92, 225, 255), Colors.White
+        new Rgb(25, 27, 33), new Rgb(241, 76, 76), new Rgb(35, 209, 139), new Rgb(229, 206, 81),
+        new Rgb(86, 156, 255), new Rgb(188, 63, 188), new Rgb(41, 184, 219), new Rgb(204, 204, 204),
+        new Rgb(116, 124, 142), new Rgb(255, 113, 113), new Rgb(79, 232, 164), new Rgb(255, 226, 117),
+        new Rgb(132, 181, 255), new Rgb(221, 121, 221), new Rgb(92, 225, 255), new Rgb(255, 255, 255)
     ];
 
-    internal readonly record struct Style(
-        Color? Foreground = null, Color? Background = null,
+    public readonly record struct Style(
+        Rgb? Foreground = null, Rgb? Background = null,
         bool Bold = false, bool Dim = false, bool Italic = false, bool Underline = false);
 
-    internal readonly record struct Segment(string Text, Style Style);
+    public readonly record struct Segment(string Text, Style Style);
 
     // CSI includes color, style, and cursor commands. Require a control prefix so ordinary brackets survive.
     [GeneratedRegex(@"(?:\x1B\[|\x9B)([0-?]*)([ -/]*)([@-~])")]
     private static partial Regex ControlSequence();
 
-    internal static string StripControlSequences(string text) => ControlSequence().Replace(text, "");
+    public static string StripControlSequences(string text) => ControlSequence().Replace(text, "");
 
-    internal static IEnumerable<Segment> Segments(string text)
+    public static IEnumerable<Segment> Segments(string text)
     {
         var style = new Style();
         var offset = 0;
@@ -82,7 +85,7 @@ internal static partial class TerminalText
     private static int ParseParameter(string value) => value.Length == 0 ? 0
         : int.TryParse(value, out var result) ? result : -1;
 
-    private static Color? ReadExtendedColor(string[] values, ref int i)
+    private static Rgb? ReadExtendedColor(string[] values, ref int i)
     {
         if (++i >= values.Length) return null;
 
@@ -98,22 +101,22 @@ internal static partial class TerminalText
                 byte.TryParse(values[start], out var r) &&
                 byte.TryParse(values[start + 1], out var g) &&
                 byte.TryParse(values[start + 2], out var b))
-                return Color.FromRgb(r, g, b);
+                return new Rgb(r, g, b);
         }
         return null;
     }
 
-    private static Color IndexedColor(byte index)
+    private static Rgb IndexedColor(byte index)
     {
         if (index < 16) return Palette[index];
         if (index >= 232)
         {
             var level = (byte)(8 + (index - 232) * 10);
-            return Color.FromRgb(level, level, level);
+            return new Rgb(level, level, level);
         }
 
         var cube = index - 16;
         static byte Level(int n) => (byte)(n == 0 ? 0 : 55 + 40 * n);
-        return Color.FromRgb(Level(cube / 36), Level(cube / 6 % 6), Level(cube % 6));
+        return new Rgb(Level(cube / 36), Level(cube / 6 % 6), Level(cube % 6));
     }
 }

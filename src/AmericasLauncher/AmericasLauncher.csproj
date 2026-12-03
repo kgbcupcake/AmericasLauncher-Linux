@@ -2,25 +2,35 @@
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net8.0-windows</TargetFramework>
+    <TargetFramework>net8.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <UseWPF>true</UseWPF>
     <AssemblyName>AmericasLauncher</AssemblyName>
     <RootNamespace>AmericasLauncher</RootNamespace>
-    <Version>2.1.5</Version>
     <ApplicationIcon>assets\americas-logo.ico</ApplicationIcon>
+    <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
+    <AvaloniaUseCompiledBindingsByDefault>false</AvaloniaUseCompiledBindingsByDefault>
   </PropertyGroup>
 
   <ItemGroup>
-    <Content Include="Data\runners.json">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Content>
+    <PackageReference Include="Avalonia" Version="11.3.12" />
+    <PackageReference Include="Avalonia.Desktop" Version="11.3.12" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.12" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="11.3.12" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AmericasLauncher.Core\AmericasLauncher.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
     <!-- Every release note is shown in Home > Release Notes. -->
     <EmbeddedResource Include="..\..\release-notes\v*.md" LogicalName="relnotes/%(Filename)%(Extension)" />
-    <Resource Include="assets\logo.png" />
-    <Resource Include="assets\background.jpg" />
-    <Resource Include="assets\americas-logo.ico" />
+    <AvaloniaResource Include="assets\logo.png" />
+    <!-- Also next to the app: the Linux menu entry (scripts/install-linux.sh) uses it as the icon. -->
+    <Content Include="assets\logo.png" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <AvaloniaResource Include="assets\background.jpg" />
+    <AvaloniaResource Include="assets\americas-logo.ico" />
   </ItemGroup>
 
 </Project>

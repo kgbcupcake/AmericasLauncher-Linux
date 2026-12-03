@@ -1,0 +1,204 @@
+// SPDX-License-Identifier: GPL-2.0-only
+using System.Collections.Concurrent;
+using System.Text;
+using System.Text.RegularExpressions;
+
+namespace AmericasLauncher.Services;
+
+/// <summary>
+/// Launcher language (English, Russian, Spanish, French, Turkish, Polish or Portuguese). The interface text is written in English in XAML and in code; this class
+/// swaps it for the translation: <see cref="T"/> translates one string; the UI (LocalizerScreen) walks its windows and
+/// translates the text it finds. Logs and release notes stay in English.
+/// </summary>
+public static partial class Localizer
+{
+    public const string English = "en";
+    public const string Russian = "ru";
+    public const string Spanish = "es";
+    public const string French = "fr";
+    public const string Turkish = "tr";
+    public const string Polish = "pl";
+    public const string Portuguese = "pt";
+    public const string SimplifiedChinese = "zh-Hans";
+    public const string SimplifiedChineseRegion = "zh-CN";
+
+    /// <summary>True while a language other than English is on.</summary>
+    public static bool Translating => Language != English;
+
+    public static string Language { get; private set; } = English;
+
+    // ---------------------------------------------------------------- translation
+
+    private static readonly Dictionary<string, string> Exact = new(StringComparer.OrdinalIgnoreCase);
+    private static readonly List<(Regex Pattern, string Target)> Patterns = new();
+    private static readonly ConcurrentDictionary<string, string> Cache = new();
+    private static readonly Regex Placeholder = new(@"\{(n?)(\d)\}", RegexOptions.CultureInvariant);
+    private static string _loadedFor = "";
+
+    // The translation table of the language on (Russian, Spanish, French, Turkish, Polish or Portuguese), read again when the language changes.
+    private static void Load()
+    {
+        if (_loadedFor == Language) return;
+        _loadedFor = Language;
+        Exact.Clear();
+        Patterns.Clear();
+        Cache.Clear();
+        var data = Language switch
+        {
+            Spanish => EsData,
+            French => FrData,
+            Turkish => TrData,
+            Polish => PlData,
+            Portuguese => PtData,
+            SimplifiedChinese => ZhData,
+            _ => RuData
+        };
+        foreach (var raw in data.Split('\n'))
+        {
+            var line = raw.TrimEnd('\r');
+            if (line.Length == 0 || line[0] == '#') continue;
+            var at = line.IndexOf(" ||| ", StringComparison.Ordinal);
+            if (at < 0) continue;
+            Add(line[..at], line[(at + 5)..]);
+        }
+    }
+
+    private static void Add(string english, string translation)
+    {
+        if (!Placeholder.IsMatch(english))
+        {
+            Exact[english] = translation;
+            return;
+        }
+        var sb = new StringBuilder("^");
+        var pos = 0;
+        foreach (Match m in Placeholder.Matches(english))
+        {
+            sb.Append(Regex.Escape(english[pos..m.Index]));
+            sb.Append(m.Groups[1].Length > 0 ? $"(?<g{m.Groups[2].Value}>\\d+)" : $"(?<g{m.Groups[2].Value}>.+?)");
+            pos = m.Index + m.Length;
+        }
+        sb.Append(Regex.Escape(english[pos..])).Append('$');
+        Patterns.Add((new Regex(sb.ToString(), RegexOptions.Singleline | RegexOptions.CultureInvariant), translation));
+    }
+
+    /// <summary>The text in the current language (the text itself when it has no translation or the language is English).</summary>
+    public static string T(string text)
+    {
+        if (!Translating || string.IsNullOrEmpty(text)) return text;
+        Load();
+        if (Cache.Count > 4000) Cache.Clear();
+        return Cache.GetOrAdd(text, Translate);
+    }
+
+    private static string Translate(string s)
+    {
+        if (Exact.TryGetValue(s, out var exact)) return MatchCase(s, exact);
+
+        // The same text with spaces around it.
+        var trimmed = s.Trim();
+        if (trimmed.Length > 0 && trimmed.Length != s.Length)
+        {
+            var inner = Translate(trimmed);
+            if (inner != trimmed)
+            {
+                var start = s.Length - s.TrimStart().Length;
+                return s[..start] + inner + s[(start + trimmed.Length)..];
+            }
+        }
+
+        foreach (var (pattern, target) in Patterns)
+        {
+            var m = pattern.Match(s);
+            if (!m.Success) continue;
+            return Placeholder.Replace(target, p =>
+            {
+                var g = m.Groups["g" + p.Groups[2].Value];
+                return g.Success ? Translate(g.Value) : p.Value;
+            });
+        }
+
+        // A text of several lines: each line on its own.
+        if (s.Contains('\n'))
+        {
+            var lines = s.Split('\n');
+            var changed = false;
+            for (var i = 0; i < lines.Length; i++)
+            {
+                var line = lines[i];
+                var cr = line.EndsWith('\r');
+                var core = cr ? line[..^1] : line;
+                if (core.Length == 0) continue;
+                var t = Translate(core);
+                if (t == core) continue;
+                lines[i] = cr ? t + "\r" : t;
+                changed = true;
+            }
+            if (changed) return string.Join("\n", lines);
+        }
+        return s;
+    }
+
+    // Text that was all capitals in English (a label shown in capitals) stays in capitals.
+    private static string MatchCase(string source, string translation)
+    {
+        var hasLetter = false;
+        foreach (var c in source)
+        {
+            if (char.IsLower(c)) return translation;
+            if (char.IsUpper(c)) hasLetter = true;
+        }
+        return hasLetter ? translation.ToUpperInvariant() : translation;
+    }
+
+    /// <summary>Raised after <see cref="SetLanguage"/> changed the language; the UI re-applies the translation on screen.</summary>
+    public static event Action? LanguageChanged;
+
+    /// <summary>Sets the language (unknown values mean English) and tells the UI.</summary>
+    public static void SetLanguage(string language)
+    {
+        Language = language switch
+        {
+            Russian => Russian,
+            Spanish => Spanish,
+            French => French,
+            Turkish => Turkish,
+            Polish => Polish,
+            Portuguese => Portuguese,
+            SimplifiedChinese or SimplifiedChineseRegion => SimplifiedChinese,
+            _ => English
+        };
+        Cache.Clear();
+        LanguageChanged?.Invoke();
+    }
+
+    private static Dictionary<string, string>? _toEnglish;
+
+    // Every translated text of the Russian and Spanish tables, mapped to its English original (exact entries only).
+    /// <summary>A translated text back in English (exact table entries only), or the text itself.</summary>
+    public static string ToEnglish(string text)
+    {
+        if (_toEnglish == null)
+        {
+            var map = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var data in new[] { RuData, EsData, FrData, TrData, PlData, PtData, ZhData })
+                foreach (var raw in data.Split('\n'))
+                {
+                    var line = raw.TrimEnd('\r');
+                    if (line.Length == 0 || line[0] == '#') continue;
+                    var at = line.IndexOf(" ||| ", StringComparison.Ordinal);
+                    if (at < 0) continue;
+                    var english = line[..at].Trim();
+                    var translated = line[(at + 5)..].Trim();
+                    if (english.Length == 0 || translated.Length == 0 || Placeholder.IsMatch(english)) continue;
+                    map.TryAdd(translated, english);
+                }
+            _toEnglish = map;
+        }
+        var core = text.Trim();
+        if (core.Length == 0 || !_toEnglish.TryGetValue(core, out var original)) return text;
+        var lead = text.Length - text.TrimStart().Length;
+        var trail = text.Length - text.TrimEnd().Length;
+        return text[..lead] + original + text[(text.Length - trail)..];
+    }
+}

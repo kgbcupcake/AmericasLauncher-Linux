@@ -1,66 +1,45 @@
-<Window x:Class="AmericasLauncher.KeybindsWindow"
-        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+<Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="AmericasLauncher.KeybindsWindow"
         Title="Keybinds"
-        Icon="/assets/americas-logo.ico"
+        Icon="avares://AmericasLauncher/assets/americas-logo.ico"
         Width="560"
         SizeToContent="Height"
         MaxHeight="800"
-        WindowStyle="None"
-        ResizeMode="NoResize"
+        SystemDecorations="BorderOnly"
+        CanResize="False"
         ShowInTaskbar="False"
         WindowStartupLocation="CenterOwner"
         Background="#191E29"
         Foreground="#F8FAFC"
-        FontFamily="Segoe UI"
         KeyDown="Window_KeyDown">
 
     <Window.Resources>
         <!-- Flat button in the launcher's colours -->
-        <Style x:Key="PopupButton" TargetType="Button">
-            <Setter Property="Foreground" Value="#F8FAFC"/>
+        <ControlTheme x:Key="PopupButton" TargetType="Button" BasedOn="{StaticResource PatriotBlueButton}">
             <Setter Property="Background" Value="#1D4ED8"/>
+            <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="FontSize" Value="13"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Padding" Value="22,8"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="8" Padding="{TemplateBinding Padding}">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#2563EB"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
+        </ControlTheme>
 
-        <Style x:Key="CloseCross" TargetType="Button">
+        <ControlTheme x:Key="CloseCross" TargetType="Button">
             <Setter Property="Width" Value="32"/>
             <Setter Property="Height" Value="32"/>
             <Setter Property="Foreground" Value="#CBD5E1"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="Bd" Background="Transparent" CornerRadius="16">
-                            <Path Data="M0,0 L9,9 M9,0 L0,9" Stroke="{TemplateBinding Foreground}" StrokeThickness="1.4"
-                                  Width="10" Height="10" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#B91C1C"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
+                <ControlTemplate>
+                    <Border Name="Bd" Background="Transparent" CornerRadius="16">
+                        <Path Data="M0,0 L9,9 M9,0 L0,9" Stroke="{TemplateBinding Foreground}" StrokeThickness="1.4"
+                              Width="10" Height="10" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                </ControlTemplate>
             </Setter>
-        </Style>
+            <Style Selector="^:pointerover /template/ Border#Bd">
+                <Setter Property="Background" Value="#B91C1C"/>
+            </Style>
+        </ControlTheme>
     </Window.Resources>
 
     <Border BorderBrush="#2E3A52" BorderThickness="1">
@@ -75,7 +54,7 @@
             <!-- Flag accent, as under the launcher's title bar -->
             <Border Grid.Row="0">
                 <Border.Background>
-                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                    <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%">
                         <GradientStop Color="#B91C1C" Offset="0.0"/>
                         <GradientStop Color="#F8FAFC" Offset="0.5"/>
                         <GradientStop Color="#1D4ED8" Offset="1.0"/>
@@ -84,7 +63,7 @@
             </Border>
 
             <!-- Title bar (drag to move) -->
-            <Border Grid.Row="1" Background="#141822" BorderBrush="#252E42" BorderThickness="0,0,0,1" MouseLeftButtonDown="Title_MouseLeftButtonDown">
+            <Border Grid.Row="1" Background="#141822" BorderBrush="#252E42" BorderThickness="0,0,0,1" PointerPressed="Title_PointerPressed">
                 <Grid Margin="20,12,12,12">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
@@ -94,7 +73,7 @@
                         <TextBlock Text="Keybinds" FontSize="18" FontWeight="Bold" Foreground="#F8FAFC"/>
                         <TextBlock Text="Mouse and keyboard defaults (Darner)" FontSize="12" Foreground="#94A3B8" Margin="0,2,0,0"/>
                     </StackPanel>
-                    <Button Grid.Column="1" Style="{StaticResource CloseCross}" VerticalAlignment="Top" ToolTip="Close" Click="Close_Click"/>
+                    <Button Grid.Column="1" Theme="{StaticResource CloseCross}" VerticalAlignment="Top" ToolTip.Tip="Close" Click="Close_Click"/>
                 </Grid>
             </Border>
 
@@ -118,7 +97,7 @@
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate>
                                                 <Border Background="#131823" BorderBrush="#3B4963" BorderThickness="1" CornerRadius="6" Padding="10,3" Margin="6,0,0,0">
-                                                    <TextBlock Text="{Binding}" FontFamily="Consolas" FontSize="12.5" FontWeight="SemiBold" Foreground="#F8FAFC"/>
+                                                    <TextBlock Text="{Binding}" FontFamily="Cascadia Mono,Consolas,DejaVu Sans Mono,monospace" FontSize="12.5" FontWeight="SemiBold" Foreground="#F8FAFC"/>
                                                 </Border>
                                             </DataTemplate>
                                         </ItemsControl.ItemTemplate>
@@ -132,7 +111,7 @@
 
             <StackPanel Grid.Row="3" Margin="20,8,20,18">
                 <TextBlock x:Name="NoteText" FontSize="12" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,0,0,14"/>
-                <Button Content="Close" Style="{StaticResource PopupButton}" HorizontalAlignment="Right" IsDefault="True" IsCancel="True" Click="Close_Click"/>
+                <Button Content="Close" Theme="{StaticResource PopupButton}" HorizontalAlignment="Right" IsDefault="True" IsCancel="True" Click="Close_Click"/>
             </StackPanel>
         </Grid>
     </Border>

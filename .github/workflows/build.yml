@@ -34,3 +34,29 @@ jobs:
         with:
           name: AmericasLauncher-win-x64
           path: publish/
+
+  build-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Test
+        run: dotnet test tests/AmericasLauncher.Core.Tests -c Release
+
+      - name: Publish
+        run: >
+          dotnet publish src/AmericasLauncher/AmericasLauncher.csproj
+          -c Release -r linux-x64 --self-contained true
+          -o publish
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AmericasLauncher-linux-x64
+          path: publish/

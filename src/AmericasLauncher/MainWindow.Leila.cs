@@ -1,12 +1,18 @@
 // SPDX-License-Identifier: GPL-2.0-only
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.Layout;
+using Avalonia.Media;
+using Avalonia.Threading;
+using AmericasLauncher.Platform;
 using System.Diagnostics;
 using System.IO;
 using System.Security.Cryptography;
-using System.Windows;
-using System.Windows.Controls;
 using AmericasLauncher.Models;
 using AmericasLauncher.Services;
-using Microsoft.Win32;
 
 namespace AmericasLauncher;
 
@@ -43,9 +49,9 @@ public partial class MainWindow
     {
         if (LeilaInstallLastButton == null) return;
         var leila = Selected is { } p && IsLeila(p);
-        InstallButton.Visibility = leila ? Visibility.Collapsed : Visibility.Visible;
-        LeilaInstallLastButton.Visibility = leila ? Visibility.Visible : Visibility.Collapsed;
-        LeilaInstallOldButton.Visibility = leila ? Visibility.Visible : Visibility.Collapsed;
+        InstallButton.IsVisible = !(leila);
+        LeilaInstallLastButton.IsVisible = leila;
+        LeilaInstallOldButton.IsVisible = leila;
         var idle = !_leilaBusy && _launchCts == null;
         LeilaInstallLastButton.IsEnabled = idle;
         LeilaInstallOldButton.IsEnabled = idle;
@@ -74,9 +80,9 @@ public partial class MainWindow
         return list;
     }
 
-    private async void LeilaInstallLast_Click(object sender, RoutedEventArgs e) => await LeilaInstallAsync(null, null);
+    private async void LeilaInstallLast_Click(object? sender, RoutedEventArgs e) => await LeilaInstallAsync(null, null);
 
-    private async void LeilaInstallOld_Click(object sender, RoutedEventArgs e)
+    private async void LeilaInstallOld_Click(object? sender, RoutedEventArgs e)
     {
         if (_leilaBusy || _launchCts != null) return;
         _leilaBusy = true;
@@ -96,7 +102,7 @@ public partial class MainWindow
 
         if (releases.Count == 0)
         {
-            LocBox.Show("No releases with a leila.exe were found.", "Install old", MessageBoxButton.OK, MessageBoxImage.Information);
+            await LocBox.Show("No releases with a leila.exe were found.", "Install old", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
 
@@ -108,11 +114,11 @@ public partial class MainWindow
             var button = new Button
             {
                 Content = installed ? $"{label}  (installed)" : label,
-                Style = (Style)FindResource("SecondaryButton"),
+                Theme = Dialogs.Theme("SecondaryButton"),
                 HorizontalContentAlignment = HorizontalAlignment.Left,
                 Padding = new Thickness(14, 8, 14, 8),
                 Margin = new Thickness(0, 0, 0, 6),
-                ToolTip = tag
+                [ToolTip.TipProperty] = tag
             };
             button.Click += async (_, _) =>
             {
@@ -122,23 +128,19 @@ public partial class MainWindow
             list.Children.Add(button);
         }
         var scroll = new ScrollViewer { Content = list, Height = 410, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
-        var close = new Button { Content = "Close", Style = (Style)FindResource("SecondaryButton"), Padding = new Thickness(18, 8, 18, 8), IsCancel = true };
-        win.Content = DialogLayout(new UIElement[] { Txt("Choose a release of leila.exe to download:", 14, "#F8FAFC"), scroll }, close);
-        win.ShowDialog();
+        var close = new Button { Content = "Close", Theme = Dialogs.Theme("SecondaryButton"), Padding = new Thickness(18, 8, 18, 8), IsCancel = true };
+        win.Content = DialogLayout(new Control[] { Txt("Choose a release of leila.exe to download:", 14, "#F8FAFC"), scroll }, close);
+        await Dialogs.ShowAsync(win, this);
     }
 
     /// <summary>Downloads leila.exe (the newest release, or the given tag) into a folder the user picks.</summary>
     private async Task LeilaInstallAsync(string? releaseTag, string? downloadUrl)
     {
         if (_leilaBusy || _launchCts != null) return;
-        var dlg = new OpenFolderDialog
-        {
-            Title = Localizer.T("Choose the folder for leila.exe (Leila sets up its game folder on first start)"),
-            InitialDirectory = Directory.Exists(_config.LeilaFolder) ? _config.LeilaFolder : ""
-        };
-        if (dlg.ShowDialog(this) != true || string.IsNullOrWhiteSpace(dlg.FolderName)) return;
+        var folder = await Dialogs.PickFolderAsync(this, "Choose the folder for leila.exe (Leila sets up its game folder on first start)",
+            _config.LeilaFolder);
+        if (string.IsNullOrWhiteSpace(folder)) return;
 
-        var folder = dlg.FolderName;
         var target = Path.Combine(folder, LeilaExeName);
         var part = target + ".part";
         _leilaBusy = true;
@@ -192,12 +194,12 @@ public partial class MainWindow
         {
             _leilaBusy = false;
             UpdateLeilaButtons();
-            RefreshVersionAsync().ConfigureAwait(false);
+            _ = RefreshVersionAsync();
         }
     }
 
     /// <summary>Launch for Leila: starts leila.exe with no arguments. Leila itself handles the rest.</summary>
-    private void LaunchLeila(RunnerProfile profile)
+    private async void LaunchLeila(RunnerProfile profile)
     {
         var cts = new CancellationTokenSource();
         _launchCts = cts;
@@ -205,15 +207,17 @@ public partial class MainWindow
         SetLaunchUi(true);
         try
         {
-            var process = Process.Start(new ProcessStartInfo(LeilaExe)
+            if (!await Platforms.Current.PrepareAsync(Log, cts.Token))
             {
-                WorkingDirectory = _config.LeilaFolder,
-                UseShellExecute = false
-            }) ?? throw new InvalidOperationException("leila.exe did not start");
+                EndLaunch(cts);
+                return;
+            }
+            var process = Process.Start(Platforms.Current.ExeStartInfo(LeilaExe, "", _config.LeilaFolder))
+                ?? throw new InvalidOperationException("leila.exe did not start");
             process.EnableRaisingEvents = true;
             process.Exited += (_, _) =>
             {
-                try { Dispatcher.Invoke(() => EndLaunch(cts)); }
+                try { Dispatcher.UIThread.Invoke(() => EndLaunch(cts)); }
                 catch { /* the window is closing */ }
             };
             _runningProcess = process;

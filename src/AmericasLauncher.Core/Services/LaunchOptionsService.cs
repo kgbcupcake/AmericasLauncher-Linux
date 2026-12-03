@@ -99,7 +99,8 @@ public static partial class LaunchOptionsService
     /// name, unreadable file, too long, a null character) is left out with a warning. A null value means "remove".
     /// </summary>
     public static Dictionary<string, string?> ResolveEnv(
-        RunnerLaunchOptions? options, string sourceDir, string gameFolder, string gameExe, Action<string> warn)
+        RunnerLaunchOptions? options, string sourceDir, string gameFolder, string gameExe, Action<string> warn,
+        Func<string, string>? toRunnerPath = null)
     {
         var result = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
         if (options == null) return result;
@@ -117,7 +118,7 @@ public static partial class LaunchOptionsService
                 continue;
             }
 
-            var value = ExpandValue(raw, sourceDir, gameFolder, gameExe, out var problem);
+            var value = ExpandValue(raw, sourceDir, gameFolder, gameExe, out var problem, toRunnerPath);
             problem ??= CheckValue(value);
             if (problem != null)
             {
@@ -133,16 +134,19 @@ public static partial class LaunchOptionsService
     /// <summary>
     /// Fills in the placeholders of one value. The simple ones first, then {file:...}, so the text read from a
     /// file is used exactly as it is. <paramref name="problem"/> is set when a file cannot be used.
+    /// <paramref name="toRunnerPath"/> turns the folder placeholders into paths as the runner sees them (Linux: Z:\…).
     /// </summary>
-    public static string ExpandValue(string raw, string sourceDir, string gameFolder, string gameExe, out string? problem)
+    public static string ExpandValue(string raw, string sourceDir, string gameFolder, string gameExe, out string? problem,
+        Func<string, string>? toRunnerPath = null)
     {
         string? fileProblem = null;
         var root = Path.GetFullPath(sourceDir).TrimEnd('\\', '/') + Path.DirectorySeparatorChar;
+        toRunnerPath ??= path => path;
 
         var simple = raw
-            .Replace("{sourceDir}", sourceDir.TrimEnd('\\', '/'))
-            .Replace("{gameFolder}", gameFolder.TrimEnd('\\', '/'))
-            .Replace("{gameExe}", gameExe);
+            .Replace("{sourceDir}", toRunnerPath(sourceDir.TrimEnd('\\', '/')))
+            .Replace("{gameFolder}", toRunnerPath(gameFolder.TrimEnd('\\', '/')))
+            .Replace("{gameExe}", toRunnerPath(gameExe));
 
         var value = FilePlaceholderRegex().Replace(simple, m =>
         {
