@@ -408,7 +408,11 @@ public sealed class LinuxPlatform : IPlatform
     /// </summary>
     public async Task<bool> PrepareAsync(Action<string> log, CancellationToken ct)
     {
-        if (PrefixReady) return true;
+        if (PrefixReady)
+        {
+            CopyDxcIntoPrefix(log);
+            return true;
+        }
         if (FindTool("umu-run") is not { } umu)
         {
             log(LaunchProblem()!);
@@ -425,10 +429,35 @@ public sealed class LinuxPlatform : IPlatform
         if (code == 0 && PrefixReady)
         {
             log("[ok] Wine prefix is ready.");
+            CopyDxcIntoPrefix(log);
             return true;
         }
         log($"[!!] Proton could not set up the Wine prefix (exit code {code}). Check Settings > Linux > Proton.");
         return false;
+    }
+
+    /// <summary>
+    /// Puts the launcher's DXC (dxcompiler.dll, dxil.dll) in the prefix's system32, where Windows programs look for
+    /// a DLL by name. Darner loads "dxcompiler.dll" by name only (DARNER_DXC alone was not enough): without it, it
+    /// cannot build the shader that shows the picture and the screen stays black. Copied when missing or changed.
+    /// </summary>
+    internal void CopyDxcIntoPrefix(Action<string>? log)
+    {
+        if (!HasDxc) return;
+        var system32 = Path.Combine(Prefix, "drive_c", "windows", "system32");
+        if (!Directory.Exists(system32)) return;
+        foreach (var name in new[] { "dxcompiler.dll", "dxil.dll" })
+        {
+            var source = new FileInfo(Path.Combine(DxcDir, name));
+            var target = new FileInfo(Path.Combine(system32, name));
+            if (target.Exists && target.Length == source.Length && target.LastWriteTimeUtc == source.LastWriteTimeUtc) continue;
+            try
+            {
+                source.CopyTo(target.FullName, overwrite: true);
+                File.SetLastWriteTimeUtc(target.FullName, source.LastWriteTimeUtc);
+            }
+            catch (Exception ex) { log?.Invoke($"Could not put {name} in the Wine prefix: {ex.Message}"); }
+        }
     }
 
     /// <summary>umu-run &lt;exe&gt; &lt;args&gt; in the launcher's prefix: darner.exe, leila.exe and Foxhound.exe run through Proton too.</summary>

@@ -144,6 +144,30 @@ public class LinuxPlatformTests
     }
 
     [Fact]
+    public void DXC_is_put_where_Windows_programs_look_for_it()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "al-test-sys32-" + Guid.NewGuid().ToString("N"));
+        var dxc = Path.Combine(root, "dxc");
+        var system32 = Path.Combine(root, "pfx", "drive_c", "windows", "system32");
+        try
+        {
+            Directory.CreateDirectory(dxc);
+            Directory.CreateDirectory(system32);
+            File.WriteAllText(Path.Combine(dxc, "dxcompiler.dll"), "compiler v1");
+            File.WriteAllText(Path.Combine(dxc, "dxil.dll"), "dxil v1");
+            var linux = new LinuxPlatform(() => new AppConfig { WinePrefix = Path.Combine(root, "pfx"), DxcDir = dxc });
+            linux.CopyDxcIntoPrefix(null);
+            Assert.Equal("compiler v1", File.ReadAllText(Path.Combine(system32, "dxcompiler.dll")));
+            Assert.Equal("dxil v1", File.ReadAllText(Path.Combine(system32, "dxil.dll")));
+
+            File.WriteAllText(Path.Combine(dxc, "dxcompiler.dll"), "compiler v2, newer");   // a newer DXC is copied over
+            linux.CopyDxcIntoPrefix(null);
+            Assert.Equal("compiler v2, newer", File.ReadAllText(Path.Combine(system32, "dxcompiler.dll")));
+        }
+        finally { Directory.Delete(root, true); }
+    }
+
+    [Fact]
     public void Every_runner_is_told_where_DXC_is()
     {
         var root = Path.Combine(Path.GetTempPath(), "al-test-dxc-" + Guid.NewGuid().ToString("N"));
