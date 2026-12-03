@@ -222,14 +222,16 @@ public sealed class LinuxPlatform : IPlatform
     /// <summary>
     /// The compiler flags for C code in the runners' dependencies. cargo-xwin sets
     /// CFLAGS_x86_64_pc_windows_msvc itself (its include folders); cc-rs reads the hyphenated name first, so this
-    /// repeats them and adds <c>/FIstring.h</c>: libudis86-sys passes gcc's "-include string.h", which clang-cl
-    /// ignores, and then fails on an undeclared memset.
+    /// repeats them and adds <c>-Wno-error=implicit-function-declaration</c>: libudis86-sys (XCL) passes gcc's
+    /// "-include string.h", which clang-cl ignores, so its memset is undeclared, an error by default. The warning
+    /// flag is harmless for assembly; force-including string.h (/FIstring.h) was not: it was pasted into the .S
+    /// files blake3 (ReVIctory) assembles and broke them.
     /// </summary>
     public static string WindowsCFlags(string xwinCache) =>
         $"--target={WindowsTarget} -Wno-unused-command-line-argument -fuse-ld=lld-link " +
         string.Join(" ", new[] { "crt/include", "sdk/include/ucrt", "sdk/include/um", "sdk/include/shared", "sdk/include/winrt" }
             .Select(d => $"/imsvc {Path.Combine(xwinCache, d)}")) +
-        " /FIstring.h";
+        " -Wno-error=implicit-function-declaration";
 
     private static string XwinCache =>
         Environment.GetEnvironmentVariable("XWIN_CACHE_DIR") is { Length: > 0 } dir ? Path.Combine(dir, "xwin")
@@ -366,8 +368,8 @@ public sealed class LinuxPlatform : IPlatform
     public IReadOnlyList<string> LaunchWarnings(RunnerProfile p)
     {
         var warnings = new List<string>();
-        if (string.Equals(p.Id, "xcl", StringComparison.OrdinalIgnoreCase) && !HasDxc)
-            warnings.Add($"WARNING: DXC (dxcompiler.dll + dxil.dll) was not found in {DxcDir}: XCL cannot compile shaders and the game draws nothing. Settings > Linux > Download DXC.");
+        if (!HasDxc)
+            warnings.Add($"WARNING: DXC (dxcompiler.dll + dxil.dll) was not found in {DxcDir}: the runner cannot compile shaders and the screen stays black. Settings > Linux > Download DXC.");
         if (ProtonDir() == null)
             warnings.Add($"Proton \"{ProtonPath}\" is not on this machine yet: umu-run downloads it first, which can take a few minutes.");
         warnings.Add($"Proton: {ProtonPath} | Wine prefix: {Prefix}");
@@ -458,7 +460,16 @@ public sealed class LinuxPlatform : IPlatform
         psi.Environment["WINEPREFIX"] = Prefix;
         psi.Environment["GAMEID"] = "umu-0";
         psi.Environment["PROTONPATH"] = ProtonPath;
-        if (HasDxc) psi.Environment["XCL_DXC_DIR"] = ToRunnerPath(DxcDir);
+        if (HasDxc)
+        {
+            // Every runner compiles shaders with DXC, and on Windows finds it in the Windows SDK, which Linux has not:
+            // each is told where the launcher's DXC is. Darner needs it to put the picture on screen (black without).
+            var dxcDir = ToRunnerPath(DxcDir);
+            psi.Environment["XCL_DXC_DIR"] = dxcDir;                       // XCL: the folder
+            psi.Environment["DARNER_DXC"] = dxcDir;                        // Darner: dxcompiler.dll or its folder
+            if (File.Exists(Path.Combine(DxcDir, "dxc.exe")))
+                psi.Environment["VICTORY_PC_DXC"] = ToRunnerPath(Path.Combine(DxcDir, "dxc.exe"));   // VIctory forks: dxc.exe
+        }
     }
 
     public List<Process> FindRunnerProcesses(string exePath)

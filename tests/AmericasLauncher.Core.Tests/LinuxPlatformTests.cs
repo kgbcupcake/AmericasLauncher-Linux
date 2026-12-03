@@ -144,10 +144,30 @@ public class LinuxPlatformTests
     }
 
     [Fact]
-    public void C_flags_force_include_string_h_for_libudis86()
+    public void Every_runner_is_told_where_DXC_is()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "al-test-dxc-" + Guid.NewGuid().ToString("N"));
+        var dxc = Path.Combine(root, "dxc");
+        try
+        {
+            Directory.CreateDirectory(dxc);
+            foreach (var f in new[] { "dxcompiler.dll", "dxil.dll", "dxc.exe" }) File.WriteAllText(Path.Combine(dxc, f), "");
+            var linux = new LinuxPlatform(() => new AppConfig { WinePrefix = Path.Combine(root, "pfx"), DxcDir = dxc });
+            var psi = linux.ExeStartInfo("/games/darner.exe", "", "/games");
+            var winDir = "Z:" + dxc.Replace('/', '\\');
+            Assert.Equal(winDir, psi.Environment["XCL_DXC_DIR"]);
+            Assert.Equal(winDir, psi.Environment["DARNER_DXC"]);
+            Assert.Equal(winDir + "\\dxc.exe", psi.Environment["VICTORY_PC_DXC"]);
+        }
+        finally { Directory.Delete(root, true); }
+    }
+
+    [Fact]
+    public void C_flags_let_libudis86_build_without_touching_assembly()
     {
         var flags = LinuxPlatform.WindowsCFlags("/cache/xwin");
-        Assert.Contains("/FIstring.h", flags);
+        Assert.Contains("-Wno-error=implicit-function-declaration", flags);
+        Assert.DoesNotContain("/FI", flags);   // a forced include also lands in .S files (blake3) and breaks them
         Assert.Contains("/imsvc /cache/xwin/sdk/include/um", flags);
         Assert.StartsWith("--target=x86_64-pc-windows-msvc", flags);
     }
