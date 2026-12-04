@@ -5,6 +5,120 @@ namespace AmericasLauncher.Services;
 public static partial class Localizer
 {
     private const string EsData = """
+# ---- builds, checks, start tools, report (longer patterns first)
+Build in use ||| Compilación en uso
+Every darner.exe you install, add or keep in the game folder as darner-NAME.exe is listed here under its own name. Choosing one puts it in the game folder as darner.exe. ||| Cada darner.exe que instalas, añades o guardas en la carpeta del juego como darner-NOMBRE.exe aparece aquí con su propio nombre. Al elegir uno, se coloca en la carpeta del juego como darner.exe.
+Manage builds ||| Gestionar compilaciones
+Hide the list ||| Ocultar la lista
+Roll back ||| Volver a la anterior
+Add a build from a file ||| Añadir una compilación desde un archivo
+Keeps a darner.exe you built or downloaded yourself as a build you can switch to. ||| Guarda un darner.exe que compilaste o descargaste tú como una compilación a la que puedes cambiar.
+Shows every build with its notes, to rename or delete one. ||| Muestra cada compilación con sus notas, para renombrarla o eliminarla.
+No build in the game folder: choose one ||| No hay compilación en la carpeta del juego: elige una
+Back to the build that was in use before: {0} ||| Volver a la compilación que estaba en uso antes: {0}
+{0}   ·   preloaded {1}   ·   last played {2} ||| {0}   ·   precargada el {1}   ·   última partida el {2}
+{0}   ·   not preloaded yet   ·   last played {1} ||| {0}   ·   aún sin precargar   ·   última partida el {1}
+{0}   ·   preloaded {1} ||| {0}   ·   precargada el {1}
+{0}   ·   not preloaded yet ||| {0}   ·   aún sin precargar
+In use ||| En uso
+Preloaded {0} ||| Precargada el {0}
+Not preloaded yet ||| Aún sin precargar
+Last played {0}, {n1} min ||| Última partida el {0}, {n1} min
+Last started {0} ||| Último inicio el {0}
+Release ||| Versión publicada
+Found in the game folder ||| Encontrada en la carpeta del juego
+Added from a file ||| Añadida desde un archivo
+Use ||| Usar
+Puts this build in the game folder as darner.exe. ||| Coloca esta compilación en la carpeta del juego como darner.exe.
+Mark as preloaded ||| Marcar como precargada
+For a build whose shaders you preloaded before the launcher kept track: it is not asked about again. ||| Para una compilación cuyos shaders precargaste antes de que el launcher llevara la cuenta: no se vuelve a preguntar por ella.
+Not preloaded ||| Sin precargar
+Takes the mark away, for when the shader cache was cleared or the graphics driver changed. ||| Quita la marca, para cuando se borró la caché de shaders o cambió el controlador gráfico.
+Rename ||| Renombrar
+Gives this build another name. ||| Da otro nombre a esta compilación.
+The build in use cannot be deleted here. ||| La compilación en uso no se puede eliminar aquí.
+Deletes the kept copy of this build. ||| Elimina la copia guardada de esta compilación.
+Stop the game before switching to another build. ||| Detén el juego antes de cambiar a otra compilación.
+"{0}" has not been preloaded on this PC yet. Its first start needs a shader preload, which takes several minutes. ||| «{0}» aún no se ha precargado en este PC. Su primer inicio necesita una precarga de shaders, que tarda varios minutos.
+Switch to it? ||| ¿Cambiar a ella?
+Could not switch to this build: {0} ||| No se pudo cambiar a esta compilación: {0}
+Rename the build ||| Renombrar la compilación
+Name: ||| Nombre:
+Delete the kept copy of "{0}"? ||| ¿Eliminar la copia guardada de «{0}»?
+Choose the darner.exe builds to keep ||| Elige las compilaciones de darner.exe que quieres guardar
+"{0}" has not been preloaded on this PC yet. Without a preload the game makes its shaders while you play, which stutters. ||| «{0}» aún no se ha precargado en este PC. Sin precarga, el juego crea sus shaders mientras juegas, lo que provoca tirones.
+Preload the shaders first? It takes several minutes, then the game starts. ||| ¿Precargar los shaders primero? Tarda varios minutos y después se inicia el juego.
+You changed Game Settings but did not save them, so the game would start with the old ones. ||| Cambiaste los Ajustes del juego pero no los guardaste, así que el juego se iniciaría con los anteriores.
+Save them now? ||| ¿Guardarlos ahora?
+Installed: {0} (build {1}) ||| Instalado: {0} (compilación {1})
+No darner.exe in the game folder. Click Install, or Use on a build. ||| No hay darner.exe en la carpeta del juego. Haz clic en Instalar, o en Usar en una compilación.
+Starting the preload ||| Iniciando la precarga
+Step 1 of 3: translating shaders ||| Paso 1 de 3: traduciendo shaders
+Step 2 of 3: building pipelines ||| Paso 2 de 3: creando pipelines
+Step 3 of 3: storing the pipelines the game loads first ||| Paso 3 de 3: guardando los pipelines que el juego carga primero
+Done. ||| Listo.
+Reading what earlier runs left. The first count can take a minute to show. ||| Leyendo lo que dejaron las ejecuciones anteriores. El primer recuento puede tardar un minuto en aparecer.
+{0} of {1} files · about a minute left for this step ||| {0} de {1} archivos · queda aproximadamente un minuto para este paso
+{0} of {1} files · about {n2} min left for this step ||| {0} de {1} archivos · quedan unos {n2} min para este paso
+{0} of {1} files ||| {0} de {1} archivos
+{0} of {1} pipelines · about a minute left for this step ||| {0} de {1} pipelines · queda aproximadamente un minuto para este paso
+{0} of {1} pipelines · about {n2} min left for this step ||| {0} de {1} pipelines · quedan unos {n2} min para este paso
+{0} of {1} pipelines ||| {0} de {1} pipelines
+Checks ||| Comprobaciones
+What the launcher checks before a start: graphics driver, Direct3D 12, DXC, graphics memory, other runners. ||| Lo que el launcher comprueba antes de un inicio: controlador gráfico, Direct3D 12, DXC, memoria gráfica, otros runners.
+✕  Checks: {n0} problem ||| ✕  Comprobaciones: {n0} problema
+✕  Checks: {n0} problems ||| ✕  Comprobaciones: {n0} problemas
+!  Checks: {n0} to know ||| !  Comprobaciones: {n0} avisos
+✓  Checks passed ||| ✓  Comprobaciones superadas
+Checks before a start ||| Comprobaciones antes de un inicio
+Check again ||| Comprobar de nuevo
+Working... ||| Trabajando...
+Fix ||| Corregir
+umu-run is installed: it starts the runners through Proton. ||| umu-run está instalado: inicia los runners mediante Proton.
+umu-run was not found. ||| No se encontró umu-run.
+"{0}" is not on this PC yet: umu-run downloads it at the first start, which takes a few minutes. ||| «{0}» aún no está en este PC: umu-run lo descarga en el primer inicio, lo que tarda unos minutos.
+Vulkan graphics driver ||| Controlador gráfico Vulkan
+Could not be checked: vulkaninfo is not installed (package vulkan-tools). ||| No se pudo comprobar: vulkaninfo no está instalado (paquete vulkan-tools).
+Only a software renderer was found ({0}): the graphics card's Vulkan driver is not installed or not working. ||| Solo se encontró un renderizador por software ({0}): el controlador Vulkan de la tarjeta gráfica no está instalado o no funciona.
+No Vulkan device was found: install your graphics card's Vulkan driver. ||| No se encontró ningún dispositivo Vulkan: instala el controlador Vulkan de tu tarjeta gráfica.
+The Wine prefix does not exist yet: it is set up at the first start (about ten seconds). ||| El prefijo de Wine aún no existe: se crea en el primer inicio (unos diez segundos).
+d3d12.dll or d3d12core.dll is missing from the Wine prefix: choose a current GE-Proton in Settings > Linux, or Reset the prefix there. ||| Falta d3d12.dll o d3d12core.dll en el prefijo de Wine: elige un GE-Proton actual en Ajustes > Linux, o restablece allí el prefijo.
+The prefix has Wine's own D3D12, which the runners cannot use ("no D3D12 device"): choose a current GE-Proton in Settings > Linux. ||| El prefijo tiene el D3D12 propio de Wine, que los runners no pueden usar ("no D3D12 device"): elige un GE-Proton actual en Ajustes > Linux.
+vkd3d-proton is in the Wine prefix. ||| vkd3d-proton está en el prefijo de Wine.
+Installed in the Wine prefix. ||| Instalado en el prefijo de Wine.
+Not in the Wine prefix. Darner and XCL do not need it; the VIctory forks build their overlay shaders with it. ||| No está en el prefijo de Wine. Darner y XCL no lo necesitan; los forks de VIctory compilan con él los shaders de su overlay.
+Install it ||| Instalarlo
+DXC shader compiler ||| Compilador de shaders DXC
+dxcompiler.dll and dxil.dll are installed. ||| dxcompiler.dll y dxil.dll están instalados.
+Not installed: the runner cannot build its shaders and the screen stays black. ||| No está instalado: el runner no puede compilar sus shaders y la pantalla se queda en negro.
+Download DXC ||| Descargar DXC
+Graphics memory ||| Memoria gráfica
+Could not be read from nvidia-smi. ||| No se pudo leer de nvidia-smi.
+{0} of {1} GB already in use by other programs. Close programs that use the graphics card (browsers, video, other games) for a smoother game. ||| {0} de {1} GB ya en uso por otros programas. Cierra los programas que usan la tarjeta gráfica (navegadores, vídeo, otros juegos) para que el juego vaya más fluido.
+{0} of {1} GB already in use by other programs. ||| {0} de {1} GB ya en uso por otros programas.
+Disk space ||| Espacio en disco
+Could not be read for the shader cache. ||| No se pudo leer para la caché de shaders.
+{n0} GB free for the shader cache. Compiled shaders cannot be kept: free some space. ||| {n0} GB libres para la caché de shaders. Los shaders compilados no se pueden guardar: libera espacio.
+{n0} GB free for the shader cache. A full preload can take several GB. ||| {n0} GB libres para la caché de shaders. Una precarga completa puede ocupar varios GB.
+{n0} GB free for the shader cache. ||| {n0} GB libres para la caché de shaders.
+No other runner open ||| Ningún otro runner abierto
+Nothing else is using the graphics card's memory for the game. ||| Nada más está usando la memoria de la tarjeta gráfica para el juego.
+Another runner is open ||| Hay otro runner abierto
+{0} is still running: the graphics card has no memory for two. ||| {0} sigue en ejecución: la tarjeta gráfica no tiene memoria para dos.
+Stop it ||| Detenerlo
+The checks found a problem: ||| Las comprobaciones encontraron un problema:
+The checks found {n0} problems: ||| Las comprobaciones encontraron {n0} problemas:
+The Checks button has a fix for the ones the launcher can fix. Start anyway? ||| El botón Comprobaciones tiene una corrección para los que el launcher puede corregir. ¿Iniciar de todos modos?
+START THE GAME WITH ||| INICIAR EL JUEGO CON
+MangoHud: an overlay with the frame rate, frame times and the load of the processor and graphics card. ||| MangoHud: una superposición con los fotogramas por segundo, los tiempos de fotograma y la carga del procesador y la tarjeta gráfica.
+GameMode: asks the system for its performance settings while the game runs. ||| GameMode: pide al sistema sus ajustes de rendimiento mientras el juego está en marcha.
+gamescope: runs the game in its own display session, with these options: ||| gamescope: ejecuta el juego en su propia sesión de pantalla, con estas opciones:
+gamescope's own options, for example: -f (fullscreen), -W 2560 -H 1440 (output size), -r 120 (refresh rate). ||| Opciones propias de gamescope, por ejemplo: -f (pantalla completa), -W 2560 -H 1440 (tamaño de salida), -r 120 (frecuencia de actualización).
+Not installed, so left out of the start: {0}. Install with your package manager, e.g. sudo dnf install {1} ||| No instalado, por lo que se omite en el inicio: {0}. Instálalo con tu gestor de paquetes, p. ej. sudo dnf install {1}
+Saved as soon as you switch them. They apply to every runner at its next start. Inside gamescope, MangoHud is shown by gamescope itself (--mangoapp). ||| Se guardan al cambiarlos. Se aplican a todos los runners en su próximo inicio. Dentro de gamescope, MangoHud lo muestra el propio gamescope (--mangoapp).
+Saved as soon as you switch them. They apply to every runner at its next start. ||| Se guardan al cambiarlos. Se aplican a todos los runners en su próximo inicio.
+Save report ||| Guardar informe
+Writes a file with the last run, the checks and the end of this log: what is needed to find out why a start went wrong. ||| Escribe un archivo con la última ejecución, las comprobaciones y el final de este registro: lo necesario para averiguar por qué falló un inicio.
 # ---- sidebar and window
 - New Update available ||| - Actualización disponible
 Minimize ||| Minimizar
@@ -514,5 +628,7 @@ Works with the Victory based runners. ||| Funciona con los runners basados en Vi
 No save folder yet. Run a Victory-based runner once; the folder is created automatically. ||| Aún no hay carpeta de partidas. Ejecuta un runner basado en Victory una vez; la carpeta se crea automáticamente.
 Found automatically: %LOCALAPPDATA%\victory\data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| Se encuentra automáticamente: %LOCALAPPDATA%\victory\data\<TITLE_ID>\saves. El title ID es distinto en cada ordenador, así que el launcher lo busca por ti. La carpeta no se puede cambiar aquí.
 %LOCALAPPDATA%\victory\mods. The launcher creates it if it is missing. The folder cannot be changed here. ||| %LOCALAPPDATA%\victory\mods. El launcher la crea si falta. La carpeta no se puede cambiar aquí.
+# a problem in the question before a start: its title and what it says, each translated on its own
+• {0}: {1} ||| • {0}: {1}
 """;
 }

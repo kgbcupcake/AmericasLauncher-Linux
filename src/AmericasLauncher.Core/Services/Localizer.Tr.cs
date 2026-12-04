@@ -5,6 +5,120 @@ namespace AmericasLauncher.Services;
 public static partial class Localizer
 {
     private const string TrData = """
+# ---- builds, checks, start tools, report (longer patterns first)
+Build in use ||| Kullanılan derleme
+Every darner.exe you install, add or keep in the game folder as darner-NAME.exe is listed here under its own name. Choosing one puts it in the game folder as darner.exe. ||| Kurduğunuz, eklediğiniz veya oyun klasöründe darner-AD.exe olarak tuttuğunuz her darner.exe burada kendi adıyla listelenir. Birini seçmek onu oyun klasörüne darner.exe olarak koyar.
+Manage builds ||| Derlemeleri yönet
+Hide the list ||| Listeyi gizle
+Roll back ||| Öncekine dön
+Add a build from a file ||| Dosyadan derleme ekle
+Keeps a darner.exe you built or downloaded yourself as a build you can switch to. ||| Kendi derlediğiniz veya indirdiğiniz bir darner.exe'yi, geçiş yapabileceğiniz bir derleme olarak saklar.
+Shows every build with its notes, to rename or delete one. ||| Her derlemeyi notlarıyla gösterir; yeniden adlandırabilir veya silebilirsiniz.
+No build in the game folder: choose one ||| Oyun klasöründe derleme yok: birini seçin
+Back to the build that was in use before: {0} ||| Daha önce kullanılan derlemeye dön: {0}
+{0}   ·   preloaded {1}   ·   last played {2} ||| {0}   ·   önceden yüklendi: {1}   ·   son oynama: {2}
+{0}   ·   not preloaded yet   ·   last played {1} ||| {0}   ·   henüz önceden yüklenmedi   ·   son oynama: {1}
+{0}   ·   preloaded {1} ||| {0}   ·   önceden yüklendi: {1}
+{0}   ·   not preloaded yet ||| {0}   ·   henüz önceden yüklenmedi
+In use ||| Kullanımda
+Preloaded {0} ||| Önceden yüklendi: {0}
+Not preloaded yet ||| Henüz önceden yüklenmedi
+Last played {0}, {n1} min ||| Son oynama: {0}, {n1} dk
+Last started {0} ||| Son başlatma: {0}
+Release ||| Sürüm
+Found in the game folder ||| Oyun klasöründe bulundu
+Added from a file ||| Dosyadan eklendi
+Use ||| Kullan
+Puts this build in the game folder as darner.exe. ||| Bu derlemeyi oyun klasörüne darner.exe olarak koyar.
+Mark as preloaded ||| Önceden yüklendi olarak işaretle
+For a build whose shaders you preloaded before the launcher kept track: it is not asked about again. ||| Shader'larını launcher kayıt tutmaya başlamadan önce yüklediğiniz bir derleme için: bir daha sorulmaz.
+Not preloaded ||| Önceden yüklenmedi
+Takes the mark away, for when the shader cache was cleared or the graphics driver changed. ||| İşareti kaldırır; shader önbelleği temizlendiğinde veya ekran kartı sürücüsü değiştiğinde kullanın.
+Rename ||| Yeniden adlandır
+Gives this build another name. ||| Bu derlemeye başka bir ad verir.
+The build in use cannot be deleted here. ||| Kullanılan derleme buradan silinemez.
+Deletes the kept copy of this build. ||| Bu derlemenin saklanan kopyasını siler.
+Stop the game before switching to another build. ||| Başka bir derlemeye geçmeden önce oyunu durdurun.
+"{0}" has not been preloaded on this PC yet. Its first start needs a shader preload, which takes several minutes. ||| "{0}" bu bilgisayarda henüz önceden yüklenmedi. İlk başlatması birkaç dakika süren bir shader ön yüklemesi gerektirir.
+Switch to it? ||| Bu derlemeye geçilsin mi?
+Could not switch to this build: {0} ||| Bu derlemeye geçilemedi: {0}
+Rename the build ||| Derlemeyi yeniden adlandır
+Name: ||| Ad:
+Delete the kept copy of "{0}"? ||| "{0}" derlemesinin saklanan kopyası silinsin mi?
+Choose the darner.exe builds to keep ||| Saklanacak darner.exe derlemelerini seçin
+"{0}" has not been preloaded on this PC yet. Without a preload the game makes its shaders while you play, which stutters. ||| "{0}" bu bilgisayarda henüz önceden yüklenmedi. Ön yükleme olmadan oyun shader'larını siz oynarken oluşturur ve bu takılmalara yol açar.
+Preload the shaders first? It takes several minutes, then the game starts. ||| Önce shader'lar yüklensin mi? Birkaç dakika sürer, sonra oyun başlar.
+You changed Game Settings but did not save them, so the game would start with the old ones. ||| Oyun ayarlarını değiştirdiniz ama kaydetmediniz; oyun eski ayarlarla başlayacak.
+Save them now? ||| Şimdi kaydedilsin mi?
+Installed: {0} (build {1}) ||| Kurulu: {0} (derleme {1})
+No darner.exe in the game folder. Click Install, or Use on a build. ||| Oyun klasöründe darner.exe yok. Kur'a veya bir derlemede Kullan'a tıklayın.
+Starting the preload ||| Ön yükleme başlatılıyor
+Step 1 of 3: translating shaders ||| Adım 1/3: shader'lar çevriliyor
+Step 2 of 3: building pipelines ||| Adım 2/3: pipeline'lar oluşturuluyor
+Step 3 of 3: storing the pipelines the game loads first ||| Adım 3/3: oyunun ilk yüklediği pipeline'lar saklanıyor
+Done. ||| Tamamlandı.
+Reading what earlier runs left. The first count can take a minute to show. ||| Önceki çalıştırmalardan kalanlar okunuyor. İlk sayımın görünmesi bir dakika sürebilir.
+{0} of {1} files · about a minute left for this step ||| {0} / {1} dosya · bu adım için yaklaşık bir dakika kaldı
+{0} of {1} files · about {n2} min left for this step ||| {0} / {1} dosya · bu adım için yaklaşık {n2} dk kaldı
+{0} of {1} files ||| {0} / {1} dosya
+{0} of {1} pipelines · about a minute left for this step ||| {0} / {1} pipeline · bu adım için yaklaşık bir dakika kaldı
+{0} of {1} pipelines · about {n2} min left for this step ||| {0} / {1} pipeline · bu adım için yaklaşık {n2} dk kaldı
+{0} of {1} pipelines ||| {0} / {1} pipeline
+Checks ||| Denetimler
+What the launcher checks before a start: graphics driver, Direct3D 12, DXC, graphics memory, other runners. ||| Launcher'ın başlatmadan önce denetledikleri: ekran kartı sürücüsü, Direct3D 12, DXC, ekran kartı belleği, diğer runner'lar.
+✕  Checks: {n0} problem ||| ✕  Denetimler: {n0} sorun
+✕  Checks: {n0} problems ||| ✕  Denetimler: {n0} sorun
+!  Checks: {n0} to know ||| !  Denetimler: {n0} bilgi
+✓  Checks passed ||| ✓  Denetimler başarılı
+Checks before a start ||| Başlatma öncesi denetimler
+Check again ||| Yeniden denetle
+Working... ||| Çalışıyor...
+Fix ||| Düzelt
+umu-run is installed: it starts the runners through Proton. ||| umu-run kurulu: runner'ları Proton üzerinden başlatır.
+umu-run was not found. ||| umu-run bulunamadı.
+"{0}" is not on this PC yet: umu-run downloads it at the first start, which takes a few minutes. ||| "{0}" henüz bu bilgisayarda yok: umu-run onu ilk başlatmada indirir, bu birkaç dakika sürer.
+Vulkan graphics driver ||| Vulkan ekran kartı sürücüsü
+Could not be checked: vulkaninfo is not installed (package vulkan-tools). ||| Denetlenemedi: vulkaninfo kurulu değil (vulkan-tools paketi).
+Only a software renderer was found ({0}): the graphics card's Vulkan driver is not installed or not working. ||| Yalnızca yazılım tabanlı bir işleyici bulundu ({0}): ekran kartının Vulkan sürücüsü kurulu değil veya çalışmıyor.
+No Vulkan device was found: install your graphics card's Vulkan driver. ||| Vulkan aygıtı bulunamadı: ekran kartınızın Vulkan sürücüsünü kurun.
+The Wine prefix does not exist yet: it is set up at the first start (about ten seconds). ||| Wine ön eki henüz yok: ilk başlatmada oluşturulur (yaklaşık on saniye).
+d3d12.dll or d3d12core.dll is missing from the Wine prefix: choose a current GE-Proton in Settings > Linux, or Reset the prefix there. ||| Wine ön ekinde d3d12.dll veya d3d12core.dll eksik: Ayarlar > Linux'ta güncel bir GE-Proton seçin veya ön eki orada sıfırlayın.
+The prefix has Wine's own D3D12, which the runners cannot use ("no D3D12 device"): choose a current GE-Proton in Settings > Linux. ||| Ön ekte Wine'ın kendi D3D12'si var ve runner'lar bunu kullanamaz ("no D3D12 device"): Ayarlar > Linux'ta güncel bir GE-Proton seçin.
+vkd3d-proton is in the Wine prefix. ||| vkd3d-proton Wine ön ekinde.
+Installed in the Wine prefix. ||| Wine ön ekine kurulu.
+Not in the Wine prefix. Darner and XCL do not need it; the VIctory forks build their overlay shaders with it. ||| Wine ön ekinde yok. Darner ve XCL buna ihtiyaç duymaz; VIctory fork'ları overlay shader'larını bununla derler.
+Install it ||| Kur
+DXC shader compiler ||| DXC shader derleyicisi
+dxcompiler.dll and dxil.dll are installed. ||| dxcompiler.dll ve dxil.dll kurulu.
+Not installed: the runner cannot build its shaders and the screen stays black. ||| Kurulu değil: runner shader'larını derleyemez ve ekran siyah kalır.
+Download DXC ||| DXC'yi indir
+Graphics memory ||| Ekran kartı belleği
+Could not be read from nvidia-smi. ||| nvidia-smi'den okunamadı.
+{0} of {1} GB already in use by other programs. Close programs that use the graphics card (browsers, video, other games) for a smoother game. ||| {1} GB'ın {0} GB'ı başka programlar tarafından kullanılıyor. Daha akıcı bir oyun için ekran kartını kullanan programları (tarayıcılar, video, diğer oyunlar) kapatın.
+{0} of {1} GB already in use by other programs. ||| {1} GB'ın {0} GB'ı başka programlar tarafından kullanılıyor.
+Disk space ||| Disk alanı
+Could not be read for the shader cache. ||| Shader önbelleği için okunamadı.
+{n0} GB free for the shader cache. Compiled shaders cannot be kept: free some space. ||| Shader önbelleği için {n0} GB boş. Derlenen shader'lar saklanamaz: yer açın.
+{n0} GB free for the shader cache. A full preload can take several GB. ||| Shader önbelleği için {n0} GB boş. Tam bir ön yükleme birkaç GB tutabilir.
+{n0} GB free for the shader cache. ||| Shader önbelleği için {n0} GB boş.
+No other runner open ||| Açık başka runner yok
+Nothing else is using the graphics card's memory for the game. ||| Oyun için ekran kartı belleğini kullanan başka bir şey yok.
+Another runner is open ||| Başka bir runner açık
+{0} is still running: the graphics card has no memory for two. ||| {0} hâlâ çalışıyor: ekran kartında ikisi için bellek yok.
+Stop it ||| Durdur
+The checks found a problem: ||| Denetimler bir sorun buldu:
+The checks found {n0} problems: ||| Denetimler {n0} sorun buldu:
+The Checks button has a fix for the ones the launcher can fix. Start anyway? ||| Denetimler düğmesinde, launcher'ın düzeltebildikleri için bir düzeltme var. Yine de başlatılsın mı?
+START THE GAME WITH ||| OYUNU ŞUNLARLA BAŞLAT
+MangoHud: an overlay with the frame rate, frame times and the load of the processor and graphics card. ||| MangoHud: kare hızını, kare sürelerini ve işlemci ile ekran kartı yükünü gösteren bir katman.
+GameMode: asks the system for its performance settings while the game runs. ||| GameMode: oyun çalışırken sistemden performans ayarlarını ister.
+gamescope: runs the game in its own display session, with these options: ||| gamescope: oyunu kendi görüntü oturumunda şu seçeneklerle çalıştırır:
+gamescope's own options, for example: -f (fullscreen), -W 2560 -H 1440 (output size), -r 120 (refresh rate). ||| gamescope'un kendi seçenekleri, örneğin: -f (tam ekran), -W 2560 -H 1440 (çıkış boyutu), -r 120 (yenileme hızı).
+Not installed, so left out of the start: {0}. Install with your package manager, e.g. sudo dnf install {1} ||| Kurulu değil, bu yüzden başlatmaya dahil edilmedi: {0}. Paket yöneticinizle kurun, örn. sudo dnf install {1}
+Saved as soon as you switch them. They apply to every runner at its next start. Inside gamescope, MangoHud is shown by gamescope itself (--mangoapp). ||| Değiştirdiğiniz anda kaydedilir. Her runner'a bir sonraki başlatmasında uygulanır. gamescope içinde MangoHud'u gamescope'un kendisi gösterir (--mangoapp).
+Saved as soon as you switch them. They apply to every runner at its next start. ||| Değiştirdiğiniz anda kaydedilir. Her runner'a bir sonraki başlatmasında uygulanır.
+Save report ||| Rapor kaydet
+Writes a file with the last run, the checks and the end of this log: what is needed to find out why a start went wrong. ||| Son çalıştırmayı, denetimleri ve bu günlüğün sonunu içeren bir dosya yazar: bir başlatmanın neden başarısız olduğunu bulmak için gerekenler.
 - New Update available ||| Yeni güncelleme var
 Minimize ||| Küçült
 Maximize / Restore ||| Büyüt / Geri yükle
@@ -504,5 +618,7 @@ Works with the Victory based runners. ||| Victory tabanlı runner'larla çalış
 No save folder yet. Run a Victory-based runner once; the folder is created automatically. ||| Henüz kayıt klasörü yok. Bir Victory tabanlı runner'ı bir kez çalıştırın; klasör otomatik oluşturulur.
 Found automatically: %LOCALAPPDATA%\victory\data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| Otomatik bulunur: %LOCALAPPDATA%\victory\data\<TITLE_ID>\saves. Title ID her bilgisayarda farklıdır, bu yüzden launcher onu sizin için bulur. Klasör burada değiştirilemez.
 %LOCALAPPDATA%\victory\mods. The launcher creates it if it is missing. The folder cannot be changed here. ||| %LOCALAPPDATA%\victory\mods. Yoksa launcher oluşturur. Klasör burada değiştirilemez.
+# a problem in the question before a start: its title and what it says, each translated on its own
+• {0}: {1} ||| • {0}: {1}
 """;
 }

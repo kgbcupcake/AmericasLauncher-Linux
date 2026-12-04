@@ -123,9 +123,13 @@ public partial class MainWindow : Window
             var nav = page switch
             {
                 "launch" => LaunchNavButton, "settings" => SettingsNavButton, "port" => PortStatusNavButton,
-                "runners" => RunnersNavButton, _ => null
+                "runners" => RunnersNavButton, "darner" => NvidiaNavButton, "checks" => LaunchNavButton, "report" => NvidiaNavButton, _ => null
             };
             if (nav != null) nav.IsChecked = true;
+            if (page == "checks") Dispatcher.UIThread.Post(() => Checks_Click(LaunchChecksButton, new RoutedEventArgs()), DispatcherPriority.Background);
+            if (page == "report") Dispatcher.UIThread.Post(() => Report_Click(NvReportButton, new RoutedEventArgs()), DispatcherPriority.Background);
+            // --launch: once the window is up and its first checks are under way.
+            Dispatcher.UIThread.Post(async () => await StartAutoLaunchAsync(), DispatcherPriority.Background);
         };
         EnsureLogTimer();
 
@@ -722,14 +726,14 @@ public partial class MainWindow : Window
                 }
             }
             // The darner.exe that is there stays in the list of builds (Roll back goes to it).
-            if (File.Exists(target)) NvBuilds.KeepBeforeReplace(target, NvFoundName(target));
+            if (File.Exists(target)) NvBuilds.KeepBeforeReplace(target, NvOwnName(target));
             File.Move(part, target, overwrite: true);
 
             _config.NvidiaFolder = folder;
             _config.NvidiaTag = tag;
             _configService.Save(_config);
             NvidiaLog($"Downloaded: {target}" + (tag.Length > 0 ? $" (release {tag})" : ""));
-            var kept = NvBuilds.Add(target, tag.Length > 0 ? tag : NvFoundName(target), "release", tag);
+            var kept = NvBuilds.Add(target, tag.Length > 0 ? RunnerBuildName.Display(tag) : NvOwnName(target), "release", tag);
             if (kept.PreloadedUtc == null)
                 NvidiaLog("This build has not been preloaded on this PC yet: tick \"Preload shaders\" before its first start (several minutes).");
         }
@@ -773,6 +777,30 @@ public partial class MainWindow : Window
     {
         if (!NvidiaInstalled || _nvidiaRunning || _nvidiaBusy) return;
         var exe = NvidiaExe;
+        _nvidiaBusy = true;
+        UpdateNvidiaState();
+        try
+        {
+            // Game Settings that were changed but not saved would not apply: darner.exe reads the file at its start.
+            if (_nvDirty)
+            {
+                var save = await LocBox.Show(
+                    "You changed Game Settings but did not save them, so the game would start with the old ones.\n\nSave them now?",
+                    "Darner", MessageBoxButton.YesNoCancel, MessageBoxImage.Question);
+                if (save == MessageBoxResult.Cancel) { _autoLaunch = null; return; }
+                if (save == MessageBoxResult.Yes)
+                {
+                    NvSaveSettings_Click(this, new RoutedEventArgs());
+                    if (_nvDirty) { _autoLaunch = null; return; }   // could not save: the settings card says why
+                }
+            }
+            if (!await ChecksAllowStartAsync(NvidiaLog)) { _autoLaunch = null; return; }
+        }
+        finally
+        {
+            _nvidiaBusy = false;
+            UpdateNvidiaState();
+        }
         // "Preload shaders" is for this start only.
         var preload = NvPreloadCheck.IsChecked == true;
         var build = NvActiveBuild();
@@ -787,7 +815,7 @@ public partial class MainWindow : Window
                 "Darner", MessageBoxButton.YesNoCancel, MessageBoxImage.Question);
             _nvidiaBusy = false;
             UpdateNvidiaState();
-            if (answer == MessageBoxResult.Cancel) { _nvPreloadAsked.Remove(build.Sha256); return; }
+            if (answer == MessageBoxResult.Cancel) { _nvPreloadAsked.Remove(build.Sha256); _autoLaunch = null; return; }
             preload = answer == MessageBoxResult.Yes;
         }
         var cts = new CancellationTokenSource();
@@ -805,12 +833,13 @@ public partial class MainWindow : Window
         }
         var started = DateTime.UtcNow;
         int? exitCode = null;
+        var stopped = false;
         try
         {
             if (!await Platforms.Current.PrepareAsync(NvidiaLog, cts.Token)) return;
             var code = await ProcessRunner.RunInteractiveAsync(
-                Platforms.Current.ExeStartInfo(exe, "", Path.GetDirectoryName(exe)!), output,
-                send => { _nvidiaSend = send; },
+                Platforms.Current.ExeStartInfo(exe, "", Path.GetDirectoryName(exe)!, game: true), output,
+                send => { _nvidiaSend = send; if (send != null) AutoLaunchStarted(); },
                 cts.Token,
                 preload ? new Dictionary<string, string?> { ["VICTORY_PRELOAD"] = "1" } : null);
             exitCode = code;
@@ -818,6 +847,7 @@ public partial class MainWindow : Window
         }
         catch (OperationCanceledException)
         {
+            stopped = true;
             Platforms.Current.AfterStop(NvidiaLog);   // Linux: what is left in the Wine prefix
             NvidiaLog("Stopped.");
         }
@@ -836,6 +866,9 @@ public partial class MainWindow : Window
                 try { NvBuilds.MarkRun(build, started, DateTime.UtcNow - started); } catch (IOException) { /* only a note */ }
             UpdateNvidiaState();
             LoadNvidiaSettings();   // the first run creates the settings file
+            _ = RefreshChecksAsync();
+            NoteRun(new RunInfo("Darner", exe, build?.Name, exitCode, started, DateTime.UtcNow - started, StoppedByUser: stopped), NvidiaLog);
+            AutoLaunchEnded(exitCode == 0);
         }
     }
 
@@ -1280,6 +1313,7 @@ public partial class MainWindow : Window
         LaunchView.IsVisible = LaunchNavButton.IsChecked == true;
         NvidiaView.IsVisible = NvidiaNavButton.IsChecked == true;
         if (NvidiaNavButton.IsChecked == true) { UpdateNvidiaState(); LoadNvidiaSettings(); }
+        if (NvidiaNavButton.IsChecked == true || LaunchNavButton.IsChecked == true) _ = RefreshChecksAsync();
         FoxHoundView.IsVisible = FoxHoundNavButton.IsChecked == true;
         if (FoxHoundNavButton.IsChecked == true) { UpdateFoxHoundState(); LoadFoxSettings(); }
         PortStatusView.IsVisible = PortStatusNavButton.IsChecked == true;
@@ -2313,7 +2347,10 @@ public partial class MainWindow : Window
         }
     }
 
-    private async void Launch_Click(object? sender, RoutedEventArgs e)
+    private async void Launch_Click(object? sender, RoutedEventArgs e) => await LaunchGameAsync();
+
+    /// <summary>The Launch button: returns once the game was started, or was not (the log says why).</summary>
+    private async Task LaunchGameAsync()
     {
         // The button is "Stop Game" from the first moment of the launch.
         if (_launchCts != null)
@@ -2352,8 +2389,11 @@ public partial class MainWindow : Window
             return;
         }
 
+        if (!await ChecksAllowStartAsync(Log)) return;
+        if (_launchCts != null) return;   // clicked twice while the checks ran
+
         // Tell the player what changed before the game starts; Cancel keeps the game from starting.
-        var notice = await LocBox.Show(
+        var notice = _autoLaunch != null ? MessageBoxResult.OK : await LocBox.Show(
             "Before the game starts:\n\n" +
             "• The Pipeline option no longer exists. The game already collects its cache while you play. " +
             "By the second or third time you play, the pipelines are built.\n\n" +
@@ -2368,6 +2408,7 @@ public partial class MainWindow : Window
         _launchCts = cts;
         _launchProfile = profile;
         SetLaunchUi(true);
+        var started = DateTime.UtcNow;
 
         try
         {
@@ -2376,7 +2417,19 @@ public partial class MainWindow : Window
                 profile, _config.GameFolder, _config.GameExe, Log,
                 onExited: () =>
                 {
-                    try { Dispatcher.UIThread.Invoke(() => EndLaunch(cts)); }
+                    try
+                    {
+                        Dispatcher.UIThread.Invoke(() =>
+                        {
+                            var own = ReferenceEquals(_launchCts, cts);   // false: Stop Game has ended it already
+                            var endedWell = own && _runningProcess is { HasExited: true, ExitCode: 0 };
+                            int? code = own && _runningProcess is { HasExited: true } ended ? ended.ExitCode : null;
+                            NoteRun(new RunInfo(profile.Name, _config.GameExe, null, code, started, DateTime.UtcNow - started, StoppedByUser: !own), Log);
+                            EndLaunch(cts);
+                            _ = RefreshChecksAsync();
+                            AutoLaunchEnded(endedWell);
+                        });
+                    }
                     catch { /* the window is closing */ }
                 },
                 ct: cts.Token,
@@ -2407,6 +2460,7 @@ public partial class MainWindow : Window
                 catch { /* the game has exited */ }
             });
             Log("Started.");
+            AutoLaunchStarted();
         }
         catch (OperationCanceledException)
         {

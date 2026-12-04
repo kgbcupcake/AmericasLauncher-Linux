@@ -50,8 +50,10 @@ public interface IPlatform
     /// <summary>
     /// How to start a prebuilt Windows program the launcher downloaded (darner.exe, leila.exe, Foxhound.exe) with
     /// <paramref name="args"/> (a Windows command line). Output and input are not redirected; the caller may.
+    /// <paramref name="game"/>: the program runs the game (Linux then adds MangoHud, GameMode and gamescope when
+    /// they are turned on); false for a tool with its own window.
     /// </summary>
-    ProcessStartInfo ExeStartInfo(string exe, string args, string workDir);
+    ProcessStartInfo ExeStartInfo(string exe, string args, string workDir, bool game = false);
 
     /// <summary>Running processes started from <paramref name="exePath"/>. The caller disposes them.</summary>
     List<Process> FindRunnerProcesses(string exePath);
@@ -66,6 +68,7 @@ public interface IPlatform
     IReadOnlyList<string> LaunchWarnings(RunnerProfile p);
 
     void OpenFolder(string path);
+    /// <summary>Opens a web address in the browser. Anything that is not http(s) is ignored: see <see cref="WebLink"/>.</summary>
     void OpenUrl(string url);
 }
 

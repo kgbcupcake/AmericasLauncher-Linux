@@ -212,7 +212,7 @@ public partial class MainWindow
                 EndLaunch(cts);
                 return;
             }
-            var process = Process.Start(Platforms.Current.ExeStartInfo(LeilaExe, "", _config.LeilaFolder))
+            var process = Process.Start(Platforms.Current.ExeStartInfo(LeilaExe, "", _config.LeilaFolder, game: true))
                 ?? throw new InvalidOperationException("leila.exe did not start");
             process.EnableRaisingEvents = true;
             process.Exited += (_, _) =>

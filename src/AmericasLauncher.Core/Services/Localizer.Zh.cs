@@ -5,6 +5,120 @@ namespace AmericasLauncher.Services;
 public static partial class Localizer
 {
     private const string ZhData = """
+# ---- builds, checks, start tools, report (longer patterns first)
+Build in use ||| 正在使用的构建
+Every darner.exe you install, add or keep in the game folder as darner-NAME.exe is listed here under its own name. Choosing one puts it in the game folder as darner.exe. ||| 你安装、添加或以 darner-名称.exe 的形式保存在游戏文件夹中的每个 darner.exe 都会以各自的名称列在这里。选择其中一个会把它作为 darner.exe 放入游戏文件夹。
+Manage builds ||| 管理构建
+Hide the list ||| 隐藏列表
+Roll back ||| 回退
+Add a build from a file ||| 从文件添加构建
+Keeps a darner.exe you built or downloaded yourself as a build you can switch to. ||| 把你自己编译或下载的 darner.exe 保存为可以切换的构建。
+Shows every build with its notes, to rename or delete one. ||| 显示每个构建及其备注，可重命名或删除。
+No build in the game folder: choose one ||| 游戏文件夹中没有构建：请选择一个
+Back to the build that was in use before: {0} ||| 回到之前使用的构建：{0}
+{0}   ·   preloaded {1}   ·   last played {2} ||| {0}   ·   已于 {1} 预加载   ·   上次游玩 {2}
+{0}   ·   not preloaded yet   ·   last played {1} ||| {0}   ·   尚未预加载   ·   上次游玩 {1}
+{0}   ·   preloaded {1} ||| {0}   ·   已于 {1} 预加载
+{0}   ·   not preloaded yet ||| {0}   ·   尚未预加载
+In use ||| 使用中
+Preloaded {0} ||| 已于 {0} 预加载
+Not preloaded yet ||| 尚未预加载
+Last played {0}, {n1} min ||| 上次游玩 {0}，{n1} 分钟
+Last started {0} ||| 上次启动 {0}
+Release ||| 发布版
+Found in the game folder ||| 在游戏文件夹中找到
+Added from a file ||| 从文件添加
+Use ||| 使用
+Puts this build in the game folder as darner.exe. ||| 把这个构建作为 darner.exe 放入游戏文件夹。
+Mark as preloaded ||| 标记为已预加载
+For a build whose shaders you preloaded before the launcher kept track: it is not asked about again. ||| 用于在启动器开始记录之前就已预加载着色器的构建：之后不会再询问。
+Not preloaded ||| 未预加载
+Takes the mark away, for when the shader cache was cleared or the graphics driver changed. ||| 取消标记，适用于着色器缓存被清除或显卡驱动更换之后。
+Rename ||| 重命名
+Gives this build another name. ||| 给这个构建另起一个名称。
+The build in use cannot be deleted here. ||| 正在使用的构建不能在这里删除。
+Deletes the kept copy of this build. ||| 删除这个构建的保存副本。
+Stop the game before switching to another build. ||| 切换到其他构建之前请先停止游戏。
+"{0}" has not been preloaded on this PC yet. Its first start needs a shader preload, which takes several minutes. ||| “{0}”尚未在这台电脑上预加载。首次启动需要预加载着色器，耗时几分钟。
+Switch to it? ||| 切换到它吗？
+Could not switch to this build: {0} ||| 无法切换到这个构建：{0}
+Rename the build ||| 重命名构建
+Name: ||| 名称：
+Delete the kept copy of "{0}"? ||| 删除“{0}”的保存副本吗？
+Choose the darner.exe builds to keep ||| 选择要保存的 darner.exe 构建
+"{0}" has not been preloaded on this PC yet. Without a preload the game makes its shaders while you play, which stutters. ||| “{0}”尚未在这台电脑上预加载。不预加载的话，游戏会在你游玩时生成着色器，造成卡顿。
+Preload the shaders first? It takes several minutes, then the game starts. ||| 先预加载着色器吗？需要几分钟，之后游戏会启动。
+You changed Game Settings but did not save them, so the game would start with the old ones. ||| 你更改了游戏设置但没有保存，游戏将使用旧设置启动。
+Save them now? ||| 现在保存吗？
+Installed: {0} (build {1}) ||| 已安装：{0}（构建 {1}）
+No darner.exe in the game folder. Click Install, or Use on a build. ||| 游戏文件夹中没有 darner.exe。请点击“安装”，或在某个构建上点击“使用”。
+Starting the preload ||| 正在开始预加载
+Step 1 of 3: translating shaders ||| 第 1 步，共 3 步：转换着色器
+Step 2 of 3: building pipelines ||| 第 2 步，共 3 步：构建管线
+Step 3 of 3: storing the pipelines the game loads first ||| 第 3 步，共 3 步：保存游戏最先加载的管线
+Done. ||| 完成。
+Reading what earlier runs left. The first count can take a minute to show. ||| 正在读取之前运行留下的内容。第一个计数可能需要一分钟才会显示。
+{0} of {1} files · about a minute left for this step ||| {0} / {1} 个文件 · 这一步大约还剩一分钟
+{0} of {1} files · about {n2} min left for this step ||| {0} / {1} 个文件 · 这一步大约还剩 {n2} 分钟
+{0} of {1} files ||| {0} / {1} 个文件
+{0} of {1} pipelines · about a minute left for this step ||| {0} / {1} 条管线 · 这一步大约还剩一分钟
+{0} of {1} pipelines · about {n2} min left for this step ||| {0} / {1} 条管线 · 这一步大约还剩 {n2} 分钟
+{0} of {1} pipelines ||| {0} / {1} 条管线
+Checks ||| 检查
+What the launcher checks before a start: graphics driver, Direct3D 12, DXC, graphics memory, other runners. ||| 启动器在启动前检查的内容：显卡驱动、Direct3D 12、DXC、显存、其他运行器。
+✕  Checks: {n0} problem ||| ✕  检查：{n0} 个问题
+✕  Checks: {n0} problems ||| ✕  检查：{n0} 个问题
+!  Checks: {n0} to know ||| !  检查：{n0} 条提示
+✓  Checks passed ||| ✓  检查通过
+Checks before a start ||| 启动前检查
+Check again ||| 重新检查
+Working... ||| 处理中...
+Fix ||| 修复
+umu-run is installed: it starts the runners through Proton. ||| umu-run 已安装：它通过 Proton 启动运行器。
+umu-run was not found. ||| 未找到 umu-run。
+"{0}" is not on this PC yet: umu-run downloads it at the first start, which takes a few minutes. ||| “{0}”还不在这台电脑上：umu-run 会在首次启动时下载它，需要几分钟。
+Vulkan graphics driver ||| Vulkan 显卡驱动
+Could not be checked: vulkaninfo is not installed (package vulkan-tools). ||| 无法检查：未安装 vulkaninfo（软件包 vulkan-tools）。
+Only a software renderer was found ({0}): the graphics card's Vulkan driver is not installed or not working. ||| 只找到软件渲染器（{0}）：显卡的 Vulkan 驱动未安装或无法工作。
+No Vulkan device was found: install your graphics card's Vulkan driver. ||| 未找到 Vulkan 设备：请安装显卡的 Vulkan 驱动。
+The Wine prefix does not exist yet: it is set up at the first start (about ten seconds). ||| Wine 前缀尚不存在：会在首次启动时创建（约十秒）。
+d3d12.dll or d3d12core.dll is missing from the Wine prefix: choose a current GE-Proton in Settings > Linux, or Reset the prefix there. ||| Wine 前缀中缺少 d3d12.dll 或 d3d12core.dll：请在“设置 > Linux”中选择较新的 GE-Proton，或在那里重置前缀。
+The prefix has Wine's own D3D12, which the runners cannot use ("no D3D12 device"): choose a current GE-Proton in Settings > Linux. ||| 前缀中是 Wine 自带的 D3D12，运行器无法使用（"no D3D12 device"）：请在“设置 > Linux”中选择较新的 GE-Proton。
+vkd3d-proton is in the Wine prefix. ||| vkd3d-proton 已在 Wine 前缀中。
+Installed in the Wine prefix. ||| 已安装在 Wine 前缀中。
+Not in the Wine prefix. Darner and XCL do not need it; the VIctory forks build their overlay shaders with it. ||| 不在 Wine 前缀中。Darner 和 XCL 不需要它；VIctory 的分支用它编译叠加层着色器。
+Install it ||| 安装
+DXC shader compiler ||| DXC 着色器编译器
+dxcompiler.dll and dxil.dll are installed. ||| dxcompiler.dll 和 dxil.dll 已安装。
+Not installed: the runner cannot build its shaders and the screen stays black. ||| 未安装：运行器无法编译着色器，屏幕会一直黑屏。
+Download DXC ||| 下载 DXC
+Graphics memory ||| 显存
+Could not be read from nvidia-smi. ||| 无法从 nvidia-smi 读取。
+{0} of {1} GB already in use by other programs. Close programs that use the graphics card (browsers, video, other games) for a smoother game. ||| {1} GB 中已有 {0} GB 被其他程序占用。关闭使用显卡的程序（浏览器、视频、其他游戏）可让游戏更流畅。
+{0} of {1} GB already in use by other programs. ||| {1} GB 中已有 {0} GB 被其他程序占用。
+Disk space ||| 磁盘空间
+Could not be read for the shader cache. ||| 无法读取着色器缓存所在磁盘的空间。
+{n0} GB free for the shader cache. Compiled shaders cannot be kept: free some space. ||| 着色器缓存可用空间 {n0} GB。无法保存编译好的着色器：请释放空间。
+{n0} GB free for the shader cache. A full preload can take several GB. ||| 着色器缓存可用空间 {n0} GB。完整预加载可能占用数 GB。
+{n0} GB free for the shader cache. ||| 着色器缓存可用空间 {n0} GB。
+No other runner open ||| 没有其他运行器在运行
+Nothing else is using the graphics card's memory for the game. ||| 没有其他程序占用游戏所需的显存。
+Another runner is open ||| 另一个运行器正在运行
+{0} is still running: the graphics card has no memory for two. ||| {0} 仍在运行：显卡的显存不够两个同时使用。
+Stop it ||| 停止它
+The checks found a problem: ||| 检查发现一个问题：
+The checks found {n0} problems: ||| 检查发现 {n0} 个问题：
+The Checks button has a fix for the ones the launcher can fix. Start anyway? ||| “检查”按钮中有启动器可以修复的那些问题的修复方法。仍要启动吗？
+START THE GAME WITH ||| 启动游戏时使用
+MangoHud: an overlay with the frame rate, frame times and the load of the processor and graphics card. ||| MangoHud：显示帧率、帧时间以及处理器和显卡负载的叠加层。
+GameMode: asks the system for its performance settings while the game runs. ||| GameMode：在游戏运行期间请求系统启用性能设置。
+gamescope: runs the game in its own display session, with these options: ||| gamescope：在独立的显示会话中运行游戏，使用以下选项：
+gamescope's own options, for example: -f (fullscreen), -W 2560 -H 1440 (output size), -r 120 (refresh rate). ||| gamescope 自身的选项，例如：-f（全屏）、-W 2560 -H 1440（输出分辨率）、-r 120（刷新率）。
+Not installed, so left out of the start: {0}. Install with your package manager, e.g. sudo dnf install {1} ||| 未安装，因此启动时已跳过：{0}。请用软件包管理器安装，例如 sudo dnf install {1}
+Saved as soon as you switch them. They apply to every runner at its next start. Inside gamescope, MangoHud is shown by gamescope itself (--mangoapp). ||| 切换后会立即保存。它们会在每个运行器下次启动时生效。在 gamescope 中，MangoHud 由 gamescope 自己显示（--mangoapp）。
+Saved as soon as you switch them. They apply to every runner at its next start. ||| 切换后会立即保存。它们会在每个运行器下次启动时生效。
+Save report ||| 保存报告
+Writes a file with the last run, the checks and the end of this log: what is needed to find out why a start went wrong. ||| 写入一个文件，包含上次运行、检查结果和这份日志的结尾：用于查明启动出错的原因。
 - New Update available ||| - 有新的更新可用
 Minimize ||| 最小化
 Maximize / Restore ||| 最大化 / 还原
@@ -556,5 +670,7 @@ Works with the Victory based runners. ||| 适用于基于 Victory 的运行器�
 No save folder yet. Run a Victory-based runner once; the folder is created automatically. ||| 尚无存档文件夹。运行一次基于 Victory 的运行器，文件夹会自动创建。
 Found automatically: %LOCALAPPDATA%\victory\data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| 自动查找：%LOCALAPPDATA%\victory\data\<TITLE_ID>\saves。每台电脑的 title ID 不同，启动器会为您查找。此处无法更改该文件夹。
 %LOCALAPPDATA%\victory\mods. The launcher creates it if it is missing. The folder cannot be changed here. ||| %LOCALAPPDATA%\victory\mods。缺失时启动器会自动创建。此处无法更改该文件夹。
+# a problem in the question before a start: its title and what it says, each translated on its own
+• {0}: {1} ||| • {0}：{1}
 """;
 }

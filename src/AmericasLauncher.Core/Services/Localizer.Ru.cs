@@ -5,6 +5,120 @@ namespace AmericasLauncher.Services;
 public static partial class Localizer
 {
     private const string RuData = """
+# ---- builds, checks, start tools, report (longer patterns first)
+Build in use ||| Используемая сборка
+Every darner.exe you install, add or keep in the game folder as darner-NAME.exe is listed here under its own name. Choosing one puts it in the game folder as darner.exe. ||| Каждый darner.exe, который вы устанавливаете, добавляете или храните в папке игры как darner-ИМЯ.exe, показан здесь под своим именем. Выбранная сборка помещается в папку игры как darner.exe.
+Manage builds ||| Управление сборками
+Hide the list ||| Скрыть список
+Roll back ||| Вернуть прежнюю
+Add a build from a file ||| Добавить сборку из файла
+Keeps a darner.exe you built or downloaded yourself as a build you can switch to. ||| Сохраняет darner.exe, который вы собрали или скачали сами, как сборку, на которую можно переключиться.
+Shows every build with its notes, to rename or delete one. ||| Показывает каждую сборку с её заметками, чтобы переименовать или удалить её.
+No build in the game folder: choose one ||| В папке игры нет сборки: выберите одну
+Back to the build that was in use before: {0} ||| Вернуться к сборке, которая использовалась раньше: {0}
+{0}   ·   preloaded {1}   ·   last played {2} ||| {0}   ·   шейдеры предзагружены {1}   ·   последняя игра {2}
+{0}   ·   not preloaded yet   ·   last played {1} ||| {0}   ·   шейдеры ещё не предзагружены   ·   последняя игра {1}
+{0}   ·   preloaded {1} ||| {0}   ·   шейдеры предзагружены {1}
+{0}   ·   not preloaded yet ||| {0}   ·   шейдеры ещё не предзагружены
+In use ||| Используется
+Preloaded {0} ||| Шейдеры предзагружены {0}
+Not preloaded yet ||| Шейдеры ещё не предзагружены
+Last played {0}, {n1} min ||| Последняя игра {0}, {n1} мин
+Last started {0} ||| Последний запуск {0}
+Release ||| Релиз
+Found in the game folder ||| Найдена в папке игры
+Added from a file ||| Добавлена из файла
+Use ||| Использовать
+Puts this build in the game folder as darner.exe. ||| Помещает эту сборку в папку игры как darner.exe.
+Mark as preloaded ||| Отметить как предзагруженную
+For a build whose shaders you preloaded before the launcher kept track: it is not asked about again. ||| Для сборки, шейдеры которой вы предзагрузили до того, как лаунчер начал это отслеживать: вопрос о ней больше не задаётся.
+Not preloaded ||| Не предзагружена
+Takes the mark away, for when the shader cache was cleared or the graphics driver changed. ||| Снимает отметку, например после очистки кэша шейдеров или смены графического драйвера.
+Rename ||| Переименовать
+Gives this build another name. ||| Даёт этой сборке другое имя.
+The build in use cannot be deleted here. ||| Используемую сборку нельзя удалить здесь.
+Deletes the kept copy of this build. ||| Удаляет сохранённую копию этой сборки.
+Stop the game before switching to another build. ||| Остановите игру, прежде чем переключаться на другую сборку.
+"{0}" has not been preloaded on this PC yet. Its first start needs a shader preload, which takes several minutes. ||| Шейдеры для «{0}» на этом ПК ещё не предзагружены. Первому запуску нужна предзагрузка шейдеров, она занимает несколько минут.
+Switch to it? ||| Переключиться на неё?
+Could not switch to this build: {0} ||| Не удалось переключиться на эту сборку: {0}
+Rename the build ||| Переименовать сборку
+Name: ||| Имя:
+Delete the kept copy of "{0}"? ||| Удалить сохранённую копию «{0}»?
+Choose the darner.exe builds to keep ||| Выберите сборки darner.exe, которые нужно сохранить
+"{0}" has not been preloaded on this PC yet. Without a preload the game makes its shaders while you play, which stutters. ||| Шейдеры для «{0}» на этом ПК ещё не предзагружены. Без предзагрузки игра создаёт шейдеры во время игры, из-за чего возникают подтормаживания.
+Preload the shaders first? It takes several minutes, then the game starts. ||| Сначала предзагрузить шейдеры? Это займёт несколько минут, затем игра запустится.
+You changed Game Settings but did not save them, so the game would start with the old ones. ||| Вы изменили настройки игры, но не сохранили их, поэтому игра запустится со старыми.
+Save them now? ||| Сохранить их сейчас?
+Installed: {0} (build {1}) ||| Установлено: {0} (сборка {1})
+No darner.exe in the game folder. Click Install, or Use on a build. ||| В папке игры нет darner.exe. Нажмите «Установить» или «Использовать» у сборки.
+Starting the preload ||| Запуск предзагрузки
+Step 1 of 3: translating shaders ||| Шаг 1 из 3: трансляция шейдеров
+Step 2 of 3: building pipelines ||| Шаг 2 из 3: сборка конвейеров
+Step 3 of 3: storing the pipelines the game loads first ||| Шаг 3 из 3: сохранение конвейеров, которые игра загружает первыми
+Done. ||| Готово.
+Reading what earlier runs left. The first count can take a minute to show. ||| Чтение того, что осталось от прошлых запусков. Первый счётчик может появиться через минуту.
+{0} of {1} files · about a minute left for this step ||| Файлов: {0} из {1} · до конца шага около минуты
+{0} of {1} files · about {n2} min left for this step ||| Файлов: {0} из {1} · до конца шага около {n2} мин
+{0} of {1} files ||| Файлов: {0} из {1}
+{0} of {1} pipelines · about a minute left for this step ||| Конвейеров: {0} из {1} · до конца шага около минуты
+{0} of {1} pipelines · about {n2} min left for this step ||| Конвейеров: {0} из {1} · до конца шага около {n2} мин
+{0} of {1} pipelines ||| Конвейеров: {0} из {1}
+Checks ||| Проверки
+What the launcher checks before a start: graphics driver, Direct3D 12, DXC, graphics memory, other runners. ||| Что лаунчер проверяет перед запуском: графический драйвер, Direct3D 12, DXC, видеопамять, другие раннеры.
+✕  Checks: {n0} problem ||| ✕  Проверки: проблем — {n0}
+✕  Checks: {n0} problems ||| ✕  Проверки: проблем — {n0}
+!  Checks: {n0} to know ||| !  Проверки: замечаний — {n0}
+✓  Checks passed ||| ✓  Проверки пройдены
+Checks before a start ||| Проверки перед запуском
+Check again ||| Проверить снова
+Working... ||| Выполняется...
+Fix ||| Исправить
+umu-run is installed: it starts the runners through Proton. ||| umu-run установлен: он запускает раннеры через Proton.
+umu-run was not found. ||| umu-run не найден.
+"{0}" is not on this PC yet: umu-run downloads it at the first start, which takes a few minutes. ||| «{0}» ещё нет на этом ПК: umu-run скачает его при первом запуске, это займёт несколько минут.
+Vulkan graphics driver ||| Графический драйвер Vulkan
+Could not be checked: vulkaninfo is not installed (package vulkan-tools). ||| Не удалось проверить: vulkaninfo не установлен (пакет vulkan-tools).
+Only a software renderer was found ({0}): the graphics card's Vulkan driver is not installed or not working. ||| Найден только программный рендерер ({0}): драйвер Vulkan видеокарты не установлен или не работает.
+No Vulkan device was found: install your graphics card's Vulkan driver. ||| Устройство Vulkan не найдено: установите драйвер Vulkan для вашей видеокарты.
+The Wine prefix does not exist yet: it is set up at the first start (about ten seconds). ||| Префикс Wine ещё не создан: он создаётся при первом запуске (около десяти секунд).
+d3d12.dll or d3d12core.dll is missing from the Wine prefix: choose a current GE-Proton in Settings > Linux, or Reset the prefix there. ||| В префиксе Wine нет d3d12.dll или d3d12core.dll: выберите актуальный GE-Proton в «Настройки > Linux» или сбросьте там префикс.
+The prefix has Wine's own D3D12, which the runners cannot use ("no D3D12 device"): choose a current GE-Proton in Settings > Linux. ||| В префиксе собственный D3D12 от Wine, который раннеры использовать не могут ("no D3D12 device"): выберите актуальный GE-Proton в «Настройки > Linux».
+vkd3d-proton is in the Wine prefix. ||| vkd3d-proton есть в префиксе Wine.
+Installed in the Wine prefix. ||| Установлен в префиксе Wine.
+Not in the Wine prefix. Darner and XCL do not need it; the VIctory forks build their overlay shaders with it. ||| Отсутствует в префиксе Wine. Darner и XCL он не нужен; форки VIctory собирают им шейдеры своего оверлея.
+Install it ||| Установить
+DXC shader compiler ||| Компилятор шейдеров DXC
+dxcompiler.dll and dxil.dll are installed. ||| dxcompiler.dll и dxil.dll установлены.
+Not installed: the runner cannot build its shaders and the screen stays black. ||| Не установлен: раннер не может собрать шейдеры, и экран остаётся чёрным.
+Download DXC ||| Скачать DXC
+Graphics memory ||| Видеопамять
+Could not be read from nvidia-smi. ||| Не удалось прочитать из nvidia-smi.
+{0} of {1} GB already in use by other programs. Close programs that use the graphics card (browsers, video, other games) for a smoother game. ||| {0} из {1} ГБ уже занято другими программами. Закройте программы, использующие видеокарту (браузеры, видео, другие игры), чтобы игра шла плавнее.
+{0} of {1} GB already in use by other programs. ||| {0} из {1} ГБ уже занято другими программами.
+Disk space ||| Место на диске
+Could not be read for the shader cache. ||| Не удалось прочитать для кэша шейдеров.
+{n0} GB free for the shader cache. Compiled shaders cannot be kept: free some space. ||| Для кэша шейдеров свободно {n0} ГБ. Скомпилированные шейдеры не удастся сохранить: освободите место.
+{n0} GB free for the shader cache. A full preload can take several GB. ||| Для кэша шейдеров свободно {n0} ГБ. Полная предзагрузка может занять несколько ГБ.
+{n0} GB free for the shader cache. ||| Для кэша шейдеров свободно {n0} ГБ.
+No other runner open ||| Другие раннеры не открыты
+Nothing else is using the graphics card's memory for the game. ||| Больше ничто не занимает память видеокарты, нужную игре.
+Another runner is open ||| Открыт другой раннер
+{0} is still running: the graphics card has no memory for two. ||| {0} всё ещё работает: памяти видеокарты не хватит на два.
+Stop it ||| Остановить
+The checks found a problem: ||| Проверки нашли проблему:
+The checks found {n0} problems: ||| Проверки нашли проблемы ({n0}):
+The Checks button has a fix for the ones the launcher can fix. Start anyway? ||| В кнопке «Проверки» есть исправление для тех, что лаунчер может исправить. Всё равно запустить?
+START THE GAME WITH ||| ЗАПУСКАТЬ ИГРУ С
+MangoHud: an overlay with the frame rate, frame times and the load of the processor and graphics card. ||| MangoHud: оверлей с частотой кадров, временем кадра и нагрузкой на процессор и видеокарту.
+GameMode: asks the system for its performance settings while the game runs. ||| GameMode: просит систему включить настройки производительности, пока работает игра.
+gamescope: runs the game in its own display session, with these options: ||| gamescope: запускает игру в собственном сеансе отображения с этими параметрами:
+gamescope's own options, for example: -f (fullscreen), -W 2560 -H 1440 (output size), -r 120 (refresh rate). ||| Собственные параметры gamescope, например: -f (полный экран), -W 2560 -H 1440 (размер вывода), -r 120 (частота обновления).
+Not installed, so left out of the start: {0}. Install with your package manager, e.g. sudo dnf install {1} ||| Не установлено, поэтому при запуске пропущено: {0}. Установите через менеджер пакетов, например sudo dnf install {1}
+Saved as soon as you switch them. They apply to every runner at its next start. Inside gamescope, MangoHud is shown by gamescope itself (--mangoapp). ||| Сохраняются сразу при переключении. Применяются к каждому раннеру при следующем запуске. Внутри gamescope MangoHud показывает сам gamescope (--mangoapp).
+Saved as soon as you switch them. They apply to every runner at its next start. ||| Сохраняются сразу при переключении. Применяются к каждому раннеру при следующем запуске.
+Save report ||| Сохранить отчёт
+Writes a file with the last run, the checks and the end of this log: what is needed to find out why a start went wrong. ||| Записывает файл с последним запуском, проверками и концом этого журнала: то, что нужно, чтобы выяснить, почему запуск не удался.
 # ---- sidebar and window
 - New Update available ||| - Доступно обновление
 Minimize ||| Свернуть
@@ -514,5 +628,7 @@ Works with the Victory based runners. ||| Работает с раннерами
 No save folder yet. Run a Victory-based runner once; the folder is created automatically. ||| Папки сохранений пока нет. Запустите раннер на базе Victory один раз; папка создастся автоматически.
 Found automatically: %LOCALAPPDATA%\victory\data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| Находится автоматически: %LOCALAPPDATA%\victory\data\<TITLE_ID>\saves. Title ID у каждого компьютера свой, поэтому лаунчер находит его сам. Папку здесь нельзя изменить.
 %LOCALAPPDATA%\victory\mods. The launcher creates it if it is missing. The folder cannot be changed here. ||| %LOCALAPPDATA%\victory\mods. Лаунчер создаёт её, если её нет. Папку здесь нельзя изменить.
+# a problem in the question before a start: its title and what it says, each translated on its own
+• {0}: {1} ||| • {0}: {1}
 """;
 }

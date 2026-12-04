@@ -17,6 +17,8 @@
     <PackageReference Include="Avalonia.Desktop" Version="11.3.12" />
     <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.12" />
     <PackageReference Include="Avalonia.Fonts.Inter" Version="11.3.12" />
+    <!-- Avalonia 11.3.12 brings 0.21.2, which has GHSA-xrw6-gwf8-vvr9 (a D-Bus peer can spoof signals): 0.21.3 fixes it. -->
+    <PackageReference Include="Tmds.DBus.Protocol" Version="0.21.3" />
   </ItemGroup>
 
   <ItemGroup>

@@ -72,6 +72,18 @@ public sealed class AppConfig
     /// in the launcher's data folder.</summary>
     public string DxcDir { get; set; } = "";
 
+    /// <summary>Show MangoHud's overlay (frame rate, frame times, load) over the game.</summary>
+    public bool UseMangoHud { get; set; }
+
+    /// <summary>Start the game with Feral GameMode (gamemoderun): CPU governor and priorities for games.</summary>
+    public bool UseGameMode { get; set; }
+
+    /// <summary>Start the game inside gamescope (its own compositor) with <see cref="GamescopeArgs"/>.</summary>
+    public bool UseGamescope { get; set; }
+
+    /// <summary>gamescope's own arguments, before the "--" (default: fullscreen).</summary>
+    public string GamescopeArgs { get; set; } = "-f";
+
     /// <summary>The user accepted the Microsoft license of the MSVC CRT and Windows SDK that cargo-xwin downloads.</summary>
     public bool XwinLicenseAccepted { get; set; }
 }

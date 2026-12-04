@@ -176,4 +176,44 @@ public sealed class RunnerBuildStoreTests : IDisposable
         File.WriteAllText(_exe, "something else, longer");
         Assert.Null(store.ActiveFor(_exe));
     }
+
+    [Fact]
+    public void A_named_copy_in_the_game_folder_becomes_a_build_and_names_the_exe_in_use()
+    {
+        File.WriteAllText(_exe, "src 4");
+        var store = Store();
+        var active = store.Add(_exe, "darner.exe of 4 Dec 01:42", "found");
+        var copy = Path.Combine(_game, "darner-marie-src-4.exe");
+        File.WriteAllText(copy, "src 4");
+
+        Assert.Same(active, store.AddFromFolder(copy, "marie-src-4"));
+        Assert.Equal(("marie-src-4", "file"), (active.Name, active.Source));
+        Assert.Equal("marie-src-3", store.AddFromFolder(FileWith("darner-marie-src-3.exe", "src 3"), "marie-src-3")?.Name);
+        Assert.Equal(2, store.Builds.Count);
+    }
+
+    [Fact]
+    public void A_deleted_build_is_not_brought_back_from_the_game_folder_but_can_be_added_again()
+    {
+        var copy = FileWith("darner-old.exe", "old");
+        var store = Store();
+        store.Remove(store.AddFromFolder(copy, "old")!);
+
+        Assert.Null(Store().AddFromFolder(copy, "old"));
+        var again = Store();
+        Assert.Equal("old", again.Add(copy, "old", "file").Name);
+        Assert.NotNull(Store().AddFromFolder(copy, "old"));
+    }
+
+    [Fact]
+    public void The_preloaded_mark_can_be_set_by_hand_and_taken_away()
+    {
+        var store = Store();
+        var one = store.Add(FileWith("1.exe", "one"), "one", "file");
+        store.MarkPreloaded(one, new DateTime(2026, 12, 3, 0, 0, 0, DateTimeKind.Utc));
+        Assert.NotNull(Assert.Single(Store().Builds).PreloadedUtc);
+        var again = Store();
+        again.MarkPreloaded(again.Builds[0], null);
+        Assert.Null(Assert.Single(Store().Builds).PreloadedUtc);
+    }
 }

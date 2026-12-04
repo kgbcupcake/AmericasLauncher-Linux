@@ -209,9 +209,22 @@ public sealed class LauncherUpdateService
         if (string.IsNullOrWhiteSpace(release.DownloadUrl))
             throw new InvalidOperationException("This release has no download yet.");
 
-        var work = Path.Combine(Path.GetTempPath(), "AmericasLauncherUpdate");
-        if (Directory.Exists(work)) Directory.Delete(work, recursive: true);
-        Directory.CreateDirectory(work);
+        // A new folder only this user can open (the temp folder is shared on Linux): nobody else can put files
+        // into what is about to be installed.
+        var work = Directory.CreateTempSubdirectory("AmericasLauncherUpdate-").FullName;
+        try
+        {
+            await DownloadAndApplyAsync(release, work, onStatus, ct);
+        }
+        finally
+        {
+            try { Directory.Delete(work, recursive: true); }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { /* %TEMP%, harmless */ }
+        }
+    }
+
+    private static async Task DownloadAndApplyAsync(LauncherUpdateResult release, string work, Action<string> onStatus, CancellationToken ct)
+    {
         var zip = Path.Combine(work, OperatingSystem.IsWindows() ? "update.zip" : "update.tar.gz");
 
         onStatus("Downloading update...");
@@ -265,9 +278,6 @@ public sealed class LauncherUpdateService
             UseShellExecute = false,
             WorkingDirectory = installDir,
         });
-
-        try { Directory.Delete(work, recursive: true); }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { /* %TEMP%, harmless */ }
     }
 
     /// <summary>Unpacks a release download: a .tar.gz (Linux, keeps the file modes) or a zip (Windows).</summary>

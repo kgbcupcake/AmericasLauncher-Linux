@@ -35,6 +35,8 @@ public sealed class RunnerBuildStore
     {
         public List<RunnerBuild> Builds { get; set; } = new();
         public string PreviousSha256 { get; set; } = "";
+        /// <summary>Builds the user deleted: a file found in the game folder that is one of them is not kept again.</summary>
+        public List<string> DeletedSha256 { get; set; } = new();
     }
 
     private static readonly JsonSerializerOptions Options = new() { WriteIndented = true };
@@ -113,6 +115,7 @@ public sealed class RunnerBuildStore
     public RunnerBuild Add(string file, string name, string source, string tag = "")
     {
         var sha = HashFile(file);
+        _index.DeletedSha256.Remove(sha);
         if (Find(sha) is { } known)
         {
             if (known.Source == "found" && source != "found")
@@ -133,6 +136,22 @@ public sealed class RunnerBuildStore
         _index.Builds.Add(build);
         Save();
         return build;
+    }
+
+    /// <summary>
+    /// Keeps a file that lies in the game folder next to the exe (darner-NAME.exe) as a build, unless the user
+    /// deleted that build before. Null when it was deleted before; the kept build when it is one already.
+    /// </summary>
+    public RunnerBuild? AddFromFolder(string file, string name)
+    {
+        var sha = HashFile(file);
+        if (Find(sha) is { } known)
+        {
+            // The exe in use was kept under a made-up name before its named copy was seen.
+            if (known.Source == "found") { known.Name = UniqueName(name, known); known.Source = "file"; Save(); }
+            return known;
+        }
+        return _index.DeletedSha256.Contains(sha) ? null : Add(file, name, "file");
     }
 
     private string UniqueName(string name, RunnerBuild? except)
@@ -180,11 +199,13 @@ public sealed class RunnerBuildStore
     {
         _index.Builds.Remove(build);
         if (_index.PreviousSha256 == build.Sha256) _index.PreviousSha256 = "";
+        if (!_index.DeletedSha256.Contains(build.Sha256)) _index.DeletedSha256.Add(build.Sha256);
         try { File.Delete(FileOf(build)); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { /* the list no longer names it */ }
         Save();
     }
 
-    public void MarkPreloaded(RunnerBuild build, DateTime whenUtc)
+    /// <summary>When a preload finished with this build; null takes the mark away again.</summary>
+    public void MarkPreloaded(RunnerBuild build, DateTime? whenUtc)
     {
         build.PreloadedUtc = whenUtc;
         Save();

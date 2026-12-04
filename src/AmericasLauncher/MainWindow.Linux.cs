@@ -40,8 +40,47 @@ public partial class MainWindow
         WinePrefixBox.Text = Win(linux.Prefix);
         DxcDirBox.Text = Win(linux.DxcDir);
         XwinLicenseToggle.IsChecked = _config.XwinLicenseAccepted;
+        MangoHudToggle.IsChecked = _config.UseMangoHud;
+        GameModeToggle.IsChecked = _config.UseGameMode;
+        GamescopeToggle.IsChecked = _config.UseGamescope;
+        GamescopeArgsBox.Text = _config.GamescopeArgs;
         _linuxLoading = false;
         UpdateLinuxStatus();
+        UpdateGameToolsText();
+    }
+
+    private void GameTool_Changed(object? sender, RoutedEventArgs e)
+    {
+        if (_linuxLoading) return;
+        _config.UseMangoHud = MangoHudToggle.IsChecked == true;
+        _config.UseGameMode = GameModeToggle.IsChecked == true;
+        _config.UseGamescope = GamescopeToggle.IsChecked == true;
+        _configService.Save(_config);
+        UpdateGameToolsText();
+    }
+
+    private void GamescopeArgs_LostFocus(object? sender, RoutedEventArgs e)
+    {
+        if (_linuxLoading) return;
+        var args = (GamescopeArgsBox.Text ?? "").Trim();
+        if (args == _config.GamescopeArgs) return;
+        _config.GamescopeArgs = args;
+        _configService.Save(_config);
+    }
+
+    /// <summary>Says which of the turned-on tools are not installed (they are left out of the start), and how to get them.</summary>
+    private void UpdateGameToolsText()
+    {
+        var missing = new List<string>();
+        if (_config.UseMangoHud && LinuxPlatform.FindTool("mangohud") == null) missing.Add("mangohud");
+        if (_config.UseGameMode && LinuxPlatform.FindTool("gamemoderun") == null) missing.Add("gamemode");
+        if (_config.UseGamescope && LinuxPlatform.FindTool("gamescope") == null) missing.Add("gamescope");
+        GameToolsText.Text = missing.Count > 0
+            ? "Not installed, so left out of the start: " + string.Join(", ", missing) + ". Install with your package manager, e.g. sudo dnf install " + string.Join(" ", missing)
+            : _config.UseGamescope && _config.UseMangoHud
+                ? "Saved as soon as you switch them. They apply to every runner at its next start. Inside gamescope, MangoHud is shown by gamescope itself (--mangoapp)."
+                : "Saved as soon as you switch them. They apply to every runner at its next start.";
+        GameToolsText.Foreground = missing.Count > 0 ? Brushes.Orange : Brushes.LightSlateGray;
     }
 
     private void UpdateLinuxStatus()
@@ -99,7 +138,9 @@ public partial class MainWindow
     }
 
     /// <summary>Downloads the newest DXC release (Windows build) and puts its x64 DLLs in the launcher's dxc folder.</summary>
-    private async void DownloadDxc_Click(object? sender, RoutedEventArgs e)
+    private async void DownloadDxc_Click(object? sender, RoutedEventArgs e) => await DownloadDxcAsync();
+
+    private async Task DownloadDxcAsync()
     {
         DownloadDxcButton.IsEnabled = false;
         try

@@ -373,6 +373,7 @@ public sealed class LinuxPlatform : IPlatform
         if (ProtonDir() == null)
             warnings.Add($"Proton \"{ProtonPath}\" is not on this machine yet: umu-run downloads it first, which can take a few minutes.");
         warnings.Add($"Proton: {ProtonPath} | Wine prefix: {Prefix}");
+        if (GameToolsText() is { Length: > 0 } tools) warnings.Add("With: " + tools);
         return warnings;
     }
 
@@ -391,6 +392,7 @@ public sealed class LinuxPlatform : IPlatform
         psi.ArgumentList.Add("-c");
         psi.ArgumentList.Add("exec \"$@\" >>\"$AL_LOG\" 2>&1");
         psi.ArgumentList.Add("sh");
+        foreach (var word in GameWrappers(Config, FindTool, psi.Environment)) psi.ArgumentList.Add(word);
         psi.ArgumentList.Add(FindTool("umu-run") ?? "umu-run");
         psi.ArgumentList.Add(exe);
         foreach (var arg in CommandLine.Split(args)) psi.ArgumentList.Add(arg);
@@ -437,6 +439,25 @@ public sealed class LinuxPlatform : IPlatform
     }
 
     /// <summary>
+    /// Installs Microsoft's d3dcompiler_47.dll in the prefix with winetricks (which Proton brings along and umu-run
+    /// starts): the VIctory forks build their overlay and runtime shaders with it, and Wine's own does not do.
+    /// </summary>
+    public async Task<bool> InstallD3dCompilerAsync(Action<string> log, CancellationToken ct)
+    {
+        if (!await PrepareAsync(log, ct)) return false;
+        if (FindTool("umu-run") is not { } umu) return false;
+        log("> umu-run winetricks d3dcompiler_47");
+        var env = new Dictionary<string, string?>
+        {
+            ["WINEPREFIX"] = Prefix, ["GAMEID"] = "umu-0", ["PROTONPATH"] = ProtonPath, ["PROTON_VERB"] = null,
+        };
+        var code = await ProcessRunner.RunAsync(umu, "winetricks d3dcompiler_47", null,
+            line => { if (!line.StartsWith("ProtonFixes", StringComparison.Ordinal)) log(line); }, ct, env);
+        if (code != 0) log($"[!!] winetricks ended with exit code {code}.");
+        return code == 0;
+    }
+
+    /// <summary>
     /// Puts the launcher's DXC (dxcompiler.dll, dxil.dll) in the prefix's system32, where Windows programs look for
     /// a DLL by name. Darner loads "dxcompiler.dll" by name only (DARNER_DXC alone was not enough): without it, it
     /// cannot build the shader that shows the picture and the screen stays black. Copied when missing or changed.
@@ -461,14 +482,53 @@ public sealed class LinuxPlatform : IPlatform
     }
 
     /// <summary>umu-run &lt;exe&gt; &lt;args&gt; in the launcher's prefix: darner.exe, leila.exe and Foxhound.exe run through Proton too.</summary>
-    public ProcessStartInfo ExeStartInfo(string exe, string args, string workDir)
+    public ProcessStartInfo ExeStartInfo(string exe, string args, string workDir, bool game = false)
     {
         Directory.CreateDirectory(Prefix);
-        var psi = new ProcessStartInfo(FindTool("umu-run") ?? "umu-run") { WorkingDirectory = workDir, UseShellExecute = false };
+        var psi = new ProcessStartInfo { WorkingDirectory = workDir, UseShellExecute = false };
+        var words = game ? GameWrappers(Config, FindTool, psi.Environment) : [];
+        words.Add(FindTool("umu-run") ?? "umu-run");
+        psi.FileName = words[0];
+        foreach (var word in words.Skip(1)) psi.ArgumentList.Add(word);
         psi.ArgumentList.Add(exe);
         foreach (var arg in CommandLine.Split(args)) psi.ArgumentList.Add(arg);
         ApplyProtonEnvironment(psi);
         return psi;
+    }
+
+    /// <summary>
+    /// The words that go in front of "umu-run" for the tools turned on in Settings > Linux, in the order they wrap
+    /// each other: <c>gamescope ARGS -- gamemoderun umu-run …</c>. A tool that is not installed is left out.
+    /// MangoHud is turned on the way each case needs: inside gamescope with gamescope's own <c>--mangoapp</c>
+    /// (the overlay is drawn by gamescope, not into the game), else with MANGOHUD=1, which loads its Vulkan layer
+    /// in the game (the runners draw through vkd3d-proton, that is, Vulkan).
+    /// </summary>
+    internal static List<string> GameWrappers(AppConfig config, Func<string, string?> findTool, IDictionary<string, string?> environment)
+    {
+        var words = new List<string>();
+        if (config.UseGamescope && findTool("gamescope") is { } gamescope)
+        {
+            words.Add(gamescope);
+            words.AddRange(CommandLine.SplitWords(config.GamescopeArgs ?? "").Where(w => w != "--"));
+            if (config.UseMangoHud && findTool("mangoapp") != null) words.Add("--mangoapp");
+            words.Add("--");
+        }
+        else if (config.UseMangoHud && findTool("mangohud") != null)
+        {
+            environment["MANGOHUD"] = "1";
+        }
+        if (config.UseGameMode && findTool("gamemoderun") is { } gamemode) words.Add(gamemode);
+        return words;
+    }
+
+    /// <summary>What the turned-on tools add to a start, for the log ("MangoHud, GameMode"), or "".</summary>
+    public string GameToolsText()
+    {
+        var on = new List<string>();
+        if (Config.UseGamescope) on.Add(FindTool("gamescope") != null ? $"gamescope {Config.GamescopeArgs}".Trim() : "gamescope (not installed, left out)");
+        if (Config.UseMangoHud) on.Add(FindTool("mangohud") != null ? "MangoHud" : "MangoHud (not installed, left out)");
+        if (Config.UseGameMode) on.Add(FindTool("gamemoderun") != null ? "GameMode" : "GameMode (not installed, left out)");
+        return string.Join(", ", on);
     }
 
     /// <summary>The DLL overrides a normal Proton start sets: DXVK, vkd3d-proton and DXVK-NVAPI (DLSS) from the prefix.</summary>
@@ -566,7 +626,10 @@ public sealed class LinuxPlatform : IPlatform
 
     public void OpenFolder(string path) => Open(path);
 
-    public void OpenUrl(string url) => Open(url);
+    public void OpenUrl(string url)
+    {
+        if (WebLink.IsWeb(url)) Open(url);
+    }
 
     private static void Open(string target)
     {

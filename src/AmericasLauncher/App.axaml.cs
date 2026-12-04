@@ -13,11 +13,25 @@ public partial class App : Application
 
     public override void OnFrameworkInitializationCompleted()
     {
-        Dispatcher.UIThread.UnhandledException += (_, e) => ReportCrash(e.Exception);
+        Dispatcher.UIThread.UnhandledException += (_, e) =>
+        {
+            // A log list whose layout failed is emptied and the launcher goes on: stopping would end the game too.
+            // (Avalonia's virtualizing list can lose its place when lines of different heights come and go.)
+            if (e.Exception.StackTrace?.Contains("Avalonia.Controls.VirtualizingStackPanel", StringComparison.Ordinal) == true &&
+                Controls.AnsiLogBox.TryRecover())
+            {
+                LauncherUpdateService.LogProblem("log view reset after: " + e.Exception.Message);
+                e.Handled = true;
+                return;
+            }
+            ReportCrash(e.Exception);
+        };
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             // Started by the self-updater: wait for the old version to exit, then delete the files it left behind.
             LauncherUpdateService.FinishUpdate(desktop.Args ?? []);
+            // A menu entry written by an older version gets the right-click actions this one has.
+            _ = Task.Run(LinuxMenuEntry.Refresh);
             desktop.ShutdownRequested += (_, _) => _shuttingDown = true;
             desktop.Exit += (_, _) => _shuttingDown = true;
             desktop.MainWindow = new MainWindow();

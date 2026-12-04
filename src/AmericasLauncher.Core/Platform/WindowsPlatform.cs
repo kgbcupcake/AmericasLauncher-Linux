@@ -127,7 +127,7 @@ public sealed class WindowsPlatform : IPlatform
 
     public Task<bool> PrepareAsync(Action<string> log, CancellationToken ct) => Task.FromResult(true);
 
-    public ProcessStartInfo ExeStartInfo(string exe, string args, string workDir) =>
+    public ProcessStartInfo ExeStartInfo(string exe, string args, string workDir, bool game = false) =>
         new(exe, args) { WorkingDirectory = workDir, UseShellExecute = false };
 
     public List<Process> FindRunnerProcesses(string exePath)
@@ -161,8 +161,10 @@ public sealed class WindowsPlatform : IPlatform
     public void OpenFolder(string path) =>
         Process.Start(new ProcessStartInfo("explorer.exe", $"\"{path}\"") { UseShellExecute = true });
 
-    public void OpenUrl(string url) =>
-        Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
+    public void OpenUrl(string url)
+    {
+        if (WebLink.IsWeb(url)) Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
+    }
 
     private static string? FindVcvars64()
     {

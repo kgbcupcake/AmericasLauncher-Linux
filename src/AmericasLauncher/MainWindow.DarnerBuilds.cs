@@ -30,13 +30,56 @@ public partial class MainWindow
     private static string NvFoundName(string exe) =>
         $"darner.exe of {File.GetLastWriteTime(exe).ToString("d MMM HH:mm", CultureInfo.InvariantCulture)}";
 
+    // Files of the game folder that were looked at since the launcher started (path, size and time), and builds
+    // whose own name was looked for: each is read once, not at every refresh.
+    private readonly HashSet<(string, long, DateTime)> _nvFolderSeen = new();
+    private readonly HashSet<string> _nvNameTried = new();
+
+    /// <summary>
+    /// Keeps every darner-NAME.exe that lies next to darner.exe in the game folder as the build NAME: builds the
+    /// user set aside by hand show up by themselves.
+    /// </summary>
+    private void NvImportFolderBuilds()
+    {
+        if (!Directory.Exists(_config.NvidiaFolder)) return;
+        try
+        {
+            foreach (var file in Directory.EnumerateFiles(_config.NvidiaFolder, "darner*.exe").OrderBy(f => f, StringComparer.Ordinal))
+            {
+                if (string.Equals(Path.GetFileName(file), "darner.exe", StringComparison.OrdinalIgnoreCase)) continue;
+                var info = new FileInfo(file);
+                if (!_nvFolderSeen.Add((file, info.Length, info.LastWriteTimeUtc))) continue;
+                NvBuilds.AddFromFolder(file, NvNameFromFile(file));
+            }
+            // Official releases kept under a file's name ("stock-v2026...") by an earlier version: "Darner v2026...".
+            foreach (var build in NvBuilds.Builds.ToList())
+            {
+                if (RunnerBuildName.Display(build.Name) is var shown && shown != build.Name) NvBuilds.Rename(build, shown);
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            NvidiaLog("Could not read the builds in the game folder: " + ex.Message);
+        }
+    }
+
+    /// <summary>The name for a darner.exe nothing else names: the one compiled into it, else its time.</summary>
+    private string NvOwnName(string exe) =>
+        RunnerBuildName.Detect(exe, NvBuilds.Builds.Select(b => b.Name)) is { } own ? RunnerBuildName.Display(own) : NvFoundName(exe);
+
     /// <summary>The build that darner.exe in the game folder is; kept first when the launcher has not seen it yet.</summary>
     private RunnerBuild? NvActiveBuild()
     {
         if (!NvidiaInstalled) return null;
         try
         {
-            return NvBuilds.ActiveFor(NvidiaExe) ?? NvBuilds.Add(NvidiaExe, NvFoundName(NvidiaExe), "found");
+            NvImportFolderBuilds();
+            var active = NvBuilds.ActiveFor(NvidiaExe) ?? NvBuilds.Add(NvidiaExe, NvOwnName(NvidiaExe), "found");
+            // Kept by an earlier version under its time: named properly now.
+            if (active.Source == "found" && active.Name.StartsWith("darner.exe of ", StringComparison.Ordinal) && _nvNameTried.Add(active.Sha256) &&
+                RunnerBuildName.Detect(NvidiaExe, NvBuilds.Builds.Select(b => b.Name)) is { } own)
+                NvBuilds.Rename(active, RunnerBuildName.Display(own));
+            return active;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -51,10 +94,26 @@ public partial class MainWindow
     {
         if (NvBuildsPanel == null) return;
         var active = NvActiveBuild();
-        var builds = NvBuilds.Builds.OrderByDescending(b => b.AddedUtc).ToList();
+        // The build in use first, then by name with the highest number on top (marie-src-5 above marie-src-4).
+        var builds = NvBuilds.Builds
+            .OrderByDescending(b => b == active)
+            .ThenByDescending(b => NvSortKey(b.Name), StringComparer.OrdinalIgnoreCase)
+            .ToList();
         var idle = !_nvidiaBusy && !_nvidiaRunning;
 
-        NvBuildsTitle.IsVisible = NvBuildsHint.IsVisible = builds.Count > 0;
+        NvBuildsSection.IsVisible = builds.Count > 0;
+        NvBuildManageButton.Content = NvBuildsPanel.IsVisible ? "Hide the list" : "Manage builds";
+        _nvBuildBoxLoading = true;
+        try
+        {
+            NvBuildBox.Items.Clear();
+            foreach (var build in builds)
+                NvBuildBox.Items.Add(new ComboBoxItem { Content = NvBuildLine(build), Tag = build });
+            NvBuildBox.SelectedIndex = active == null ? -1 : builds.IndexOf(active);
+            NvBuildBox.PlaceholderText = Localizer.T("No build in the game folder: choose one");
+            NvBuildBox.IsEnabled = idle;
+        }
+        finally { _nvBuildBoxLoading = false; }
         var previous = NvBuilds.Previous;
         NvBuildRollbackButton.IsVisible = previous != null && previous != active;
         NvBuildRollbackButton.IsEnabled = idle;
@@ -64,6 +123,32 @@ public partial class MainWindow
         NvBuildsPanel.Children.Clear();
         foreach (var build in builds)
             NvBuildsPanel.Children.Add(NvBuildRow(build, build == active, idle));
+    }
+
+    private bool _nvBuildBoxLoading;
+
+    /// <summary>A name with its numbers padded, so that names sort by their numbers (10 after 9).</summary>
+    internal static string NvSortKey(string name) =>
+        System.Text.RegularExpressions.Regex.Replace(name, @"\d+", m => m.Value.PadLeft(10, '0'));
+
+    /// <summary>A build as one line of the drop-down: its name, and whether it still needs a preload.</summary>
+    private static string NvBuildLine(RunnerBuild build) =>
+        build.Name + (build.PreloadedUtc is { } preloaded ? $"   ·   preloaded {NvDay(preloaded)}" : "   ·   not preloaded yet") +
+        (build.LastRunUtc is { } run ? $"   ·   last played {NvDay(run)}" : "");
+
+    /// <summary>Choosing a build in the drop-down puts it in use (after the question a build without a preload asks).</summary>
+    private async void NvBuildBox_SelectionChanged(object? sender, SelectionChangedEventArgs e)
+    {
+        if (_nvBuildBoxLoading || (NvBuildBox.SelectedItem as ComboBoxItem)?.Tag is not RunnerBuild build) return;
+        if (NvidiaInstalled && NvBuilds.ActiveFor(NvidiaExe) == build) return;
+        await NvUseBuildAsync(build);
+        RefreshNvBuilds();   // answered No, or it failed: the drop-down shows the build that is in use again
+    }
+
+    private void NvBuildManage_Click(object? sender, RoutedEventArgs e)
+    {
+        NvBuildsPanel.IsVisible = !NvBuildsPanel.IsVisible;
+        NvBuildManageButton.Content = NvBuildsPanel.IsVisible ? "Hide the list" : "Manage builds";
     }
 
     private Control NvBuildRow(RunnerBuild build, bool active, bool idle)
@@ -101,6 +186,11 @@ public partial class MainWindow
         }
         var buttons = new StackPanel { Orientation = Orientation.Horizontal };
         buttons.Children.Add(Small("Use", "Puts this build in the game folder as darner.exe.", idle && !active, () => NvUseBuildAsync(build)));
+        buttons.Children.Add(build.PreloadedUtc == null
+            ? Small("Mark as preloaded", "For a build whose shaders you preloaded before the launcher kept track: it is not asked about again.",
+                true, () => NvMarkPreloadedAsync(build, DateTime.UtcNow))
+            : Small("Not preloaded", "Takes the mark away, for when the shader cache was cleared or the graphics driver changed.",
+                true, () => NvMarkPreloadedAsync(build, null)));
         buttons.Children.Add(Small("Rename", "Gives this build another name.", true, () => NvRenameBuildAsync(build)));
         buttons.Children.Add(Small("Delete", active ? "The build in use cannot be deleted here." : "Deletes the kept copy of this build.",
             idle && !active, () => NvDeleteBuildAsync(build)));
@@ -148,7 +238,7 @@ public partial class MainWindow
         var exe = Path.Combine(folder, "darner.exe");
         try
         {
-            NvBuilds.Activate(build, exe, File.Exists(exe) ? NvFoundName(exe) : "");
+            NvBuilds.Activate(build, exe, File.Exists(exe) && NvBuilds.ActiveFor(exe) == null ? NvOwnName(exe) : "");
             _config.NvidiaTag = build.Tag;
             _configService.Save(_config);
             NvidiaLog($"Now in use: {build.Name} ({Win(exe)})." +
@@ -164,6 +254,13 @@ public partial class MainWindow
     private async void NvBuildRollback_Click(object? sender, RoutedEventArgs e)
     {
         if (NvBuilds.Previous is { } previous) await NvUseBuildAsync(previous);
+    }
+
+    private Task NvMarkPreloadedAsync(RunnerBuild build, DateTime? whenUtc)
+    {
+        NvBuilds.MarkPreloaded(build, whenUtc);
+        UpdateNvidiaState();
+        return Task.CompletedTask;
     }
 
     private async Task NvRenameBuildAsync(RunnerBuild build)
@@ -199,7 +296,7 @@ public partial class MainWindow
             try
             {
                 var before = NvBuilds.Builds.Count;
-                var build = NvBuilds.Add(path, NvNameFromFile(path), "file");
+                var build = NvBuilds.Add(path, NvNameFromFile(path, NvBuilds.Builds.Select(b => b.Name)), "file");
                 if (NvBuilds.Builds.Count > before) added++;
                 else NvidiaLog($"{Path.GetFileName(path)} is already kept as \"{build.Name}\".");
             }
@@ -212,12 +309,13 @@ public partial class MainWindow
         UpdateNvidiaState();
     }
 
-    /// <summary>"darner-marie-src-4.exe" is "marie-src-4"; a plain "darner.exe" is named by its time.</summary>
-    internal static string NvNameFromFile(string path)
+    /// <summary>"darner-marie-src-4.exe" is "marie-src-4"; a plain "darner.exe" has the name compiled into it, else its time.</summary>
+    internal static string NvNameFromFile(string path, IEnumerable<string>? knownNames = null)
     {
         var name = Path.GetFileNameWithoutExtension(path);
         if (name.StartsWith("darner", StringComparison.OrdinalIgnoreCase)) name = name["darner".Length..].TrimStart('-', '_', ' ', '.');
-        return name.Length > 0 ? name : NvFoundName(path);
+        if (name.Length == 0) name = RunnerBuildName.Detect(path, knownNames ?? []) ?? "";
+        return name.Length > 0 ? RunnerBuildName.Display(name) : NvFoundName(path);
     }
 
     // ---- Preload progress ---------------------------------------------------------------------------------------

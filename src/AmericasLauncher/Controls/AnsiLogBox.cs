@@ -29,8 +29,35 @@ public sealed class AnsiLogBox : UserControl
     private readonly Dictionary<(Rgb Color, byte Alpha), IBrush> _brushes = new();
     private readonly ListBox _list;
 
+    // Every log box of the window, to empty them when the list's layout failed (see TryRecover).
+    private static readonly List<WeakReference<AnsiLogBox>> Boxes = new();
+    private static readonly Queue<DateTime> Recoveries = new();
+
+    /// <summary>
+    /// For the one layout error a log list can end in ("Invalid Arrange rectangle"): empties every log box, which
+    /// makes its list start over, so that the launcher goes on (a launcher that stops takes the running game with
+    /// it). False when that was already done three times within a minute: then it is not the log, and the error
+    /// is reported as before.
+    /// </summary>
+    internal static bool TryRecover()
+    {
+        var now = DateTime.UtcNow;
+        while (Recoveries.Count > 0 && now - Recoveries.Peek() > TimeSpan.FromMinutes(1)) Recoveries.Dequeue();
+        if (Recoveries.Count >= 3) return false;
+        Recoveries.Enqueue(now);
+        foreach (var reference in Boxes)
+        {
+            if (!reference.TryGetTarget(out var box)) continue;
+            box._list.SelectedItems?.Clear();
+            box._lines.Clear();
+            box._lines.Add(new Line("(The log view was reset after a display error. The game was not affected.)", TerminalText.Segments("(The log view was reset after a display error. The game was not affected.)").ToArray()));
+        }
+        return true;
+    }
+
     public AnsiLogBox()
     {
+        Boxes.Add(new WeakReference<AnsiLogBox>(this));
         _list = new ListBox
         {
             ItemsSource = _lines,
@@ -69,14 +96,33 @@ public sealed class AnsiLogBox : UserControl
             var text = raw.Length > MaxLineChars ? raw[..MaxLineChars] : raw;
             added.Add(new Line(text, TerminalText.Segments(text).ToArray()));
         }
-        _lines.AddRange(added);
-        if (_lines.Count > MaxLines)
-            _lines.RemoveRange(0, _lines.Count - MaxLines * 4 / 5);
+        if (_lines.Count + added.Count > MaxLines)
+        {
+            // Old lines are dropped by putting the newest ones in as a new list, never by removing lines from the
+            // top: with lines of different heights, the list's panel loses its place when lines above the ones on
+            // screen go away while the view is not at the end (a line was clicked, or scrolled up), and Avalonia
+            // then stops with "Invalid Arrange rectangle", which closed the launcher and the game with it.
+            var keep = Math.Max(0, MaxLines * 4 / 5 - added.Count);
+            var newest = _lines.Skip(Math.Max(0, _lines.Count - keep)).Concat(added).ToList();
+            if (newest.Count > MaxLines) newest.RemoveRange(0, newest.Count - MaxLines);
+            _list.SelectedItems?.Clear();
+            _lines.Clear();
+            _lines.AddRange(newest);
+            atEnd = true;
+        }
+        else
+        {
+            _lines.AddRange(added);
+        }
 
         // Follow the output, unless the user scrolled up or picked lines to copy.
         if (atEnd && (_list.SelectedItems?.Count ?? 0) == 0 && _lines.Count > 0)
             _list.ScrollIntoView(_lines.Count - 1);
     }
+
+    /// <summary>The newest lines as plain text (no terminal colours), oldest first.</summary>
+    internal List<string> LastLines(int count) =>
+        _lines.Skip(Math.Max(0, _lines.Count - count)).Select(l => TerminalText.StripControlSequences(l.Text)).ToList();
 
     private async Task CopySelectionAsync()
     {

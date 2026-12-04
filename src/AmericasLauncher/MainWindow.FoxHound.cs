@@ -157,7 +157,9 @@ public partial class MainWindow
         _foxNote = null;
         FoxHoundStatusText.Text = "Downloading FoxHound...";
         UpdateFoxHoundState();
-        var part = Path.Combine(Path.GetTempPath(), "AmericasLauncher-foxhound.zip");
+        // In a new folder only this user can open: the temp folder is shared on Linux.
+        var temp = Directory.CreateTempSubdirectory("AmericasLauncher-foxhound-").FullName;
+        var part = Path.Combine(temp, "foxhound.zip");
         try
         {
             var (tag, url) = pickedTag == null || pickedUrl == null ? await GetLatestFoxHoundAsync() : (pickedTag, pickedUrl);
@@ -198,7 +200,7 @@ public partial class MainWindow
         }
         finally
         {
-            try { File.Delete(part); } catch { /* temp file */ }
+            try { Directory.Delete(temp, recursive: true); } catch { /* temp folder */ }
             _foxBusy = false;
             UpdateFoxHoundState();
         }

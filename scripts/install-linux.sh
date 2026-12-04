@@ -107,6 +107,15 @@ Terminal=false
 Categories=Game;
 Keywords=xbox;gdk;xcl;victory;proton;
 StartupWMClass=AmericasLauncher
+Actions=PlayDarner;PlaySelected;
+
+[Desktop Action PlayDarner]
+Name=Play with Darner
+Exec="$APP_DIR/AmericasLauncher" --launch darner
+
+[Desktop Action PlaySelected]
+Name=Play with the runner chosen on the Launch page
+Exec="$APP_DIR/AmericasLauncher" --launch
 EOF
 chmod +x "$DESKTOP"
 refresh_menu
