@@ -196,6 +196,7 @@ public partial class MainWindow : Window
         {
             FlushLog(_logQueue, LogBox);
             FlushLog(_nvidiaLogQueue, NvidiaLogBox);
+            NvPreloadTick();
         };
         _logTimer.Start();
         Closed += (_, _) => _logTimer!.Stop();
@@ -560,9 +561,13 @@ public partial class MainWindow : Window
     {
         if (NvidiaStatusText == null) return;
         var installed = NvidiaInstalled;
+        RefreshNvBuilds();
         if (!_nvidiaBusy)
             NvidiaStatusText.Text = installed
-                ? $"Installed: {Win(NvidiaExe)}" + (string.IsNullOrEmpty(_config.NvidiaTag) ? "" : $" (release {_config.NvidiaTag})")
+                ? $"Installed: {Win(NvidiaExe)}" + (NvBuilds.ActiveFor(NvidiaExe) is { } inUse
+                    ? $" (build {inUse.Name})"
+                    : string.IsNullOrEmpty(_config.NvidiaTag) ? "" : $" (release {_config.NvidiaTag})")
+                : NvBuilds.Builds.Count > 0 ? "No darner.exe in the game folder. Click Install, or Use on a build."
                 : "Not installed yet. Click Install.";
         NvidiaInstallButton.IsEnabled = !_nvidiaBusy && !_nvidiaRunning;
         NvidiaCheckButton.IsEnabled = !_nvidiaBusy && installed;
@@ -716,12 +721,17 @@ public partial class MainWindow : Window
                     }
                 }
             }
+            // The darner.exe that is there stays in the list of builds (Roll back goes to it).
+            if (File.Exists(target)) NvBuilds.KeepBeforeReplace(target, NvFoundName(target));
             File.Move(part, target, overwrite: true);
 
             _config.NvidiaFolder = folder;
             _config.NvidiaTag = tag;
             _configService.Save(_config);
             NvidiaLog($"Downloaded: {target}" + (tag.Length > 0 ? $" (release {tag})" : ""));
+            var kept = NvBuilds.Add(target, tag.Length > 0 ? tag : NvFoundName(target), "release", tag);
+            if (kept.PreloadedUtc == null)
+                NvidiaLog("This build has not been preloaded on this PC yet: tick \"Preload shaders\" before its first start (several minutes).");
         }
         catch (Exception ex)
         {
@@ -761,28 +771,49 @@ public partial class MainWindow : Window
 
     private async void NvidiaFramegen_Click(object? sender, RoutedEventArgs e)
     {
-        if (!NvidiaInstalled || _nvidiaRunning) return;
+        if (!NvidiaInstalled || _nvidiaRunning || _nvidiaBusy) return;
         var exe = NvidiaExe;
+        // "Preload shaders" is for this start only.
+        var preload = NvPreloadCheck.IsChecked == true;
+        var build = NvActiveBuild();
+        // A build that was never preloaded here stutters while it makes its shaders in the game: asked once.
+        if (!preload && build is { PreloadedUtc: null } && _nvPreloadAsked.Add(build.Sha256))
+        {
+            _nvidiaBusy = true;
+            UpdateNvidiaState();
+            var answer = await LocBox.Show(
+                $"\"{build.Name}\" has not been preloaded on this PC yet. Without a preload the game makes its shaders while you play, which stutters.\n\n" +
+                "Preload the shaders first? It takes several minutes, then the game starts.",
+                "Darner", MessageBoxButton.YesNoCancel, MessageBoxImage.Question);
+            _nvidiaBusy = false;
+            UpdateNvidiaState();
+            if (answer == MessageBoxResult.Cancel) { _nvPreloadAsked.Remove(build.Sha256); return; }
+            preload = answer == MessageBoxResult.Yes;
+        }
         var cts = new CancellationTokenSource();
         _nvidiaCts = cts;
         _nvidiaRunning = true;
         UpdateNvidiaState();
         NvidiaLog($"> {exe}");
-        // "Preload shaders" is for this start only.
-        var preload = NvPreloadCheck.IsChecked == true;
+        Action<string> output = NvidiaLog;
         if (preload)
         {
             NvPreloadCheck.IsChecked = false;
             NvidiaLog("Preloading shaders first (VICTORY_PRELOAD=1): this can take a while.");
+            NvBeginPreload(build);
+            output = line => { NvidiaLog(line); NvNotePreload(line); };
         }
+        var started = DateTime.UtcNow;
+        int? exitCode = null;
         try
         {
             if (!await Platforms.Current.PrepareAsync(NvidiaLog, cts.Token)) return;
             var code = await ProcessRunner.RunInteractiveAsync(
-                Platforms.Current.ExeStartInfo(exe, "", Path.GetDirectoryName(exe)!), NvidiaLog,
+                Platforms.Current.ExeStartInfo(exe, "", Path.GetDirectoryName(exe)!), output,
                 send => { _nvidiaSend = send; },
                 cts.Token,
                 preload ? new Dictionary<string, string?> { ["VICTORY_PRELOAD"] = "1" } : null);
+            exitCode = code;
             NvidiaLog($"darner.exe exited with code {code}.");
         }
         catch (OperationCanceledException)
@@ -800,6 +831,9 @@ public partial class MainWindow : Window
             _nvidiaCts = null;
             cts.Dispose();
             _nvidiaRunning = false;
+            if (preload) NvEndPreload(exitCode);
+            if (build != null)
+                try { NvBuilds.MarkRun(build, started, DateTime.UtcNow - started); } catch (IOException) { /* only a note */ }
             UpdateNvidiaState();
             LoadNvidiaSettings();   // the first run creates the settings file
         }
