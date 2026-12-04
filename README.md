@@ -63,6 +63,8 @@ The first start sets up the Wine prefix (about ten seconds). With XCL, the first
 
 ### Troubleshooting
 
+- **Black screen when the game starts:** the runner can't find DXC, which it needs to build the shader that shows the picture. Press **Settings > Linux > Download DXC** (the warning there shows when it is missing) and update to v2.2.1 or newer, which puts DXC in the Wine prefix before every start.
+- **Low frame rate:** known, being worked on. The first start of a game with XCL is also slow while it prepares shaders; later starts reuse that cache.
 - **"no D3D12 device: WARP: Not implemented":** D3D12 is not coming from vkd3d-proton. Check your Vulkan driver (`vulkaninfo --summary`) and use a current GE-Proton.
 - **"Unable to find the specified file":** the launcher was open while it was reinstalled. Close it and start it again.
 - **The game exe is not found:** the game folder is probably a Wine prefix (it has `drive_c`). Use **Find game**.
@@ -70,7 +72,7 @@ The first start sets up the Wine prefix (about ten seconds). With XCL, the first
 
 ## Status
 
-Tested on Fedora 44 (KDE Plasma), NVIDIA RTX 3080, GE-Proton 11-16: the launcher installs, builds XCL, and starts a game with the GPU detected and its shaders prepared. A first frame in-game is not confirmed yet. Other distributions and AMD GPUs are untested: please report what you find in this fork's [issues](https://github.com/kgbcupcake/AmericasLauncher-Linux/issues).
+Tested on Fedora 44 (KDE Plasma), NVIDIA RTX 3080, GE-Proton 11-16: the launcher installs, builds XCL, and starts a game that loads and plays into Chapter 1. The frame rate is still low; that is being worked on. **AMD GPUs are not tested**: I don't have an AMD card, so I can't check them myself. If you have one, a report saying whether it works helps a lot. Other distributions are untested too: please report what you find in this fork's [issues](https://github.com/kgbcupcake/AmericasLauncher-Linux/issues/new/choose). The bug report form asks for your distribution, GPU, driver, Proton version and logs.
 
 ## License
 

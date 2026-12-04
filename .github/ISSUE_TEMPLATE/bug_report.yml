@@ -1,0 +1,60 @@
+name: Bug report
+description: Something doesn't work on Linux
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Launcher version
+      placeholder: v2.2.1
+    validations:
+      required: true
+  - type: input
+    id: distro
+    attributes:
+      label: Distribution and desktop
+      placeholder: Fedora 44, KDE Plasma
+    validations:
+      required: true
+  - type: input
+    id: gpu
+    attributes:
+      label: GPU and driver
+      placeholder: NVIDIA RTX 3080, driver 580.xx
+    validations:
+      required: true
+  - type: input
+    id: proton
+    attributes:
+      label: Proton version
+      placeholder: GE-Proton 11-16
+    validations:
+      required: true
+  - type: dropdown
+    id: runner
+    attributes:
+      label: Runner
+      options:
+        - XCL
+        - VIctory fork
+        - Darner
+        - Leila
+        - FoxHound
+        - Not about a runner
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: |
+        Paste or attach `~/.local/share/AmericasLauncher/logs/game.log`.
+        With XCL, also `~/.local/share/AmericasLauncher/prefix/drive_c/users/steamuser/AppData/Local/XCL/<game>/logs/xcl.log`.
+      render: text

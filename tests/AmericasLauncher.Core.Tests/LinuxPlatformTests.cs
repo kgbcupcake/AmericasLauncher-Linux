@@ -139,6 +139,10 @@ public class LinuxPlatformTests
             Assert.Contains("d3d12,d3d12core=n", psi.Environment["WINEDLLOVERRIDES"]);
             Assert.Equal("/games", psi.WorkingDirectory);
             Assert.False(psi.UseShellExecute);
+            // NVIDIA's shader cache: a folder of the launcher's and a size under 4 GiB, unless the user set their own
+            foreach (var (name, value) in LinuxPlatform.NvidiaShaderCache)
+                Assert.Equal(Environment.GetEnvironmentVariable(name) is { Length: > 0 } own ? own : value, psi.Environment[name]);
+            Assert.True(ulong.Parse(LinuxPlatform.NvidiaShaderCache.Single(v => v.Name == "__GL_SHADER_DISK_CACHE_SIZE").Value) < 1UL << 32);
         }
         finally { if (Directory.Exists(prefix)) Directory.Delete(prefix, true); }
     }

@@ -474,6 +474,20 @@ public sealed class LinuxPlatform : IPlatform
     /// <summary>The DLL overrides a normal Proton start sets: DXVK, vkd3d-proton and DXVK-NVAPI (DLSS) from the prefix.</summary>
     public const string ProtonDllOverrides = "d3d8,d3d9,d3d10core,d3d11,dxgi,d3d12,d3d12core=n;nvapi64,nvapi,nvofapi64=n,b;nvcuda=b";
 
+    /// <summary>The folder NVIDIA's driver keeps the runners' compiled pipelines in.</summary>
+    public static string NvidiaShaderCacheDir => Path.Combine(
+        Environment.GetEnvironmentVariable("XDG_CACHE_HOME") is { Length: > 0 } xdg ? xdg : Path.Combine(Home, ".cache"),
+        "AmericasLauncher", "nvidia");
+
+    /// <summary>The driver's shader cache settings a runner starts with (ignored by other drivers).</summary>
+    public static IReadOnlyList<(string Name, string Value)> NvidiaShaderCache =>
+    [
+        ("__GL_SHADER_DISK_CACHE", "1"),
+        ("__GL_SHADER_DISK_CACHE_PATH", NvidiaShaderCacheDir),
+        ("__GL_SHADER_DISK_CACHE_SIZE", "4294967295"),
+        ("__GL_SHADER_DISK_CACHE_SKIP_CLEANUP", "1"),
+    ];
+
     private void ApplyProtonEnvironment(ProcessStartInfo psi)
     {
         // "runinprefix": Proton's setup (prefix, DXVK / vkd3d-proton) without its steam.exe wrapper, which does not pass
@@ -489,6 +503,14 @@ public sealed class LinuxPlatform : IPlatform
         psi.Environment["WINEPREFIX"] = Prefix;
         psi.Environment["GAMEID"] = "umu-0";
         psi.Environment["PROTONPATH"] = ProtonPath;
+        // NVIDIA's shader cache on disk: under umu-run nothing gives it a folder or a size (Steam does, for its own
+        // games), and the driver's default of about 1 GB is less than a runner's pipelines take: what a preload
+        // compiled was dropped again and the next start compiled it anew, minutes of a black screen. The values are
+        // the ones Darner's Linux notes measured; a size of 4 GiB or more is read as 0. The user's own values win.
+        foreach (var (name, value) in NvidiaShaderCache)
+            if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable(name))) psi.Environment[name] = value;
+        if (psi.Environment.TryGetValue("__GL_SHADER_DISK_CACHE_PATH", out var cache) && !string.IsNullOrEmpty(cache))
+            try { Directory.CreateDirectory(cache); } catch (Exception) { /* the driver then falls back to its own folder */ }
         if (HasDxc)
         {
             // Every runner compiles shaders with DXC, and on Windows finds it in the Windows SDK, which Linux has not:
