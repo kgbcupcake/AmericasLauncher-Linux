@@ -22,6 +22,10 @@ curl -fsSL https://raw.githubusercontent.com/kgbcupcake/AmericasLauncher-Linux/a
 
 This downloads the newest release, checks it against GitHub's checksum, installs it to `~/.local/opt/americas-launcher` and adds **Americas Launcher** to your application menu. No `sudo` and no .NET needed. After that the launcher updates itself (**Settings > Check for Updates**).
 
+Or as one file, without installing: download `AmericasLauncher-<version>-x86_64.AppImage` from the [releases](https://github.com/kgbcupcake/AmericasLauncher-Linux/releases/latest), make it executable (`chmod +x`, or in your file manager's Properties) and start it. It updates itself in place, as long as the folder it lies in can be written to. It does not add itself to the application menu; a tool such as Gear Lever or AppImageLauncher does that.
+
+The launcher brings .NET along, which uses the system's OpenSSL (1.1 or 3) and ICU. Desktop installs of Ubuntu, Debian, Fedora and openSUSE have both. **Arch and its relatives ship OpenSSL 4**, which .NET 8 cannot use: install `openssl-3` beside it (`sudo pacman -S openssl-3`). The AppImage says so itself when one is missing.
+
 From source instead (needs the [.NET 8 SDK](https://dotnet.microsoft.com/download)):
 
 ```bash

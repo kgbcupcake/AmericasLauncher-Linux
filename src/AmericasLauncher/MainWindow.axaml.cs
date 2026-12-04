@@ -123,10 +123,11 @@ public partial class MainWindow : Window
             var nav = page switch
             {
                 "launch" => LaunchNavButton, "settings" => SettingsNavButton, "port" => PortStatusNavButton,
-                "runners" => RunnersNavButton, "darner" => NvidiaNavButton, "checks" => LaunchNavButton, "report" => NvidiaNavButton, _ => null
+                "runners" => RunnersNavButton, "darner" => NvidiaNavButton, "checks" => LaunchNavButton, "report" => NvidiaNavButton, "compare" => NvidiaNavButton, _ => null
             };
             if (nav != null) nav.IsChecked = true;
             if (page == "checks") Dispatcher.UIThread.Post(() => Checks_Click(LaunchChecksButton, new RoutedEventArgs()), DispatcherPriority.Background);
+            if (page == "compare") Dispatcher.UIThread.Post(() => NvCompare_Click(NvCompareButton, new RoutedEventArgs()), DispatcherPriority.Background);
             if (page == "report") Dispatcher.UIThread.Post(() => Report_Click(NvReportButton, new RoutedEventArgs()), DispatcherPriority.Background);
             // --launch: once the window is up and its first checks are under way.
             Dispatcher.UIThread.Post(async () => await StartAutoLaunchAsync(), DispatcherPriority.Background);
@@ -134,7 +135,7 @@ public partial class MainWindow : Window
         EnsureLogTimer();
 
 
-        Loaded += (_, _) => { LoadReleaseNotes(); UpdateOneClickState(); LocalizerScreen.ApplyAll(); };   // the launcher opens on Home
+        Loaded += (_, _) => { LoadReleaseNotes(); UpdateOneClickState(); RefreshProfiles(); NvPreloadNewCheck.IsChecked = _config.PreloadNewBuilds; LocalizerScreen.ApplyAll(); };   // the launcher opens on Home
         Loaded += async (_, _) => await AutoCheckUpdateAsync();
 
         Loaded += async (_, _) => await CheckAllRunnersHealthAsync();
@@ -668,6 +669,7 @@ public partial class MainWindow : Window
     private async Task NvidiaInstallAsync(string? releaseTag, string? downloadUrl)
     {
         if (_nvidiaBusy || _nvidiaRunning) return;
+        RunnerBuild? preloadAfter = null;
         await LocBox.Show(
             "darner.exe must be downloaded into the folder where your game files and the game's exe are " +
             "(the folder that contains game_scarlett_master.exe).\n\nNext, choose that folder.",
@@ -735,7 +737,10 @@ public partial class MainWindow : Window
             NvidiaLog($"Downloaded: {target}" + (tag.Length > 0 ? $" (release {tag})" : ""));
             var kept = NvBuilds.Add(target, tag.Length > 0 ? RunnerBuildName.Display(tag) : NvOwnName(target), "release", tag);
             if (kept.PreloadedUtc == null)
-                NvidiaLog("This build has not been preloaded on this PC yet: tick \"Preload shaders\" before its first start (several minutes).");
+            {
+                if (_config.PreloadNewBuilds) preloadAfter = kept;
+                else NvidiaLog("This build has not been preloaded on this PC yet: tick \"Preload shaders\" before its first start (several minutes).");
+            }
         }
         catch (Exception ex)
         {
@@ -747,6 +752,7 @@ public partial class MainWindow : Window
         {
             _nvidiaBusy = false;
             UpdateNvidiaState();
+            if (preloadAfter != null) NvQueuePreload(preloadAfter, byHand: false);
         }
     }
 
@@ -775,6 +781,9 @@ public partial class MainWindow : Window
 
     private async void NvidiaFramegen_Click(object? sender, RoutedEventArgs e)
     {
+        // The profile Play was pressed on belongs to this start only, whether it comes about or not.
+        var sessionProfile = _sessionProfile;
+        _sessionProfile = null;
         if (!NvidiaInstalled || _nvidiaRunning || _nvidiaBusy) return;
         var exe = NvidiaExe;
         _nvidiaBusy = true;
@@ -831,6 +840,7 @@ public partial class MainWindow : Window
             NvBeginPreload(build);
             output = line => { NvidiaLog(line); NvNotePreload(line); };
         }
+        ClearFrameLogs();
         var started = DateTime.UtcNow;
         int? exitCode = null;
         var stopped = false;
@@ -867,8 +877,10 @@ public partial class MainWindow : Window
             UpdateNvidiaState();
             LoadNvidiaSettings();   // the first run creates the settings file
             _ = RefreshChecksAsync();
-            NoteRun(new RunInfo("Darner", exe, build?.Name, exitCode, started, DateTime.UtcNow - started, StoppedByUser: stopped), NvidiaLog);
+            NoteRun(new RunInfo("Darner", exe, build?.Name, exitCode, started, DateTime.UtcNow - started, StoppedByUser: stopped), NvidiaLog,
+                build?.Sha256, preload, sessionProfile);
             AutoLaunchEnded(exitCode == 0);
+            _ = NvRunPreloadQueueAsync();   // builds that waited for the game to end
         }
     }
 
@@ -2093,6 +2105,7 @@ public partial class MainWindow : Window
         SetLogInputSender(null);
         cts.Dispose();
         SetLaunchUi(false);
+        _ = NvRunPreloadQueueAsync();   // builds that waited for the game to end
     }
 
     /// <summary>
@@ -2352,6 +2365,8 @@ public partial class MainWindow : Window
     /// <summary>The Launch button: returns once the game was started, or was not (the log says why).</summary>
     private async Task LaunchGameAsync()
     {
+        var sessionProfile = _sessionProfile;
+        _sessionProfile = null;
         // The button is "Stop Game" from the first moment of the launch.
         if (_launchCts != null)
         {
@@ -2408,6 +2423,7 @@ public partial class MainWindow : Window
         _launchCts = cts;
         _launchProfile = profile;
         SetLaunchUi(true);
+        ClearFrameLogs();
         var started = DateTime.UtcNow;
 
         try
@@ -2424,7 +2440,8 @@ public partial class MainWindow : Window
                             var own = ReferenceEquals(_launchCts, cts);   // false: Stop Game has ended it already
                             var endedWell = own && _runningProcess is { HasExited: true, ExitCode: 0 };
                             int? code = own && _runningProcess is { HasExited: true } ended ? ended.ExitCode : null;
-                            NoteRun(new RunInfo(profile.Name, _config.GameExe, null, code, started, DateTime.UtcNow - started, StoppedByUser: !own), Log);
+                            NoteRun(new RunInfo(profile.Name, _config.GameExe, null, code, started, DateTime.UtcNow - started, StoppedByUser: !own), Log,
+                                profile: sessionProfile);
                             EndLaunch(cts);
                             _ = RefreshChecksAsync();
                             AutoLaunchEnded(endedWell);

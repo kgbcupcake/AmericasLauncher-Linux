@@ -150,6 +150,18 @@ public sealed class PreflightTests : IDisposable
     }
 
     [Fact]
+    public void With_MangoHud_the_frame_rate_is_written_down_for_the_session()
+    {
+        var (_, layer) = Wrap(new AppConfig { UseMangoHud = true }, All);
+        Assert.Contains("output_folder=" + FrameLog.Dir, layer["MANGOHUD_CONFIG"]);
+        var (_, inGamescope) = Wrap(new AppConfig { UseMangoHud = true, UseGamescope = true }, All);
+        Assert.Contains("autostart_log=1", inGamescope["MANGOHUD_CONFIG"]);
+        // Not installed, or not turned on: nothing is asked of it.
+        Assert.False(Wrap(new AppConfig { UseMangoHud = true }, "gamemoderun").Env.ContainsKey("MANGOHUD_CONFIG"));
+        Assert.False(Wrap(new AppConfig { UseGameMode = true }, All).Env.ContainsKey("MANGOHUD_CONFIG"));
+    }
+
+    [Fact]
     public void A_tool_that_is_not_installed_is_left_out()
     {
         var config = new AppConfig { UseGamescope = true, UseMangoHud = true, UseGameMode = true };

@@ -180,6 +180,12 @@ public sealed class RunnerBuildStore
         Save();
     }
 
+    /// <summary>
+    /// Puts <paramref name="build"/> in place as <paramref name="exe"/> for a moment (a background preload, which
+    /// has to run from the exe's own place): "Roll back" still goes where it went before.
+    /// </summary>
+    public void Place(RunnerBuild build, string exe) => CopyWhole(FileOf(build), exe);
+
     /// <summary>Notes that the exe in use is about to be replaced by something else (a download): kept, and the one to roll back to.</summary>
     public void KeepBeforeReplace(string exe, string nameForUnkept)
     {

@@ -50,6 +50,39 @@ public sealed class LocalizerNewTextTests : IDisposable
         Assert.Contains("mangohud gamescope", Localizer.T(Shown[^1]));
     }
 
+    // Sessions, profiles and the background preload.
+    private static readonly string[] ShownLater =
+    [
+        "Compare builds", "Hide the comparison", "Darner build", "Played", "Average fps", "1% low", "Ended with an error", "Last played",
+        "under a minute", "Profiles", "Save the current setup as a profile", "New profile", "Preload", "Waiting",
+        "Preload new builds in the background",
+        "Preloading in the background: marie-src-6 (2 more waiting)",
+        "Preloading in the background: marie-src-6",
+        "There is a profile named \"Evening\" already. Press Update on it, or choose another name.",
+        "Delete the profile \"Evening\"?",
+        "\"Evening\" was not started. Stop the game (or the preload) first.",
+        "\"Evening\" was not started. Its build \"marie-src-3\" is no longer kept. Choose a build on the Darner page and press Update on the profile.",
+    ];
+
+    [Theory, MemberData(nameof(Languages))]
+    public void Sessions_profiles_and_the_background_preload_are_translated(string language)
+    {
+        Localizer.SetLanguage(language);
+        foreach (var text in ShownLater)
+            Assert.NotEqual(text, Localizer.T(text));
+        Assert.Contains("marie-src-6", Localizer.T("Preloading in the background: marie-src-6 (2 more waiting)"));
+        Assert.Contains("2", Localizer.T("Preloading in the background: marie-src-6 (2 more waiting)"));
+        var notStarted = Localizer.T("\"Evening\" was not started. Stop the game (or the preload) first.");
+        Assert.Contains("Evening", notStarted);
+        Assert.Contains(Localizer.T("Stop the game (or the preload) first."), notStarted);
+        Assert.Contains("marie-src-3", Localizer.T(ShownLater[^1]));
+        // A length keeps its numbers (the unit is the same word in some languages).
+        Assert.Contains("42", Localizer.T("42 min"));
+        Assert.Contains("12", Localizer.T("3 h 12 min"));
+        // What was there before still reads the same.
+        Assert.Contains("42", Localizer.T("Last played 4 Dec, 42 min"));
+    }
+
     [Theory, MemberData(nameof(Languages))]
     public void A_problem_in_the_start_question_has_its_title_and_text_translated(string language)
     {

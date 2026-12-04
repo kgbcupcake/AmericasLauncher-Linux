@@ -518,6 +518,11 @@ public sealed class LinuxPlatform : IPlatform
             environment["MANGOHUD"] = "1";
         }
         if (config.UseGameMode && findTool("gamemoderun") is { } gamemode) words.Add(gamemode);
+        // With MangoHud (its layer in the game, or gamescope's mangoapp) the frame rate is also written down, for
+        // the session's numbers: see FrameLog.
+        if (config.UseMangoHud && (environment.ContainsKey("MANGOHUD") || words.Contains("--mangoapp")) &&
+            FrameLog.MangoHudConfig(FrameLog.Dir, Environment.GetEnvironmentVariable("MANGOHUD_CONFIG")) is { } logging)
+            environment["MANGOHUD_CONFIG"] = logging;
         return words;
     }
 

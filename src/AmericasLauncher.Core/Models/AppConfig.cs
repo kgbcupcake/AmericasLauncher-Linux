@@ -84,6 +84,12 @@ public sealed class AppConfig
     /// <summary>gamescope's own arguments, before the "--" (default: fullscreen).</summary>
     public string GamescopeArgs { get; set; } = "-f";
 
+    /// <summary>Darner: a build that was just installed or added is preloaded in the background, without being asked.</summary>
+    public bool PreloadNewBuilds { get; set; } = true;
+
+    /// <summary>Home > Profiles: named ways to start the game.</summary>
+    public List<PlayProfile> Profiles { get; set; } = new();
+
     /// <summary>The user accepted the Microsoft license of the MSVC CRT and Windows SDK that cargo-xwin downloads.</summary>
     public bool XwinLicenseAccepted { get; set; }
 }

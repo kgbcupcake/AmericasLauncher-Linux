@@ -5,6 +5,54 @@ namespace AmericasLauncher.Services;
 public static partial class Localizer
 {
     private const string TrData = """
+# ---- sessions, profiles, background preload
+Darner build ||| Darner derlemesi
+Compare builds ||| Derlemeleri karşılaştır
+Hide the comparison ||| Karşılaştırmayı gizle
+How each build ran: its sessions, the time played and, with MangoHud, the frame rate. ||| Her derlemenin nasıl çalıştığı: oturumları, oynanan süre ve MangoHud ile saniyedeki kare sayısı.
+No sessions yet. Each run with Darner is written down from now on. ||| Henüz oturum yok. Bundan sonra Darner ile her çalıştırma kaydedilir.
+Sessions ||| Oturumlar
+Played ||| Oynanan süre
+Average fps ||| Ortalama FPS
+1% low ||| En düşük %1
+Ended with an error ||| Hatayla bitti
+Last played ||| Son oynama
+under a minute ||| bir dakikadan az
+{n0} h {n1} min ||| {n0} sa {n1} dk
+{n0} min ||| {n0} dk
+The frame rates are measured by MangoHud: turn it on in Settings > Linux. Runs shorter than 2 minutes and runs that preloaded are left out of them. The build in use is green. ||| FPS değerlerini MangoHud ölçer: Ayarlar > Linux bölümünden açın. 2 dakikadan kısa çalıştırmalar ve shader ön yüklemesi yapanlar hesaba katılmaz. Kullanılan derleme yeşildir.
+Frame rates are measured on Linux only (by MangoHud). The build in use is green. ||| FPS yalnızca Linux'ta (MangoHud ile) ölçülür. Kullanılan derleme yeşildir.
+Preload new builds in the background ||| Yeni derlemeleri arka planda önceden yükle
+A build you install or add is preloaded right away, without starting the game, so it is ready when you play. Stop ends a preload. ||| Kurduğunuz veya eklediğiniz derleme, oyunu başlatmadan hemen önceden yüklenir; böylece oynarken hazır olur. «Durdur» ön yüklemeyi bitirir.
+Preloading in the background: {0} ({n1} more waiting) ||| Arka planda önceden yükleniyor: {0} ({n1} tane daha bekliyor)
+Preloading in the background: {0} ||| Arka planda önceden yükleniyor: {0}
+Preload ||| Önceden yükle
+Waiting ||| Bekliyor
+This build waits for its preload: it starts when nothing else is running. ||| Bu derleme ön yüklemesini bekliyor: başka bir şey çalışmadığında başlar.
+Makes this build's shaders in the background, without starting the game. Takes several minutes; Stop ends it. ||| Bu derlemenin shader'larını oyunu başlatmadan arka planda oluşturur. Birkaç dakika sürer; «Durdur» bitirir.
+Profiles ||| Profiller
+A profile keeps a runner with its start tools and, for Darner, the build and its Game Settings. Play puts all of it in place and starts the game. ||| Bir profil, bir runner'ı başlatma araçlarıyla ve Darner için derlemeyi ve oyun ayarlarını saklar. «Oyna» hepsini uygular ve oyunu başlatır.
+No profiles yet. Set the launcher up the way you want to play, then save it here. ||| Henüz profil yok. Launcher'ı oynamak istediğiniz gibi ayarlayın, sonra buraya kaydedin.
+Save the current setup as a profile ||| Geçerli kurulumu profil olarak kaydet
+Puts this profile's runner, build, Game Settings and start tools in place and starts the game. ||| Bu profilin runner'ını, derlemesini, oyun ayarlarını ve başlatma araçlarını uygular ve oyunu başlatır.
+Saves what is set up right now into this profile. ||| Şu anda ayarlı olanı bu profile kaydeder.
+Gives this profile another name. ||| Bu profile başka bir ad verir.
+Deletes this profile. Builds and settings stay as they are. ||| Bu profili siler. Derlemeler ve ayarlar olduğu gibi kalır.
+New profile ||| Yeni profil
+Runner: ||| Runner:
+The profile keeps what is set up right now: the start tools of Settings > Linux and, for Darner, the build in use and its Game Settings. ||| Profil şu anda ayarlı olanı saklar: Ayarlar > Linux'taki başlatma araçlarını ve Darner için kullanılan derlemeyi ve oyun ayarlarını.
+Install a runner first: a profile is saved from a setup that can start the game. ||| Önce bir runner kurun: profil, oyunu başlatabilen bir kurulumdan kaydedilir.
+There is a profile named "{0}" already. Press Update on it, or choose another name. ||| «{0}» adında bir profil zaten var. Onda «Güncelle»ye basın veya başka bir ad seçin.
+Save what is set up right now into "{0}"? ||| Şu anda ayarlı olan «{0}» profiline kaydedilsin mi?
+Rename the profile ||| Profili yeniden adlandır
+Delete the profile "{0}"? ||| «{0}» profili silinsin mi?
+"{0}" was not started. {1} ||| «{0}» başlatılmadı. {1}
+Stop the game (or the preload) first. ||| Önce oyunu (veya ön yüklemeyi) durdurun.
+Its build "{0}" is no longer kept. Choose a build on the Darner page and press Update on the profile. ||| «{0}» derlemesi artık saklanmıyor. Darner sayfasında bir derleme seçin ve profilde «Güncelle»ye basın.
+darner.exe is not installed yet. Click Install on the Darner page. ||| darner.exe henüz kurulu değil. Darner sayfasında «Kur»a tıklayın.
+There is no runner "{0}" any more. ||| «{0}» runner'ı artık yok.
+The build "{0}" was not put in use. ||| «{0}» derlemesi kullanıma alınmadı.
+Its Game Settings could not be written: {0} ||| Oyun ayarları yazılamadı: {0}
 # ---- builds, checks, start tools, report (longer patterns first)
 Build in use ||| Kullanılan derleme
 Every darner.exe you install, add or keep in the game folder as darner-NAME.exe is listed here under its own name. Choosing one puts it in the game folder as darner.exe. ||| Kurduğunuz, eklediğiniz veya oyun klasöründe darner-AD.exe olarak tuttuğunuz her darner.exe burada kendi adıyla listelenir. Birini seçmek onu oyun klasörüne darner.exe olarak koyar.

@@ -186,6 +186,11 @@ public partial class MainWindow
         }
         var buttons = new StackPanel { Orientation = Orientation.Horizontal };
         buttons.Children.Add(Small("Use", "Puts this build in the game folder as darner.exe.", idle && !active, () => NvUseBuildAsync(build)));
+        if (build.PreloadedUtc == null)
+            buttons.Children.Add(_nvQueue.Contains(build.Sha256)
+                ? Small("Waiting", "This build waits for its preload: it starts when nothing else is running.", false, () => Task.CompletedTask)
+                : Small("Preload", "Makes this build's shaders in the background, without starting the game. Takes several minutes; Stop ends it.",
+                    !_nvidiaBusy, () => NvPreloadBuildAsync(build)));
         buttons.Children.Add(build.PreloadedUtc == null
             ? Small("Mark as preloaded", "For a build whose shaders you preloaded before the launcher kept track: it is not asked about again.",
                 true, () => NvMarkPreloadedAsync(build, DateTime.UtcNow))
@@ -291,13 +296,14 @@ public partial class MainWindow
         if (Directory.Exists(start)) options.SuggestedStartLocation = await StorageProvider.TryGetFolderFromPathAsync(start);
         var picked = await StorageProvider.OpenFilePickerAsync(options);
         var added = 0;
+        var fresh = new List<RunnerBuild>();
         foreach (var path in picked.Select(f => f.TryGetLocalPath()).OfType<string>())
         {
             try
             {
                 var before = NvBuilds.Builds.Count;
                 var build = NvBuilds.Add(path, NvNameFromFile(path, NvBuilds.Builds.Select(b => b.Name)), "file");
-                if (NvBuilds.Builds.Count > before) added++;
+                if (NvBuilds.Builds.Count > before) { added++; fresh.Add(build); }
                 else NvidiaLog($"{Path.GetFileName(path)} is already kept as \"{build.Name}\".");
             }
             catch (Exception ex)
@@ -307,6 +313,8 @@ public partial class MainWindow
         }
         if (added > 0) NvidiaLog($"Added {added} build(s). Press Use on the one to play with.");
         UpdateNvidiaState();
+        if (_config.PreloadNewBuilds)
+            foreach (var build in fresh) NvQueuePreload(build, byHand: false);
     }
 
     /// <summary>"darner-marie-src-4.exe" is "marie-src-4"; a plain "darner.exe" has the name compiled into it, else its time.</summary>

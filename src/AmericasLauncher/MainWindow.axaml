@@ -601,6 +601,19 @@
                                             </Popup>
                                         </Grid>
                                     </Border>
+                                    <!-- Profiles: named ways to start the game -->
+                                    <Border Background="#E0212838" BorderBrush="#2E3A52" BorderThickness="1" CornerRadius="12" Padding="20,16" Margin="0,16,0,0">
+                                        <StackPanel>
+                                            <TextBlock Text="Profiles" FontSize="18" FontWeight="Bold" Foreground="#F8FAFC"/>
+                                            <TextBlock FontSize="12.5" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,4,0,12"
+                                                       Text="A profile keeps a runner with its start tools and, for Darner, the build and its Game Settings. Play puts all of it in place and starts the game."/>
+                                            <StackPanel x:Name="ProfilesPanel"/>
+                                            <TextBlock x:Name="ProfilesEmptyText" FontSize="12.5" Foreground="#CBD5E1" TextWrapping="Wrap" Margin="0,0,0,10"
+                                                       Text="No profiles yet. Set the launcher up the way you want to play, then save it here."/>
+                                            <Button x:Name="ProfileSaveButton" Theme="{StaticResource SecondaryButton}" Content="Save the current setup as a profile"
+                                                    HorizontalAlignment="Left" Margin="0,4,0,0" Click="ProfileSave_Click"/>
+                                        </StackPanel>
+                                    </Border>
                                     <Border Background="#E0212838" BorderBrush="#2E3A52" BorderThickness="1" CornerRadius="12" Padding="20,16" Margin="0,16,0,0">
                                         <StackPanel>
                                             <TextBlock Text="Planned / Future Updates" FontSize="18" FontWeight="Bold" Foreground="#F8FAFC"/>
@@ -708,10 +721,13 @@
                                     <WrapPanel>
                                         <ComboBox x:Name="NvBuildBox" Theme="{StaticResource ModernComboBox}" Width="520" HorizontalAlignment="Left" Margin="0,0,10,0"
                                                   SelectionChanged="NvBuildBox_SelectionChanged"/>
-                                        <Button x:Name="NvBuildManageButton" Theme="{StaticResource SecondaryButton}" Content="Manage builds"
+                                        <Button x:Name="NvBuildManageButton" Theme="{StaticResource SecondaryButton}" Content="Manage builds" Margin="0,0,10,0"
                                                 ToolTip.Tip="Shows every build with its notes, to rename or delete one." Click="NvBuildManage_Click"/>
+                                        <Button x:Name="NvCompareButton" Theme="{StaticResource SecondaryButton}" Content="Compare builds"
+                                                ToolTip.Tip="How each build ran: its sessions, the time played and, with MangoHud, the frame rate." Click="NvCompare_Click"/>
                                     </WrapPanel>
                                     <StackPanel x:Name="NvBuildsPanel" IsVisible="False" Margin="0,10,0,0"/>
+                                    <StackPanel x:Name="NvComparePanel" IsVisible="False" Margin="0,12,0,0"/>
                                 </StackPanel>
                             </StackPanel>
                             </Grid>
@@ -836,6 +852,8 @@
                                     </StackPanel>
                                     <CheckBox x:Name="NvPreloadCheck" Content="Preload shaders (next start only)" Foreground="#E2E8F0" FontSize="13" Margin="0,0,24,10" Width="270"
                                               ToolTip.Tip="Makes every shader before the game starts: takes a while, maybe a long time. Done once, at the next Play with Framegen." Checked="NvSetting_Changed" Unchecked="NvSetting_Changed"/>
+                                    <CheckBox x:Name="NvPreloadNewCheck" Content="Preload new builds in the background" Foreground="#E2E8F0" FontSize="13" Margin="0,0,24,10"
+                                              ToolTip.Tip="A build you install or add is preloaded right away, without starting the game, so it is ready when you play. Stop ends a preload." IsCheckedChanged="NvPreloadNew_Changed"/>
                                 </WrapPanel>
                                 <Border Background="#182030" BorderBrush="#2B364D" BorderThickness="1" CornerRadius="10" Padding="16,12" Margin="0,8,0,14">
                                     <Expander x:Name="NvOtherExpander" Theme="{StaticResource CardExpanderStyle}" IsExpanded="False">
@@ -865,6 +883,7 @@
                         </Border>
                         <Border x:Name="NvPreloadCard" IsVisible="False" Background="#101B33" BorderBrush="#2563EB" BorderThickness="1" CornerRadius="10" Padding="16,12" Margin="0,0,0,10">
                             <StackPanel>
+                                <TextBlock x:Name="NvPreloadTitleText" IsVisible="False" Text="" FontSize="12" FontWeight="SemiBold" Foreground="#93C5FD" Margin="0,0,0,4"/>
                                 <TextBlock x:Name="NvPreloadStepText" Text="" FontSize="13.5" FontWeight="Bold" Foreground="#F8FAFC"/>
                                 <ProgressBar x:Name="NvPreloadBar" Height="10" Minimum="0" Maximum="100" Value="0" Margin="0,8,0,6"
                                              Background="#141822" Foreground="#2563EB" CornerRadius="5"/>

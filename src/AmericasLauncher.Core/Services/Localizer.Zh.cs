@@ -5,6 +5,54 @@ namespace AmericasLauncher.Services;
 public static partial class Localizer
 {
     private const string ZhData = """
+# ---- sessions, profiles, background preload
+Darner build ||| Darner 构建
+Compare builds ||| 比较构建
+Hide the comparison ||| 隐藏比较
+How each build ran: its sessions, the time played and, with MangoHud, the frame rate. ||| 每个构建的运行情况：会话、游玩时间，以及启用 MangoHud 时的帧率。
+No sessions yet. Each run with Darner is written down from now on. ||| 还没有会话。从现在起，每次用 Darner 运行都会被记录。
+Sessions ||| 会话
+Played ||| 游玩时间
+Average fps ||| 平均帧率
+1% low ||| 1% 最低帧
+Ended with an error ||| 以错误结束
+Last played ||| 上次游玩
+under a minute ||| 不到一分钟
+{n0} h {n1} min ||| {n0} 小时 {n1} 分钟
+{n0} min ||| {n0} 分钟
+The frame rates are measured by MangoHud: turn it on in Settings > Linux. Runs shorter than 2 minutes and runs that preloaded are left out of them. The build in use is green. ||| 帧率由 MangoHud 测量：请在 设置 > Linux 中开启。少于 2 分钟的运行和进行了预加载的运行不计入。正在使用的构建显示为绿色。
+Frame rates are measured on Linux only (by MangoHud). The build in use is green. ||| 帧率仅在 Linux 上测量（通过 MangoHud）。正在使用的构建显示为绿色。
+Preload new builds in the background ||| 在后台预加载新构建
+A build you install or add is preloaded right away, without starting the game, so it is ready when you play. Stop ends a preload. ||| 你安装或添加的构建会立即预加载（不启动游戏），这样游玩时就已准备好。“停止”可结束预加载。
+Preloading in the background: {0} ({n1} more waiting) ||| 正在后台预加载：{0}（还有 {n1} 个在等待）
+Preloading in the background: {0} ||| 正在后台预加载：{0}
+Preload ||| 预加载
+Waiting ||| 等待中
+This build waits for its preload: it starts when nothing else is running. ||| 此构建正在等待预加载：没有其他程序运行时就会开始。
+Makes this build's shaders in the background, without starting the game. Takes several minutes; Stop ends it. ||| 在后台生成此构建的着色器，不启动游戏。需要几分钟；“停止”可结束。
+Profiles ||| 配置档
+A profile keeps a runner with its start tools and, for Darner, the build and its Game Settings. Play puts all of it in place and starts the game. ||| 配置档保存一个 runner 及其启动工具；对于 Darner，还保存构建和游戏设置。“开始游戏”会全部应用并启动游戏。
+No profiles yet. Set the launcher up the way you want to play, then save it here. ||| 还没有配置档。按你想要的游玩方式设置好启动器，然后在这里保存。
+Save the current setup as a profile ||| 将当前设置保存为配置档
+Puts this profile's runner, build, Game Settings and start tools in place and starts the game. ||| 应用此配置档的 runner、构建、游戏设置和启动工具，并启动游戏。
+Saves what is set up right now into this profile. ||| 将当前的设置保存到此配置档。
+Gives this profile another name. ||| 为此配置档改名。
+Deletes this profile. Builds and settings stay as they are. ||| 删除此配置档。构建和设置保持不变。
+New profile ||| 新建配置档
+Runner: ||| Runner：
+The profile keeps what is set up right now: the start tools of Settings > Linux and, for Darner, the build in use and its Game Settings. ||| 配置档保存当前的设置：设置 > Linux 中的启动工具；对于 Darner，还有正在使用的构建及其游戏设置。
+Install a runner first: a profile is saved from a setup that can start the game. ||| 请先安装一个 runner：配置档要从能够启动游戏的设置中保存。
+There is a profile named "{0}" already. Press Update on it, or choose another name. ||| 已有名为“{0}”的配置档。请在它上面点“更新”，或换一个名称。
+Save what is set up right now into "{0}"? ||| 将当前的设置保存到“{0}”吗？
+Rename the profile ||| 重命名配置档
+Delete the profile "{0}"? ||| 删除配置档“{0}”吗？
+"{0}" was not started. {1} ||| “{0}”未启动。{1}
+Stop the game (or the preload) first. ||| 请先停止游戏（或预加载）。
+Its build "{0}" is no longer kept. Choose a build on the Darner page and press Update on the profile. ||| 它的构建“{0}”已不再保留。请在 Darner 页面选择一个构建，然后在配置档上点“更新”。
+darner.exe is not installed yet. Click Install on the Darner page. ||| 尚未安装 darner.exe。请在 Darner 页面点击“安装”。
+There is no runner "{0}" any more. ||| runner“{0}”已不存在。
+The build "{0}" was not put in use. ||| 构建“{0}”未被启用。
+Its Game Settings could not be written: {0} ||| 无法写入它的游戏设置：{0}
 # ---- builds, checks, start tools, report (longer patterns first)
 Build in use ||| 正在使用的构建
 Every darner.exe you install, add or keep in the game folder as darner-NAME.exe is listed here under its own name. Choosing one puts it in the game folder as darner.exe. ||| 你安装、添加或以 darner-名称.exe 的形式保存在游戏文件夹中的每个 darner.exe 都会以各自的名称列在这里。选择其中一个会把它作为 darner.exe 放入游戏文件夹。

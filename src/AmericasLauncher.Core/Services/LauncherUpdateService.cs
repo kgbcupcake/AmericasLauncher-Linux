@@ -92,6 +92,21 @@ public sealed class LauncherUpdateService
     }
 
     /// <summary>
+    /// The AppImage file this launcher was started from, or null. The AppImage runtime puts its file in APPIMAGE and
+    /// the folder it is mounted at in APPDIR; both are passed on to every program started from it, so they only
+    /// count when this exe really lies in that folder (a launcher started from another AppImage's terminal is not one).
+    /// </summary>
+    public static string? AppImagePath => AppImageOf(
+        Environment.GetEnvironmentVariable("APPIMAGE"), Environment.GetEnvironmentVariable("APPDIR"), Environment.ProcessPath);
+
+    internal static string? AppImageOf(string? appImage, string? appDir, string? exe)
+    {
+        if (string.IsNullOrWhiteSpace(appImage) || string.IsNullOrWhiteSpace(appDir) || string.IsNullOrEmpty(exe)) return null;
+        var dir = appDir.TrimEnd('/') + "/";
+        return exe.StartsWith(dir, StringComparison.Ordinal) && Path.IsPathRooted(appImage) ? appImage : null;
+    }
+
+    /// <summary>
     /// False when running from the source tree (dotnet run / bin\Debug): installing there would overwrite the build
     /// output, so the update opens the release page instead. Also false when the install folder cannot be written
     /// (e.g. a system-wide install on Linux, which the package manager updates).
@@ -104,7 +119,9 @@ public sealed class LauncherUpdateService
                 if (File.Exists(Path.Combine(dir.FullName, "AmericasLauncher.csproj"))) return false;
             try
             {
-                var probe = Path.Combine(InstallDir, ".update-probe");
+                // An AppImage is replaced as one file: the folder it lies in has to be writable, not the one inside it.
+                var folder = AppImagePath is { } image ? Path.GetDirectoryName(image)! : InstallDir;
+                var probe = Path.Combine(folder, ".update-probe");
                 File.WriteAllText(probe, "");
                 File.Delete(probe);
                 return true;
@@ -135,7 +152,7 @@ public sealed class LauncherUpdateService
         var tag = Str(root, "tag_name")?.Trim() ?? "";
         var url = Str(root, "html_url");
         var notes = Str(root, "body");
-        var asset = FindAsset(root, OperatingSystem.IsWindows());
+        var asset = FindAsset(root, OperatingSystem.IsWindows(), AppImagePath != null);
         var downloadUrl = asset is { } a ? Str(a, "browser_download_url") : null;
         long size = asset is { } s && s.TryGetProperty("size", out var sizeEl) && sizeEl.TryGetInt64(out var n) ? n : 0;
         // GitHub adds "digest": "sha256:<hex>" to every asset; the download is checked against it.
@@ -162,7 +179,8 @@ public sealed class LauncherUpdateService
     /// The download for this system. Windows: the win-x64 zip, or any zip (pre-v1.7.0 single-asset releases).
     /// Linux: only the linux-x64 .tar.gz (a release without one has no Linux build: never the Windows zip).
     /// </summary>
-    internal static JsonElement? FindAsset(JsonElement release, bool windows)
+    /// <remarks>A launcher that runs as an AppImage takes the release's .AppImage, and nothing else.</remarks>
+    internal static JsonElement? FindAsset(JsonElement release, bool windows, bool appImage = false)
     {
         if (!release.TryGetProperty("assets", out var assets) || assets.ValueKind != JsonValueKind.Array) return null;
         JsonElement? anyZip = null;
@@ -170,6 +188,11 @@ public sealed class LauncherUpdateService
         {
             var name = Str(asset, "name") ?? "";
             if (Str(asset, "browser_download_url") == null) continue;
+            if (appImage)
+            {
+                if (name.EndsWith(".AppImage", StringComparison.OrdinalIgnoreCase)) return asset;
+                continue;
+            }
             if (!windows)
             {
                 if (name.Contains("linux-x64", StringComparison.OrdinalIgnoreCase) && name.EndsWith(".tar.gz", StringComparison.OrdinalIgnoreCase))
@@ -259,6 +282,25 @@ public sealed class LauncherUpdateService
             await using var file = File.OpenRead(zip);
             var hash = Convert.ToHexString(await SHA256.HashDataAsync(file, ct)).ToLowerInvariant();
             if (hash != release.Sha256) throw new InvalidDataException("The download does not match the release checksum.");
+        }
+
+        if (AppImagePath is { } image)
+        {
+            // The new file takes the old one's place; the launcher that runs keeps the old one open until it closes.
+            onStatus("Installing update...");
+            await Task.Run(() =>
+            {
+                var part = image + ".part";
+                File.Copy(zip, part, overwrite: true);
+                if (!OperatingSystem.IsWindows()) MakeExecutable(part);
+                File.Move(part, image, overwrite: true);
+            }, ct);
+            onStatus("Restarting launcher...");
+            var start = new ProcessStartInfo(image, $"{WaitPidArg} {Environment.ProcessId}") { UseShellExecute = false };
+            // The new launcher finds its own place: not the old one's, which is gone when this one closes.
+            foreach (var name in new[] { "APPIMAGE", "APPDIR", "ARGV0", "OWD" }) start.Environment.Remove(name);
+            Process.Start(start);
+            return;
         }
 
         onStatus("Extracting update...");

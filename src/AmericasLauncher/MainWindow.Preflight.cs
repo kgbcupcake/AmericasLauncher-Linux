@@ -7,6 +7,7 @@ using Avalonia.Media;
 using Avalonia.Threading;
 using AmericasLauncher.Platform;
 using System.IO;
+using AmericasLauncher.Models;
 using AmericasLauncher.Services;
 
 namespace AmericasLauncher;
@@ -192,7 +193,8 @@ public partial class MainWindow
     /// the launcher opens on that runner's page and starts the game at once, steps out of the way while it runs,
     /// and closes when the game ended well. For a desktop shortcut or a Steam entry.
     /// </summary>
-    private string? _autoLaunch = AutoLaunchArgument(Environment.GetCommandLineArgs());
+    private string? _autoLaunch = AutoLaunchArgument(Environment.GetCommandLineArgs())
+                                  ?? (PlayProfile.Argument(Environment.GetCommandLineArgs()) != null ? "" : null);
 
     internal static string? AutoLaunchArgument(string[] args)
     {
@@ -204,6 +206,23 @@ public partial class MainWindow
     private async Task StartAutoLaunchAsync()
     {
         if (_autoLaunch is not { } id) return;
+        // "--profile NAME": the profile is put in place, then its runner starts like "--launch" starts one.
+        if (PlayProfile.Argument(Environment.GetCommandLineArgs()) is { } wanted)
+        {
+            var saved = PlayProfile.Find(_config.Profiles, wanted);
+            var problem = saved == null
+                ? "There is no profile with this name. The profiles are: " + string.Join(", ", _config.Profiles.Select(p => p.Name)) + "."
+                : await ApplyProfileAsync(saved);
+            if (saved == null || problem != null)
+            {
+                _autoLaunch = null;
+                LaunchNavButton.IsChecked = true;
+                Log($"--profile {wanted}: {problem}");
+                return;
+            }
+            StartProfile(saved);
+            return;
+        }
         if (id is "darner" or "nvidia")
         {
             NvidiaNavButton.IsChecked = true;

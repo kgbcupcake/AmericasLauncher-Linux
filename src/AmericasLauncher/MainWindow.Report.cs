@@ -18,9 +18,10 @@ public partial class MainWindow
     private static string ReportsDir => Path.Combine(Paths.Root, "reports");
 
     /// <summary>Remembers how a run ended; one that ended with an error says in its log where the report is.</summary>
-    private void NoteRun(RunInfo run, Action<string> log)
+    private void NoteRun(RunInfo run, Action<string> log, string? buildSha = null, bool preload = false, string? profile = null)
     {
         _lastRun = run;
+        RecordSession(run, log, buildSha, preload, profile);
         if (run.EndedBadly)
             log($"{run.Runner} ended with error code {run.ExitCode}. \"Save report\" below writes what happened into a file.");
     }

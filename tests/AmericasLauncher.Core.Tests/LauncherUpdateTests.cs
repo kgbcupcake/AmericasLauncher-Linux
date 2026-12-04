@@ -81,4 +81,25 @@ public sealed class LauncherUpdateTests : IDisposable
         Assert.Equal("old", File.ReadAllText(Path.Combine(install, "AmericasLauncher.dll.update-old")));
         Assert.True(File.Exists(Path.Combine(install, "Data", "runners.json")));
     }
+
+    [Fact]
+    public void A_launcher_that_runs_as_an_AppImage_updates_from_the_AppImage()
+    {
+        var release = Release("AmericasLauncher-v2.2.4-win-x64.zip", "AmericasLauncher-v2.2.4-linux-x64.tar.gz", "AmericasLauncher-v2.2.4-x86_64.AppImage");
+        Assert.Equal("AmericasLauncher-v2.2.4-x86_64.AppImage",
+            LauncherUpdateService.FindAsset(release, windows: false, appImage: true)?.GetProperty("name").GetString());
+        Assert.Equal("AmericasLauncher-v2.2.4-linux-x64.tar.gz",
+            LauncherUpdateService.FindAsset(release, windows: false)?.GetProperty("name").GetString());
+        // An older release without one: nothing to install, never the tar.gz over an AppImage.
+        Assert.Null(LauncherUpdateService.FindAsset(Release("AmericasLauncher-v2.2.3-linux-x64.tar.gz"), windows: false, appImage: true));
+    }
+
+    [Theory]
+    [InlineData("/home/me/Apps/AL.AppImage", "/tmp/.mount_ALx1", "/tmp/.mount_ALx1/usr/bin/AmericasLauncher", "/home/me/Apps/AL.AppImage")]
+    [InlineData("/home/me/Apps/Terminal.AppImage", "/tmp/.mount_Term", "/home/me/.local/opt/americas-launcher/AmericasLauncher", null)]   // started from another AppImage
+    [InlineData("/home/me/Apps/AL.AppImage", "/tmp/.mount_AL", "/tmp/.mount_ALother/usr/bin/AmericasLauncher", null)]
+    [InlineData(null, null, "/home/me/.local/opt/americas-launcher/AmericasLauncher", null)]
+    [InlineData("AL.AppImage", "/tmp/.mount_AL", "/tmp/.mount_AL/usr/bin/AmericasLauncher", null)]
+    public void The_AppImage_this_launcher_runs_from(string? appImage, string? appDir, string exe, string? expected) =>
+        Assert.Equal(expected, LauncherUpdateService.AppImageOf(appImage, appDir, exe));
 }

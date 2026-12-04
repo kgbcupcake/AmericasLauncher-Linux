@@ -5,6 +5,54 @@ namespace AmericasLauncher.Services;
 public static partial class Localizer
 {
     private const string RuData = """
+# ---- sessions, profiles, background preload
+Darner build ||| Сборка Darner
+Compare builds ||| Сравнить сборки
+Hide the comparison ||| Скрыть сравнение
+How each build ran: its sessions, the time played and, with MangoHud, the frame rate. ||| Как работала каждая сборка: её сеансы, время игры и, с MangoHud, частота кадров.
+No sessions yet. Each run with Darner is written down from now on. ||| Сеансов пока нет. С этого момента каждый запуск с Darner записывается.
+Sessions ||| Сеансы
+Played ||| Время игры
+Average fps ||| Средний FPS
+1% low ||| 1% низких
+Ended with an error ||| Завершилось с ошибкой
+Last played ||| Последняя игра
+under a minute ||| меньше минуты
+{n0} h {n1} min ||| {n0} ч {n1} мин
+{n0} min ||| {n0} мин
+The frame rates are measured by MangoHud: turn it on in Settings > Linux. Runs shorter than 2 minutes and runs that preloaded are left out of them. The build in use is green. ||| Частоту кадров измеряет MangoHud: включите его в Настройки > Linux. Запуски короче 2 минут и запуски с предзагрузкой шейдеров не учитываются. Используемая сборка выделена зелёным.
+Frame rates are measured on Linux only (by MangoHud). The build in use is green. ||| Частота кадров измеряется только в Linux (с помощью MangoHud). Используемая сборка выделена зелёным.
+Preload new builds in the background ||| Предзагружать новые сборки в фоне
+A build you install or add is preloaded right away, without starting the game, so it is ready when you play. Stop ends a preload. ||| Сборка, которую вы устанавливаете или добавляете, сразу предзагружается без запуска игры, чтобы быть готовой к игре. «Стоп» прерывает предзагрузку.
+Preloading in the background: {0} ({n1} more waiting) ||| Предзагрузка в фоне: {0} (ещё в очереди: {n1})
+Preloading in the background: {0} ||| Предзагрузка в фоне: {0}
+Preload ||| Предзагрузить
+Waiting ||| В очереди
+This build waits for its preload: it starts when nothing else is running. ||| Эта сборка ждёт предзагрузки: она начнётся, когда ничего другого не будет запущено.
+Makes this build's shaders in the background, without starting the game. Takes several minutes; Stop ends it. ||| Создаёт шейдеры этой сборки в фоне, без запуска игры. Занимает несколько минут; «Стоп» прерывает.
+Profiles ||| Профили
+A profile keeps a runner with its start tools and, for Darner, the build and its Game Settings. Play puts all of it in place and starts the game. ||| Профиль хранит раннер с его инструментами запуска, а для Darner — сборку и её настройки игры. «Играть» применяет всё это и запускает игру.
+No profiles yet. Set the launcher up the way you want to play, then save it here. ||| Профилей пока нет. Настройте лаунчер так, как хотите играть, и сохраните это здесь.
+Save the current setup as a profile ||| Сохранить текущую настройку как профиль
+Puts this profile's runner, build, Game Settings and start tools in place and starts the game. ||| Применяет раннер, сборку, настройки игры и инструменты запуска этого профиля и запускает игру.
+Saves what is set up right now into this profile. ||| Сохраняет в этот профиль то, что настроено сейчас.
+Gives this profile another name. ||| Даёт этому профилю другое имя.
+Deletes this profile. Builds and settings stay as they are. ||| Удаляет этот профиль. Сборки и настройки остаются как есть.
+New profile ||| Новый профиль
+Runner: ||| Раннер:
+The profile keeps what is set up right now: the start tools of Settings > Linux and, for Darner, the build in use and its Game Settings. ||| Профиль хранит то, что настроено сейчас: инструменты запуска из Настройки > Linux, а для Darner — используемую сборку и её настройки игры.
+Install a runner first: a profile is saved from a setup that can start the game. ||| Сначала установите раннер: профиль сохраняется из настройки, которая может запустить игру.
+There is a profile named "{0}" already. Press Update on it, or choose another name. ||| Профиль с именем «{0}» уже есть. Нажмите на нём «Обновить» или выберите другое имя.
+Save what is set up right now into "{0}"? ||| Сохранить в «{0}» то, что настроено сейчас?
+Rename the profile ||| Переименовать профиль
+Delete the profile "{0}"? ||| Удалить профиль «{0}»?
+"{0}" was not started. {1} ||| «{0}» не запущен. {1}
+Stop the game (or the preload) first. ||| Сначала остановите игру (или предзагрузку).
+Its build "{0}" is no longer kept. Choose a build on the Darner page and press Update on the profile. ||| Его сборка «{0}» больше не хранится. Выберите сборку на странице Darner и нажмите «Обновить» на профиле.
+darner.exe is not installed yet. Click Install on the Darner page. ||| darner.exe ещё не установлен. Нажмите «Установить» на странице Darner.
+There is no runner "{0}" any more. ||| Раннера «{0}» больше нет.
+The build "{0}" was not put in use. ||| Сборка «{0}» не была выбрана для использования.
+Its Game Settings could not be written: {0} ||| Не удалось записать его настройки игры: {0}
 # ---- builds, checks, start tools, report (longer patterns first)
 Build in use ||| Используемая сборка
 Every darner.exe you install, add or keep in the game folder as darner-NAME.exe is listed here under its own name. Choosing one puts it in the game folder as darner.exe. ||| Каждый darner.exe, который вы устанавливаете, добавляете или храните в папке игры как darner-ИМЯ.exe, показан здесь под своим именем. Выбранная сборка помещается в папку игры как darner.exe.

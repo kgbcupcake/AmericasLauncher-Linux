@@ -89,11 +89,26 @@ jobs:
           chmod +x publish/AmericasLauncher
           tar -czf AmericasLauncher-${{ github.ref_name }}-linux-x64.tar.gz -C publish .
 
+      # One file that runs on any distro. appimagetool is a fixed release, checked against its SHA-256; it is itself an
+      # AppImage, and the runner has no FUSE, so it unpacks itself to run.
+      - name: Build AppImage
+        env:
+          AL_REPO: ${{ github.repository }}
+        run: |
+          curl -fsSL -o appimagetool.AppImage https://github.com/AppImage/appimagetool/releases/download/1.9.1/appimagetool-x86_64.AppImage
+          echo "ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0  appimagetool.AppImage" | sha256sum -c -
+          chmod +x appimagetool.AppImage
+          printf '#!/bin/sh\nexec "%s/appimagetool.AppImage" --appimage-extract-and-run "$@"\n' "$PWD" > appimagetool
+          chmod +x appimagetool
+          APPIMAGETOOL="$PWD/appimagetool" scripts/build-appimage.sh "$GITHUB_REF_NAME" "$PWD"
+
       - name: Upload Linux build
         uses: actions/upload-artifact@v4
         with:
           name: linux
-          path: AmericasLauncher-${{ github.ref_name }}-linux-x64.tar.gz
+          path: |
+            AmericasLauncher-${{ github.ref_name }}-linux-x64.tar.gz
+            AmericasLauncher-${{ github.ref_name }}-x86_64.AppImage
 
   release:
     name: Create GitHub Release
@@ -128,5 +143,6 @@ jobs:
           files: |
             dist/AmericasLauncher-${{ github.ref_name }}-win-x64.zip
             dist/AmericasLauncher-${{ github.ref_name }}-linux-x64.tar.gz
+            dist/AmericasLauncher-${{ github.ref_name }}-x86_64.AppImage
           draft: false
           prerelease: false

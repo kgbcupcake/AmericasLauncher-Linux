@@ -5,6 +5,54 @@ namespace AmericasLauncher.Services;
 public static partial class Localizer
 {
     private const string PtData = """
+# ---- sessions, profiles, background preload
+Darner build ||| Build do Darner
+Compare builds ||| Comparar builds
+Hide the comparison ||| Ocultar a comparação
+How each build ran: its sessions, the time played and, with MangoHud, the frame rate. ||| Como cada build rodou: suas sessões, o tempo jogado e, com o MangoHud, os quadros por segundo.
+No sessions yet. Each run with Darner is written down from now on. ||| Ainda não há sessões. A partir de agora, cada execução com o Darner é registrada.
+Sessions ||| Sessões
+Played ||| Jogado
+Average fps ||| FPS médio
+1% low ||| 1% mais baixo
+Ended with an error ||| Terminou com erro
+Last played ||| Última vez
+under a minute ||| menos de um minuto
+{n0} h {n1} min ||| {n0} h {n1} min
+{n0} min ||| {n0} min
+The frame rates are measured by MangoHud: turn it on in Settings > Linux. Runs shorter than 2 minutes and runs that preloaded are left out of them. The build in use is green. ||| Os FPS são medidos pelo MangoHud: ative-o em Configurações > Linux. Execuções com menos de 2 minutos e as que pré-carregaram shaders não entram na conta. O build em uso está em verde.
+Frame rates are measured on Linux only (by MangoHud). The build in use is green. ||| Os FPS só são medidos no Linux (pelo MangoHud). O build em uso está em verde.
+Preload new builds in the background ||| Pré-carregar builds novos em segundo plano
+A build you install or add is preloaded right away, without starting the game, so it is ready when you play. Stop ends a preload. ||| Um build que você instala ou adiciona é pré-carregado na hora, sem iniciar o jogo, para estar pronto quando você jogar. «Parar» encerra o pré-carregamento.
+Preloading in the background: {0} ({n1} more waiting) ||| Pré-carregando em segundo plano: {0} (mais {n1} aguardando)
+Preloading in the background: {0} ||| Pré-carregando em segundo plano: {0}
+Preload ||| Pré-carregar
+Waiting ||| Aguardando
+This build waits for its preload: it starts when nothing else is running. ||| Este build aguarda o pré-carregamento: ele começa quando nada mais estiver rodando.
+Makes this build's shaders in the background, without starting the game. Takes several minutes; Stop ends it. ||| Cria os shaders deste build em segundo plano, sem iniciar o jogo. Leva vários minutos; «Parar» encerra.
+Profiles ||| Perfis
+A profile keeps a runner with its start tools and, for Darner, the build and its Game Settings. Play puts all of it in place and starts the game. ||| Um perfil guarda um runner com suas ferramentas de início e, para o Darner, o build e suas configurações do jogo. «Jogar» aplica tudo e inicia o jogo.
+No profiles yet. Set the launcher up the way you want to play, then save it here. ||| Ainda não há perfis. Configure o launcher do jeito que você quer jogar e salve aqui.
+Save the current setup as a profile ||| Salvar a configuração atual como perfil
+Puts this profile's runner, build, Game Settings and start tools in place and starts the game. ||| Aplica o runner, o build, as configurações do jogo e as ferramentas de início deste perfil e inicia o jogo.
+Saves what is set up right now into this profile. ||| Salva neste perfil o que está configurado agora.
+Gives this profile another name. ||| Dá outro nome a este perfil.
+Deletes this profile. Builds and settings stay as they are. ||| Exclui este perfil. Os builds e as configurações ficam como estão.
+New profile ||| Novo perfil
+Runner: ||| Runner:
+The profile keeps what is set up right now: the start tools of Settings > Linux and, for Darner, the build in use and its Game Settings. ||| O perfil guarda o que está configurado agora: as ferramentas de início de Configurações > Linux e, para o Darner, o build em uso e suas configurações do jogo.
+Install a runner first: a profile is saved from a setup that can start the game. ||| Instale um runner primeiro: um perfil é salvo a partir de uma configuração que consegue iniciar o jogo.
+There is a profile named "{0}" already. Press Update on it, or choose another name. ||| Já existe um perfil chamado «{0}». Clique em «Atualizar» nele ou escolha outro nome.
+Save what is set up right now into "{0}"? ||| Salvar em «{0}» o que está configurado agora?
+Rename the profile ||| Renomear o perfil
+Delete the profile "{0}"? ||| Excluir o perfil «{0}»?
+"{0}" was not started. {1} ||| «{0}» não foi iniciado. {1}
+Stop the game (or the preload) first. ||| Pare primeiro o jogo (ou o pré-carregamento).
+Its build "{0}" is no longer kept. Choose a build on the Darner page and press Update on the profile. ||| O build «{0}» dele não está mais guardado. Escolha um build na página do Darner e clique em «Atualizar» no perfil.
+darner.exe is not installed yet. Click Install on the Darner page. ||| O darner.exe ainda não está instalado. Clique em «Instalar» na página do Darner.
+There is no runner "{0}" any more. ||| O runner «{0}» não existe mais.
+The build "{0}" was not put in use. ||| O build «{0}» não foi colocado em uso.
+Its Game Settings could not be written: {0} ||| Não foi possível gravar as configurações do jogo dele: {0}
 # ---- builds, checks, start tools, report (longer patterns first)
 Build in use ||| Build em uso
 Every darner.exe you install, add or keep in the game folder as darner-NAME.exe is listed here under its own name. Choosing one puts it in the game folder as darner.exe. ||| Cada darner.exe que você instala, adiciona ou mantém na pasta do jogo como darner-NOME.exe aparece aqui com seu próprio nome. Escolher um coloca-o na pasta do jogo como darner.exe.
