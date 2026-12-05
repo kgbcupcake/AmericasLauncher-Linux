@@ -143,6 +143,10 @@ public class LinuxPlatformTests
             foreach (var (name, value) in LinuxPlatform.NvidiaShaderCache)
                 Assert.Equal(Environment.GetEnvironmentVariable(name) is { Length: > 0 } own ? own : value, psi.Environment[name]);
             Assert.True(ulong.Parse(LinuxPlatform.NvidiaShaderCache.Single(v => v.Name == "__GL_SHADER_DISK_CACHE_SIZE").Value) < 1UL << 32);
+            // The cache is not switched on by a variable: that would beat the driver's settings per program.
+            Assert.DoesNotContain(LinuxPlatform.NvidiaShaderCache, v => v.Name == "__GL_SHADER_DISK_CACHE");
+            if (Environment.GetEnvironmentVariable("__GL_SHADER_DISK_CACHE") == null)
+                Assert.False(psi.Environment.ContainsKey("__GL_SHADER_DISK_CACHE"));
         }
         finally { if (Directory.Exists(prefix)) Directory.Delete(prefix, true); }
     }

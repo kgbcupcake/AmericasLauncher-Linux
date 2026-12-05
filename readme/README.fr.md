@@ -172,7 +172,7 @@ L'onglet **Port Status** récupère les données en direct directement depuis **
 - Windows 10/11 (64 bits) avec [winget](https://learn.microsoft.com/windows/package-manager/) (Installateur d'application)
 - Un GPU D3D12 avec Shader Model 6.6 et mesh shaders (XCL a aussi besoin du DXC du Windows SDK et de XGameRuntime du système)
 - Plusieurs Go d'espace disque libre et une connexion Internet pour la première installation (Visual Studio Build Tools et Rust sont volumineux)
-- [.NET 8 SDK](https://dotnet.microsoft.com/download) pour compiler le launcher depuis les sources, ou utilisez une version compilée
+- [.NET 10 SDK](https://dotnet.microsoft.com/download) pour compiler le launcher depuis les sources, ou utilisez une version compilée
 
 ## Compiler le launcher
 

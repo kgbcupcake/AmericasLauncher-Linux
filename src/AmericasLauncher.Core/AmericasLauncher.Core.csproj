@@ -2,7 +2,7 @@
 
   <!-- Everything that is not UI: runners, builds, launching, settings, translations. Shared by Windows and Linux. -->
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>AmericasLauncher</RootNamespace>

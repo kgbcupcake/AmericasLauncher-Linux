@@ -5,6 +5,14 @@ namespace AmericasLauncher.Services;
 public static partial class Localizer
 {
     private const string FrData = """
+# ---- shader cache check
+NVIDIA shader cache ||| Cache de shaders NVIDIA
+{0} GB, far over its limit of 4 GB: the game can then build its shaders anew for minutes at every start. Emptying it costs one slow start. ||| {0} Go, bien au-delà de sa limite de 4 Go : le jeu peut alors recréer ses shaders pendant des minutes à chaque démarrage. Le vider coûte un démarrage lent.
+{0} GB of compiled shaders (the limit is 4 GB). ||| {0} Go de shaders compilés (la limite est de 4 Go).
+Empty it ||| Le vider
+Stop the game first: the driver is using its shader cache. ||| Arrêtez d'abord le jeu : le pilote utilise son cache de shaders.
+Empty the NVIDIA shader cache? ||| Vider le cache de shaders NVIDIA ?
+The next start of the game is slow once, while the driver fills it again. Nothing else is lost. ||| Le prochain démarrage du jeu sera lent une fois, le temps que le pilote le remplisse à nouveau. Rien d'autre n'est perdu.
 # ---- sessions, profiles, background preload
 Darner build ||| Build Darner
 Compare builds ||| Comparer les builds
@@ -251,6 +259,8 @@ Runner: {0}. Check Update, Build, then Play. ||| Runner : {0}. Vérifier les mis
 Set up once: pick a runner and its settings. After that it is just Check Update, Build and Play. ||| Configurez une fois : choisissez un runner et ses réglages. Ensuite, il ne reste que Vérifier les mises à jour, Compiler et Jouer.
 Darner has nothing to build: Update downloads darner.exe. ||| Darner n'a rien à compiler : Mettre à jour télécharge darner.exe.
 Setup saved. Press Check Update. ||| Configuration enregistrée. Appuyez sur Vérifier les mises à jour.
+This setup uses the build "{0}". There is nothing to update. ||| Cette configuration utilise le build « {0} ». Il n'y a rien à mettre à jour.
+The build "{0}" is no longer kept. Use the gear > New Setup. ||| Le build « {0} » n'est plus conservé. Utilisez l'engrenage > Nouvelle configuration.
 Checking... ||| Vérification...
 darner.exe is not downloaded yet. Press Update. ||| darner.exe n'est pas encore téléchargé. Appuyez sur Mettre à jour.
 A new release is available ({0}). Press Update. ||| Une nouvelle version est disponible ({0}). Appuyez sur Mettre à jour.

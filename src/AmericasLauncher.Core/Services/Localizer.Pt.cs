@@ -5,6 +5,14 @@ namespace AmericasLauncher.Services;
 public static partial class Localizer
 {
     private const string PtData = """
+# ---- shader cache check
+NVIDIA shader cache ||| Cache de shaders da NVIDIA
+{0} GB, far over its limit of 4 GB: the game can then build its shaders anew for minutes at every start. Emptying it costs one slow start. ||| {0} GB, muito acima do limite de 4 GB: o jogo pode recriar os shaders por minutos a cada início. Esvaziar custa um início lento.
+{0} GB of compiled shaders (the limit is 4 GB). ||| {0} GB de shaders compilados (o limite é 4 GB).
+Empty it ||| Esvaziar
+Stop the game first: the driver is using its shader cache. ||| Pare o jogo primeiro: o driver está usando o cache de shaders.
+Empty the NVIDIA shader cache? ||| Esvaziar o cache de shaders da NVIDIA?
+The next start of the game is slow once, while the driver fills it again. Nothing else is lost. ||| O próximo início do jogo será lento uma vez, enquanto o driver o preenche de novo. Nada mais se perde.
 # ---- sessions, profiles, background preload
 Darner build ||| Build do Darner
 Compare builds ||| Comparar builds
@@ -251,6 +259,8 @@ Runner: {0}. Check Update, Build, then Play. ||| Runner: {0}. Verificar atualiza
 Set up once: pick a runner and its settings. After that it is just Check Update, Build and Play. ||| Configure uma vez: escolha um runner e suas configurações. Depois disso, é só Verificar atualização, Compilar e Jogar.
 Darner has nothing to build: Update downloads darner.exe. ||| O Darner não tem nada para compilar: Atualizar baixa o darner.exe.
 Setup saved. Press Check Update. ||| Configuração salva. Pressione Verificar atualização.
+This setup uses the build "{0}". There is nothing to update. ||| Esta configuração usa a build "{0}". Não há nada para atualizar.
+The build "{0}" is no longer kept. Use the gear > New Setup. ||| A build "{0}" não está mais guardada. Use a engrenagem > Nova configuração.
 Checking... ||| Verificando...
 darner.exe is not downloaded yet. Press Update. ||| O darner.exe ainda não foi baixado. Pressione Atualizar.
 A new release is available ({0}). Press Update. ||| Há uma nova versão disponível ({0}). Pressione Atualizar.

@@ -120,8 +120,9 @@
                                    FontWeight="Bold"
                                    Foreground="#F8FAFC"
                                    HorizontalAlignment="Center"/>
-                        <Button Theme="{StaticResource LinkButton}" FontSize="11.5" HorizontalAlignment="Center"
-                                Tag="https://github.com/isaac-btw/AmericasLauncher" Click="Link_Click">
+                        <!-- Its address is this build's own repository: set in MainWindow.Updates.cs -->
+                        <Button x:Name="RepositoryLink" Theme="{StaticResource LinkButton}" FontSize="11.5" HorizontalAlignment="Center"
+                                Click="Link_Click">
                             <TextBlock Text="Github Page" TextDecorations="Underline"/>
                         </Button>
                     </StackPanel>
@@ -145,7 +146,7 @@
                                      Theme="{StaticResource NavRadioStyle}"
                                      Checked="Nav_Checked">
                             <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="🚀" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="&#xF135;" Margin="0,0,10,0" VerticalAlignment="Center"/>
                                 <TextBlock Text="Launch" VerticalAlignment="Center"/>
                             </StackPanel>
                         </RadioButton>
@@ -228,8 +229,8 @@
 
                     <!-- Simple Launcher Version & Discussions Link -->
                     <StackPanel Grid.Row="4" HorizontalAlignment="Center">
-                        <Button Theme="{StaticResource LinkButton}" FontSize="11" HorizontalAlignment="Center" Margin="0,0,0,6"
-                                Tag="https://github.com/isaac-btw/AmericasLauncher/discussions" Click="Link_Click">
+                        <Button x:Name="QuestionsLink" Theme="{StaticResource LinkButton}" FontSize="11" HorizontalAlignment="Center" Margin="0,0,0,6"
+                                Click="Link_Click">
                             <TextBlock TextAlignment="Center"><Run Text="Questions &amp; Requests?"/>
                                 <LineBreak/>
                                 <Run Text="Click here"/></TextBlock>
@@ -320,7 +321,7 @@
                                                 ToolTip.Tip="Rename this runner"
                                                 AutomationProperties.Name="Rename runner"
                                                 Click="RenameRunner_Click">
-                                            <TextBlock Text="✎" FontSize="12"/>
+                                            <TextBlock Text="&#xF303;" FontSize="12"/>
                                         </Button>
                                         <!-- Gear in the bottom-left corner, laid over the card so the text keeps its place -->
                                         <Button Grid.Column="0"

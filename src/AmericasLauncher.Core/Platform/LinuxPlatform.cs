@@ -544,10 +544,16 @@ public sealed class LinuxPlatform : IPlatform
         Environment.GetEnvironmentVariable("XDG_CACHE_HOME") is { Length: > 0 } xdg ? xdg : Path.Combine(Home, ".cache"),
         "AmericasLauncher", "nvidia");
 
-    /// <summary>The driver's shader cache settings a runner starts with (ignored by other drivers).</summary>
+    /// <summary>
+    /// The driver's shader cache settings a runner starts with (ignored by other drivers): where it is, how large
+    /// it may get, and that it is not cleaned up. Not __GL_SHADER_DISK_CACHE=1: the cache is on by default, and an
+    /// environment variable beats the driver's settings per program, so with it set
+    /// ~/.nv/nvidia-application-profiles-rc could no longer switch the cache off for Wine's explorer.exe and
+    /// xalia.exe. Those two then each took one of the driver's cache files at every start, the game got whichever
+    /// was left, and when that was another file than last time it compiled its pipelines anew.
+    /// </summary>
     public static IReadOnlyList<(string Name, string Value)> NvidiaShaderCache =>
     [
-        ("__GL_SHADER_DISK_CACHE", "1"),
         ("__GL_SHADER_DISK_CACHE_PATH", NvidiaShaderCacheDir),
         ("__GL_SHADER_DISK_CACHE_SIZE", "4294967295"),
         ("__GL_SHADER_DISK_CACHE_SKIP_CLEANUP", "1"),

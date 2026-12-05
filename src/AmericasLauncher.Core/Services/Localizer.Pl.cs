@@ -5,6 +5,14 @@ namespace AmericasLauncher.Services;
 public static partial class Localizer
 {
     private const string PlData = """
+# ---- shader cache check
+NVIDIA shader cache ||| Pamięć podręczna shaderów NVIDIA
+{0} GB, far over its limit of 4 GB: the game can then build its shaders anew for minutes at every start. Emptying it costs one slow start. ||| {0} GB, znacznie powyżej limitu 4 GB: gra może wtedy przy każdym starcie przez kilka minut tworzyć shadery od nowa. Opróżnienie kosztuje jeden powolny start.
+{0} GB of compiled shaders (the limit is 4 GB). ||| {0} GB skompilowanych shaderów (limit to 4 GB).
+Empty it ||| Opróżnij
+Stop the game first: the driver is using its shader cache. ||| Najpierw zatrzymaj grę: sterownik używa pamięci podręcznej shaderów.
+Empty the NVIDIA shader cache? ||| Opróżnić pamięć podręczną shaderów NVIDIA?
+The next start of the game is slow once, while the driver fills it again. Nothing else is lost. ||| Następny start gry będzie raz powolny, dopóki sterownik nie zapełni jej ponownie. Nic więcej nie zostanie utracone.
 # ---- sessions, profiles, background preload
 Darner build ||| Kompilacja Darnera
 Compare builds ||| Porównaj kompilacje
@@ -255,6 +263,8 @@ Runner: {0}. Check Update, Build, then Play. ||| Runner: {0}. Sprawdź aktualiza
 Set up once: pick a runner and its settings. After that it is just Check Update, Build and Play. ||| Skonfiguruj raz: wybierz runnera i jego ustawienia. Potem wystarczy Sprawdź aktualizację, Zbuduj i Graj.
 Darner has nothing to build: Update downloads darner.exe. ||| Darner nie ma nic do zbudowania: Aktualizuj pobiera darner.exe.
 Setup saved. Press Check Update. ||| Konfiguracja zapisana. Naciśnij Sprawdź aktualizację.
+This setup uses the build "{0}". There is nothing to update. ||| Ta konfiguracja używa kompilacji „{0}”. Nie ma nic do aktualizacji.
+The build "{0}" is no longer kept. Use the gear > New Setup. ||| Kompilacja „{0}” nie jest już przechowywana. Użyj koła zębatego > Nowa konfiguracja.
 Checking... ||| Sprawdzanie...
 darner.exe is not downloaded yet. Press Update. ||| darner.exe nie został jeszcze pobrany. Naciśnij Aktualizuj.
 A new release is available ({0}). Press Update. ||| Dostępne jest nowe wydanie ({0}). Naciśnij Aktualizuj.

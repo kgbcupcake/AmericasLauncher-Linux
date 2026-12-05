@@ -153,6 +153,18 @@ public partial class MainWindow
                         ? "[ok] d3dcompiler_47 is installed."
                         : "[!!] d3dcompiler_47 could not be installed.");
                     break;
+                case LinuxPreflight.FixShaderCache:
+                    if (GameRunningHere)
+                    {
+                        await LocBox.Show("Stop the game first: the driver is using its shader cache.", "Checks", MessageBoxButton.OK, MessageBoxImage.Information);
+                        break;
+                    }
+                    if (await LocBox.Show(
+                            "Empty the NVIDIA shader cache?\n\nThe next start of the game is slow once, while the driver fills it again. Nothing else is lost.",
+                            "Checks", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) break;
+                    var freed = await Task.Run(() => LinuxPreflight.EmptyFolder(LinuxPlatform.NvidiaShaderCacheDir));
+                    log($"[ok] The NVIDIA shader cache is empty: {(freed / 1073741824.0).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)} GB freed. The next start is slow once.");
+                    break;
                 case LinuxPreflight.FixStopRunners:
                     await Task.Run(() => linux.AfterStop(log));
                     log("Stopped what was running in the Wine prefix.");

@@ -172,7 +172,7 @@
 - Windows 10/11 (64-розрядна) з [winget](https://learn.microsoft.com/windows/package-manager/) (App Installer)
 - GPU з підтримкою D3D12, Shader Model 6.6 і mesh shaders (XCL також потребує DXC із Windows SDK і системний XGameRuntime)
 - Кілька ГБ вільного місця на диску та інтернет-з'єднання для першого налаштування (Visual Studio Build Tools і Rust великі)
-- [.NET 8 SDK](https://dotnet.microsoft.com/download), щоб зібрати лаунчер з вихідного коду, або використовуйте готову збірку для релізу
+- [.NET 10 SDK](https://dotnet.microsoft.com/download), щоб зібрати лаунчер з вихідного коду, або використовуйте готову збірку для релізу
 
 ## Збірка лаунчера
 

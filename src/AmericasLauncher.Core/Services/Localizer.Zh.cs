@@ -5,6 +5,14 @@ namespace AmericasLauncher.Services;
 public static partial class Localizer
 {
     private const string ZhData = """
+# ---- shader cache check
+NVIDIA shader cache ||| NVIDIA 着色器缓存
+{0} GB, far over its limit of 4 GB: the game can then build its shaders anew for minutes at every start. Emptying it costs one slow start. ||| {0} GB，远超 4 GB 的上限：游戏每次启动时可能要花几分钟重新生成着色器。清空后只有一次启动会变慢。
+{0} GB of compiled shaders (the limit is 4 GB). ||| {0} GB 已编译的着色器（上限为 4 GB）。
+Empty it ||| 清空
+Stop the game first: the driver is using its shader cache. ||| 请先停止游戏：驱动正在使用着色器缓存。
+Empty the NVIDIA shader cache? ||| 清空 NVIDIA 着色器缓存吗？
+The next start of the game is slow once, while the driver fills it again. Nothing else is lost. ||| 下次启动游戏会慢一次，因为驱动要重新填充缓存。不会丢失其他任何东西。
 # ---- sessions, profiles, background preload
 Darner build ||| Darner 构建
 Compare builds ||| 比较构建
@@ -248,6 +256,8 @@ Runner: {0}. Check Update, Build, then Play. ||| 运行器：{0}。请依次检�
 Set up once: pick a runner and its settings. After that it is just Check Update, Build and Play. ||| 只需配置一次：选择运行器及其设置。之后只需检查更新、构建和开始游戏。
 Darner has nothing to build: Update downloads darner.exe. ||| Darner 无需构建：更新会直接下载 darner.exe。
 Setup saved. Press Check Update. ||| 配置已保存。请按检查更新。
+This setup uses the build "{0}". There is nothing to update. ||| 此配置使用构建“{0}”。没有可更新的内容。
+The build "{0}" is no longer kept. Use the gear > New Setup. ||| 构建“{0}”已不再保留。请使用齿轮 > 新建配置。
 Checking... ||| 正在检查...
 darner.exe is not downloaded yet. Press Update. ||| darner.exe 尚未下载。请按更新。
 A new release is available ({0}). Press Update. ||| 有新版本可用（{0}）。请按更新。

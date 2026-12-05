@@ -1,0 +1,196 @@
+// SPDX-License-Identifier: GPL-2.0-only
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.Layout;
+using Avalonia.Media;
+using Avalonia.Threading;
+using AmericasLauncher.Platform;
+using System.Collections.Concurrent;
+using System.Diagnostics;
+using System.IO;
+using AmericasLauncher.Controls;
+using AmericasLauncher.Models;
+using AmericasLauncher.Services;
+
+namespace AmericasLauncher;
+
+/// <summary>The launcher's own updates, its language, and the switches Auto Update and Review before build.</summary>
+public partial class MainWindow
+{
+    /// <summary>
+    /// "Github Page" and "Questions &amp; Requests?" in the sidebar go to the repository this build updates from (a
+    /// fork's builds go to the fork), the second to its issues: questions about this build belong where it is made.
+    /// </summary>
+    private void SetRepositoryLinks()
+    {
+        RepositoryLink.Tag = LauncherUpdateService.RepositoryUrl;
+        QuestionsLink.Tag = LauncherUpdateService.RepositoryUrl + "/issues";
+        ToolTip.SetTip(RepositoryLink, LauncherUpdateService.RepositoryUrl);
+        ToolTip.SetTip(QuestionsLink, LauncherUpdateService.RepositoryUrl + "/issues");
+    }
+
+    private async void CheckLauncherUpdate_Click(object? sender, RoutedEventArgs e)
+    {
+        CheckLauncherUpdateButton.IsEnabled = false;
+        OpenReleaseButton.IsVisible = false;
+        LauncherUpdateStatusText.Text = "Checking for updates...";
+        LauncherUpdateStatusText.Foreground = Brushes.LightSlateGray;
+
+        try
+        {
+            var res = await _launcherUpdates.CheckForUpdateAsync();
+            SetUpdateIndicator(res.IsUpdateAvailable);
+            LauncherUpdateStatusText.Text = res.Message;
+            LauncherUpdateStatusText.Foreground = res.IsUpdateAvailable
+                ? Brushes.Orange
+                : res.HasRelease ? Brushes.LimeGreen : Brushes.LightSlateGray;
+
+            _latestReleaseUrl = res.ReleaseUrl;
+            _latestUpdate = res.IsUpdateAvailable ? res : null;
+            OpenReleaseButton.Content = CanInstall(res) ? "Update Now" : "Open Release";
+            OpenReleaseButton.IsVisible = res.IsUpdateAvailable &&
+                (!string.IsNullOrWhiteSpace(res.DownloadUrl) || !string.IsNullOrWhiteSpace(res.ReleaseUrl));
+        }
+        catch (Exception ex)
+        {
+            LauncherUpdateStatusText.Text = "Could not check for updates: " + ex.Message;
+            LauncherUpdateStatusText.Foreground = Brushes.IndianRed;
+        }
+        finally
+        {
+            CheckLauncherUpdateButton.IsEnabled = true;
+        }
+    }
+
+    private async void OpenRelease_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_latestUpdate is { } update && CanInstall(update))
+        {
+            CheckLauncherUpdateButton.IsEnabled = false;
+            OpenReleaseButton.IsEnabled = false;
+            try
+            {
+                await _launcherUpdates.DownloadAndApplyUpdateAsync(
+                    update,
+                    msg => Dispatcher.UIThread.Invoke(() => LauncherUpdateStatusText.Text = msg));
+                ShutdownApp();
+            }
+            catch (Exception ex)
+            {
+                LauncherUpdateService.LogProblem($"manual update to {update.LatestVersion} failed: " + ex);
+                LauncherUpdateStatusText.Text = "Update failed: " + ex.Message;
+                LauncherUpdateStatusText.Foreground = Brushes.IndianRed;
+                CheckLauncherUpdateButton.IsEnabled = true;
+                OpenReleaseButton.IsEnabled = true;
+            }
+            return;
+        }
+
+        if (!string.IsNullOrWhiteSpace(_latestReleaseUrl))
+            Platforms.Current.OpenUrl(_latestReleaseUrl);
+    }
+
+    /// <summary>"Update Now" installs in place; a release without its zip yet, or a development build, opens the page.</summary>
+    private static bool CanInstall(LauncherUpdateResult res) =>
+        res.IsUpdateAvailable && !string.IsNullOrWhiteSpace(res.DownloadUrl) && LauncherUpdateService.CanSelfUpdate;
+
+    private async Task AutoCheckUpdateAsync()
+    {
+        // Auto Update ON: the new version is downloaded and installed right away, no click needed.
+        // A failed check (no network yet, GitHub busy) is tried once more.
+        for (var attempt = 1; attempt <= 2; attempt++)
+        {
+            try
+            {
+                var res = await _launcherUpdates.CheckForUpdateAsync();
+                SetUpdateIndicator(res.IsUpdateAvailable);
+                if (res.IsUpdateAvailable) { _latestReleaseUrl = res.ReleaseUrl; _latestUpdate = res; }
+                // A development build (run from the source tree) never installs over its own build output.
+                if (_config.AutoUpdate && res.IsUpdateAvailable && LauncherUpdateService.CanSelfUpdate)
+                {
+                    if (string.IsNullOrWhiteSpace(res.DownloadUrl))
+                    {
+                        LauncherUpdateStatusText.Text = $"Update {res.LatestVersion} found, but its download is not ready yet.";
+                        LauncherUpdateService.LogProblem($"auto update: {res.LatestVersion} has no zip asset yet");
+                        return;
+                    }
+                    AutoUpdateBannerText.Text = $"Updating to {res.LatestVersion}... the launcher restarts by itself.";
+                    AutoUpdateBanner.IsVisible = true;
+                    try
+                    {
+                        await _launcherUpdates.DownloadAndApplyUpdateAsync(res, msg => Dispatcher.UIThread.Invoke(() =>
+                        {
+                            AutoUpdateBannerText.Text = $"Updating to {res.LatestVersion}: {msg}";
+                            LauncherUpdateStatusText.Text = msg;
+                        }));
+                    }
+                    catch
+                    {
+                        AutoUpdateBanner.IsVisible = false;
+                        throw;
+                    }
+                    ShutdownApp();
+                }
+                return;
+            }
+            catch (Exception ex)
+            {
+                // Silent on startup, but written to %LocalAppData%\AmericasLauncher\update.log
+                LauncherUpdateService.LogProblem($"startup update check failed (attempt {attempt}): " + ex.Message);
+                if (attempt == 2) { LauncherUpdateStatusText.Text = "Auto Update failed: " + ex.Message; return; }
+                await Task.Delay(TimeSpan.FromSeconds(3));
+            }
+        }
+    }
+
+    private async void Coffee_Click(object? sender, RoutedEventArgs e)
+    {
+        try { Platforms.Current.OpenUrl("https://buymeacoffee.com/americaslauncher"); }
+        catch (Exception ex) { await LocBox.Show("Could not open browser: " + ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error); }
+    }
+
+    private bool _languageInit;
+
+    private void Language_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (_languageInit || !IsLoaded || LanguageBox.SelectedItem is not ComboBoxItem { Tag: string language }) return;
+        _config.Language = language;
+        _configService.Save(_config);
+        Localizer.SetLanguage(language);
+    }
+
+    private void AutoUpdate_Changed(object? sender, RoutedEventArgs e)
+    {
+        var enabled = AutoUpdateToggle.IsChecked == true;
+        AutoUpdateToggle.Content = enabled ? "Auto Update: ON" : "Auto Update: OFF";
+        _config.AutoUpdate = enabled;
+        _configService.Save(_config);
+    }
+
+    private void ReviewBeforeBuild_Changed(object? sender, RoutedEventArgs e)
+    {
+        var enabled = ReviewBeforeBuildToggle.IsChecked == true;
+        if (_config.ReviewBeforeBuild == enabled) return;   // set at startup
+        _config.ReviewBeforeBuild = enabled;
+        _configService.Save(_config);
+        ApplyReviewBeforeBuild();
+        _ = RefreshVersionAsync();
+    }
+
+    /// <summary>
+    /// Off: one "Install / Update" button (download and build). On: "Update Source" (download only)
+    /// and "Build" (build the downloaded source only), so new runner code can be checked in between.
+    /// </summary>
+    private async void ApplyReviewBeforeBuild()
+    {
+        var review = _config.ReviewBeforeBuild;
+        ReviewBeforeBuildToggle.Content = review ? "Review Before Build: ON" : "Review Before Build: OFF";
+        UpdateSourceButton.IsVisible = review;
+        InstallButton.Content = review ? "⚙  Build" : "Install / Update";
+        ToolTip.SetTip(InstallButton, review ? "Build the source that is already downloaded. The source is not updated." : null);
+        UpdateRunnerLegendAndButtons(Selected);
+    }
+}

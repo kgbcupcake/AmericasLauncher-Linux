@@ -5,6 +5,14 @@ namespace AmericasLauncher.Services;
 public static partial class Localizer
 {
     private const string RuData = """
+# ---- shader cache check
+NVIDIA shader cache ||| Кэш шейдеров NVIDIA
+{0} GB, far over its limit of 4 GB: the game can then build its shaders anew for minutes at every start. Emptying it costs one slow start. ||| {0} ГБ, намного больше лимита в 4 ГБ: игра может при каждом запуске минутами заново создавать шейдеры. Очистка стоит одного медленного запуска.
+{0} GB of compiled shaders (the limit is 4 GB). ||| {0} ГБ скомпилированных шейдеров (лимит — 4 ГБ).
+Empty it ||| Очистить
+Stop the game first: the driver is using its shader cache. ||| Сначала остановите игру: драйвер использует кэш шейдеров.
+Empty the NVIDIA shader cache? ||| Очистить кэш шейдеров NVIDIA?
+The next start of the game is slow once, while the driver fills it again. Nothing else is lost. ||| Следующий запуск игры один раз будет медленным, пока драйвер заново заполняет кэш. Больше ничего не теряется.
 # ---- sessions, profiles, background preload
 Darner build ||| Сборка Darner
 Compare builds ||| Сравнить сборки
@@ -251,6 +259,8 @@ Runner: {0}. Check Update, Build, then Play. ||| Раннер: {0}. Провер
 Set up once: pick a runner and its settings. After that it is just Check Update, Build and Play. ||| Настройте один раз: выберите раннер и его настройки. Дальше остаётся: «Проверить обновления», «Собрать» и «Играть».
 Darner has nothing to build: Update downloads darner.exe. ||| У Darner нечего собирать: «Обновить» скачивает darner.exe.
 Setup saved. Press Check Update. ||| Настройка сохранена. Нажмите «Проверить обновления».
+This setup uses the build "{0}". There is nothing to update. ||| Эта настройка использует сборку «{0}». Обновлять нечего.
+The build "{0}" is no longer kept. Use the gear > New Setup. ||| Сборка «{0}» больше не хранится. Нажмите шестерёнку > «Новая настройка».
 Checking... ||| Проверка...
 darner.exe is not downloaded yet. Press Update. ||| darner.exe ещё не скачан. Нажмите «Обновить».
 A new release is available ({0}). Press Update. ||| Доступен новый релиз ({0}). Нажмите «Обновить».

@@ -21,6 +21,7 @@ public static class LinuxPreflight
     public const string FixDxc = "dxc";
     public const string FixD3dCompiler = "d3dcompiler";
     public const string FixStopRunners = "stop-runners";
+    public const string FixShaderCache = "shader-cache";
 
     public static async Task<List<PreflightCheck>> RunAsync(LinuxPlatform linux, IReadOnlyCollection<string> runnerExeNames, CancellationToken ct = default)
     {
@@ -54,7 +55,10 @@ public static class LinuxPreflight
                 "Not installed: the runner cannot build its shaders and the screen stays black.", FixDxc, "Download DXC"));
 
         if (LinuxPlatform.FindTool("nvidia-smi") is { } smi)
+        {
             checks.Add(Vram(await CaptureAsync(smi, "--query-gpu=memory.used,memory.total --format=csv,noheader,nounits", ct)));
+            if (await Task.Run(() => FolderBytes(LinuxPlatform.NvidiaShaderCacheDir), ct) is { } cached) checks.Add(ShaderCache(cached));
+        }
 
         checks.Add(Disk(FreeBytes(LinuxPlatform.NvidiaShaderCacheDir), "the shader cache"));
 
@@ -164,6 +168,48 @@ public static class LinuxPreflight
         return gb < 2 ? new("disk", title, CheckState.Problem, text + " Compiled shaders cannot be kept: free some space.")
             : gb < 10 ? new("disk", title, CheckState.Warning, text + " A full preload can take several GB.")
             : new("disk", title, CheckState.Ok, text);
+    }
+
+    /// <summary>
+    /// NVIDIA's driver is told to keep at most 4 GB of compiled shaders (see <see cref="LinuxPlatform.NvidiaShaderCache"/>),
+    /// but a full preload can leave far more in the folder. With 13 GB in it, the game was seen to build its pipelines
+    /// anew for minutes at every start; emptied, it started quickly again after one slow start.
+    /// </summary>
+    internal static PreflightCheck ShaderCache(long bytes)
+    {
+        const string title = "NVIDIA shader cache";
+        var gb = (bytes / 1073741824.0).ToString("0.0", CultureInfo.InvariantCulture);
+        return bytes > 6L * 1073741824
+            ? new("shadercache", title, CheckState.Warning,
+                $"{gb} GB, far over its limit of 4 GB: the game can then build its shaders anew for minutes at every start. Emptying it costs one slow start.",
+                FixShaderCache, "Empty it")
+            : new("shadercache", title, CheckState.Ok, $"{gb} GB of compiled shaders (the limit is 4 GB).");
+    }
+
+    /// <summary>The size of everything in <paramref name="dir"/>; null when there is no such folder.</summary>
+    internal static long? FolderBytes(string dir)
+    {
+        try
+        {
+            if (!Directory.Exists(dir)) return null;
+            long total = 0;
+            foreach (var file in new DirectoryInfo(dir).EnumerateFiles("*", new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true }))
+                total += file.Length;
+            return total;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return null; }
+    }
+
+    /// <summary>Deletes what is in <paramref name="dir"/> (the folder stays). The number of bytes that are gone.</summary>
+    public static long EmptyFolder(string dir)
+    {
+        var before = FolderBytes(dir) ?? 0;
+        foreach (var entry in new DirectoryInfo(dir).EnumerateFileSystemInfos())
+        {
+            if (entry is DirectoryInfo sub && sub.LinkTarget == null) sub.Delete(recursive: true);
+            else entry.Delete();
+        }
+        return before - (FolderBytes(dir) ?? 0);
     }
 
     /// <summary>The free space of the drive <paramref name="path"/> is (or will be) on.</summary>

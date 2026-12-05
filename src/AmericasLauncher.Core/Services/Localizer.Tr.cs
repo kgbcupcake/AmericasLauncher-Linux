@@ -5,6 +5,14 @@ namespace AmericasLauncher.Services;
 public static partial class Localizer
 {
     private const string TrData = """
+# ---- shader cache check
+NVIDIA shader cache ||| NVIDIA shader önbelleği
+{0} GB, far over its limit of 4 GB: the game can then build its shaders anew for minutes at every start. Emptying it costs one slow start. ||| {0} GB, 4 GB sınırının çok üzerinde: oyun her başlatmada shader'larını dakikalarca yeniden oluşturabilir. Boşaltmak bir yavaş başlatmaya mal olur.
+{0} GB of compiled shaders (the limit is 4 GB). ||| {0} GB derlenmiş shader (sınır 4 GB).
+Empty it ||| Boşalt
+Stop the game first: the driver is using its shader cache. ||| Önce oyunu durdurun: sürücü shader önbelleğini kullanıyor.
+Empty the NVIDIA shader cache? ||| NVIDIA shader önbelleği boşaltılsın mı?
+The next start of the game is slow once, while the driver fills it again. Nothing else is lost. ||| Sürücü önbelleği yeniden doldururken oyunun bir sonraki başlatması bir kez yavaş olur. Başka hiçbir şey kaybolmaz.
 # ---- sessions, profiles, background preload
 Darner build ||| Darner derlemesi
 Compare builds ||| Derlemeleri karşılaştır
@@ -248,6 +256,8 @@ Runner: {0}. Check Update, Build, then Play. ||| Runner: {0}. Güncellemeyi kont
 Set up once: pick a runner and its settings. After that it is just Check Update, Build and Play. ||| Bir kez kurun: bir runner ve ayarlarını seçin. Bundan sonra yalnızca Güncellemeyi kontrol et, Derle ve Oyna.
 Darner has nothing to build: Update downloads darner.exe. ||| Darner'ın derlenecek bir şeyi yok: Güncelle, darner.exe'yi indirir.
 Setup saved. Press Check Update. ||| Kurulum kaydedildi. Güncellemeyi kontrol et'e basın.
+This setup uses the build "{0}". There is nothing to update. ||| Bu kurulum "{0}" derlemesini kullanıyor. Güncellenecek bir şey yok.
+The build "{0}" is no longer kept. Use the gear > New Setup. ||| "{0}" derlemesi artık saklanmıyor. Dişli > Yeni kurulum'u kullanın.
 Checking... ||| Kontrol ediliyor...
 darner.exe is not downloaded yet. Press Update. ||| darner.exe henüz indirilmedi. Güncelle'ye basın.
 A new release is available ({0}). Press Update. ||| Yeni bir sürüm var ({0}). Güncelle'ye basın.

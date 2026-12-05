@@ -4,7 +4,7 @@
 # After that the launcher updates itself (Settings > Check for Updates / Auto Update).
 #
 #   install-linux.sh --release      download the newest Linux release (no .NET SDK needed)
-#   install-linux.sh                build from this source folder (needs the .NET 8 SDK)
+#   install-linux.sh                build from this source folder (needs the .NET 10 SDK)
 #   install-linux.sh --uninstall    remove the app and the menu entry (your settings and runners are kept)
 #
 # Without the source folder, e.g.:
@@ -37,7 +37,7 @@ install_files() {   # $1: folder with the published app
     rm -rf "$APP_DIR"
     mkdir -p "$APP_DIR"
     cp -r "$1"/. "$APP_DIR"/
-    chmod +x "$APP_DIR/AmericasLauncher"
+    chmod +x "$APP_DIR/AmericasLauncher" "$APP_DIR/start.sh"
 }
 
 case "${1:-}" in
@@ -79,7 +79,7 @@ for a in release.get("assets", []):
 "")
     [[ -n "$SRC" && -f "$SRC/src/AmericasLauncher/AmericasLauncher.csproj" ]] \
         || { echo "Run this from the source folder, or use --release to download the newest release."; exit 1; }
-    command -v dotnet >/dev/null || { echo "The .NET SDK (8 or newer) is needed: https://dotnet.microsoft.com/download (or use --release)"; exit 1; }
+    command -v dotnet >/dev/null || { echo "The .NET SDK (10 or newer) is needed: https://dotnet.microsoft.com/download (or use --release)"; exit 1; }
     echo "Building..."
     BUILD="$(mktemp -d)"
     trap 'rm -rf "$BUILD"' EXIT
@@ -100,7 +100,7 @@ Type=Application
 Name=Americas Launcher
 GenericName=Xbox Series compatibility layer launcher
 Comment=Build and launch Xbox Series (GDK) compatibility layers through Proton
-Exec="$APP_DIR/AmericasLauncher"
+Exec="$APP_DIR/start.sh"
 Path=$APP_DIR
 Icon=americas-launcher
 Terminal=false
@@ -111,12 +111,14 @@ Actions=PlayDarner;PlaySelected;
 
 [Desktop Action PlayDarner]
 Name=Play with Darner
-Exec="$APP_DIR/AmericasLauncher" --launch darner
+Exec="$APP_DIR/start.sh" --launch darner
 
 [Desktop Action PlaySelected]
 Name=Play with the runner chosen on the Launch page
-Exec="$APP_DIR/AmericasLauncher" --launch
+Exec="$APP_DIR/start.sh" --launch
 EOF
 chmod +x "$DESKTOP"
 refresh_menu
-echo "Done. Start \"Americas Launcher\" from the application menu, or run: $APP_DIR/AmericasLauncher"
+echo "Done. Start \"Americas Launcher\" from the application menu, or run: $APP_DIR/start.sh"
+# The launcher cannot start without these, and would not say why: said now, with the package to install.
+"$APP_DIR/start.sh" --check-libraries || echo "Install what is named above, then start the launcher."

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Builds Americas Launcher as one file that runs on any x86_64 Linux: AmericasLauncher-<version>-x86_64.AppImage.
-# Needs the .NET 8 SDK and appimagetool (https://github.com/AppImage/appimagetool/releases) on the PATH, or its
+# Needs the .NET 10 SDK and appimagetool (https://github.com/AppImage/appimagetool/releases) on the PATH, or its
 # path in APPIMAGETOOL.
 #
 #   build-appimage.sh [VERSION] [OUT-DIR]     VERSION like v2.2.4 (default: the one in src/Directory.Build.props)
@@ -11,7 +11,7 @@ REPO_SLUG="${AL_REPO:-kgbcupcake/AmericasLauncher-Linux}"
 VERSION="${1:-v$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' "$SRC/src/Directory.Build.props")}"
 OUT="${2:-$SRC/publish}"
 TOOL="${APPIMAGETOOL:-appimagetool}"
-command -v dotnet >/dev/null || { echo "The .NET SDK (8 or newer) is needed: https://dotnet.microsoft.com/download"; exit 1; }
+command -v dotnet >/dev/null || { echo "The .NET SDK (10 or newer) is needed: https://dotnet.microsoft.com/download"; exit 1; }
 command -v "$TOOL" >/dev/null || { echo "appimagetool is needed: https://github.com/AppImage/appimagetool/releases (or set APPIMAGETOOL to its path)"; exit 1; }
 
 WORK="$(mktemp -d)"
@@ -25,7 +25,8 @@ dotnet publish "$SRC/src/AmericasLauncher/AmericasLauncher.csproj" -c Release -r
 chmod +x "$APPDIR/usr/bin/AmericasLauncher"
 
 # What an AppImage has at its top: the program to start, a menu entry and its icon.
-cp "$SRC/scripts/appimage/AppRun" "$APPDIR/AppRun"
+printf '#!/bin/sh\nexec "$(dirname "$(readlink -f "$0")")/usr/bin/start.sh" "$@"\n' > "$APPDIR/AppRun"
+chmod +x "$APPDIR/usr/bin/start.sh"
 chmod +x "$APPDIR/AppRun"
 cat > "$APPDIR/americas-launcher.desktop" <<'DESKTOP'
 [Desktop Entry]

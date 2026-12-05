@@ -54,6 +54,9 @@ public sealed class LauncherUpdateService
         typeof(LauncherUpdateService).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>()
             .FirstOrDefault(a => a.Key == "UpdateRepository")?.Value is { Length: > 0 } repo ? repo : "isaac-btw/AmericasLauncher";
 
+    /// <summary>The repository's page on GitHub.</summary>
+    public static string RepositoryUrl => $"https://github.com/{Repository}";
+
     private static string LatestReleaseApi => $"https://api.github.com/repos/{Repository}/releases/latest";
     private static readonly string ExeName = OperatingSystem.IsWindows() ? "AmericasLauncher.exe" : "AmericasLauncher";
     private const string OldSuffix = ".update-old";

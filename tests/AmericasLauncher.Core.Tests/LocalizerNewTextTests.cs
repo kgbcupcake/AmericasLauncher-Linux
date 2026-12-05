@@ -56,11 +56,17 @@ public sealed class LocalizerNewTextTests : IDisposable
         "Compare builds", "Hide the comparison", "Darner build", "Played", "Average fps", "1% low", "Ended with an error", "Last played",
         "under a minute", "Profiles", "Save the current setup as a profile", "New profile", "Preload", "Waiting",
         "Preload new builds in the background",
+        "NVIDIA shader cache", "Empty it",
+        "13.0 GB, far over its limit of 4 GB: the game can then build its shaders anew for minutes at every start. Emptying it costs one slow start.",
+        "1.4 GB of compiled shaders (the limit is 4 GB).",
+        "Empty the NVIDIA shader cache?\n\nThe next start of the game is slow once, while the driver fills it again. Nothing else is lost.",
         "Preloading in the background: marie-src-6 (2 more waiting)",
         "Preloading in the background: marie-src-6",
         "There is a profile named \"Evening\" already. Press Update on it, or choose another name.",
         "Delete the profile \"Evening\"?",
         "\"Evening\" was not started. Stop the game (or the preload) first.",
+        "This setup uses the build \"marie-src-5\". There is nothing to update.",
+        "The build \"marie-src-3\" is no longer kept. Use the gear > New Setup.",
         "\"Evening\" was not started. Its build \"marie-src-3\" is no longer kept. Choose a build on the Darner page and press Update on the profile.",
     ];
 

@@ -24,6 +24,10 @@ public sealed class AppConfig
     /// <summary>Home > Quick Play: the runner of the finished setup ("" = no setup).</summary>
     public string OneClickRunnerId { get; set; } = "";
 
+    /// <summary>Quick Play with Darner: the kept build the setup starts (its SHA-256, and its name for the text); "" = the build in use.</summary>
+    public string OneClickBuildSha { get; set; } = "";
+    public string OneClickBuildName { get; set; } = "";
+
     public string GameFolder { get; set; } = "";
     public string GameExe { get; set; } = "";
     public string SelectedRunnerId { get; set; } = "xcl";

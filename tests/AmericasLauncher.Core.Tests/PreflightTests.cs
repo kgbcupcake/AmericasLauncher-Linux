@@ -150,6 +150,27 @@ public sealed class PreflightTests : IDisposable
     }
 
     [Fact]
+    public void A_shader_cache_far_over_its_limit_is_said_and_can_be_emptied()
+    {
+        var fine = LinuxPreflight.ShaderCache(3L * 1073741824 + 536870912);
+        Assert.Equal((CheckState.Ok, (string?)null), (fine.State, fine.FixId));
+        Assert.StartsWith("3.5 GB", fine.Detail);
+        var flooded = LinuxPreflight.ShaderCache(13L * 1073741824);
+        Assert.Equal((CheckState.Warning, LinuxPreflight.FixShaderCache, "Empty it"), (flooded.State, flooded.FixId, flooded.FixLabel));
+        Assert.StartsWith("13.0 GB, far over its limit of 4 GB", flooded.Detail);
+
+        var cache = Path.Combine(_root, "nvidia");
+        Assert.Null(LinuxPreflight.FolderBytes(cache));
+        Directory.CreateDirectory(Path.Combine(cache, "GLCache", "abc"));
+        File.WriteAllBytes(Path.Combine(cache, "GLCache", "abc", "one.bin"), new byte[3000]);
+        File.WriteAllBytes(Path.Combine(cache, "two.toc"), new byte[500]);
+        Assert.Equal(3500, LinuxPreflight.FolderBytes(cache));
+        Assert.Equal(3500, LinuxPreflight.EmptyFolder(cache));
+        Assert.True(Directory.Exists(cache));
+        Assert.Empty(Directory.GetFileSystemEntries(cache));
+    }
+
+    [Fact]
     public void With_MangoHud_the_frame_rate_is_written_down_for_the_session()
     {
         var (_, layer) = Wrap(new AppConfig { UseMangoHud = true }, All);

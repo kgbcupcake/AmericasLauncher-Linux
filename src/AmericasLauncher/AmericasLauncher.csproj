@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>AmericasLauncher</AssemblyName>
@@ -32,6 +32,11 @@
     <!-- Also next to the app: the Linux menu entry (scripts/install-linux.sh) uses it as the icon. -->
     <Content Include="assets\logo.png" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <AvaloniaResource Include="assets\background.jpg" />
+    <!-- The pictures in the sidebar and on buttons (house, gear, ...): drawn from this font on every system. -->
+    <AvaloniaResource Include="assets\fonts\FontAwesome6Free-Solid-900.otf" />
+    <!-- Linux: what the menu entry and the AppImage start (it checks the system's libraries first). -->
+    <Content Include="..\..\scripts\linux-start.sh" Link="start.sh" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
+             Condition="'$(RuntimeIdentifier)' == '' Or $(RuntimeIdentifier.StartsWith('linux'))" />
     <AvaloniaResource Include="assets\americas-logo.ico" />
   </ItemGroup>
 

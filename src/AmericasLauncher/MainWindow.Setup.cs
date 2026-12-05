@@ -78,6 +78,20 @@ public partial class MainWindow
     private RunnerProfile? OneClickProfile =>
         string.IsNullOrEmpty(_config.OneClickRunnerId) ? null : _profiles.FirstOrDefault(p => p.Id == _config.OneClickRunnerId);
 
+    /// <summary>True when the setup is Darner with one kept build chosen (not "whatever darner.exe is in the game folder").</summary>
+    private bool OneClickHasBuild => OneClickProfile is { } p && IsNvidiaProfile(p) && _config.OneClickBuildSha.Length > 0;
+
+    /// <summary>The Darner build of the setup; null when the setup names none, or when that build is no longer kept.</summary>
+    private RunnerBuild? OneClickBuild => OneClickHasBuild ? NvBuilds.Find(_config.OneClickBuildSha) : null;
+
+    /// <summary>The runner as Quick Play and New Setup name it: Darner is "Darner", with its build when one is chosen.</summary>
+    private string OneClickRunnerName(RunnerProfile profile, RunnerBuild? build, string keptName = "")
+    {
+        if (!IsNvidiaProfile(profile)) return profile.Name;
+        var name = build?.Name ?? keptName;
+        return name.Length == 0 ? "Darner" : $"{Localizer.T("Darner build")}: {name}";
+    }
+
     private void UpdateOneClickState()
     {
         if (OneClickInfoText == null) return;
@@ -85,7 +99,8 @@ public partial class MainWindow
         var has = p != null;
         var nvidia = p != null && IsNvidiaProfile(p);
         OneClickInfoText.Text = has
-            ? $"Runner: {p!.Name}. Check Update, Build, then Play."
+            ? string.Format(Localizer.T("Runner: {0}. Check Update, Build, then Play."),
+                OneClickRunnerName(p!, OneClickBuild, OneClickHasBuild ? _config.OneClickBuildName : ""))
             : "Set up once: pick a runner and its settings. After that it is just Check Update, Build and Play.";
         OneClickSetupButton.IsVisible = !(has);
         OneClickCheckButton.IsVisible = OneClickBuildButton.IsVisible = OneClickPlayButton.IsVisible = has;
@@ -106,6 +121,7 @@ public partial class MainWindow
         if (await LocBox.Show("Delete the Quick Play setup? Installed runners and their settings are kept.", "Delete Setup",
                 MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK) return;
         _config.OneClickRunnerId = "";
+        _config.OneClickBuildSha = _config.OneClickBuildName = "";
         _configService.Save(_config);
         _oneClickUpdateReady = false;
         UpdateOneClickState();
@@ -125,28 +141,54 @@ public partial class MainWindow
             await LocBox.Show("Start a new setup? It replaces the current one.", "New Setup", MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK)
             return;
 
+        // The Darner builds that are kept come first (the one in use on top, as on the Darner page), each as its own
+        // line; then the runners of the Launch page. Darner without a kept build is one line: Update downloads it.
+        var choices = new List<(RunnerProfile Runner, RunnerBuild? Build)>();
+        if (_profiles.FirstOrDefault(IsNvidiaProfile) is { } darner)
+        {
+            var active = NvActiveBuild();
+            var builds = NvBuilds.Builds
+                .OrderByDescending(b => b == active)
+                .ThenByDescending(b => NvSortKey(b.Name), StringComparer.OrdinalIgnoreCase)
+                .ToList();
+            if (builds.Count == 0) choices.Add((darner, null));
+            else choices.AddRange(builds.Select(b => (darner, (RunnerBuild?)b)));
+        }
+        choices.AddRange(_profiles.Where(p => !IsNvidiaProfile(p)).Select(p => (p, (RunnerBuild?)null)));
+
         var list = new ListBox
         {
-            ItemsSource = _profiles.ToList(), DisplayMemberBinding = new Avalonia.Data.Binding("Name"), Background = Hex("#131823"), Foreground = Hex("#F8FAFC"),
-            BorderBrush = Hex("#2E3A52"), FontSize = 13, Height = 260, SelectedIndex = 0
+            Background = Hex("#131823"), Foreground = Hex("#F8FAFC"), BorderBrush = Hex("#2E3A52"), FontSize = 13, Height = 260
         };
-        RunnerProfile? picked = null;
+        foreach (var (runner, build) in choices)
+            list.Items.Add(new ListBoxItem
+            {
+                Content = build == null ? OneClickRunnerName(runner, null) : $"{Localizer.T("Darner build")}: {Localizer.T(NvBuildLine(build))}",
+                Tag = (runner, build)
+            });
+        list.SelectedIndex = 0;
+        (RunnerProfile Runner, RunnerBuild? Build)? picked = null;
+        void Pick()
+        {
+            if ((list.SelectedItem as ListBoxItem)?.Tag is not ValueTuple<RunnerProfile, RunnerBuild?> choice) return;
+            picked = choice;
+        }
         var win = NewDialog("New Setup", 460, 440);
         var next = new Button { Content = "Next", Theme = Dialogs.Theme("PatriotBlueButton"), Padding = new Thickness(22, 8, 22, 8), IsDefault = true, Margin = new Thickness(0, 0, 8, 0) };
         var cancel = new Button { Content = "Cancel", Theme = Dialogs.Theme("SecondaryButton"), Padding = new Thickness(18, 8, 18, 8), IsCancel = true };
-        next.Click += (_, _) => { picked = list.SelectedItem as RunnerProfile; if (picked != null) win.Close(); };
+        next.Click += (_, _) => { Pick(); if (picked != null) win.Close(); };
         cancel.Click += (_, _) => win.Close();
-        list.DoubleTapped += (_, _) => { picked = list.SelectedItem as RunnerProfile; if (picked != null) win.Close(); };
+        list.DoubleTapped += (_, _) => { Pick(); if (picked != null) win.Close(); };
         win.Content = DialogLayout(new Control[] { Txt("1. Choose the runner for Quick Play:", 14, "#F8FAFC"), list }, next, cancel);
         await Dialogs.ShowAsync(win, this);
-        if (picked != null) await ShowRunnerSettingsPopup(picked, finishSetup: true);
+        if (picked is { } chosen) await ShowRunnerSettingsPopup(chosen.Runner, finishSetup: true, chosen.Build);
     }
 
     /// <summary>
     /// Shows the runner's own settings (the same controls as on the Nvidia page, or in Settings) in a pop-up: the controls are
     /// moved into the pop-up and put back when it closes. "Save" saves them, closes the pop-up and, for a new setup, finishes it.
     /// </summary>
-    private async Task ShowRunnerSettingsPopup(RunnerProfile profile, bool finishSetup)
+    private async Task ShowRunnerSettingsPopup(RunnerProfile profile, bool finishSetup, RunnerBuild? build = null)
     {
         Expander host;
         string title;
@@ -210,6 +252,8 @@ public partial class MainWindow
         if (saved && finishSetup)
         {
             _config.OneClickRunnerId = profile.Id;
+            _config.OneClickBuildSha = build?.Sha256 ?? "";
+            _config.OneClickBuildName = build?.Name ?? "";
             _configService.Save(_config);
             _oneClickUpdateReady = false;
             if (!IsNvidiaProfile(profile)) RunnerBox.SelectedItem = _launchProfiles.FirstOrDefault(p => p.Id == profile.Id);
@@ -271,7 +315,14 @@ public partial class MainWindow
         OneClickStatusText.Text = "Checking...";
         try
         {
-            if (IsNvidiaProfile(p))
+            if (OneClickHasBuild)
+            {
+                // One build was chosen for this setup: a newer release would not be the build the setup starts.
+                OneClickStatusText.Text = OneClickBuild is { } pinned
+                    ? string.Format(Localizer.T("This setup uses the build \"{0}\". There is nothing to update."), pinned.Name)
+                    : string.Format(Localizer.T("The build \"{0}\" is no longer kept. Use the gear > New Setup."), _config.OneClickBuildName);
+            }
+            else if (IsNvidiaProfile(p))
             {
                 if (!NvidiaInstalled) { _oneClickUpdateReady = true; OneClickStatusText.Text = "darner.exe is not downloaded yet. Press Update."; }
                 else
@@ -318,11 +369,22 @@ public partial class MainWindow
         Install_Click(this, new RoutedEventArgs());   // Build with Review Before Build on, else download and build
     }
 
-    private void OneClickPlay_Click(object? sender, RoutedEventArgs e)
+    private async void OneClickPlay_Click(object? sender, RoutedEventArgs e)
     {
         if (OneClickProfile is not { } p) return;
         if (IsNvidiaProfile(p))
         {
+            if (OneClickHasBuild)
+            {
+                if (OneClickBuild is not { } build)
+                {
+                    OneClickStatusText.Text = string.Format(Localizer.T("The build \"{0}\" is no longer kept. Use the gear > New Setup."), _config.OneClickBuildName);
+                    return;
+                }
+                // The setup's build goes into the game folder first (it asks when that build was never preloaded).
+                if (!(NvidiaInstalled && NvBuilds.ActiveFor(NvidiaExe) == build)) await NvUseBuildAsync(build);
+                if (!(NvidiaInstalled && NvBuilds.ActiveFor(NvidiaExe) == build)) return;
+            }
             NvidiaNavButton.IsChecked = true;
             NvidiaFramegen_Click(this, new RoutedEventArgs());
             return;
