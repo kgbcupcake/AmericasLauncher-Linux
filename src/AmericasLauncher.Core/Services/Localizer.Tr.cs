@@ -792,5 +792,6 @@ Its Vulkan layer is then loaded by every Vulkan program of yours, and stays idle
 Looking for the newest lsfg-vk release... ||| En yeni lsfg-vk sürümü aranıyor...
 Could not install lsfg-vk: {0} ||| lsfg-vk kurulamadı: {0}
 Could not remove lsfg-vk: {0} ||| lsfg-vk kaldırılamadı: {0}
+lsfg-vk is installed, but Lossless Scaling was not found in a Steam library. Frame generation is left out of the start until it is installed from Steam. ||| lsfg-vk kurulu, ancak Lossless Scaling hiçbir Steam kitaplığında bulunamadı. Steam'den kurulana kadar kare üretimi başlatmaya dahil edilmez.
 """;
 }

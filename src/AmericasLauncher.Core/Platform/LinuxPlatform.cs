@@ -372,6 +372,10 @@ public sealed class LinuxPlatform : IPlatform
             warnings.Add($"WARNING: DXC (dxcompiler.dll + dxil.dll) was not found in {DxcDir}: the runner cannot compile shaders and the screen stays black. Settings > Linux > Download DXC.");
         if (ProtonDir() == null)
             warnings.Add($"Proton \"{ProtonPath}\" is not on this machine yet: umu-run downloads it first, which can take a few minutes.");
+        if (Config.UseLsfg && (!NvidiaGraphics.LsfgInstalled() || LosslessDll == null))
+            warnings.Add("Frame generation (lsfg-vk) is left out of this start: " +
+                (NvidiaGraphics.LsfgInstalled() ? "Lossless Scaling was not found in a Steam library." : "lsfg-vk is not installed.") +
+                " Settings > Performance says what is missing.");
         warnings.Add($"Proton: {ProtonPath} | Wine prefix: {Prefix}");
         if (GameToolsText() is { Length: > 0 } tools) warnings.Add("With: " + tools);
         return warnings;
@@ -392,7 +396,7 @@ public sealed class LinuxPlatform : IPlatform
         psi.ArgumentList.Add("-c");
         psi.ArgumentList.Add("exec \"$@\" >>\"$AL_LOG\" 2>&1");
         psi.ArgumentList.Add("sh");
-        foreach (var word in GameWrappers(Config, FindTool, psi.Environment, NvidiaGraphics.PerformanceCores())) psi.ArgumentList.Add(word);
+        foreach (var word in GameWrappers(Config, FindTool, psi.Environment, NvidiaGraphics.PerformanceCores(), LosslessDll)) psi.ArgumentList.Add(word);
         psi.ArgumentList.Add(FindTool("umu-run") ?? "umu-run");
         psi.ArgumentList.Add(exe);
         foreach (var arg in CommandLine.Split(args)) psi.ArgumentList.Add(arg);
@@ -486,7 +490,7 @@ public sealed class LinuxPlatform : IPlatform
     {
         Directory.CreateDirectory(Prefix);
         var psi = new ProcessStartInfo { WorkingDirectory = workDir, UseShellExecute = false };
-        var words = game ? GameWrappers(Config, FindTool, psi.Environment, NvidiaGraphics.PerformanceCores()) : [];
+        var words = game ? GameWrappers(Config, FindTool, psi.Environment, NvidiaGraphics.PerformanceCores(), LosslessDll) : [];
         words.Add(FindTool("umu-run") ?? "umu-run");
         psi.FileName = words[0];
         foreach (var word in words.Skip(1)) psi.ArgumentList.Add(word);
@@ -504,7 +508,7 @@ public sealed class LinuxPlatform : IPlatform
     /// in the game (the runners draw through vkd3d-proton, that is, Vulkan).
     /// </summary>
     internal static List<string> GameWrappers(AppConfig config, Func<string, string?> findTool, IDictionary<string, string?> environment,
-        string? performanceCores = null)
+        string? performanceCores = null, string? losslessDll = null)
     {
         var words = new List<string>();
         var insideGamescope = false;
@@ -531,10 +535,13 @@ public sealed class LinuxPlatform : IPlatform
             FrameLog.MangoHudConfig(FrameLog.Dir, Environment.GetEnvironmentVariable("MANGOHUD_CONFIG")) is { } logging)
             environment["MANGOHUD_CONFIG"] = logging;
         // The switches that are on in Settings > NVIDIA and > Performance. The user's own values win.
-        foreach (var (name, value) in NvidiaGraphics.GameEnvironment(config, insideGamescope))
+        foreach (var (name, value) in NvidiaGraphics.GameEnvironment(config, insideGamescope, losslessDll))
             if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable(name))) environment[name] = value;
         return words;
     }
+
+    /// <summary>Lossless Scaling's file for lsfg-vk, looked for only when its switch is on.</summary>
+    private string? LosslessDll => Config.UseLsfg ? LsfgInstaller.FindLosslessDll() : null;
 
     /// <summary>
     /// GameMode for the start that follows these words, without "gamemoderun". That one works by LD_PRELOAD, which
@@ -559,7 +566,7 @@ public sealed class LinuxPlatform : IPlatform
         switches.NvidiaOffload &= !Config.UseIntelPreset && NvidiaGraphics.HasSecondCard(IntelGraphics.CardVendors());
         switches.PerformanceCores &= NvidiaGraphics.PerformanceCores() != null && FindTool("taskset") != null;
         switches.WineWayland &= !(Config.UseGamescope && FindTool("gamescope") != null);
-        switches.Lsfg &= NvidiaGraphics.LsfgInstalled();
+        switches.Lsfg &= NvidiaGraphics.LsfgInstalled() && LosslessDll != null;
         on.AddRange(switches.Names());
         return string.Join(", ", on);
     }

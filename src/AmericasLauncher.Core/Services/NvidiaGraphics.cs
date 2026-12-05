@@ -51,7 +51,8 @@ public static class NvidiaGraphics
     /// frame latency (vkd3d-proton's and DXVK's own), and Wine's Wayland driver (Proton's switch; left out inside
     /// gamescope, which is an X11 desktop of its own).
     /// </summary>
-    public static List<(string Name, string Value)> GameEnvironment(AppConfig config, bool insideGamescope = false)
+    /// <param name="losslessDll">Lossless Scaling's frame generation file (<see cref="LsfgInstaller.FindLosslessDll"/>), or null.</param>
+    public static List<(string Name, string Value)> GameEnvironment(AppConfig config, bool insideGamescope = false, string? losslessDll = null)
     {
         var env = new List<(string, string)>();
         if (config.UseNvidiaSmoothMotion) env.Add(("NVPRESENT_ENABLE_SMOOTH_MOTION", "1"));
@@ -70,10 +71,13 @@ public static class NvidiaGraphics
         if (config.UseLowLatency) env.Add(("VKD3D_SWAPCHAIN_LATENCY_FRAMES", "1"));
         if (config.UseWineWayland && !insideGamescope) env.Add(("PROTON_ENABLE_WAYLAND", "1"));
         // lsfg-vk (lsfg-vk.dev, "Environment Variables"): LSFGVK_ENV=1 has it take its settings from the variables
-        // that follow, not from its own file of profiles. Without lsfg-vk installed nothing reads them.
-        if (config.UseLsfg)
+        // that follow, not from its own file of profiles. Without lsfg-vk installed nothing reads them. Only with
+        // Lossless Scaling's file, which it is told the place of: without the file lsfg-vk fails when the game makes
+        // its picture, and the game then shows none.
+        if (config.UseLsfg && losslessDll != null)
         {
             env.Add(("LSFGVK_ENV", "1"));
+            env.Add(("LSFGVK_DLL_PATH", losslessDll));
             env.Add(("LSFGVK_MULTIPLIER", Math.Clamp(config.LsfgMultiplier, 2, 4).ToString(CultureInfo.InvariantCulture)));
             if (config.UseLsfgPerformance) env.Add(("LSFGVK_PERFORMANCE_MODE", "1"));
         }

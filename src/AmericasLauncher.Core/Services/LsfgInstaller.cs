@@ -29,6 +29,49 @@ public static partial class LsfgInstaller
     /// <summary>True when the launcher installed it, so it can remove it.</summary>
     public static bool InstalledByLauncher => File.Exists(ManifestPath);
 
+    [GeneratedRegex("\"path\"\\s+\"((?:[^\"\\\\]|\\\\.)*)\"", RegexOptions.CultureInvariant)]
+    private static partial Regex LibraryPath();
+
+    /// <summary>The folders Steam itself may be in.</summary>
+    public static IEnumerable<string> SteamRoots()
+    {
+        yield return Path.Combine(Home, ".local", "share", "Steam");
+        yield return Path.Combine(Home, ".steam", "steam");
+        yield return Path.Combine(Home, ".steam", "root");
+        yield return Path.Combine(Home, ".var", "app", "com.valvesoftware.Steam", ".local", "share", "Steam");
+    }
+
+    /// <summary>
+    /// The frame generation file of Lossless Scaling (Lossless.dll, or lsfg-vk.dll as lsfg-vk's own guide calls it)
+    /// in one of Steam's libraries, or null. lsfg-vk takes its frame generation from it: without it, lsfg-vk fails
+    /// when the game makes its picture ("The specified shader DLL does not exist"), and the game then gets no picture.
+    /// </summary>
+    public static string? FindLosslessDll(IEnumerable<string>? steamRoots = null)
+    {
+        var libraries = new List<string>();
+        foreach (var root in steamRoots ?? SteamRoots())
+        {
+            try
+            {
+                if (!Directory.Exists(root)) continue;
+                libraries.Add(root);
+                var list = Path.Combine(root, "steamapps", "libraryfolders.vdf");
+                if (File.Exists(list))
+                    libraries.AddRange(LibraryPath().Matches(File.ReadAllText(list)).Select(m => m.Groups[1].Value.Replace("\\\\", "\\")));
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { /* the next one */ }
+        }
+        foreach (var library in libraries.Distinct())
+        {
+            foreach (var name in new[] { "Lossless.dll", "lsfg-vk.dll" })
+            {
+                var dll = Path.Combine(library, "steamapps", "common", "Lossless Scaling", name);
+                if (File.Exists(dll)) return dll;
+            }
+        }
+        return null;
+    }
+
     [GeneratedRegex(@"lsfg-vk-(\d+)\.(\d+)\.(\d+)\.tar\.xz", RegexOptions.CultureInvariant)]
     private static partial Regex ReleaseName();
 

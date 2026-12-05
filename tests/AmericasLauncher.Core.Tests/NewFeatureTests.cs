@@ -189,10 +189,22 @@ public sealed class NewFeatureTests : IDisposable
     [Fact]
     public void Frame_generation_with_lsfg_vk_is_set_from_its_switch_and_found_by_its_layer_file()
     {
-        Assert.Equal([("LSFGVK_ENV", "1"), ("LSFGVK_MULTIPLIER", "3"), ("LSFGVK_PERFORMANCE_MODE", "1")],
-            NvidiaGraphics.GameEnvironment(new AppConfig { UseLsfg = true, LsfgMultiplier = 3, UseLsfgPerformance = true }));
-        Assert.Equal([("LSFGVK_ENV", "1"), ("LSFGVK_MULTIPLIER", "4")], NvidiaGraphics.GameEnvironment(new AppConfig { UseLsfg = true, LsfgMultiplier = 9 }));
-        Assert.Empty(NvidiaGraphics.GameEnvironment(new AppConfig { LsfgMultiplier = 3, UseLsfgPerformance = true }));   // the switch is off
+        Assert.Equal([("LSFGVK_ENV", "1"), ("LSFGVK_DLL_PATH", "/s/Lossless.dll"), ("LSFGVK_MULTIPLIER", "3"), ("LSFGVK_PERFORMANCE_MODE", "1")],
+            NvidiaGraphics.GameEnvironment(new AppConfig { UseLsfg = true, LsfgMultiplier = 3, UseLsfgPerformance = true }, losslessDll: "/s/Lossless.dll"));
+        Assert.Equal([("LSFGVK_ENV", "1"), ("LSFGVK_DLL_PATH", "/s/Lossless.dll"), ("LSFGVK_MULTIPLIER", "4")],
+            NvidiaGraphics.GameEnvironment(new AppConfig { UseLsfg = true, LsfgMultiplier = 9 }, losslessDll: "/s/Lossless.dll"));
+        Assert.Empty(NvidiaGraphics.GameEnvironment(new AppConfig { LsfgMultiplier = 3, UseLsfgPerformance = true }, losslessDll: "/s/Lossless.dll"));   // the switch is off
+        // Without Lossless Scaling's file lsfg-vk breaks the game's picture: it is left out of the start.
+        Assert.Empty(NvidiaGraphics.GameEnvironment(new AppConfig { UseLsfg = true }));
+
+        var steam = Path.Combine(_root, "steam");
+        var second = Path.Combine(_root, "second library");
+        Directory.CreateDirectory(Path.Combine(steam, "steamapps"));
+        File.WriteAllText(Path.Combine(steam, "steamapps", "libraryfolders.vdf"), $"\"libraryfolders\"\n{{\n\t\"1\"\n\t{{\n\t\t\"path\"\t\t\"{second}\"\n\t}}\n}}\n");
+        Assert.Null(LsfgInstaller.FindLosslessDll([steam]));
+        Directory.CreateDirectory(Path.Combine(second, "steamapps", "common", "Lossless Scaling"));
+        File.WriteAllText(Path.Combine(second, "steamapps", "common", "Lossless Scaling", "Lossless.dll"), "");
+        Assert.Equal(Path.Combine(second, "steamapps", "common", "Lossless Scaling", "Lossless.dll"), LsfgInstaller.FindLosslessDll([steam]));
 
         Assert.False(NvidiaGraphics.LsfgInstalled([_root, Path.Combine(_root, "none")]));
         File.WriteAllText(Path.Combine(_root, "MangoHud.x86_64.json"), "{}");
