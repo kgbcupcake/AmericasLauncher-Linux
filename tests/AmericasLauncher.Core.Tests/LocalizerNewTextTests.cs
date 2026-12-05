@@ -57,6 +57,19 @@ public sealed class LocalizerNewTextTests : IDisposable
         "under a minute", "Profiles", "Save the current setup as a profile", "New profile", "Preload", "Waiting",
         "Preload new builds in the background",
         "NVIDIA shader cache", "Empty it",
+        "NVIDIA GRAPHICS", "NVIDIA driver", "Install lsfg-vk", "Remove lsfg-vk", "Could not install lsfg-vk: tar was not found.",
+        "lsfg-vk is not installed on this PC, so this switch does nothing yet. Get it from lsfg-vk.dev, and Lossless Scaling from Steam.",
+        "Lighter frame generation: a faster model with a slightly worse picture, for a graphics card that is already busy.",
+        "This processor has fast and slow cores: with Performance cores only on, the game runs on cores 0-15.",
+        "Low input delay: at most one finished frame waits to be shown, so the game answers sooner. It can cost a little speed.",
+        "3.1 of 10.0 GB already in use by other programs. Close programs that use the graphics card (browsers, video, other games) for a smoother game. The most is held by: firefox 1.5 GB.",
+        "NVIDIA GeForce GTX 1070, driver 550.120. Drivers older than 555 can show frames out of order on Wayland: update the driver.",
+        "The NVIDIA card is the only graphics card of this PC: the game runs on it already, so the first switch changes nothing.",
+        "Frame rate limit: the game draws at most this many frames a second, which keeps frame times even:",
+        "Shader cache of Wine's helper programs", "Add the profile", "Started", "Length", "How it ended", "Ended well",
+        "42 sessions, 3 h 12 min played", "1 session, 42 min played", "Error code 3", "Ended well · with a preload",
+        "The newest 200 are shown.\nThe frame rates are measured by MangoHud: turn it on in Settings > Linux.",
+        "Add a profile to NVIDIA's settings file (~/.nv/nvidia-application-profiles-rc) that switches the shader cache off for Wine's explorer.exe and xalia.exe?\n\nWhat is in the file stays, and a copy of it as it is now is kept beside it. It applies from the next start of the game.",
         "A shader preload is running on the Darner page. Wait for it to finish, or press Stop there, then start the game.",
         "A shader preload is running on the Darner page. Wait for it to finish, or press Stop there, then save the profile.",
         "Darner is running. Stop it on the Darner page first.",
@@ -101,5 +114,36 @@ public sealed class LocalizerNewTextTests : IDisposable
         Assert.Contains(Localizer.T("DXC shader compiler"), shown);
         Assert.Contains(Localizer.T("Not installed: the runner cannot build its shaders and the screen stays black."), shown);
         Assert.DoesNotContain("stays black", shown);
+    }
+
+    // The Proton manager, the Intel preset, the notifications and the slower-build warning.
+    private static readonly string[] ShownNewest =
+    [
+        "Manage Proton", "INTEL GRAPHICS", "★ Following", "☆ Follow", "ON THIS PC", "GE-PROTON RELEASES", "Installed",
+        "Tell me when an installed runner has new commits.",
+        "This PC has an Intel graphics card and another one: turned on, the game runs on the Intel one.",
+        "In use · Z:\\home\\me\\GE-Proton10-4",
+        "GE-Proton10-4 is installed. Choose it in the Proton list.",
+        "Downloading GE-Proton10-4: 37%", "Unpacking GE-Proton10-4...",
+        "Delete GE-Proton10-4 from this PC?",
+        "Go back to marie-src-4",
+        "marie-src-5 runs slower than marie-src-4: average 51 fps, was 60 (-15%).",
+        "marie-src-5 runs slower than marie-src-4: average 51 fps, was 60 (-15%); 1% low 30 fps, was 40 (-25%).",
+        "Its Proton \"GE-Proton10-4\" is no longer on this PC. Install it in Settings > Linux > Manage Proton, or press Update on the profile.",
+    ];
+
+    [Theory, MemberData(nameof(Languages))]
+    public void The_newest_text_is_translated_and_keeps_its_values(string language)
+    {
+        Localizer.SetLanguage(language);
+        foreach (var text in ShownNewest)
+            Assert.NotEqual(text, Localizer.T(text));
+        var both = Localizer.T(ShownNewest[^2]);
+        foreach (var value in new[] { "marie-src-5", "marie-src-4", "51", "60", "15", "30", "40", "25" })
+            Assert.Contains(value, both);
+        Assert.DoesNotContain("average", both);
+        Assert.DoesNotContain("was", both);
+        Assert.Contains("37", Localizer.T("Downloading GE-Proton10-4: 37%"));
+        Assert.Contains("GE-Proton10-4", Localizer.T(ShownNewest[^1]));
     }
 }

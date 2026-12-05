@@ -392,7 +392,7 @@ public sealed class LinuxPlatform : IPlatform
         psi.ArgumentList.Add("-c");
         psi.ArgumentList.Add("exec \"$@\" >>\"$AL_LOG\" 2>&1");
         psi.ArgumentList.Add("sh");
-        foreach (var word in GameWrappers(Config, FindTool, psi.Environment)) psi.ArgumentList.Add(word);
+        foreach (var word in GameWrappers(Config, FindTool, psi.Environment, NvidiaGraphics.PerformanceCores())) psi.ArgumentList.Add(word);
         psi.ArgumentList.Add(FindTool("umu-run") ?? "umu-run");
         psi.ArgumentList.Add(exe);
         foreach (var arg in CommandLine.Split(args)) psi.ArgumentList.Add(arg);
@@ -486,7 +486,7 @@ public sealed class LinuxPlatform : IPlatform
     {
         Directory.CreateDirectory(Prefix);
         var psi = new ProcessStartInfo { WorkingDirectory = workDir, UseShellExecute = false };
-        var words = game ? GameWrappers(Config, FindTool, psi.Environment) : [];
+        var words = game ? GameWrappers(Config, FindTool, psi.Environment, NvidiaGraphics.PerformanceCores()) : [];
         words.Add(FindTool("umu-run") ?? "umu-run");
         psi.FileName = words[0];
         foreach (var word in words.Skip(1)) psi.ArgumentList.Add(word);
@@ -503,11 +503,14 @@ public sealed class LinuxPlatform : IPlatform
     /// (the overlay is drawn by gamescope, not into the game), else with MANGOHUD=1, which loads its Vulkan layer
     /// in the game (the runners draw through vkd3d-proton, that is, Vulkan).
     /// </summary>
-    internal static List<string> GameWrappers(AppConfig config, Func<string, string?> findTool, IDictionary<string, string?> environment)
+    internal static List<string> GameWrappers(AppConfig config, Func<string, string?> findTool, IDictionary<string, string?> environment,
+        string? performanceCores = null)
     {
         var words = new List<string>();
+        var insideGamescope = false;
         if (config.UseGamescope && findTool("gamescope") is { } gamescope)
         {
+            insideGamescope = true;
             words.Add(gamescope);
             words.AddRange(CommandLine.SplitWords(config.GamescopeArgs ?? "").Where(w => w != "--"));
             if (config.UseMangoHud && findTool("mangoapp") != null) words.Add("--mangoapp");
@@ -517,12 +520,19 @@ public sealed class LinuxPlatform : IPlatform
         {
             environment["MANGOHUD"] = "1";
         }
+        // "Performance cores only" (Settings > Performance): the game, not gamescope, is kept on the fast cores of a
+        // processor that has slow ones too. What it starts keeps to them.
+        if (config.UsePerformanceCores && performanceCores != null && findTool("taskset") is { } taskset)
+            words.AddRange([taskset, "-c", performanceCores]);
         if (config.UseGameMode && findTool("gamemoded") is { } gamemoded) words.AddRange(GameModeWords(gamemoded));
         // With MangoHud (its layer in the game, or gamescope's mangoapp) the frame rate is also written down, for
         // the session's numbers: see FrameLog.
         if (config.UseMangoHud && (environment.ContainsKey("MANGOHUD") || words.Contains("--mangoapp")) &&
             FrameLog.MangoHudConfig(FrameLog.Dir, Environment.GetEnvironmentVariable("MANGOHUD_CONFIG")) is { } logging)
             environment["MANGOHUD_CONFIG"] = logging;
+        // The switches that are on in Settings > NVIDIA and > Performance. The user's own values win.
+        foreach (var (name, value) in NvidiaGraphics.GameEnvironment(config, insideGamescope))
+            if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable(name))) environment[name] = value;
         return words;
     }
 
@@ -543,6 +553,14 @@ public sealed class LinuxPlatform : IPlatform
         if (Config.UseGamescope) on.Add(FindTool("gamescope") != null ? $"gamescope {Config.GamescopeArgs}".Trim() : "gamescope (not installed, left out)");
         if (Config.UseMangoHud) on.Add(FindTool("mangohud") != null ? "MangoHud" : "MangoHud (not installed, left out)");
         if (Config.UseGameMode) on.Add(FindTool("gamemoded") != null ? "GameMode" : "GameMode (not installed, left out)");
+        if (Config.UseIntelPreset) on.Add("Intel preset");
+        var switches = StartSwitches.From(Config);
+        // Said only when they do something on this PC.
+        switches.NvidiaOffload &= !Config.UseIntelPreset && NvidiaGraphics.HasSecondCard(IntelGraphics.CardVendors());
+        switches.PerformanceCores &= NvidiaGraphics.PerformanceCores() != null && FindTool("taskset") != null;
+        switches.WineWayland &= !(Config.UseGamescope && FindTool("gamescope") != null);
+        switches.Lsfg &= NvidiaGraphics.LsfgInstalled();
+        on.AddRange(switches.Names());
         return string.Join(", ", on);
     }
 
@@ -592,6 +610,22 @@ public sealed class LinuxPlatform : IPlatform
             if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable(name))) psi.Environment[name] = value;
         if (psi.Environment.TryGetValue("__GL_SHADER_DISK_CACHE_PATH", out var cache) && !string.IsNullOrEmpty(cache))
             try { Directory.CreateDirectory(cache); } catch (Exception) { /* the driver then falls back to its own folder */ }
+        // The Intel preset (Settings > Linux): Mesa's shader cache with its own folder and more room, and on a PC
+        // with a second card the game is shown the Intel one only. The user's own values win.
+        if (Config.UseIntelPreset)
+        {
+            foreach (var (name, value) in IntelGraphics.StartEnvironment(IntelGraphics.CardVendors(), IntelGraphics.ShaderCacheDir))
+                if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable(name))) psi.Environment[name] = value;
+            if (psi.Environment.TryGetValue("MESA_SHADER_CACHE_DIR", out var mesa) && !string.IsNullOrEmpty(mesa))
+                try { Directory.CreateDirectory(mesa); } catch (Exception) { /* Mesa then falls back to its own folder */ }
+        }
+        // "Run on the NVIDIA card" (Settings > Linux), on a PC with a second card. Not beside the Intel preset, which
+        // shows the game the Intel card only. The user's own values win.
+        else if (Config.UseNvidiaOffload)
+        {
+            foreach (var (name, value) in NvidiaGraphics.OffloadEnvironment(IntelGraphics.CardVendors()))
+                if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable(name))) psi.Environment[name] = value;
+        }
         if (HasDxc)
         {
             // Every runner compiles shaders with DXC, and on Windows finds it in the Windows SDK, which Linux has not:

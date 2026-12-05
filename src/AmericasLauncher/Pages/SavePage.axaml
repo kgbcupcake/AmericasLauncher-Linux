@@ -1,0 +1,39 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:AmericasLauncher.Controls"
+             x:Class="AmericasLauncher.Pages.SavePage">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel MaxWidth="820" HorizontalAlignment="Left" Width="820" Margin="0,0,0,16">
+            <TextBlock Text="Save" FontSize="22" FontWeight="Bold" Foreground="#F8FAFC"/>
+            <TextBlock Text="All Victory-based runners support this page."
+                       FontSize="13" FontWeight="SemiBold" Foreground="#FBBF24" TextWrapping="Wrap" Margin="0,6,0,12"/>
+            <Border Background="#E0212838" BorderBrush="#2E3A52" BorderThickness="1" CornerRadius="12" Padding="20,16" Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Text="Darner Save folder" FontSize="14" FontWeight="Bold" Foreground="#F8FAFC"/>
+                    <TextBlock Text="Found automatically: %LOCALAPPDATA%\darner\data\&lt;TITLE_ID&gt;\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here."
+                               FontSize="12" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,4,0,10"/>
+                    <TextBox x:Name="SavePathBox" IsReadOnly="True" Theme="{StaticResource ModernTextBox}" FontFamily="Cascadia Mono,Consolas,DejaVu Sans Mono,monospace" FontSize="12.5" Margin="0,0,0,10"/>
+                    <WrapPanel Margin="0,0,0,8">
+                        <Button x:Name="SaveOpenButton" Theme="{StaticResource PatriotBlueButton}" Content="Open save folder" Margin="0,0,10,0" Click="SaveOpen_Click"/>
+                        <Button Theme="{StaticResource SecondaryButton}" Content="Refresh" Click="SaveRefresh_Click"/>
+                    </WrapPanel>
+                    <TextBlock x:Name="SaveInfoText" FontSize="12" Foreground="#94A3B8" TextWrapping="Wrap" IsVisible="False"/>
+                </StackPanel>
+            </Border>
+
+            <Border Background="#E0212838" BorderBrush="#2E3A52" BorderThickness="1" CornerRadius="12" Padding="20,16">
+                <StackPanel>
+                    <TextBlock Text="VIctory Based Runners Save folder" FontSize="14" FontWeight="Bold" Foreground="#F8FAFC"/>
+                    <TextBlock Text="Found automatically: %LOCALAPPDATA%\victory\data\&lt;TITLE_ID&gt;\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here."
+                               FontSize="12" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,4,0,10"/>
+                    <TextBox x:Name="SaveVicPathBox" IsReadOnly="True" Theme="{StaticResource ModernTextBox}" FontFamily="Cascadia Mono,Consolas,DejaVu Sans Mono,monospace" FontSize="12.5" Margin="0,0,0,10"/>
+                    <WrapPanel Margin="0,0,0,8">
+                        <Button x:Name="SaveVicOpenButton" Theme="{StaticResource PatriotBlueButton}" Content="Open save folder" Margin="0,0,10,0" Click="SaveVicOpen_Click"/>
+                        <Button Theme="{StaticResource SecondaryButton}" Content="Refresh" Click="SaveVicRefresh_Click"/>
+                    </WrapPanel>
+                    <TextBlock x:Name="SaveVicInfoText" FontSize="12" Foreground="#94A3B8" TextWrapping="Wrap" IsVisible="False"/>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

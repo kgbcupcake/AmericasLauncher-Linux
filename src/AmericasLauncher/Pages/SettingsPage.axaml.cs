@@ -1,0 +1,58 @@
+// SPDX-License-Identifier: GPL-2.0-only
+using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+
+namespace AmericasLauncher.Pages;
+
+/// <summary>
+/// Settings page. Only the layout is here (SettingsPage.axaml). What the page does is in MainWindow's
+/// parts: each event of the page is passed on to MainWindow's method of the same name, and MainWindow reaches the
+/// page's controls through MainWindow.PageControls.cs.
+/// </summary>
+public partial class SettingsPage : UserControl
+{
+    public SettingsPage() => InitializeComponent();
+
+    private static MainWindow? Host => MainWindow.Current;
+
+    private void AddEnvRow_Click(object? sender, RoutedEventArgs e) => Host?.AddEnvRow_Click(sender!, e);
+    private void AutoUpdate_Changed(object? sender, RoutedEventArgs e) => Host?.AutoUpdate_Changed(sender!, e);
+    private void BrowseCustomCacheDir_Click(object? sender, RoutedEventArgs e) => Host?.BrowseCustomCacheDir_Click(sender!, e);
+    private void BrowseCustomRunnersDir_Click(object? sender, RoutedEventArgs e) => Host?.BrowseCustomRunnersDir_Click(sender!, e);
+    private void BrowseDxc_Click(object? sender, RoutedEventArgs e) => Host?.BrowseDxc_Click(sender!, e);
+    private void BrowseExe_Click(object? sender, RoutedEventArgs e) => Host?.BrowseExe_Click(sender!, e);
+    private void BrowseFolder_Click(object? sender, RoutedEventArgs e) => Host?.BrowseFolder_Click(sender!, e);
+    private void BrowseWinePrefix_Click(object? sender, RoutedEventArgs e) => Host?.BrowseWinePrefix_Click(sender!, e);
+    private void CheckLauncherUpdate_Click(object? sender, RoutedEventArgs e) => Host?.CheckLauncherUpdate_Click(sender!, e);
+    private void CoolStart_Click(object? sender, RoutedEventArgs e) => Host?.CoolStart_Click(sender!, e);
+    private void CopyEnvList_Click(object? sender, RoutedEventArgs e) => Host?.CopyEnvList_Click(sender!, e);
+    private void CustomRunnerUrlSave_Click(object? sender, RoutedEventArgs e) => Host?.CustomRunnerUrlSave_Click(sender!, e);
+    private void DeletePipelineCache_Click(object? sender, RoutedEventArgs e) => Host?.DeletePipelineCache_Click(sender!, e);
+    private void DeleteRunner_Click(object? sender, RoutedEventArgs e) => Host?.DeleteRunner_Click(sender!, e);
+    private void DownloadDxc_Click(object? sender, RoutedEventArgs e) => Host?.DownloadDxc_Click(sender!, e);
+    private void FindGame_Click(object? sender, RoutedEventArgs e) => Host?.FindGame_Click(sender!, e);
+    private void GameTool_Changed(object? sender, RoutedEventArgs e) => Host?.GameTool_Changed(sender!, e);
+    private void GamescopeArgs_LostFocus(object? sender, RoutedEventArgs e) => Host?.GamescopeArgs_LostFocus(sender!, e);
+    private void FrameLimit_LostFocus(object? sender, RoutedEventArgs e) => Host?.FrameLimit_LostFocus(sender!, e);
+    private void LsfgInstall_Click(object? sender, RoutedEventArgs e) => Host?.LsfgInstall_Click(sender!, e);
+    private void LosslessScaling_Click(object? sender, RoutedEventArgs e) => Host?.LosslessScaling_Click(sender!, e);
+    private void LsfgMultiplier_LostFocus(object? sender, RoutedEventArgs e) => Host?.LsfgMultiplier_LostFocus(sender!, e);
+    private void LaunchOptionsArgs_TextChanged(object? sender, TextChangedEventArgs e) => Host?.LaunchOptionsArgs_TextChanged(sender!, e);
+    private void LaunchOptionsRunner_SelectionChanged(object? sender, SelectionChangedEventArgs e) => Host?.LaunchOptionsRunner_SelectionChanged(sender!, e);
+    private void ManageProton_Click(object? sender, RoutedEventArgs e) => Host?.ManageProton_Click(sender!, e);
+    private void Notify_Changed(object? sender, RoutedEventArgs e) => Host?.Notify_Changed(sender!, e);
+    private void OpenRelease_Click(object? sender, RoutedEventArgs e) => Host?.OpenRelease_Click(sender!, e);
+    private void PasteEnvList_Click(object? sender, RoutedEventArgs e) => Host?.PasteEnvList_Click(sender!, e);
+    private void ProtonBox_SelectionChanged(object? sender, SelectionChangedEventArgs e) => Host?.ProtonBox_SelectionChanged(sender!, e);
+    private void RefreshStorage_Click(object? sender, RoutedEventArgs e) => Host?.RefreshStorage_Click(sender!, e);
+    private void RemoveAllEnvRows_Click(object? sender, RoutedEventArgs e) => Host?.RemoveAllEnvRows_Click(sender!, e);
+    private void RemoveEnvRow_Click(object? sender, RoutedEventArgs e) => Host?.RemoveEnvRow_Click(sender!, e);
+    private void ResetCustomCacheDir_Click(object? sender, RoutedEventArgs e) => Host?.ResetCustomCacheDir_Click(sender!, e);
+    private void ResetCustomRunnersDir_Click(object? sender, RoutedEventArgs e) => Host?.ResetCustomRunnersDir_Click(sender!, e);
+    private void ResetWinePrefix_Click(object? sender, RoutedEventArgs e) => Host?.ResetWinePrefix_Click(sender!, e);
+    private void ReviewBeforeBuild_Changed(object? sender, RoutedEventArgs e) => Host?.ReviewBeforeBuild_Changed(sender!, e);
+    private void ShowAllLog_Changed(object? sender, RoutedEventArgs e) => Host?.ShowAllLog_Changed(sender!, e);
+    private void UseRecommended_Changed(object? sender, RoutedEventArgs e) => Host?.UseRecommended_Changed(sender!, e);
+    private void XwinLicense_Changed(object? sender, RoutedEventArgs e) => Host?.XwinLicense_Changed(sender!, e);
+}

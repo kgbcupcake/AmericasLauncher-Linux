@@ -161,6 +161,38 @@ public sealed class RunnerService
         }
     }
 
+    /// <summary>
+    /// The revision of the remote default branch when it is another one than the installed source's (the runner
+    /// has new commits); "" when there is none, the runner is not installed, or it could not be asked.
+    /// </summary>
+    public async Task<string> NewRemoteRevisionAsync(RunnerProfile p, CancellationToken ct = default)
+    {
+        if (string.IsNullOrWhiteSpace(p.GitUrl) || !IsInstalled(p) || !HasSource(p)) return "";
+        try
+        {
+            using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            cts.CancelAfter(TimeSpan.FromSeconds(20));
+            var local = await GetHeadAsync(SourceDir(p), cts.Token, full: true);
+            if (local == "") return "";
+            var lines = new List<string>();
+            var code = await ProcessRunner.RunAsync(
+                "git", $"ls-remote \"{p.GitUrl}\" HEAD", null,
+                s => { lock (lines) lines.Add(s); }, cts.Token);
+            if (code != 0) return "";
+            string remote;
+            lock (lines)
+            {
+                remote = lines.Select(l => l.Trim())
+                    .FirstOrDefault(l => l.Length >= 40 && l[..40].All(Uri.IsHexDigit))?[..40] ?? "";
+            }
+            return remote == "" || string.Equals(local, remote, StringComparison.OrdinalIgnoreCase) ? "" : remote;
+        }
+        catch
+        {
+            return "";   // offline, git missing, timeout ...
+        }
+    }
+
     public async Task<RunnerHealthState> CheckHealthAsync(RunnerProfile p, CancellationToken ct = default)
     {
         try

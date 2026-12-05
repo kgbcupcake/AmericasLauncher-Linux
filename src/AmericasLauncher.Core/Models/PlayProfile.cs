@@ -21,6 +21,13 @@ public sealed class PlayProfile
     public bool UseGameMode { get; set; }
     public bool UseGamescope { get; set; }
     public string GamescopeArgs { get; set; } = "";
+    /// <summary>The Proton of Settings > Linux when the profile was saved ("": the newest GE-Proton); null: not kept
+    /// (a profile of an older version), the Proton in use stays.</summary>
+    public string? ProtonVersion { get; set; }
+
+    /// <summary>The switches of Settings > NVIDIA and Settings > Performance when the profile was saved; null: not
+    /// kept (a profile of an older version), the switches stay as they are.</summary>
+    public StartSwitches? Switches { get; set; }
 
     /// <summary>The profile with this name (upper and lower case are the same), or null.</summary>
     public static PlayProfile? Find(IEnumerable<PlayProfile> profiles, string? name) =>
@@ -42,6 +49,8 @@ public sealed class PlayProfile
         if (UseGamescope) on.Add($"gamescope {GamescopeArgs}".Trim());
         if (UseMangoHud) on.Add("MangoHud");
         if (UseGameMode) on.Add("GameMode");
+        if (!string.IsNullOrWhiteSpace(ProtonVersion)) on.Add(Path.GetFileName(ProtonVersion.TrimEnd('/')));
+        if (Switches is { } s) on.AddRange(s.Names());
         return string.Join(", ", on);
     }
 }

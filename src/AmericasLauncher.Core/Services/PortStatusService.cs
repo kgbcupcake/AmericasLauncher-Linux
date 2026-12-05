@@ -20,7 +20,13 @@ public sealed record RaceEntry(
     string PlatformText,
     string GpuText,
     string Status,
-    string ReportUrl);
+    string ReportUrl,
+    string Key = "",
+    bool Followed = false)
+{
+    /// <summary>The follow button of the build's card.</summary>
+    public string FollowText => Followed ? "★ Following" : "☆ Follow";
+}
 
 public sealed record PortStatusReport(string UpdatedAt, RaceEntry? Leader, double Top3Average, IReadOnlyList<RaceEntry> Race);
 
@@ -142,7 +148,7 @@ public sealed class PortStatusService
             $"{r.Score:0.0}%", r.Score, ReachedLabel(r.Reached),
             fpsText, renderText, memText, rtText,
             $"{testers} testers · {r.Evidence} with evidence", gpuText, "",
-            ReportUrlPrefix + Uri.EscapeDataString(r.Key));
+            ReportUrlPrefix + Uri.EscapeDataString(r.Key), r.Key);
     }
 
     private static string ReachedLabel(string key) => key switch

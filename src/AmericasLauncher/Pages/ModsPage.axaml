@@ -1,0 +1,46 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:AmericasLauncher.Controls"
+             x:Class="AmericasLauncher.Pages.ModsPage">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel MaxWidth="820" HorizontalAlignment="Left" Width="820" Margin="0,0,0,16">
+            <TextBlock Text="Mods" FontSize="22" FontWeight="Bold" Foreground="#F8FAFC" Margin="0,0,0,12"/>
+            <Border Background="#E0212838" BorderBrush="#2E3A52" BorderThickness="1" CornerRadius="12" Padding="20,16" Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Text="Darner Mods Folder" FontSize="14" FontWeight="Bold" Foreground="#F8FAFC"/>
+                    <TextBlock Text="%LOCALAPPDATA%\darner\mods. The launcher creates it if it is missing. The runner loads every .dll in it at the next start. The folder cannot be changed here."
+                               FontSize="12" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,4,0,10"/>
+                    <TextBox x:Name="ModsPathBox" IsReadOnly="True" Theme="{StaticResource ModernTextBox}" FontFamily="Cascadia Mono,Consolas,DejaVu Sans Mono,monospace" FontSize="12.5" Margin="0,0,0,10"/>
+                    <WrapPanel Margin="0,0,0,12">
+                        <Button x:Name="ModsOpenButton" Theme="{StaticResource PatriotBlueButton}" Content="Open mods folder" Margin="0,0,10,0" Click="ModsOpen_Click"/>
+                        <Button Theme="{StaticResource SecondaryButton}" Content="Refresh" Click="ModsRefresh_Click"/>
+                    </WrapPanel>
+                    <TextBlock x:Name="ModsInfoText" FontSize="12" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,0,0,6"/>
+                    <Border Background="#0F131C" BorderBrush="#273145" BorderThickness="1" CornerRadius="10" Padding="4">
+                        <TextBox x:Name="ModsListBox" IsReadOnly="True" Height="110" Background="Transparent" BorderThickness="0"
+                                 Foreground="#E2E8F0" FontFamily="Cascadia Mono,Consolas,DejaVu Sans Mono,monospace" FontSize="12.5" TextWrapping="NoWrap"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto"/>
+                    </Border>
+                </StackPanel>
+            </Border>
+            <Border Background="#E0212838" BorderBrush="#2E3A52" BorderThickness="1" CornerRadius="12" Padding="20,16">
+                <StackPanel>
+                    <TextBlock Text="VIctory Based Runners Mods Folder" FontSize="14" FontWeight="Bold" Foreground="#F8FAFC"/>
+                    <TextBlock Text="%LOCALAPPDATA%\victory\mods. The launcher creates it if it is missing. The folder cannot be changed here."
+                               FontSize="12" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,4,0,10"/>
+                    <TextBox x:Name="ModsVicPathBox" IsReadOnly="True" Theme="{StaticResource ModernTextBox}" FontFamily="Cascadia Mono,Consolas,DejaVu Sans Mono,monospace" FontSize="12.5" Margin="0,0,0,10"/>
+                    <WrapPanel Margin="0,0,0,12">
+                        <Button x:Name="ModsVicOpenButton" Theme="{StaticResource PatriotBlueButton}" Content="Open mods folder" Margin="0,0,10,0" Click="ModsVicOpen_Click"/>
+                        <Button Theme="{StaticResource SecondaryButton}" Content="Refresh" Click="ModsVicRefresh_Click"/>
+                    </WrapPanel>
+                    <TextBlock x:Name="ModsVicInfoText" FontSize="12" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,0,0,6"/>
+                    <Border Background="#0F131C" BorderBrush="#273145" BorderThickness="1" CornerRadius="10" Padding="4">
+                        <TextBox x:Name="ModsVicListBox" IsReadOnly="True" Height="110" Background="Transparent" BorderThickness="0"
+                                 Foreground="#E2E8F0" FontFamily="Cascadia Mono,Consolas,DejaVu Sans Mono,monospace" FontSize="12.5" TextWrapping="NoWrap"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto"/>
+                    </Border>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

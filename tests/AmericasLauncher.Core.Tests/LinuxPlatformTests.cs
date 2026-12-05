@@ -238,4 +238,21 @@ public class CommandLineTests
         string[] words = ["build", "--release", "with space", "back\\slash", "quo\"te", ""];
         Assert.Equal(words, CommandLine.Split(LinuxPlatform.Quote(words)));
     }
+
+    /// <summary>
+    /// The recommended settings are passed to the runner as they are, so an option its current code does not have
+    /// ends the start at once. ReVIctory dropped --rt and --no-rt (ray tracing is VICTORY_RT_PRESET now).
+    /// </summary>
+    [Fact]
+    public void ReVIctorys_recommended_settings_pass_no_option_it_dropped()
+    {
+        var file = Path.Combine(AppContext.BaseDirectory, "Data", "runners.json");
+        using var doc = System.Text.Json.JsonDocument.Parse(File.ReadAllText(file));
+        var revictory = doc.RootElement.EnumerateArray().Single(r => r.GetProperty("id").GetString() == "revictory");
+        foreach (var gpu in revictory.GetProperty("recommended").EnumerateObject())
+            Assert.True(!gpu.Value.TryGetProperty("args", out var args) || string.IsNullOrWhiteSpace(args.GetString()), gpu.Name);
+        var nvidia = revictory.GetProperty("recommended").GetProperty("nvidia").GetProperty("env").EnumerateArray()
+            .ToDictionary(e => e.GetProperty("name").GetString()!, e => e.GetProperty("value").GetString());
+        Assert.Equal("nort", nvidia["VICTORY_RT_PRESET"]);
+    }
 }

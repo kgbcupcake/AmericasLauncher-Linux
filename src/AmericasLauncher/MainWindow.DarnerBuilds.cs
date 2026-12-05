@@ -137,7 +137,7 @@ public partial class MainWindow
         (build.LastRunUtc is { } run ? $"   ·   last played {NvDay(run)}" : "");
 
     /// <summary>Choosing a build in the drop-down puts it in use (after the question a build without a preload asks).</summary>
-    private async void NvBuildBox_SelectionChanged(object? sender, SelectionChangedEventArgs e)
+    internal async void NvBuildBox_SelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
         if (_nvBuildBoxLoading || (NvBuildBox.SelectedItem as ComboBoxItem)?.Tag is not RunnerBuild build) return;
         if (NvidiaInstalled && NvBuilds.ActiveFor(NvidiaExe) == build) return;
@@ -145,7 +145,7 @@ public partial class MainWindow
         RefreshNvBuilds();   // answered No, or it failed: the drop-down shows the build that is in use again
     }
 
-    private void NvBuildManage_Click(object? sender, RoutedEventArgs e)
+    internal void NvBuildManage_Click(object? sender, RoutedEventArgs e)
     {
         NvBuildsPanel.IsVisible = !NvBuildsPanel.IsVisible;
         NvBuildManageButton.Content = NvBuildsPanel.IsVisible ? "Hide the list" : "Manage builds";
@@ -256,7 +256,7 @@ public partial class MainWindow
         UpdateNvidiaState();
     }
 
-    private async void NvBuildRollback_Click(object? sender, RoutedEventArgs e)
+    internal async void NvBuildRollback_Click(object? sender, RoutedEventArgs e)
     {
         if (NvBuilds.Previous is { } previous) await NvUseBuildAsync(previous);
     }
@@ -285,7 +285,7 @@ public partial class MainWindow
     }
 
     /// <summary>Add a build from a file: one or more exe files become builds, named after the files.</summary>
-    private async void NvBuildAdd_Click(object? sender, RoutedEventArgs e)
+    internal async void NvBuildAdd_Click(object? sender, RoutedEventArgs e)
     {
         var options = new FilePickerOpenOptions
         {

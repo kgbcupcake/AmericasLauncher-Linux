@@ -1,0 +1,283 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:AmericasLauncher.Controls"
+             x:Class="AmericasLauncher.Pages.DarnerPage">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto">
+        <StackPanel>
+            <TextBlock VerticalAlignment="Center">
+                <Run Text="Darner" FontSize="22" FontWeight="Bold" Foreground="#F8FAFC"/>
+                <Run Text="  by TrustNo1-Coder" FontSize="11.5" FontWeight="Normal" Foreground="#94A3B8"/>
+            </TextBlock>
+            <TextBlock Text="Formerly Nvidia - VIctory: renamed to Darner, but it still runs the same. Best with Nvidia. Install downloads the newest darner.exe from the Darner releases on Codefloe; Play with Framegen starts it and shows its log below."
+                       FontSize="12.5" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,4,0,12"/>
+
+            <Border Background="#E0212838" BorderBrush="#2E3A52" BorderThickness="1" CornerRadius="12" Padding="20,14" Margin="0,0,0,10">
+                <Grid>
+                <Button x:Name="NvidiaGearButton" HorizontalAlignment="Right" VerticalAlignment="Top" Theme="{StaticResource SecondaryButton}"
+                        Padding="10,4" ToolTip.Tip="More options" Click="NvidiaGear_Click" ZIndex="5">
+                    <TextBlock Text="⚙" FontSize="16"/>
+                </Button>
+                <Popup x:Name="NvidiaGearMenu" PlacementTarget="{Binding #NvidiaGearButton}" Placement="Left"
+                       HorizontalOffset="-6" IsLightDismissEnabled="True">
+                    <Border Background="#1A2030" BorderBrush="#2E3A52" BorderThickness="1" CornerRadius="10" Padding="8">
+                        <StackPanel MinWidth="200">
+                            <Button Theme="{StaticResource SecondaryButton}" Content="Delete darner.exe in folder"
+                                    ToolTip.Tip="Deletes the darner.exe in the folder you chose." Click="NvidiaDeleteExe_Click"/>
+                        </StackPanel>
+                    </Border>
+                </Popup>
+                <StackPanel>
+                    <TextBlock Text="1. Get the runner" FontSize="14" FontWeight="Bold" Foreground="#F8FAFC"/>
+                    <TextBlock x:Name="NvidiaStatusText" Text="" FontSize="12" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,4,0,8"/>
+                    <WrapPanel>
+                        <Button x:Name="NvidiaInstallButton" Theme="{StaticResource PatriotBlueButton}" Content="Install ▾"
+                                Margin="0,0,10,0" ToolTip.Tip="Install last downloads the newest darner.exe. Install old lets you pick an earlier release. Both ask where to save it." Click="NvidiaInstall_Click"/>
+                        <Popup x:Name="NvidiaInstallMenu" PlacementTarget="{Binding #NvidiaInstallButton}" Placement="Bottom"
+                               IsLightDismissEnabled="True">
+                            <Border Background="#1A2030" BorderBrush="#2E3A52" BorderThickness="1" CornerRadius="10" Padding="8" Margin="0,4,0,0">
+                                <StackPanel MinWidth="170">
+                                    <Button x:Name="NvidiaInstallLastButton" Theme="{StaticResource SecondaryButton}" Content="Install last" Margin="0,0,0,6"
+                                            ToolTip.Tip="Downloads the newest darner.exe." Click="NvidiaInstallLast_Click"/>
+                                    <Button x:Name="NvidiaInstallOldButton" Theme="{StaticResource SecondaryButton}" Content="Install old"
+                                            ToolTip.Tip="Pick an earlier release of darner.exe, for when the newest one is broken." Click="NvidiaInstallOld_Click"/>
+                                </StackPanel>
+                            </Border>
+                        </Popup>
+                        <Button x:Name="NvidiaCheckButton" Theme="{StaticResource SecondaryButton}" Content="Check for updates"
+                                Margin="0,0,10,0" ToolTip.Tip="Checks whether the runner has a newer release." Click="NvidiaCheck_Click"/>
+                        <Button x:Name="NvBuildAddButton" Theme="{StaticResource SecondaryButton}" Content="Add a build from a file"
+                                Margin="0,0,10,0" ToolTip.Tip="Keeps a darner.exe you built or downloaded yourself as a build you can switch to." Click="NvBuildAdd_Click"/>
+                        <Button x:Name="NvBuildRollbackButton" Theme="{StaticResource SecondaryButton}" Content="Roll back" IsVisible="False"
+                                Margin="0,0,10,0" Click="NvBuildRollback_Click"/>
+                    </WrapPanel>
+                    <StackPanel x:Name="NvBuildsSection" IsVisible="False" Margin="0,14,0,0">
+                        <TextBlock Text="Build in use" FontSize="13" FontWeight="Bold" Foreground="#F8FAFC" Margin="0,0,0,2"/>
+                        <TextBlock FontSize="12" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,0,0,6"
+                                   Text="Every darner.exe you install, add or keep in the game folder as darner-NAME.exe is listed here under its own name. Choosing one puts it in the game folder as darner.exe."/>
+                        <WrapPanel>
+                            <ComboBox x:Name="NvBuildBox" Theme="{StaticResource ModernComboBox}" Width="520" HorizontalAlignment="Left" Margin="0,0,10,0"
+                                      SelectionChanged="NvBuildBox_SelectionChanged"/>
+                            <Button x:Name="NvBuildManageButton" Theme="{StaticResource SecondaryButton}" Content="Manage builds" Margin="0,0,10,0"
+                                    ToolTip.Tip="Shows every build with its notes, to rename or delete one." Click="NvBuildManage_Click"/>
+                            <Button x:Name="NvCompareButton" Theme="{StaticResource SecondaryButton}" Content="Compare builds"
+                                    ToolTip.Tip="How each build ran: its sessions, the time played and, with MangoHud, the frame rate." Click="NvCompare_Click"/>
+                        </WrapPanel>
+                        <StackPanel x:Name="NvBuildsPanel" IsVisible="False" Margin="0,10,0,0"/>
+                        <StackPanel x:Name="NvComparePanel" IsVisible="False" Margin="0,12,0,0"/>
+                    </StackPanel>
+                </StackPanel>
+                </Grid>
+            </Border>
+
+            <Border Background="#E0212838" BorderBrush="#2E3A52" BorderThickness="1" CornerRadius="12" Padding="20,14" Margin="0,0,0,10">
+                <Expander x:Name="NvSettingsExpander" Theme="{StaticResource CardExpanderStyle}" IsExpanded="False" Expanded="NvSettingsExpander_Expanded">
+                    <Expander.Header>
+                        <TextBlock Text="2. Game Settings" FontSize="14" FontWeight="Bold" Foreground="#F8FAFC"/>
+                    </Expander.Header>
+                    <StackPanel Margin="0,8,0,0">
+                        <TextBlock Text="The same settings as the game's F1 menu, saved to darner-settings.txt (only these are changed; the rest of the file stays as it is). Applies at the next start."
+                                   FontSize="12" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,0,0,12"/>
+                        <TextBlock x:Name="NvSettingsLockText" IsVisible="False" FontSize="12.5" FontWeight="SemiBold" Foreground="#FBBF24"
+                                   TextWrapping="Wrap" Margin="0,0,0,12"
+                                   Text="To change these settings, install the Darner runner and run the game once. The settings file is created automatically when it runs."/>
+                        <StackPanel x:Name="NvSettingsBody">
+                    <WrapPanel>
+                        <StackPanel Margin="0,0,24,12" Width="270">
+                            <TextBlock Text="DLSS" FontSize="11.5" FontWeight="SemiBold" Foreground="#94A3B8" Margin="0,0,0,4"/>
+                            <ComboBox x:Name="NvDlssBox" Theme="{StaticResource ModernComboBox}" Width="260" HorizontalAlignment="Left" SelectedIndex="0" SelectionChanged="NvDlss_Changed">
+                                <ComboBoxItem Tag="quality" Content="Quality"/>
+                                <ComboBoxItem Tag="balanced" Content="Balanced"/>
+                                <ComboBoxItem Tag="performance" Content="Performance"/>
+                                <ComboBoxItem Tag="ultraperformance" Content="Ultra Performance"/>
+                                <ComboBoxItem Tag="dlaa" Content="DLAA (native)"/>
+                                <ComboBoxItem Tag="off" Content="Off"/>
+                            </ComboBox>
+                        </StackPanel>
+                        <StackPanel Margin="0,0,24,12" Width="270">
+                            <TextBlock Text="FRAME GENERATION" FontSize="11.5" FontWeight="SemiBold" Foreground="#94A3B8" Margin="0,0,0,4"/>
+                            <ComboBox x:Name="NvFramegenBox" Theme="{StaticResource ModernComboBox}" Width="260" HorizontalAlignment="Left" SelectedIndex="0" SelectionChanged="NvSetting_Changed">
+                                <ComboBoxItem Tag="0" Content="Off"/>
+                                <ComboBoxItem Tag="2" Content="2x"/>
+                                <ComboBoxItem Tag="3" Content="3x"/>
+                                <ComboBoxItem Tag="4" Content="4x"/>
+                                <ComboBoxItem Tag="5" Content="5x"/>
+                                <ComboBoxItem Tag="6" Content="6x (most)"/>
+                            </ComboBox>
+                        </StackPanel>
+                        <StackPanel Margin="0,0,24,12" Width="270">
+                            <TextBlock Text="FRAME GEN TYPE" FontSize="11.5" FontWeight="SemiBold" Foreground="#94A3B8" Margin="0,0,0,4"/>
+                            <ComboBox x:Name="NvFgTypeBox" Theme="{StaticResource ModernComboBox}" Width="260" HorizontalAlignment="Left" SelectedIndex="0" SelectionChanged="NvSetting_Changed">
+                                <ComboBoxItem Tag="auto" Content="Auto"/>
+                                <ComboBoxItem Tag="dlss" Content="DLSS"/>
+                                <ComboBoxItem Tag="fsr" Content="FSR 3 (older cards)"/>
+                                <ComboBoxItem Tag="fsr4" Content="FSR 4 (experimental)"/>
+                            </ComboBox>
+                        </StackPanel>
+                        <StackPanel Margin="0,0,24,12" Width="270">
+                            <TextBlock Text="FRAME RATE CAP" FontSize="11.5" FontWeight="SemiBold" Foreground="#94A3B8" Margin="0,0,0,4"/>
+                            <ComboBox x:Name="NvFpsBox" Theme="{StaticResource ModernComboBox}" Width="260" HorizontalAlignment="Left" SelectedIndex="0" SelectionChanged="NvSetting_Changed">
+                                <ComboBoxItem Tag="1000" Content="None"/>
+                                <ComboBoxItem Tag="120" Content="120"/>
+                                <ComboBoxItem Tag="60" Content="60"/>
+                                <ComboBoxItem Tag="30" Content="30 (the game)"/>
+                            </ComboBox>
+                        </StackPanel>
+                        <StackPanel Margin="0,0,24,12" Width="270">
+                            <TextBlock Text="CONSOLE" FontSize="11.5" FontWeight="SemiBold" Foreground="#94A3B8" Margin="0,0,0,4"/>
+                            <ComboBox x:Name="NvConsoleBox" Theme="{StaticResource ModernComboBox}" Width="260" HorizontalAlignment="Left" SelectedIndex="0" SelectionChanged="NvConsole_Changed">
+                                <ComboBoxItem Tag="series-x" Content="Series X"/>
+                                <ComboBoxItem Tag="series-s" Content="Series S (faster)"/>
+                            </ComboBox>
+                        </StackPanel>
+                        <StackPanel x:Name="NvXResRow" Margin="0,0,24,12" Width="270">
+                            <TextBlock Text="SERIES X PICTURE" FontSize="11.5" FontWeight="SemiBold" Foreground="#94A3B8" Margin="0,0,0,4"/>
+                            <ComboBox x:Name="NvXResBox" Theme="{StaticResource ModernComboBox}" Width="260" HorizontalAlignment="Left" SelectedIndex="0" SelectionChanged="NvSetting_Changed">
+                                <ComboBoxItem Tag="1440" Content="2560x1440"/>
+                                <ComboBoxItem Tag="1080to1440" Content="1080p to 1440p"/>
+                                <ComboBoxItem Tag="4k" Content="3840x2160"/>
+                            </ComboBox>
+                        </StackPanel>
+                        <StackPanel x:Name="NvSResRow" Margin="0,0,24,12" Width="270">
+                            <TextBlock Text="SERIES S PICTURE (sets the DLSS mode)" FontSize="11.5" FontWeight="SemiBold" Foreground="#94A3B8" Margin="0,0,0,4"/>
+                            <ComboBox x:Name="NvSResBox" Theme="{StaticResource ModernComboBox}" Width="260" HorizontalAlignment="Left" SelectedIndex="1" SelectionChanged="NvSRes_Changed">
+                                <ComboBoxItem Tag="1080" Content="1920x1080 (DLAA)"/>
+                                <ComboBoxItem Tag="720" Content="1280x720 (Quality)"/>
+                                <ComboBoxItem Tag="626" Content="1113x626 (Balanced)"/>
+                                <ComboBoxItem Tag="540" Content="960x540 (Performance)"/>
+                                <ComboBoxItem Tag="360" Content="640x360 (Ultra Performance, fastest)"/>
+                            </ComboBox>
+                        </StackPanel>
+                        <StackPanel Margin="0,0,24,12" Width="270">
+                            <TextBlock Text="DLSS MODEL" FontSize="11.5" FontWeight="SemiBold" Foreground="#94A3B8" Margin="0,0,0,4"/>
+                            <ComboBox x:Name="NvModelBox" Theme="{StaticResource ModernComboBox}" Width="260" HorizontalAlignment="Left" SelectedIndex="0" SelectionChanged="NvSetting_Changed">
+                                <ComboBoxItem Tag="" Content="Default"/>
+                                <ComboBoxItem Tag="auto" Content="Auto (by mode)"/>
+                                <ComboBoxItem Tag="k" Content="K"/>
+                                <ComboBoxItem Tag="j" Content="J"/>
+                                <ComboBoxItem Tag="m" Content="M"/>
+                                <ComboBoxItem Tag="l" Content="L"/>
+                            </ComboBox>
+                        </StackPanel>
+                        <StackPanel Margin="0,0,24,12" Width="270">
+                            <TextBlock Text="TEXTURE QUALITY (lower uses less video memory)" FontSize="11.5" FontWeight="SemiBold" Foreground="#94A3B8" Margin="0,0,0,4"/>
+                            <ComboBox x:Name="NvTexQualityBox" Theme="{StaticResource ModernComboBox}" Width="260" HorizontalAlignment="Left" SelectedIndex="0" SelectionChanged="NvSetting_Changed"
+                                      ToolTip.Tip="Needs a restart. Loading screens and menu art stay at full resolution on every setting.">
+                                <ComboBoxItem Tag="full" Content="Full (default)"/>
+                                <ComboBoxItem Tag="high" Content="High"/>
+                                <ComboBoxItem Tag="medium" Content="Medium"/>
+                                <ComboBoxItem Tag="half" Content="Half"/>
+                                <ComboBoxItem Tag="low" Content="Low"/>
+                            </ComboBox>
+                        </StackPanel>
+                    </WrapPanel>
+                    <WrapPanel Margin="0,2,0,0">
+                        <CheckBox x:Name="NvMfgCheck" Content="MFG Unlocker (mod, RTX 20/30)" Foreground="#E2E8F0" FontSize="13" Margin="0,0,24,10" Width="270"
+                                  ToolTip.Tip="A mod, not from this project: DLSS frame generation on RTX 20 and 30 cards." Checked="NvSetting_Changed" Unchecked="NvSetting_Changed"/>
+                        <CheckBox x:Name="NvFpsLineCheck" Content="FPS at the top" Foreground="#E2E8F0" FontSize="13" Margin="0,0,24,10" Width="270"
+                                  ToolTip.Tip="Shows the frame rate at the top of the picture." Checked="NvSetting_Changed" Unchecked="NvSetting_Changed"/>
+                        <CheckBox x:Name="NvPanelCheck" Content="Stats panel (F3)" Foreground="#E2E8F0" FontSize="13" Margin="0,0,24,10" Width="270"
+                                  ToolTip.Tip="The stats panel in the game." Checked="NvSetting_Changed" Unchecked="NvSetting_Changed"/>
+                        <CheckBox x:Name="NvFullscreenCheck" Content="Fullscreen (no border)" Foreground="#E2E8F0" FontSize="13" Margin="0,0,24,10" Width="270"
+                                  ToolTip.Tip="" Checked="NvSetting_Changed" Unchecked="NvSetting_Changed"/>
+                        <CheckBox x:Name="NvMouseCheck" Content="Mouse capture" Foreground="#E2E8F0" FontSize="13" Margin="0,0,24,10" Width="270"
+                                  ToolTip.Tip="" Checked="NvSetting_Changed" Unchecked="NvSetting_Changed"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,24,10" Width="270">
+                            <CheckBox x:Name="NvMnkCheck" Content="Mouse and keyboard" Foreground="#E2E8F0" FontSize="13" VerticalAlignment="Center"
+                                      ToolTip.Tip="Plays with mouse and keyboard (F1 > KEY BINDINGS in the game changes the keys)." Checked="NvSetting_Changed" Unchecked="NvSetting_Changed"/>
+                            <Button Content="Keybinds" Theme="{StaticResource SecondaryButton}" Padding="12,3" Margin="12,0,0,0" Click="NvKeybinds_Click"/>
+                        </StackPanel>
+                        <CheckBox x:Name="NvPreloadCheck" Content="Preload shaders (next start only)" Foreground="#E2E8F0" FontSize="13" Margin="0,0,24,10" Width="270"
+                                  ToolTip.Tip="Makes every shader before the game starts: takes a while, maybe a long time. Done once, at the next Play with Framegen." Checked="NvSetting_Changed" Unchecked="NvSetting_Changed"/>
+                        <CheckBox x:Name="NvPreloadNewCheck" Content="Preload new builds in the background" Foreground="#E2E8F0" FontSize="13" Margin="0,0,24,10"
+                                  ToolTip.Tip="A build you install or add is preloaded right away, without starting the game, so it is ready when you play. Stop ends a preload." IsCheckedChanged="NvPreloadNew_Changed"/>
+                    </WrapPanel>
+                    <Border Background="#182030" BorderBrush="#2B364D" BorderThickness="1" CornerRadius="10" Padding="16,12" Margin="0,8,0,14">
+                        <Expander x:Name="NvOtherExpander" Theme="{StaticResource CardExpanderStyle}" IsExpanded="False">
+                            <Expander.Header>
+                                <StackPanel>
+                                    <TextBlock Text="Other settings" FontSize="13.5" FontWeight="Bold" Foreground="#F8FAFC"/>
+                                    <TextBlock Text="The rest of the game's F1 menu: picture tweaks, controls and performance switches. Saved with the same Save button."
+                                               FontSize="12" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                                </StackPanel>
+                            </Expander.Header>
+                            <StackPanel x:Name="NvOtherPanel"/>
+                        </Expander>
+                    </Border>
+                    <WrapPanel Margin="0,6,0,0">
+                        <Button x:Name="NvSaveSettingsButton" Theme="{StaticResource PatriotBlueButton}" Content="Save settings"
+                                Margin="0,0,12,0" Click="NvSaveSettings_Click"/>
+                        <TextBlock x:Name="NvSettingsStatus" Text="" FontSize="12" Foreground="#94A3B8" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                    </WrapPanel>
+                        </StackPanel>
+                    </StackPanel>
+                </Expander>
+            </Border>
+
+            <Border Background="#0F2A1D" BorderBrush="#16A34A" BorderThickness="1" CornerRadius="10" Padding="14,8" Margin="0,0,0,10">
+                <TextBlock Text="Tip: once you are inside the game, press F1 to open the game's own settings menu (DLSS, frame generation, frame rate cap and more)."
+                           FontSize="12.5" FontWeight="SemiBold" Foreground="#86EFAC" TextWrapping="Wrap"/>
+            </Border>
+            <Border x:Name="NvPreloadCard" IsVisible="False" Background="#101B33" BorderBrush="#2563EB" BorderThickness="1" CornerRadius="10" Padding="16,12" Margin="0,0,0,10">
+                <StackPanel>
+                    <TextBlock x:Name="NvPreloadTitleText" IsVisible="False" Text="" FontSize="12" FontWeight="SemiBold" Foreground="#93C5FD" Margin="0,0,0,4"/>
+                    <TextBlock x:Name="NvPreloadStepText" Text="" FontSize="13.5" FontWeight="Bold" Foreground="#F8FAFC"/>
+                    <ProgressBar x:Name="NvPreloadBar" Height="10" Minimum="0" Maximum="100" Value="0" Margin="0,8,0,6"
+                                 Background="#141822" Foreground="#2563EB" CornerRadius="5"/>
+                    <TextBlock x:Name="NvPreloadCountText" Text="" FontSize="12" Foreground="#94A3B8" TextWrapping="Wrap"/>
+                </StackPanel>
+            </Border>
+            <TextBlock Text="Log" FontSize="13" FontWeight="Bold" Foreground="#F8FAFC" Margin="2,0,0,6"/>
+
+        <Border Height="300" Background="#0F131C" BorderBrush="#273145" BorderThickness="1" CornerRadius="10" Padding="4">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <controls:AnsiLogBox x:Name="NvidiaLogBox" Grid.Row="0" Background="Transparent" Foreground="#E2E8F0" BorderThickness="0"
+                         FontFamily="Cascadia Mono,Consolas,DejaVu Sans Mono,monospace" FontSize="12.5" Padding="10"/>
+                <Grid Grid.Row="1" Margin="6,4,6,6">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBox x:Name="NvidiaInputBox" Grid.Column="0" Background="#141822" Foreground="#F8FAFC" CaretBrush="#F8FAFC"
+                             BorderBrush="#2E3A52" BorderThickness="1" FontFamily="Cascadia Mono,Consolas,DejaVu Sans Mono,monospace" FontSize="12.5" Padding="8,5"
+                             KeyDown="NvidiaInputBox_KeyDown"/>
+                    <Button Grid.Column="1" Content="Send" Theme="{StaticResource PatriotBlueButton}" Padding="14,5"
+                            Margin="8,0,0,0" Click="NvidiaInputSend_Click"/>
+                </Grid>
+            </Grid>
+        </Border>
+        </StackPanel>
+    </ScrollViewer>
+        <Border Grid.Row="1" Background="#E0212838" BorderBrush="#2E3A52" BorderThickness="1" CornerRadius="12" Padding="20,12" Margin="0,8,0,0">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0" Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center">
+                    <Button x:Name="NvChecksButton" Theme="{StaticResource SecondaryButton}" Content="Checks" IsVisible="False"
+                            Margin="0,0,10,0"
+                            ToolTip.Tip="What the launcher checks before a start: graphics driver, Direct3D 12, DXC, graphics memory, other runners."
+                            Click="Checks_Click"/>
+                    <Button x:Name="NvReportButton" Theme="{StaticResource SecondaryButton}" Content="Save report"
+                            ToolTip.Tip="Writes a file with the last run, the checks and the end of this log: what is needed to find out why a start went wrong."
+                            Click="Report_Click"/>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button x:Name="NvidiaStopButton" Theme="{StaticResource SecondaryButton}" Content="Stop"
+                            Margin="0,0,12,0" IsEnabled="False" Click="NvidiaStop_Click"/>
+                    <Button x:Name="NvidiaFramegenButton" Theme="{StaticResource PatriotRedButton}" Content="Launch Game"
+                            FontSize="15" FontWeight="Bold" Padding="34,13" ToolTip.Tip="Starts the downloaded darner.exe." Click="NvidiaFramegen_Click"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

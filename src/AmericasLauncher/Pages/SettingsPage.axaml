@@ -1,0 +1,734 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:AmericasLauncher.Controls"
+             x:Class="AmericasLauncher.Pages.SettingsPage">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel MaxWidth="820" HorizontalAlignment="Left" Width="820" Margin="0,0,0,16">
+            <TextBlock Text="Settings"
+                       FontSize="22"
+                       FontWeight="Bold"
+                       Foreground="#F8FAFC"/>
+            <TextBlock Text="Configure your game directory, executable path, storage, and launcher updates."
+                       FontSize="13"
+                       Foreground="#94A3B8"
+                       Margin="0,4,0,20"/>
+
+            <!-- Launcher Updates Card -->
+            <Border Background="#212838"
+                    BorderBrush="#2E3A52"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    Padding="20"
+                    Margin="0,0,0,16">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="210"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <Button x:Name="CheckLauncherUpdateButton"
+                            Grid.Column="0"
+                            Theme="{StaticResource PatriotBlueButton}"
+                            Content="Check for Updates"
+                            Click="CheckLauncherUpdate_Click"/>
+                    <ToggleButton x:Name="AutoUpdateToggle"
+                                  Grid.Column="1"
+                                  Theme="{StaticResource SwitchToggleStyle}"
+                                  Content="Auto Update: OFF"
+                                  IsChecked="False"
+                                  Checked="AutoUpdate_Changed"
+                                  Unchecked="AutoUpdate_Changed"
+                                  Margin="12,0,0,0"/>
+                    <TextBlock x:Name="LauncherUpdateStatusText"
+                               Grid.Column="2"
+                               Margin="16,0,12,0"
+                               VerticalAlignment="Center"
+                               FontSize="13"
+                               Foreground="#CBD5E1"
+                               Text="Current version"
+                               TextWrapping="Wrap"/>
+                    <Button x:Name="OpenReleaseButton"
+                            Grid.Column="3"
+                            Theme="{StaticResource PatriotRedButton}"
+                            Content="Update Now"
+                            IsVisible="False"
+                            Click="OpenRelease_Click"/>
+                </Grid>
+            </Border>
+
+            <Border Background="#212838"
+                    BorderBrush="#2E3A52"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    Padding="20"
+                    Margin="0,0,0,16">
+                <StackPanel>
+                    <!-- Find game: searches the drives for unpacked Xbox games and fills in both boxes -->
+                    <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,14">
+                        <Button x:Name="FindGameButton" Grid.Column="0" Content="🔍 Find game" Theme="{StaticResource PatriotBlueButton}"
+                                Click="FindGame_Click"
+                                ToolTip.Tip="Searches your drives for unpacked Xbox Series games (MicrosoftGame.config or game_scarlett*.exe) and fills in the folder and exe."/>
+                        <TextBlock x:Name="FindGameStatus" Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center"
+                                   FontSize="12.5" Foreground="#94A3B8" TextWrapping="Wrap"
+                                   Text="Or pick them below. Paths can also be typed or pasted, Windows (Z:\…) or Linux (/home/…)."/>
+                    </Grid>
+                    <!-- Game Folder: Button on LEFT, Path on RIGHT -->
+                    <TextBlock Text="Game Folder"
+                               FontSize="13"
+                               FontWeight="SemiBold"
+                               Foreground="#CBD5E1"
+                               Margin="0,0,0,8"/>
+                    <Grid Margin="0,0,0,18">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="210"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Button Grid.Column="0"
+                                Theme="{StaticResource PatriotBlueButton}"
+                                Content="Select Game Folder"
+                                Click="BrowseFolder_Click"/>
+                        <TextBox x:Name="GameFolderBox"
+                                 Grid.Column="1"
+                                 Theme="{StaticResource ModernTextBox}"
+                                 Margin="12,0,0,0"/>
+                    </Grid>
+
+                    <!-- Game Exe: Button on LEFT, Path on RIGHT -->
+                    <TextBlock Text="Game Executable"
+                               FontSize="13"
+                               FontWeight="SemiBold"
+                               Foreground="#CBD5E1"
+                               Margin="0,0,0,8"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="210"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Button Grid.Column="0"
+                                Theme="{StaticResource SecondaryButton}"
+                                Content="Select Game Exe"
+                                Click="BrowseExe_Click"/>
+                        <TextBox x:Name="GameExeBox"
+                                 Grid.Column="1"
+                                 Theme="{StaticResource ModernTextBox}"
+                                 Margin="12,0,0,0"/>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+<!-- NVIDIA and Performance: optional switches for the start of the game, all off until turned on. Hidden on Windows. -->
+            <Border x:Name="NvidiaCard"
+                    IsVisible="False"
+                    Background="#212838"
+                    BorderBrush="#2E3A52"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    Padding="20,16,20,18"
+                    Margin="0,0,0,16">
+                <Expander x:Name="NvidiaExpander" Theme="{StaticResource CardExpanderStyle}" IsExpanded="True">
+                    <Expander.Header>
+                        <StackPanel>
+                            <TextBlock Text="NVIDIA" FontSize="15" FontWeight="Bold" Foreground="#F8FAFC"/>
+                            <TextBlock Text="Switches for NVIDIA graphics cards. All are off until you turn them on, and each applies at the next start of the game."
+                                       FontSize="12" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                        </StackPanel>
+                    </Expander.Header>
+                    <StackPanel>
+                        <CheckBox x:Name="NvidiaOffloadToggle" IsCheckedChanged="GameTool_Changed">
+                            <TextBlock TextWrapping="Wrap" FontSize="12.5" Foreground="#E2E8F0" Text="Run on the NVIDIA card: on a PC with a second graphics card, the game and the shader preload run on the NVIDIA one."/>
+                        </CheckBox>
+                        <CheckBox x:Name="NvidiaSmoothMotionToggle" Margin="0,6,0,0" IsCheckedChanged="GameTool_Changed"
+                                  ToolTip.Tip="NVIDIA's driver does this itself (NVPRESENT_ENABLE_SMOOTH_MOTION). It can clash with an overlay such as MangoHud: turn one of them off if the picture breaks.">
+                            <TextBlock TextWrapping="Wrap" FontSize="12.5" Foreground="#E2E8F0" Text="Smooth Motion: the driver adds a frame between every two frames of the game, for a smoother picture. RTX 40 series and newer."/>
+                        </CheckBox>
+                        <CheckBox x:Name="NvidiaDlssToggle" Margin="0,6,0,0" IsCheckedChanged="GameTool_Changed">
+                            <TextBlock TextWrapping="Wrap" FontSize="12.5" Foreground="#E2E8F0" Text="Newest DLSS: a runner that uses DLSS gets its newest version in place of the one it came with. A sharper picture; it can cost a little speed on older cards."/>
+                        </CheckBox>
+                        <CheckBox x:Name="NvidiaVrrOffToggle" Margin="0,6,0,0" IsCheckedChanged="GameTool_Changed">
+                            <TextBlock TextWrapping="Wrap" FontSize="12.5" Foreground="#E2E8F0" Text="Variable refresh off: G-Sync is not used for the game. For X11 desktops: on Wayland the desktop decides."/>
+                        </CheckBox>
+                        <TextBlock x:Name="NvidiaText" FontSize="12" Foreground="#94A3B8" Margin="0,8,0,0" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Expander>
+            </Border>
+
+            <Border x:Name="PerformanceCard"
+                    IsVisible="False"
+                    Background="#212838"
+                    BorderBrush="#2E3A52"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    Padding="20,16,20,18"
+                    Margin="0,0,0,16">
+                <Expander x:Name="PerformanceExpander" Theme="{StaticResource CardExpanderStyle}" IsExpanded="True">
+                    <Expander.Header>
+                        <StackPanel>
+                            <TextBlock Text="Performance" FontSize="15" FontWeight="Bold" Foreground="#F8FAFC"/>
+                            <TextBlock Text="Optional ways to a steadier picture, for any graphics card. All are off until you turn them on, and each applies at the next start of the game."
+                                       FontSize="12" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                        </StackPanel>
+                    </Expander.Header>
+                    <StackPanel>
+                        <CheckBox x:Name="FrameLimitToggle" IsCheckedChanged="GameTool_Changed">
+                            <TextBlock TextWrapping="Wrap" FontSize="12.5" Foreground="#E2E8F0" Text="Frame rate limit: the game draws at most this many frames a second, which keeps frame times even:"/>
+                        </CheckBox>
+                        <TextBox x:Name="FrameLimitBox" Theme="{StaticResource ModernTextBox}" Width="120" HorizontalAlignment="Left" Margin="28,6,0,0"
+                                 Watermark="60" LostFocus="FrameLimit_LostFocus"
+                                 ToolTip.Tip="A number from 10 to 1000. A limit a little under what the graphics card reaches gives the steadiest picture."/>
+                        <CheckBox x:Name="LsfgToggle" Margin="0,6,0,0" IsCheckedChanged="GameTool_Changed">
+                            <TextBlock TextWrapping="Wrap" FontSize="12.5" Foreground="#E2E8F0" Text="Frame generation (lsfg-vk): shows this many frames for every frame the game draws, on any graphics card. Needs lsfg-vk and Lossless Scaling from Steam:"/>
+                        </CheckBox>
+                        <TextBox x:Name="LsfgMultiplierBox" Theme="{StaticResource ModernTextBox}" Width="120" HorizontalAlignment="Left" Margin="28,6,0,0"
+                                 Watermark="2" LostFocus="LsfgMultiplier_LostFocus"
+                                 ToolTip.Tip="2, 3 or 4. With 2, one frame is added between every two of the game."/>
+                        <CheckBox x:Name="LsfgPerformanceToggle" Margin="28,6,0,0" IsCheckedChanged="GameTool_Changed">
+                            <TextBlock TextWrapping="Wrap" FontSize="12.5" Foreground="#E2E8F0" Text="Lighter frame generation: a faster model with a slightly worse picture, for a graphics card that is already busy."/>
+                        </CheckBox>
+                        <TextBlock x:Name="LsfgText" FontSize="12" Foreground="#94A3B8" Margin="28,6,0,4" TextWrapping="Wrap"/>
+                        <WrapPanel Margin="28,4,0,6">
+                            <Button x:Name="LsfgInstallButton" Content="Install lsfg-vk" Theme="{StaticResource PatriotBlueButton}" Margin="0,0,8,0" Click="LsfgInstall_Click"
+                                    ToolTip.Tip="Downloads the newest lsfg-vk release from builds.lsfg-vk.dev and unpacks it into ~/.local. Nothing needs sudo."/>
+                            <Button Content="Lossless Scaling on Steam" Theme="{StaticResource SecondaryButton}" Click="LosslessScaling_Click"
+                                    ToolTip.Tip="Opens the Steam page of Lossless Scaling, which lsfg-vk takes its frame generation from."/>
+                        </WrapPanel>
+                        <CheckBox x:Name="PerformanceCoresToggle" Margin="0,6,0,0" IsCheckedChanged="GameTool_Changed">
+                            <TextBlock TextWrapping="Wrap" FontSize="12.5" Foreground="#E2E8F0" Text="Performance cores only: on a processor with fast and slow cores, the game runs on the fast ones only, which can stop stutter."/>
+                        </CheckBox>
+                        <CheckBox x:Name="LowLatencyToggle" Margin="0,6,0,0" IsCheckedChanged="GameTool_Changed">
+                            <TextBlock TextWrapping="Wrap" FontSize="12.5" Foreground="#E2E8F0" Text="Low input delay: at most one finished frame waits to be shown, so the game answers sooner. It can cost a little speed."/>
+                        </CheckBox>
+                        <CheckBox x:Name="WineWaylandToggle" Margin="0,6,0,0" IsCheckedChanged="GameTool_Changed">
+                            <TextBlock TextWrapping="Wrap" FontSize="12.5" Foreground="#E2E8F0" Text="Wine's Wayland driver: the game draws straight to a Wayland desktop, without XWayland. Experimental; not used inside gamescope."/>
+                        </CheckBox>
+                        <TextBlock x:Name="PerformanceText" FontSize="12" Foreground="#94A3B8" Margin="0,8,0,0" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Expander>
+            </Border>
+
+<!-- Linux: how runners are built (cargo-xwin) and started (Proton through umu-run). Hidden on Windows. -->
+            <Border x:Name="LinuxCard"
+                    IsVisible="False"
+                    Background="#212838"
+                    BorderBrush="#2E3A52"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    Padding="20,16,20,18"
+                    Margin="0,0,0,16">
+                <Expander x:Name="LinuxExpander" Theme="{StaticResource CardExpanderStyle}" IsExpanded="True">
+                    <Expander.Header>
+                        <StackPanel>
+                            <TextBlock Text="Linux" FontSize="15" FontWeight="Bold" Foreground="#F8FAFC"/>
+                            <TextBlock Text="Runners are Windows programs: they are built with cargo-xwin and started through Proton (umu-run), in the launcher's own Wine prefix."
+                                       FontSize="12" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                        </StackPanel>
+                    </Expander.Header>
+                    <StackPanel>
+                        <TextBlock Text="PROTON" Theme="{StaticResource FieldLabel}"/>
+                        <Grid ColumnDefinitions="*,Auto">
+                            <ComboBox x:Name="ProtonBox" Grid.Column="0" Theme="{StaticResource ModernComboBox}" SelectionChanged="ProtonBox_SelectionChanged"
+                                      HorizontalAlignment="Stretch"
+                                      ToolTip.Tip="Newest GE-Proton: umu-run downloads it when it is not on this machine."/>
+                            <Button Grid.Column="1" Content="Manage Proton" Theme="{StaticResource SecondaryButton}" Margin="10,0,0,0" Click="ManageProton_Click"
+                                    ToolTip.Tip="Download a GE-Proton release, or delete one that is on this PC."/>
+                        </Grid>
+
+                        <TextBlock Text="WINE PREFIX" Theme="{StaticResource FieldLabel}" Margin="0,14,0,6"/>
+                        <Grid ColumnDefinitions="*,Auto,Auto">
+                            <TextBox x:Name="WinePrefixBox" Grid.Column="0" Theme="{StaticResource ModernTextBox}"/>
+                            <Button Grid.Column="1" Content="Browse" Theme="{StaticResource SecondaryButton}" Margin="10,0,0,0" Click="BrowseWinePrefix_Click"/>
+                            <Button Grid.Column="2" Content="Reset" Theme="{StaticResource SecondaryButton}" Margin="8,0,0,0" Click="ResetWinePrefix_Click"/>
+                        </Grid>
+
+                        <TextBlock Text="DXC (THE RUNNERS COMPILE SHADERS WITH IT)" Theme="{StaticResource FieldLabel}" Margin="0,14,0,6"/>
+                        <Grid ColumnDefinitions="*,Auto,Auto">
+                            <TextBox x:Name="DxcDirBox" Grid.Column="0" Theme="{StaticResource ModernTextBox}"/>
+                            <Button x:Name="DownloadDxcButton" Grid.Column="1" Content="Download DXC" Theme="{StaticResource PatriotBlueButton}" Margin="10,0,0,0" Click="DownloadDxc_Click"
+                                    ToolTip.Tip="Downloads the newest DirectXShaderCompiler release from Microsoft's GitHub page."/>
+                            <Button Grid.Column="2" Content="Browse" Theme="{StaticResource SecondaryButton}" Margin="8,0,0,0" Click="BrowseDxc_Click"/>
+                        </Grid>
+                        <TextBlock x:Name="DxcStatusText" FontSize="12" Foreground="#94A3B8" Margin="0,6,0,0" TextWrapping="Wrap"/>
+
+                        <CheckBox x:Name="XwinLicenseToggle" Margin="0,16,0,0" IsCheckedChanged="XwinLicense_Changed">
+                            <TextBlock TextWrapping="Wrap" FontSize="12.5" Foreground="#E2E8F0"
+                                       Text="I accept Microsoft's license for the MSVC CRT and Windows SDK that cargo-xwin downloads to build the runners."/>
+                        </CheckBox>
+                        <TextBlock x:Name="LinuxToolsText" FontSize="12" Foreground="#94A3B8" Margin="0,12,0,0" TextWrapping="Wrap"/>
+
+                        <TextBlock Text="START THE GAME WITH" Theme="{StaticResource FieldLabel}" Margin="0,18,0,6"/>
+                        <CheckBox x:Name="MangoHudToggle" IsCheckedChanged="GameTool_Changed">
+                            <TextBlock TextWrapping="Wrap" FontSize="12.5" Foreground="#E2E8F0" Text="MangoHud: an overlay with the frame rate, frame times and the load of the processor and graphics card."/>
+                        </CheckBox>
+                        <CheckBox x:Name="GameModeToggle" Margin="0,6,0,0" IsCheckedChanged="GameTool_Changed">
+                            <TextBlock TextWrapping="Wrap" FontSize="12.5" Foreground="#E2E8F0" Text="GameMode: asks the system for its performance settings while the game runs."/>
+                        </CheckBox>
+                        <CheckBox x:Name="GamescopeToggle" Margin="0,6,0,0" IsCheckedChanged="GameTool_Changed">
+                            <TextBlock TextWrapping="Wrap" FontSize="12.5" Foreground="#E2E8F0" Text="gamescope: runs the game in its own display session, with these options:"/>
+                        </CheckBox>
+                        <TextBox x:Name="GamescopeArgsBox" Theme="{StaticResource ModernTextBox}" Width="420" HorizontalAlignment="Left" Margin="28,6,0,0"
+                                 Watermark="-f" LostFocus="GamescopeArgs_LostFocus"
+                                 ToolTip.Tip="gamescope's own options, for example: -f (fullscreen), -W 2560 -H 1440 (output size), -r 120 (refresh rate)."/>
+                        <TextBlock x:Name="GameToolsText" FontSize="12" Foreground="#94A3B8" Margin="0,8,0,0" TextWrapping="Wrap"/>
+
+                        <TextBlock Text="INTEL GRAPHICS" Theme="{StaticResource FieldLabel}" Margin="0,18,0,6"/>
+                        <CheckBox x:Name="IntelPresetToggle" IsCheckedChanged="GameTool_Changed">
+                            <TextBlock TextWrapping="Wrap" FontSize="12.5" Foreground="#E2E8F0" Text="Intel preset: Mesa's shader cache gets its own folder and 10 GB instead of 1 GB, and on a PC with a second graphics card the game runs on the Intel one."/>
+                        </CheckBox>
+                        <TextBlock x:Name="IntelPresetText" FontSize="12" Foreground="#94A3B8" Margin="0,8,0,0" TextWrapping="Wrap"/>
+
+                        <TextBlock Text="LOGS" Theme="{StaticResource FieldLabel}" Margin="0,18,0,6"/>
+                        <CheckBox x:Name="ShowAllLogToggle" IsCheckedChanged="ShowAllLog_Changed">
+                            <TextBlock TextWrapping="Wrap" FontSize="12.5" Foreground="#E2E8F0" Text="Show every line in the logs, also the ones every start prints that say nothing about the game (Proton looking for SteamVR, game fixes that were skipped)."/>
+                        </CheckBox>
+
+                        <TextBlock Text="NOTIFICATIONS" Theme="{StaticResource FieldLabel}" Margin="0,18,0,6"/>
+                        <CheckBox x:Name="NotifyPortsToggle" IsCheckedChanged="Notify_Changed">
+                            <TextBlock TextWrapping="Wrap" FontSize="12.5" Foreground="#E2E8F0" Text="Tell me when a port I follow on the Port Status page reaches another stage."/>
+                        </CheckBox>
+                        <CheckBox x:Name="NotifyRunnersToggle" Margin="0,6,0,0" IsCheckedChanged="Notify_Changed">
+                            <TextBlock TextWrapping="Wrap" FontSize="12.5" Foreground="#E2E8F0" Text="Tell me when an installed runner has new commits."/>
+                        </CheckBox>
+                        <TextBlock x:Name="NotifyText" FontSize="12" Foreground="#94A3B8" Margin="0,8,0,0" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Expander>
+            </Border>
+
+<!-- Custom Runners 1-3: GitHub URL without .git (collapsed until clicked) -->
+            <Border x:Name="CustomRunnerCard"
+                    Background="#212838"
+                    BorderBrush="#2E3A52"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    Padding="20,16,20,18"
+                    Margin="0,0,0,16">
+                <Expander x:Name="CustomRunnersExpander" Theme="{StaticResource CardExpanderStyle}" IsExpanded="False">
+                    <Expander.Header>
+                        <StackPanel>
+                            <TextBlock Text="Custom Runners" FontSize="15" FontWeight="Bold" Foreground="#F8FAFC"/>
+                            <TextBlock Text="Three slots for your own runners. Enter the GitHub repository URL without .git at the end. Example: https://github.com/Marvisak/VIctory"
+                                       FontSize="12" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                        </StackPanel>
+                    </Expander.Header>
+                    <StackPanel>
+                    <TextBlock Text="1. Custom Runner 1" FontSize="13.5" FontWeight="Bold" Foreground="#F8FAFC" Margin="0,0,0,0"/>
+                    <Grid Margin="0,8,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBox x:Name="CustomRunnerUrlBox"
+                                 Grid.Column="0"
+                                 Background="#131823"
+                                 Foreground="#F8FAFC"
+                                 CaretBrush="#F8FAFC"
+                                 BorderBrush="#2E3A52"
+                                 BorderThickness="1"
+                                 Padding="10,8"
+                                 FontSize="12.5"/>
+                        <Button Grid.Column="1"
+                                Content="Save"
+                                Tag="custom"
+                                Theme="{StaticResource PatriotBlueButton}"
+                                Margin="10,0,0,0"
+                                Padding="18,8"
+                                Click="CustomRunnerUrlSave_Click"/>
+                    </Grid>
+                    <TextBlock x:Name="CustomRunnerUrlStatusText"
+                               FontSize="12"
+                               Foreground="#94A3B8"
+                               Margin="0,6,0,0"/>
+                    <TextBlock Text="2. Custom Runner 2" FontSize="13.5" FontWeight="Bold" Foreground="#F8FAFC" Margin="0,18,0,0"/>
+                    <Grid Margin="0,8,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBox x:Name="CustomRunner2UrlBox"
+                                 Grid.Column="0"
+                                 Background="#131823"
+                                 Foreground="#F8FAFC"
+                                 CaretBrush="#F8FAFC"
+                                 BorderBrush="#2E3A52"
+                                 BorderThickness="1"
+                                 Padding="10,8"
+                                 FontSize="12.5"/>
+                        <Button Grid.Column="1"
+                                Content="Save"
+                                Tag="custom2"
+                                Theme="{StaticResource PatriotBlueButton}"
+                                Margin="10,0,0,0"
+                                Padding="18,8"
+                                Click="CustomRunnerUrlSave_Click"/>
+                    </Grid>
+                    <TextBlock x:Name="CustomRunner2UrlStatusText"
+                               FontSize="12"
+                               Foreground="#94A3B8"
+                               Margin="0,6,0,0"/>
+                    <TextBlock Text="3. Custom Runner 3" FontSize="13.5" FontWeight="Bold" Foreground="#F8FAFC" Margin="0,18,0,0"/>
+                    <Grid Margin="0,8,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBox x:Name="CustomRunner3UrlBox"
+                                 Grid.Column="0"
+                                 Background="#131823"
+                                 Foreground="#F8FAFC"
+                                 CaretBrush="#F8FAFC"
+                                 BorderBrush="#2E3A52"
+                                 BorderThickness="1"
+                                 Padding="10,8"
+                                 FontSize="12.5"/>
+                        <Button Grid.Column="1"
+                                Content="Save"
+                                Tag="custom3"
+                                Theme="{StaticResource PatriotBlueButton}"
+                                Margin="10,0,0,0"
+                                Padding="18,8"
+                                Click="CustomRunnerUrlSave_Click"/>
+                    </Grid>
+                    <TextBlock x:Name="CustomRunner3UrlStatusText"
+                               FontSize="12"
+                               Foreground="#94A3B8"
+                               Margin="0,6,0,0"/>
+                    </StackPanel>
+                </Expander>
+            </Border>
+
+
+<!-- Recommended settings + Launch options in one collapsible card -->
+            <Border x:Name="LaunchOptionsCard"
+                    Background="#212838"
+                    BorderBrush="#2E3A52"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    Padding="20,16,20,18"
+                    Margin="0,0,0,16">
+                <Expander x:Name="RunnerSettingsExpander" Theme="{StaticResource CardExpanderStyle}" IsExpanded="False">
+                    <Expander.Header>
+                        <StackPanel>
+                            <TextBlock Text="Recommended Settings &amp; Launch Options" FontSize="15" FontWeight="Bold" Foreground="#F8FAFC"/>
+                            <TextBlock Text="What each runner's project recommends (pick your GPU on the Launch screen) and your own extra arguments and variables for it. Yours win over the recommended ones."
+                                       FontSize="12" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                        </StackPanel>
+                    </Expander.Header>
+                    <StackPanel>
+                        <TextBlock Text="Recommended settings" FontSize="13.5" FontWeight="Bold" Foreground="#F8FAFC" Margin="0,0,0,8"/>
+                        <ToggleButton x:Name="UseRecommendedToggle"
+                                      Theme="{StaticResource SwitchToggleStyle}"
+                                      Content="Recommended settings: ON"
+                                      HorizontalAlignment="Left"
+                                      Height="34" Padding="14,0"
+                                      Checked="UseRecommended_Changed"
+                                      Unchecked="UseRecommended_Changed"/>
+                        <TextBlock x:Name="RecommendedTitleText" FontSize="13" FontWeight="SemiBold" Foreground="#F8FAFC" Margin="0,14,0,6"/>
+                        <TextBox x:Name="RecommendedBodyText"
+                                 IsReadOnly="True" TextWrapping="Wrap" FontFamily="Cascadia Mono,Consolas,DejaVu Sans Mono,monospace" FontSize="11.5"
+                                 Foreground="#CBD5E1" Background="#131823" BorderBrush="#2E3A52"
+                                 Padding="10,8" MaxHeight="260" ScrollViewer.VerticalScrollBarVisibility="Auto"/>
+
+                        <Border Height="1" Background="#2E3A52" Margin="0,18,0,16"/>
+
+                        <TextBlock Text="Launch options" FontSize="13.5" FontWeight="Bold" Foreground="#F8FAFC" Margin="0,0,0,12"/>
+                        <TextBlock Text="RUNNER" Theme="{StaticResource FieldLabel}"/>
+                        <ComboBox x:Name="LaunchOptionsRunnerBox"
+                                  Theme="{StaticResource ModernComboBox}"
+                                  DisplayMemberBinding="{Binding Name}"
+                                  AutomationProperties.Name="Runner"
+                                  Margin="0,0,0,16"
+                                  SelectionChanged="LaunchOptionsRunner_SelectionChanged"/>
+
+                        <TextBlock Text="EXTRA ARGUMENTS" Theme="{StaticResource FieldLabel}"/>
+                        <TextBox x:Name="LaunchOptionsArgsBox"
+                                 Theme="{StaticResource ModernTextBox}"
+                                 FontFamily="Cascadia Mono,Consolas,DejaVu Sans Mono,monospace"
+                                 AutomationProperties.Name="Extra arguments"
+                                 ToolTip.Tip="Added after the runner's own arguments, e.g. --console series-s"
+                                 Margin="0,0,0,16"
+                                 TextChanged="LaunchOptionsArgs_TextChanged"/>
+
+                        <TextBlock Text="ENVIRONMENT VARIABLES" Theme="{StaticResource FieldLabel}"/>
+
+                        <!-- Column headers -->
+                        <Grid x:Name="LaunchEnvHeader" Margin="0,0,0,4">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="3*"/>
+                                <ColumnDefinition Width="22"/>
+                                <ColumnDefinition Width="2*"/>
+                                <ColumnDefinition Width="44"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="Name" FontSize="11.5" Foreground="#64748B" Margin="4,0,0,0"/>
+                            <TextBlock Grid.Column="2" Text="Value" FontSize="11.5" Foreground="#64748B" Margin="4,0,0,0"/>
+                        </Grid>
+
+                        <!-- One row per variable -->
+                        <ItemsControl x:Name="LaunchEnvRows">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="0,0,0,4" ToolTip.Tip="{Binding Error}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="3*"/>
+                                            <ColumnDefinition Width="22"/>
+                                            <ColumnDefinition Width="2*"/>
+                                            <ColumnDefinition Width="44"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBox Grid.Column="0"
+                                                 Theme="{StaticResource EnvRowBox}"
+                                                 AutomationProperties.Name="Variable name"
+                                                 Classes.error="{Binding HasError}"
+                                                 Text="{Binding Name}"/>
+                                        <TextBlock Grid.Column="1"
+                                                   Text="="
+                                                   FontFamily="Cascadia Mono,Consolas,DejaVu Sans Mono,monospace"
+                                                   FontSize="14"
+                                                   Foreground="#64748B"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center"/>
+                                        <TextBox Grid.Column="2"
+                                                 Theme="{StaticResource EnvRowBox}"
+                                                 AutomationProperties.Name="Variable value"
+                                                 Classes.error="{Binding HasError}"
+                                                 Text="{Binding Value}"/>
+                                        <Button Grid.Column="3"
+                                                Theme="{StaticResource SecondaryButton}"
+                                                Content="✕"
+                                                FontSize="12"
+                                                Padding="0,4"
+                                                Margin="8,0,0,0"
+                                                ToolTip.Tip="Remove"
+                                                AutomationProperties.Name="Remove variable"
+                                                Tag="{Binding}"
+                                                Click="RemoveEnvRow_Click"/>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <TextBlock x:Name="LaunchEnvEmptyText"
+                                   Text="None yet. Add one, or paste a list of NAME=value lines."
+                                   FontSize="12"
+                                   Foreground="#64748B"
+                                   Margin="2,2,0,10"/>
+
+                        <WrapPanel Margin="0,6,0,12">
+                            <Button x:Name="AddEnvRowButton"
+                                    Theme="{StaticResource PatriotBlueButton}"
+                                    Content="+ Add"
+                                    Padding="14,6"
+                                    Margin="0,0,8,6"
+                                    ToolTip.Tip="Add a variable"
+                                    Click="AddEnvRow_Click"/>
+                            <Button x:Name="PasteEnvListButton"
+                                    Theme="{StaticResource SecondaryButton}"
+                                    Content="Paste list"
+                                    Padding="14,6"
+                                    Margin="0,0,8,6"
+                                    ToolTip.Tip="Add NAME=value lines from the clipboard"
+                                    Click="PasteEnvList_Click"/>
+                            <Button x:Name="CopyEnvListButton"
+                                    Theme="{StaticResource SecondaryButton}"
+                                    Content="Copy list"
+                                    Padding="14,6"
+                                    Margin="0,0,8,6"
+                                    ToolTip.Tip="Copy these variables as NAME=value lines"
+                                    Click="CopyEnvList_Click"/>
+                            <Button x:Name="RemoveAllEnvRowsButton"
+                                    Theme="{StaticResource PatriotRedButton}"
+                                    Content="Remove all"
+                                    Padding="14,6"
+                                    Margin="0,0,0,6"
+                                    ToolTip.Tip="Remove every variable for this runner"
+                                    Click="RemoveAllEnvRows_Click"/>
+                        </WrapPanel>
+
+                        <TextBlock x:Name="LaunchOptionsStatusText"
+                                   FontSize="12"
+                                   Foreground="#94A3B8"
+                                   TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Expander>
+            </Border>
+
+
+<!-- Storage: Runners & Pipeline Cache (collapsed until clicked) -->
+            <Border Background="#212838"
+                    BorderBrush="#2E3A52"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    Padding="20,16,20,18"
+                    Margin="0,0,0,16">
+                <Expander x:Name="StorageExpander" Theme="{StaticResource CardExpanderStyle}" IsExpanded="False">
+                    <Expander.Header>
+                        <StackPanel>
+                            <TextBlock Text="Storage &amp; Cache" FontSize="15" FontWeight="Bold" Foreground="#F8FAFC"/>
+                            <TextBlock Text="Installed runners, the pipeline / shader cache and custom folders. Cool Start resets everything."
+                                       FontSize="12" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                        </StackPanel>
+                    </Expander.Header>
+                    <StackPanel>
+                    <WrapPanel Margin="0,0,0,12">
+                        <Button Theme="{StaticResource PatriotRedButton}"
+                                Content="Cool Start (Reset)"
+                                Padding="12,6"
+                                Margin="0,0,8,0"
+                                ToolTip.Tip="Delete all runners, cache, and Americas Launcher local files to start fresh"
+                                Click="CoolStart_Click"/>
+                        <Button Theme="{StaticResource SecondaryButton}"
+                                Content="Refresh Sizes"
+                                Padding="12,6"
+                                Click="RefreshStorage_Click"/>
+                    </WrapPanel>
+
+                    <!-- Custom Directories -->
+                    <Border Background="#182030"
+                            BorderBrush="#2B364D"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            Padding="14,10"
+                            Margin="0,0,0,12">
+                        <StackPanel>
+                            <TextBlock Text="Custom Directories" FontSize="13" FontWeight="SemiBold" Foreground="#F8FAFC" Margin="0,0,0,8"/>
+                            <Grid Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="130"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="Runners Folder" FontSize="12" Foreground="#94A3B8" VerticalAlignment="Center"/>
+                                <TextBox x:Name="CustomRunnersDirBox" Grid.Column="1" Theme="{StaticResource ModernTextBox}" Height="44" FontSize="12.5" Padding="10,8" VerticalContentAlignment="Center" Margin="0,0,8,0"/>
+                                <Button Grid.Column="2" Theme="{StaticResource SecondaryButton}" Content="Browse..." Padding="10,4" Margin="0,0,6,0" Click="BrowseCustomRunnersDir_Click"/>
+                                <Button Grid.Column="3" Theme="{StaticResource SecondaryButton}" Content="Reset" Padding="10,4" Click="ResetCustomRunnersDir_Click"/>
+                            </Grid>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="130"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="Pipeline Cache" FontSize="12" Foreground="#94A3B8" VerticalAlignment="Center"/>
+                                <TextBox x:Name="CustomCacheDirBox" Grid.Column="1" Theme="{StaticResource ModernTextBox}" Height="44" FontSize="12.5" Padding="10,8" VerticalContentAlignment="Center" Margin="0,0,8,0"/>
+                                <Button Grid.Column="2" Theme="{StaticResource SecondaryButton}" Content="Browse..." Padding="10,4" Margin="0,0,6,0" Click="BrowseCustomCacheDir_Click"/>
+                                <Button Grid.Column="3" Theme="{StaticResource SecondaryButton}" Content="Reset" Padding="10,4" Click="ResetCustomCacheDir_Click"/>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Pipeline Cache Row -->
+                    <Border Background="#182030"
+                            BorderBrush="#2B364D"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            Padding="14,10"
+                            Margin="0,0,0,12">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                <TextBlock Text="Pipeline / Shader Cache" FontSize="13" FontWeight="SemiBold" Foreground="#F8FAFC"/>
+                                <TextBlock x:Name="PipelineCachePathText" Text="%LocalAppData%\darner\cache" FontSize="11" Foreground="#94A3B8"/>
+                            </StackPanel>
+                            <TextBlock x:Name="PipelineCacheSizeText"
+                                       Grid.Column="1"
+                                       Text="0 B"
+                                       FontSize="13"
+                                       FontWeight="SemiBold"
+                                       Foreground="#CBD5E1"
+                                       VerticalAlignment="Center"
+                                       Margin="16,0"/>
+                            <Button x:Name="DeletePipelineCacheButton"
+                                    Grid.Column="2"
+                                    Theme="{StaticResource PatriotRedButton}"
+                                    Content="Delete Cache"
+                                    Padding="12,6"
+                                    Click="DeletePipelineCache_Click"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- Installed Runners List -->
+                    <TextBlock Text="Installed Runners"
+                               FontSize="13"
+                               FontWeight="SemiBold"
+                               Foreground="#CBD5E1"
+                               Margin="0,0,0,8"/>
+                    <ItemsControl x:Name="RunnerStorageList">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="#182030"
+                                        BorderBrush="#2B364D"
+                                        BorderThickness="1"
+                                        CornerRadius="8"
+                                        Padding="14,10"
+                                        Margin="0,0,0,8">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0"
+                                                   Text="{Binding Name}"
+                                                   FontSize="13"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="#F8FAFC"
+                                                   VerticalAlignment="Center"/>
+                                        <TextBlock Grid.Column="1"
+                                                   Text="{Binding SizeText}"
+                                                   FontSize="13"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="#CBD5E1"
+                                                   VerticalAlignment="Center"
+                                                   Margin="16,0"/>
+                                        <Button Grid.Column="2"
+                                                Theme="{StaticResource PatriotRedButton}"
+                                                Content="Delete"
+                                                Padding="12,6"
+                                                IsEnabled="{Binding CanDelete}"
+                                                Tag="{Binding Profile}"
+                                                Click="DeleteRunner_Click"/>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    </StackPanel>
+                </Expander>
+            </Border>
+
+
+            <!-- Runner Builds: optional review step between downloading and building a runner -->
+            <Border Background="#212838"
+                    BorderBrush="#2E3A52"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    Padding="20"
+                    Margin="0,0,0,16">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <ToggleButton x:Name="ReviewBeforeBuildToggle"
+                                  Grid.Column="0"
+                                  Theme="{StaticResource SwitchToggleStyle}"
+                                  Content="Review Before Build: OFF"
+                                  IsChecked="False"
+                                  Checked="ReviewBeforeBuild_Changed"
+                                  Unchecked="ReviewBeforeBuild_Changed"/>
+                    <TextBlock Grid.Column="1"
+                               Margin="16,0,0,0"
+                               VerticalAlignment="Center"
+                               FontSize="12.5"
+                               Foreground="#94A3B8"
+                               TextWrapping="Wrap"
+                               Text="Splits Install / Update into Update Source (downloads the runner with git, builds and runs nothing) and Build (builds the downloaded source without updating it), so a runner's new code can be checked before it is built."/>
+                </Grid>
+            </Border>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

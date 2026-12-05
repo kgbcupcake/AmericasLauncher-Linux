@@ -26,7 +26,7 @@ public partial class MainWindow
             log($"{run.Runner} ended with error code {run.ExitCode}. \"Save report\" below writes what happened into a file.");
     }
 
-    private async void Report_Click(object? sender, RoutedEventArgs e)
+    internal async void Report_Click(object? sender, RoutedEventArgs e)
     {
         var darner = ReferenceEquals(sender, NvReportButton);
         Action<string> log = darner ? NvidiaLog : Log;

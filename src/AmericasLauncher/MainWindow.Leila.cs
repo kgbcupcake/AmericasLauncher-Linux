@@ -80,9 +80,9 @@ public partial class MainWindow
         return list;
     }
 
-    private async void LeilaInstallLast_Click(object? sender, RoutedEventArgs e) => await LeilaInstallAsync(null, null);
+    internal async void LeilaInstallLast_Click(object? sender, RoutedEventArgs e) => await LeilaInstallAsync(null, null);
 
-    private async void LeilaInstallOld_Click(object? sender, RoutedEventArgs e)
+    internal async void LeilaInstallOld_Click(object? sender, RoutedEventArgs e)
     {
         if (_leilaBusy || _launchCts != null) return;
         _leilaBusy = true;

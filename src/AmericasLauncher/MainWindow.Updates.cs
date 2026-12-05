@@ -32,7 +32,7 @@ public partial class MainWindow
         ToolTip.SetTip(QuestionsLink, LauncherUpdateService.RepositoryUrl + "/issues");
     }
 
-    private async void CheckLauncherUpdate_Click(object? sender, RoutedEventArgs e)
+    internal async void CheckLauncherUpdate_Click(object? sender, RoutedEventArgs e)
     {
         CheckLauncherUpdateButton.IsEnabled = false;
         OpenReleaseButton.IsVisible = false;
@@ -65,7 +65,7 @@ public partial class MainWindow
         }
     }
 
-    private async void OpenRelease_Click(object? sender, RoutedEventArgs e)
+    internal async void OpenRelease_Click(object? sender, RoutedEventArgs e)
     {
         if (_latestUpdate is { } update && CanInstall(update))
         {
@@ -146,7 +146,7 @@ public partial class MainWindow
         }
     }
 
-    private async void Coffee_Click(object? sender, RoutedEventArgs e)
+    internal async void Coffee_Click(object? sender, RoutedEventArgs e)
     {
         try { Platforms.Current.OpenUrl("https://buymeacoffee.com/americaslauncher"); }
         catch (Exception ex) { await LocBox.Show("Could not open browser: " + ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error); }
@@ -162,7 +162,7 @@ public partial class MainWindow
         Localizer.SetLanguage(language);
     }
 
-    private void AutoUpdate_Changed(object? sender, RoutedEventArgs e)
+    internal void AutoUpdate_Changed(object? sender, RoutedEventArgs e)
     {
         var enabled = AutoUpdateToggle.IsChecked == true;
         AutoUpdateToggle.Content = enabled ? "Auto Update: ON" : "Auto Update: OFF";
@@ -170,7 +170,7 @@ public partial class MainWindow
         _configService.Save(_config);
     }
 
-    private void ReviewBeforeBuild_Changed(object? sender, RoutedEventArgs e)
+    internal void ReviewBeforeBuild_Changed(object? sender, RoutedEventArgs e)
     {
         var enabled = ReviewBeforeBuildToggle.IsChecked == true;
         if (_config.ReviewBeforeBuild == enabled) return;   // set at startup

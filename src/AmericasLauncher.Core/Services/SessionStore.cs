@@ -32,6 +32,22 @@ public sealed class GameSession
 public sealed record SessionSummary(string Key, string Name, int Sessions, TimeSpan Played, int MeasuredSessions,
     double? AverageFps, double? Low1Fps, int Errors, DateTime LastUtc);
 
+/// <summary>A build that runs slower than the one measured before it: both builds' frame rates and the share each dropped by.</summary>
+public sealed record BuildRegression(string Sha, string Name, string PreviousSha, string PreviousName,
+    double? AverageBefore, double? AverageNow, double? LowBefore, double? LowNow, double AverageDrop, double LowDrop)
+{
+    /// <summary>"marie-src-5 runs slower than marie-src-4: average 52 fps, was 61 (-15%); 1% low 31 fps, was 40 (-23%)."</summary>
+    public string Text()
+    {
+        var parts = new List<string>();
+        if (AverageDrop >= SessionStore.RegressionShare && AverageBefore is { } a0 && AverageNow is { } a1)
+            parts.Add($"average {SessionStore.FpsText(a1)} fps, was {SessionStore.FpsText(a0)} (-{Math.Round(AverageDrop * 100):0}%)");
+        if (LowDrop >= SessionStore.RegressionShare && LowBefore is { } l0 && LowNow is { } l1)
+            parts.Add($"1% low {SessionStore.FpsText(l1)} fps, was {SessionStore.FpsText(l0)} (-{Math.Round(LowDrop * 100):0}%)");
+        return $"{Name} runs slower than {PreviousName}: {string.Join("; ", parts)}.";
+    }
+}
+
 /// <summary>The sessions, newest last, in sessions.json in the launcher's data folder (the newest 2000 are kept).</summary>
 public sealed class SessionStore
 {
@@ -109,6 +125,36 @@ public sealed class SessionStore
             })
             .OrderByDescending(s => s.LastUtc)
             .ToList();
+    }
+
+    /// <summary>A drop of this share of the frame rate (10%) against the build before is said.</summary>
+    public const double RegressionShare = 0.10;
+
+    /// <summary>
+    /// Whether the build <paramref name="buildSha"/> runs noticeably slower than the build measured before it:
+    /// its average or its 1% low (of its measured sessions, see <see cref="GameSession.Measured"/>) is at least
+    /// <see cref="RegressionShare"/> under that build's. The build before is the other build with the newest
+    /// measured session that started before this build's newest one. Null when there is nothing to say.
+    /// </summary>
+    public static BuildRegression? FindRegression(IEnumerable<GameSession> sessions, string buildSha, Func<string, string?>? nameOf = null)
+    {
+        if (string.IsNullOrEmpty(buildSha)) return null;
+        var measured = sessions.Where(s => s.Measured && s.BuildSha.Length > 0).ToList();
+        var mine = measured.Where(s => s.BuildSha == buildSha).ToList();
+        if (mine.Count == 0) return null;
+        var newest = mine.Max(s => s.StartedUtc);
+        var before = measured.Where(s => s.BuildSha != buildSha && s.StartedUtc < newest)
+            .OrderByDescending(s => s.StartedUtc).FirstOrDefault();
+        if (before == null) return null;
+        var summaries = Summarize(measured, nameOf);
+        var now = summaries.First(s => s.Key == buildSha);
+        var then = summaries.First(s => s.Key == before.BuildSha);
+        static double Drop(double? was, double? isNow) => was is > 0 && isNow != null ? (was.Value - isNow.Value) / was.Value : 0;
+        var average = Drop(then.AverageFps, now.AverageFps);
+        var low = Drop(then.Low1Fps, now.Low1Fps);
+        return average >= RegressionShare || low >= RegressionShare
+            ? new BuildRegression(buildSha, now.Name, then.Key, then.Name, then.AverageFps, now.AverageFps, then.Low1Fps, now.Low1Fps, average, low)
+            : null;
     }
 
     /// <summary>"3 h 12 min", "42 min", "under a minute".</summary>

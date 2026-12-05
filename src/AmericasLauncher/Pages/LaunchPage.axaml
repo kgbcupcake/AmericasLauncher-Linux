@@ -1,0 +1,296 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:AmericasLauncher.Controls"
+             x:Class="AmericasLauncher.Pages.LaunchPage">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="300"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Top Runner Cards (2x3 Grid) + Status Color Legend -->
+        <Grid Grid.Row="0" Margin="0,0,0,12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="3*"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <ListBox x:Name="RunnerBox"
+                     Grid.Column="0"
+                     Theme="{StaticResource RunnerListStyle}"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                     ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                     ItemContainerTheme="{StaticResource RunnerCardStyle}"
+                     Margin="-5,0,8,0">
+                <ListBox.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <UniformGrid Columns="3" Rows="3"/>
+                    </ItemsPanelTemplate>
+                </ListBox.ItemsPanel>
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Margin="0,0,18,0" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding Name}"
+                                           FontSize="12.5"
+                                           FontWeight="Bold"
+                                           Foreground="#F8FAFC"
+                                           TextTrimming="CharacterEllipsis"/>
+                                <TextBlock Text="{Binding Notes}"
+                                           FontSize="10.5"
+                                           Foreground="#94A3B8"
+                                           TextTrimming="CharacterEllipsis"
+                                           Margin="0,3,0,0"/>
+                            </StackPanel>
+                            <Border Grid.Column="1"
+                                    Width="6"
+                                    CornerRadius="3"
+                                    Background="{Binding StatusColor}"
+                                    VerticalAlignment="Stretch"
+                                    Margin="0,2,0,2"/>
+                            <!-- Pencil (Custom Runners only): rename the runner -->
+                            <Button Grid.Column="0"
+                                    Theme="{StaticResource CardPencilButton}"
+                                    IsVisible="{Binding IsCustom}"
+                                    Tag="{Binding}"
+                                    ToolTip.Tip="Rename this runner"
+                                    AutomationProperties.Name="Rename runner"
+                                    Click="RenameRunner_Click">
+                                <TextBlock Text="&#xF303;" FontSize="12"/>
+                            </Button>
+                            <!-- Gear in the bottom-left corner, laid over the card so the text keeps its place -->
+                            <Button Grid.Column="0"
+                                    Theme="{StaticResource CardIconButton}"
+                                    IsVisible="{Binding IsHealthInstalled}"
+                                    Tag="{Binding}"
+                                    ToolTip.Tip="Launch options for this runner"
+                                    AutomationProperties.Name="Launch options"
+                                    Click="OpenRunnerSettings_Click">
+                                <TextBlock Text="⚙" FontSize="12"/>
+                            </Button>
+                        </Grid>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+
+            <Grid Grid.Column="1" Margin="4,0,0,0">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="8"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- Runner Status (top half) -->
+                <Border Grid.Row="0"
+                        Background="#131823"
+                        BorderBrush="#2E3A52"
+                        BorderThickness="1"
+                        CornerRadius="10"
+                        Padding="12,10">
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock x:Name="RunnerColorLegendTitle"
+                                   Text="Runner Status"
+                                   FontSize="12"
+                                   FontWeight="Bold"
+                                   Foreground="#F8FAFC"
+                                   Margin="0,0,0,4"/>
+                        <TextBlock x:Name="RunnerColorLegendText"
+                                   Text="Please select a runner"
+                                   FontSize="11.5"
+                                   Foreground="#94A3B8"
+                                   TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Runner Settings (bottom half) -->
+                <Border Grid.Row="2"
+                        Background="#131823"
+                        BorderBrush="#2E3A52"
+                        BorderThickness="1"
+                        CornerRadius="10"
+                        Padding="12,10">
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="Runner Settings"
+                                   FontSize="12"
+                                   FontWeight="Bold"
+                                   Foreground="#F8FAFC"
+                                   Margin="0,0,0,8"/>
+                        <Grid Margin="0,0,0,6">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="6"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Button x:Name="GpuButton"
+                                    Grid.Column="0"
+                                    Theme="{StaticResource PatriotBlueButton}"
+                                    Content="GPU: AMD"
+                                    Height="30"
+                                    FontSize="11"
+                                    Padding="6,0"
+                                    Click="Gpu_Click"/>
+                            <Button x:Name="ConsoleButton"
+                                    Grid.Column="2"
+                                    Theme="{StaticResource PatriotBlueButton}"
+                                    Content="Xbox Series X"
+                                    Height="30"
+                                    FontSize="11"
+                                    Padding="6,0"
+                                    Click="Console_Click"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Grid>
+
+        <!-- Action Bar: Update Source (download only), Build (local source only), Launch Game, Version, Status -->
+        <Grid Grid.Row="1" Margin="0,0,0,12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Grid.Column="0" Orientation="Horizontal">
+                <!-- Shown only with "Review Before Build" on (Settings) -->
+                <Button x:Name="UpdateSourceButton"
+                        Theme="{StaticResource PatriotBlueButton}"
+                        Content="↻  Update Source"
+                        Margin="0,0,10,0"
+                        IsVisible="False"
+                        ToolTip.Tip="Download or update the runner's source with git. Nothing is built or run."
+                        Click="UpdateSource_Click"/>
+                <Button x:Name="InstallButton"
+                        Theme="{StaticResource PatriotBlueButton}"
+                        Content="Install / Update"
+                        Click="Install_Click"/>
+                <Button x:Name="LeilaInstallLastButton" Theme="{StaticResource PatriotBlueButton}" Content="Install last"
+                        IsVisible="False" ToolTip.Tip="Downloads the newest leila.exe into the folder you choose."
+                        Click="LeilaInstallLast_Click"/>
+                <Button x:Name="LeilaInstallOldButton" Theme="{StaticResource SecondaryButton}" Content="Install old"
+                        Margin="10,0,0,0" IsVisible="False" ToolTip.Tip="Pick an earlier release of leila.exe."
+                        Click="LeilaInstallOld_Click"/>
+                <Button x:Name="LaunchButton"
+                        Theme="{StaticResource PatriotRedButton}"
+                        Content="▶  Launch Game"
+                        Margin="10,0,0,0"
+                        Click="Launch_Click"/>
+                <Button x:Name="LaunchChecksButton" Theme="{StaticResource SecondaryButton}" Content="Checks" IsVisible="False"
+                        Margin="10,0,0,0" ToolTip.Tip="What the launcher checks before a start: graphics driver, Direct3D 12, DXC, graphics memory, other runners."
+                        Click="Checks_Click"/>
+                <Button x:Name="LaunchReportButton" Theme="{StaticResource SecondaryButton}" Content="Save report"
+                        Margin="10,0,0,0" ToolTip.Tip="Writes a file with the last run, the checks and the end of this log: what is needed to find out why a start went wrong."
+                        Click="Report_Click"/>
+            </StackPanel>
+
+            <TextBlock x:Name="VersionText"
+                       Grid.Column="1"
+                       Margin="18,0,12,0"
+                       VerticalAlignment="Center"
+                       FontSize="13"
+                       Foreground="#CBD5E1"
+                       Text="Emulator version: -"
+                       TextTrimming="CharacterEllipsis"/>
+
+            <Border Grid.Column="2"
+                    Background="#212838"
+                    BorderBrush="#2E3A52"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    Padding="12,6"
+                    VerticalAlignment="Center">
+                <TextBlock x:Name="StatusText"
+                           FontSize="12.5"
+                           FontWeight="SemiBold"
+                           Text=""/>
+            </Border>
+        </Grid>
+
+        <!-- Red Warning Banner when Game Folder / Exe is missing -->
+        <StackPanel Grid.Row="2" Margin="0,0,0,12">
+            <Border x:Name="MissingPathsBanner"
+                    Background="#450A0A"
+                    BorderBrush="#DC2626"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    Padding="14,10"
+                    Margin="0,0,0,8"
+                    IsVisible="False">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="⚠" FontSize="14" Foreground="#FCA5A5" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                    <TextBlock Text="Game Folder and Game Exe are not selected. Please select them in Settings."
+                               FontSize="13"
+                               FontWeight="SemiBold"
+                               Foreground="#FCA5A5"
+                               VerticalAlignment="Center"/>
+                </StackPanel>
+            </Border>
+
+        </StackPanel>
+
+        <!-- Progress Bar (Paint green bar) -->
+        <ProgressBar x:Name="Progress"
+                     Grid.Row="3"
+                     Height="10"
+                     Margin="0,0,0,12"
+                     Background="#141822"
+                     Foreground="#2563EB"
+                     BorderBrush="#252E42"
+                     BorderThickness="1"/>
+
+        <!-- Console / Log Box (Paint large black box) -->
+        <Border Grid.Row="4"
+                Background="#0F131C"
+                BorderBrush="#273145"
+                BorderThickness="1"
+                CornerRadius="10"
+                Padding="4">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <controls:AnsiLogBox x:Name="LogBox"
+                         Grid.Row="0"
+                         Background="Transparent"
+                         Foreground="#E2E8F0"
+                         BorderThickness="0"
+                         FontFamily="Cascadia Mono,Consolas,DejaVu Sans Mono,monospace"
+                         FontSize="12.5"
+                         Padding="10"/>
+                <Grid x:Name="LogInputPanel"
+                      Grid.Row="1"
+                      Margin="6,4,6,6">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBox x:Name="LogInputBox"
+                             Grid.Column="0"
+                             Background="#141822"
+                             Foreground="#F8FAFC"
+                             CaretBrush="#F8FAFC"
+                             BorderBrush="#2E3A52"
+                             BorderThickness="1"
+                             FontFamily="Cascadia Mono,Consolas,DejaVu Sans Mono,monospace"
+                             FontSize="12.5"
+                             Padding="8,5"
+                             KeyDown="LogInputBox_KeyDown"/>
+                    <Button Grid.Column="1"
+                            Content="Send"
+                            Theme="{StaticResource PatriotBlueButton}"
+                            Padding="14,5"
+                            Margin="8,0,0,0"
+                            Click="LogInputSend_Click"/>
+                </Grid>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

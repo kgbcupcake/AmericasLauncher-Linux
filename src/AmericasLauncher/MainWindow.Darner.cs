@@ -105,12 +105,12 @@ public partial class MainWindow
     /// <summary>Reads link.txt: the newest Darner tag and the direct download link of its darner.exe.</summary>
     private static async Task<(string Tag, string Url)> GetLatestNvidiaAsync() => (await GetNvidiaLinksAsync())[0];
 
-    private void NvidiaInstall_Click(object? sender, RoutedEventArgs e) => NvidiaInstallMenu.IsOpen = true;
+    internal void NvidiaInstall_Click(object? sender, RoutedEventArgs e) => NvidiaInstallMenu.IsOpen = true;
 
-    private void NvidiaGear_Click(object? sender, RoutedEventArgs e) => NvidiaGearMenu.IsOpen = true;
+    internal void NvidiaGear_Click(object? sender, RoutedEventArgs e) => NvidiaGearMenu.IsOpen = true;
 
     /// <summary>Gear > Delete darner.exe in folder: removes the darner.exe of the folder chosen at Install.</summary>
-    private async void NvidiaDeleteExe_Click(object? sender, RoutedEventArgs e)
+    internal async void NvidiaDeleteExe_Click(object? sender, RoutedEventArgs e)
     {
         NvidiaGearMenu.IsOpen = false;
         if (_nvidiaBusy || _nvidiaRunning)
@@ -138,13 +138,13 @@ public partial class MainWindow
         UpdateNvidiaState();
     }
 
-    private async void NvidiaInstallLast_Click(object? sender, RoutedEventArgs e)
+    internal async void NvidiaInstallLast_Click(object? sender, RoutedEventArgs e)
     {
         NvidiaInstallMenu.IsOpen = false;
         await NvidiaInstallAsync(null, null);
     }
 
-    private async void NvidiaInstallOld_Click(object? sender, RoutedEventArgs e)
+    internal async void NvidiaInstallOld_Click(object? sender, RoutedEventArgs e)
     {
         NvidiaInstallMenu.IsOpen = false;
         await ShowNvidiaOldReleasesAsync();
@@ -241,7 +241,7 @@ public partial class MainWindow
         }
     }
 
-    private async void NvidiaCheck_Click(object? sender, RoutedEventArgs e)
+    internal async void NvidiaCheck_Click(object? sender, RoutedEventArgs e)
     {
         _nvidiaBusy = true;
         UpdateNvidiaState();
@@ -264,7 +264,7 @@ public partial class MainWindow
         NvidiaStatusText.Text = message;
     }
 
-    private async void NvidiaFramegen_Click(object? sender, RoutedEventArgs e)
+    internal async void NvidiaFramegen_Click(object? sender, RoutedEventArgs e)
     {
         // The profile Play was pressed on belongs to this start only, whether it comes about or not.
         var sessionProfile = _sessionProfile;
@@ -332,11 +332,16 @@ public partial class MainWindow
         try
         {
             if (!await Platforms.Current.PrepareAsync(NvidiaLog, cts.Token)) return;
+            // Settings > Launch options for the Darner build in use: the extra arguments and environment variables set there.
+            var options = _launchStore.Get(DarnerOptionsId(build));
+            var env = LaunchOptionsService.ResolveEnv(options, Path.GetDirectoryName(exe)!, _config.GameFolder, _config.GameExe,
+                NvidiaLog, Platforms.Current.ToRunnerPath);
+            if (preload) env["VICTORY_PRELOAD"] = "1";
             var code = await ProcessRunner.RunInteractiveAsync(
-                Platforms.Current.ExeStartInfo(exe, "", Path.GetDirectoryName(exe)!, game: true), output,
+                Platforms.Current.ExeStartInfo(exe, LaunchOptionsService.ComposeArgs("", options), Path.GetDirectoryName(exe)!, game: true), output,
                 send => { _nvidiaSend = send; if (send != null) AutoLaunchStarted(); },
                 cts.Token,
-                preload ? new Dictionary<string, string?> { ["VICTORY_PRELOAD"] = "1" } : null);
+                env.Count > 0 ? env : null);
             exitCode = code;
             NvidiaLog($"darner.exe exited with code {code}.");
         }
@@ -369,16 +374,16 @@ public partial class MainWindow
         }
     }
 
-    private void NvidiaStop_Click(object? sender, RoutedEventArgs e) => _nvidiaCts?.Cancel();
+    internal void NvidiaStop_Click(object? sender, RoutedEventArgs e) => _nvidiaCts?.Cancel();
 
-    private void NvidiaInputBox_KeyDown(object sender, KeyEventArgs e)
+    internal void NvidiaInputBox_KeyDown(object sender, KeyEventArgs e)
     {
         if (e.Key != Key.Enter) return;
         e.Handled = true;
         SendNvidiaInput();
     }
 
-    private void NvidiaInputSend_Click(object? sender, RoutedEventArgs e) => SendNvidiaInput();
+    internal void NvidiaInputSend_Click(object? sender, RoutedEventArgs e) => SendNvidiaInput();
 
     private void SendNvidiaInput()
     {

@@ -93,7 +93,7 @@ public partial class MainWindow
         return Task.CompletedTask;
     }
 
-    private void NvPreloadNew_Changed(object? sender, RoutedEventArgs e)
+    internal void NvPreloadNew_Changed(object? sender, RoutedEventArgs e)
     {
         if (_nvLoading || !IsLoaded) return;
         _config.PreloadNewBuilds = NvPreloadNewCheck.IsChecked == true;

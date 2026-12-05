@@ -73,4 +73,44 @@ public sealed class LinuxMenuEntryTests
         var plain = "[Desktop Entry]\nExec=/opt/al/AmericasLauncher\nActions=Mine;\n";
         Assert.Equal("[Desktop Entry]\nExec=\"/opt/al/start.sh\"\nActions=Mine;\n", LinuxMenuEntry.Updated(plain, "/opt/al/AmericasLauncher", "/opt/al/start.sh"));
     }
+
+    [Fact]
+    public void Each_profile_gets_a_right_click_action_and_a_changed_list_replaces_them()
+    {
+        var entry = LinuxMenuEntry.Updated(Old, Exe, Starter)!;
+        var two = LinuxMenuEntry.WithProfiles(entry, Starter, ["Evening", "Bench \"1440p\" 100% $HOME"]);
+        Assert.Contains("\nActions=PlayDarner;PlaySelected;Profile1;Profile2;\n", two);
+        Assert.Contains("[Desktop Action Profile1]\nName=Play: Evening\nExec=\"" + Starter + "\" --profile \"Evening\"\n", two);
+        Assert.EndsWith("Exec=\"" + Starter + "\" --profile \"Bench \\\"1440p\\\" 100%% \\$HOME\"\n", two);
+
+        var one = LinuxMenuEntry.WithProfiles(two, Starter, ["Night"]);
+        Assert.Contains("\nActions=PlayDarner;PlaySelected;Profile1;\n", one);
+        Assert.Contains("Name=Play: Night", one);
+        Assert.DoesNotContain("Evening", one);
+        Assert.DoesNotContain("Profile2", one);
+        Assert.Contains("[Desktop Action PlayDarner]", one);
+
+        // No profiles: the entry is as it was before any were added, and adding the same again changes nothing.
+        Assert.Equal(entry, LinuxMenuEntry.WithProfiles(one, Starter, []));
+        Assert.Equal(two, LinuxMenuEntry.WithProfiles(two, Starter, ["Evening", "Bench \"1440p\" 100% $HOME"]));
+    }
+
+    [Fact]
+    public void The_menu_lists_eight_profiles_at_most_and_keeps_the_users_own_actions()
+    {
+        var mine = LinuxMenuEntry.Updated(Old, Exe, Starter)!.Replace("Actions=PlayDarner;", "Actions=Mine;PlayDarner;") + "\n[Desktop Action Mine]\nName=Mine\nExec=true\n";
+        var many = LinuxMenuEntry.WithProfiles(mine, Starter, Enumerable.Range(1, 12).Select(n => "P" + n).ToList());
+        Assert.Contains("Actions=Mine;PlayDarner;PlaySelected;Profile1;Profile2;Profile3;Profile4;Profile5;Profile6;Profile7;Profile8;\n", many);
+        Assert.DoesNotContain("Profile9", many);
+        Assert.Contains("[Desktop Action Mine]\nName=Mine\nExec=true\n", many);
+    }
+
+    [Fact]
+    public void An_entry_is_this_installs_own_by_what_it_starts()
+    {
+        Assert.True(LinuxMenuEntry.IsOwn(Old, Exe, null));
+        Assert.True(LinuxMenuEntry.IsOwn(LinuxMenuEntry.Updated(Old, Exe, Starter)!, Exe, Starter));
+        Assert.False(LinuxMenuEntry.IsOwn(Old, "/opt/al/AmericasLauncher", "/opt/al/start.sh"));
+        Assert.False(LinuxMenuEntry.IsOwn("Exec=\"" + Exe + "\"\n", Exe, null));
+    }
 }

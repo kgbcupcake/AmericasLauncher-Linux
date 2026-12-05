@@ -5,6 +5,32 @@ namespace AmericasLauncher.Services;
 public static partial class Localizer
 {
     private const string ZhData = """
+# ---- helper profile, logs, sessions page
+Shader cache of Wine's helper programs ||| Wine 辅助程序的着色器缓存
+The driver's shader cache is off for explorer.exe and xalia.exe, so the game keeps its cache file. ||| 驱动的着色器缓存已对 explorer.exe 和 xalia.exe 关闭，因此游戏能保住自己的缓存文件。
+Wine's helper programs (explorer.exe, xalia.exe) each take one of the driver's shader cache files at a start. The game can then get another file than last time and compile its shaders again. A driver profile switches the cache off for those two. ||| Wine 的辅助程序（explorer.exe、xalia.exe）每次启动都会各占用一个驱动的着色器缓存文件。游戏因此可能拿到与上次不同的文件，并重新编译着色器。一个驱动配置可以为这两个程序关闭缓存。
+~/.nv/nvidia-application-profiles-rc could not be read, so the launcher leaves it alone. The README says what to add by hand. ||| 无法读取 ~/.nv/nvidia-application-profiles-rc，因此启动器不会改动它。README 说明了需要手动添加的内容。
+Add the profile ||| 添加配置
+Add a profile to NVIDIA's settings file (~/.nv/nvidia-application-profiles-rc) that switches the shader cache off for Wine's explorer.exe and xalia.exe? ||| 要在 NVIDIA 的设置文件（~/.nv/nvidia-application-profiles-rc）中添加一个配置，为 Wine 的 explorer.exe 和 xalia.exe 关闭着色器缓存吗？
+What is in the file stays, and a copy of it as it is now is kept beside it. It applies from the next start of the game. ||| 文件中已有的内容会保留，并在旁边保存一份当前状态的副本。从下次启动游戏起生效。
+LOGS ||| 日志
+Show every line in the logs, also the ones every start prints that say nothing about the game (Proton looking for SteamVR, game fixes that were skipped). ||| 显示日志中的每一行，包括每次启动都会输出、与游戏无关的那些（Proton 查找 SteamVR、被跳过的游戏修复）。
+Every run that was started from this launcher: when, with what, how long, how fast and how it ended. The newest is on top. ||| 从本启动器启动的每一次运行：何时、用什么、多久、多快以及如何结束。最新的在最上面。
+No sessions yet. Each run is written down from now on. ||| 还没有会话。从现在起，每次运行都会被记录。
+{n0} sessions, {1} played ||| {n0} 个会话，共游玩 {1}
+1 session, {0} played ||| 1 个会话，共游玩 {0}
+Started ||| 开始时间
+Runner ||| Runner
+Profile ||| 配置档
+Length ||| 时长
+How it ended ||| 结束方式
+Error code {n0} ||| 错误代码 {n0}
+Stopped ||| 已停止
+Ended well ||| 正常结束
+{0} · with a preload ||| {0} · 含预加载
+The newest {n0} are shown. ||| 显示最新的 {n0} 个。
+The frame rates are measured by MangoHud: turn it on in Settings > Linux. ||| 帧率由 MangoHud 测量：请在 设置 > Linux 中开启。
+Frame rates are measured on Linux only (by MangoHud). ||| 帧率仅在 Linux 上测量（通过 MangoHud）。
 # ---- shader cache check
 A shader preload is running on the Darner page. Wait for it to finish, or press Stop there, then start the game. ||| Darner 页面正在进行着色器预加载。请等待它完成，或在那里点击“停止”，然后再启动游戏。
 A shader preload is running on the Darner page. Wait for it to finish, or press Stop there, then save the profile. ||| Darner 页面正在进行着色器预加载。请等待它完成，或在那里点击“停止”，然后再保存配置档。
@@ -145,7 +171,7 @@ d3d12.dll or d3d12core.dll is missing from the Wine prefix: choose a current GE-
 The prefix has Wine's own D3D12, which the runners cannot use ("no D3D12 device"): choose a current GE-Proton in Settings > Linux. ||| 前缀中是 Wine 自带的 D3D12，运行器无法使用（"no D3D12 device"）：请在“设置 > Linux”中选择较新的 GE-Proton。
 vkd3d-proton is in the Wine prefix. ||| vkd3d-proton 已在 Wine 前缀中。
 Installed in the Wine prefix. ||| 已安装在 Wine 前缀中。
-Not in the Wine prefix. Darner and XCL do not need it; the VIctory forks build their overlay shaders with it. ||| 不在 Wine 前缀中。Darner 和 XCL 不需要它；VIctory 的分支用它编译叠加层着色器。
+Not in the Wine prefix. Darner does not need it; the VIctory forks build their overlay shaders with it. ||| 不在 Wine 前缀中。Darner 不需要它；VIctory 的分支用它编译叠加层着色器。
 Install it ||| 安装
 DXC shader compiler ||| DXC 着色器编译器
 dxcompiler.dll and dxil.dll are installed. ||| dxcompiler.dll 和 dxil.dll 已安装。
@@ -733,5 +759,90 @@ Found automatically: %LOCALAPPDATA%\victory\data\<TITLE_ID>\saves. The title ID 
 %LOCALAPPDATA%\victory\mods. The launcher creates it if it is missing. The folder cannot be changed here. ||| %LOCALAPPDATA%\victory\mods。缺失时启动器会自动创建。此处无法更改该文件夹。
 # a problem in the question before a start: its title and what it says, each translated on its own
 • {0}: {1} ||| • {0}：{1}
+# Proton manager, Intel preset, notifications, and the slower-build warning
+Manage Proton ||| 管理 Proton
+Download a GE-Proton release, or delete one that is on this PC. ||| 下载一个 GE-Proton 版本，或删除这台电脑上已有的版本。
+INTEL GRAPHICS ||| INTEL 显卡
+Intel preset: Mesa's shader cache gets its own folder and 10 GB instead of 1 GB, and on a PC with a second graphics card the game runs on the Intel one. ||| Intel 预设：Mesa 的着色器缓存使用自己的文件夹，容量为 10 GB 而不是 1 GB；在有第二块显卡的电脑上，游戏在 Intel 显卡上运行。
+No Intel graphics card was found on this PC: turned on, only the shader cache settings are set, and other drivers ignore them. ||| 这台电脑上没有找到 Intel 显卡：开启后只会设置着色器缓存，其他驱动会忽略这些设置。
+This PC has an Intel graphics card and another one: turned on, the game runs on the Intel one. ||| 这台电脑有一块 Intel 显卡和另一块显卡：开启后，游戏在 Intel 显卡上运行。
+This PC has an Intel graphics card: turned on, its shader cache gets more room. ||| 这台电脑有一块 Intel 显卡：开启后，它的着色器缓存有更多空间。
+NOTIFICATIONS ||| 通知
+Tell me when a port I follow on the Port Status page reaches another stage. ||| 当我在移植进度页面关注的移植进入新阶段时通知我。
+Tell me when an installed runner has new commits. ||| 当已安装的运行器有新提交时通知我。
+notify-send is not installed, so no notification can be shown. Install it with your package manager, e.g. sudo dnf install libnotify ||| 未安装 notify-send，因此无法显示通知。请用包管理器安装，例如 sudo dnf install libnotify
+The launcher looks every 30 minutes while it is open. Follow a port with the Follow button on its card on the Port Status page. ||| 启动器打开时每 30 分钟检查一次。在移植进度页面的卡片上点击“关注”按钮即可关注一个移植。
+★ Following ||| ★ 已关注
+☆ Follow ||| ☆ 关注
+Follow this build: a desktop notification says so when it reaches another stage. ||| 关注这个构建：它进入新阶段时会有桌面通知。
+Loading the GE-Proton releases... ||| 正在加载 GE-Proton 版本...
+ON THIS PC ||| 这台电脑上
+No Proton build was found. ||| 没有找到 Proton 构建。
+GE-PROTON RELEASES ||| GE-PROTON 版本
+Installed ||| 已安装
+In use · {0} ||| 使用中 · {0}
+{0} is installed. Choose it in the Proton list. ||| {0} 已安装。请在 Proton 列表中选择它。
+Could not install {0}: {1} ||| 无法安装 {0}：{1}
+Delete {0} from this PC? ||| 从这台电脑删除 {0}？
+{0} was deleted. ||| {0} 已删除。
+Could not delete {0}: {1} ||| 无法删除 {0}：{1}
+A download goes to {0}, where Steam and umu-run keep theirs. ||| 下载内容保存到 {0}，Steam 和 umu-run 也把它们的放在这里。
+Could not load the GE-Proton releases: {0} ||| 无法加载 GE-Proton 版本：{0}
+Downloading {0}: {n1}% ||| 正在下载 {0}：{1}%
+Downloading {0}... ||| 正在下载 {0}...
+Checking {0}... ||| 正在检查 {0}...
+Unpacking {0}... ||| 正在解压 {0}...
+{0} runs slower than {1}: {2}. ||| {0} 比 {1} 运行得慢：{2}。
+average {0} fps, was {1} (-{n2}%); 1% low {3} fps, was {4} (-{n5}%) ||| 平均 {0} fps，之前 {1}（-{2}%）；1% 最低帧 {3} fps，之前 {4}（-{5}%）
+average {0} fps, was {1} (-{n2}%) ||| 平均 {0} fps，之前 {1}（-{2}%）
+1% low {0} fps, was {1} (-{n2}%) ||| 1% 最低帧 {0} fps，之前 {1}（-{2}%）
+Measured by MangoHud over the sessions of each build. Other Game Settings or another place in the game change the frame rate too. ||| 由 MangoHud 在每个构建的会话中测得。其他游戏设置或游戏中的其他位置也会改变帧率。
+Go back to {0} ||| 回到 {0}
+Puts the build that ran faster in the game folder as darner.exe. The slower build stays kept. ||| 把运行更快的构建作为 darner.exe 放入游戏文件夹。较慢的构建仍会保留。
+Its Proton "{0}" is no longer on this PC. Install it in Settings > Linux > Manage Proton, or press Update on the profile. ||| 它的 Proton“{0}”已不在这台电脑上。请在 设置 > Linux > 管理 Proton 中安装，或在配置档上点击更新。
+# NVIDIA switches, the frame rate limit and the driver check
+NVIDIA GRAPHICS ||| NVIDIA 显卡
+Run on the NVIDIA card: on a PC with a second graphics card, the game and the shader preload run on the NVIDIA one. ||| 在 NVIDIA 显卡上运行：在有第二块显卡的电脑上，游戏和着色器预加载都在 NVIDIA 显卡上运行。
+Smooth Motion: the driver adds a frame between every two frames of the game, for a smoother picture. RTX 40 series and newer. ||| Smooth Motion：驱动程序在游戏的每两帧之间插入一帧，让画面更流畅。适用于 RTX 40 系列及更新的显卡。
+NVIDIA's driver does this itself (NVPRESENT_ENABLE_SMOOTH_MOTION). It can clash with an overlay such as MangoHud: turn one of them off if the picture breaks. ||| 这是 NVIDIA 驱动程序自身的功能（NVPRESENT_ENABLE_SMOOTH_MOTION）。它可能与 MangoHud 这类叠加层冲突：如果画面出错，请关闭其中一个。
+The Intel preset is on and shows the game the Intel card only: turn it off to run the game on the NVIDIA card. ||| Intel 预设已开启，只向游戏显示 Intel 显卡：要在 NVIDIA 显卡上运行游戏，请关闭它。
+This PC has an NVIDIA graphics card and another one: with the first switch on, the game runs on the NVIDIA one. ||| 这台电脑有一块 NVIDIA 显卡和另一块显卡：打开第一个开关后，游戏在 NVIDIA 显卡上运行。
+The NVIDIA card is the only graphics card of this PC: the game runs on it already, so the first switch changes nothing. ||| NVIDIA 显卡是这台电脑唯一的显卡：游戏已经在它上面运行，所以第一个开关不会改变任何东西。
+Frame rate limit: the game draws at most this many frames a second, which keeps frame times even: ||| 帧率限制：游戏每秒最多绘制这么多帧，使帧时间保持平稳：
+A number from 10 to 1000. A limit a little under what the graphics card reaches gives the steadiest picture. ||| 10 到 1000 之间的数字。限制略低于显卡能达到的帧率时，画面最平稳。
+NVIDIA driver ||| NVIDIA 驱动程序
+The driver was updated but its old kernel part is still loaded: the game finds no graphics card until the PC is restarted. ||| 驱动程序已更新，但旧的内核部分仍在加载中：在重启电脑之前，游戏找不到显卡。
+{0}, driver {1}. Drivers older than {2} can show frames out of order on Wayland: update the driver. ||| {0}，驱动程序 {1}。早于 {2} 的驱动程序在 Wayland 上可能会乱序显示帧：请更新驱动程序。
+{0}, driver {1}. ||| {0}，驱动程序 {1}。
+# NVIDIA and Performance cards, and the programs that hold the graphics memory
+Switches for NVIDIA graphics cards. All are off until you turn them on, and each applies at the next start of the game. ||| 用于 NVIDIA 显卡的开关。在你打开之前全部是关闭的，每一项都从下次启动游戏时生效。
+Optional ways to a steadier picture, for any graphics card. All are off until you turn them on, and each applies at the next start of the game. ||| 让画面更平稳的可选方法，适用于任何显卡。在你打开之前全部是关闭的，每一项都从下次启动游戏时生效。
+Newest DLSS: a runner that uses DLSS gets its newest version in place of the one it came with. A sharper picture; it can cost a little speed on older cards. ||| 最新 DLSS：使用 DLSS 的 runner 会得到最新版本，而不是它自带的版本。画面更清晰；在较旧的显卡上可能会稍微降低速度。
+Variable refresh off: G-Sync is not used for the game. For X11 desktops: on Wayland the desktop decides. ||| 关闭可变刷新率：游戏不使用 G-Sync。适用于 X11 桌面：在 Wayland 上由桌面决定。
+Performance cores only: on a processor with fast and slow cores, the game runs on the fast ones only, which can stop stutter. ||| 仅使用性能核心：在同时有快核心和慢核心的处理器上，游戏只在快核心上运行，这可以消除卡顿。
+Low input delay: at most one finished frame waits to be shown, so the game answers sooner. It can cost a little speed. ||| 低输入延迟：最多只有一帧已完成的画面等待显示，因此游戏响应更快。可能会稍微降低速度。
+Wine's Wayland driver: the game draws straight to a Wayland desktop, without XWayland. Experimental; not used inside gamescope. ||| Wine 的 Wayland 驱动：游戏直接绘制到 Wayland 桌面，不经过 XWayland。实验性功能；在 gamescope 内不使用。
+This processor has fast and slow cores: with Performance cores only on, the game runs on cores {0}. ||| 这个处理器有快核心和慢核心：打开“仅使用性能核心”后，游戏在核心 {0} 上运行。
+This processor has one kind of core: Performance cores only changes nothing here. ||| 这个处理器只有一种核心：“仅使用性能核心”在这里不会改变任何东西。
+No NVIDIA graphics card was found on this PC: the switches of this card do nothing here. ||| 在这台电脑上没有找到 NVIDIA 显卡：这张卡片里的开关在这里不起作用。
+{0} of {1} GB already in use by other programs. Close programs that use the graphics card (browsers, video, other games) for a smoother game. The most is held by: {2}. ||| {1} GB 中已有 {0} GB 被其他程序占用。关闭使用显卡的程序（浏览器、视频、其他游戏）可让游戏更流畅。占用最多的是：{2}。
+# lsfg-vk frame generation
+Frame generation (lsfg-vk): shows this many frames for every frame the game draws, on any graphics card. Needs lsfg-vk and Lossless Scaling from Steam: ||| 帧生成（lsfg-vk）：游戏每绘制一帧就显示这么多帧，适用于任何显卡。需要 lsfg-vk 和 Steam 上的 Lossless Scaling：
+2, 3 or 4. With 2, one frame is added between every two of the game. ||| 2、3 或 4。设为 2 时，在游戏的每两帧之间插入一帧。
+Lighter frame generation: a faster model with a slightly worse picture, for a graphics card that is already busy. ||| 更轻量的帧生成：速度更快、画面略差的模型，适合已经很忙的显卡。
+lsfg-vk is installed. It turns vertical sync on for the game, and an overlay such as MangoHud may show the wrong frame rate with it. ||| lsfg-vk 已安装。它会为游戏开启垂直同步，MangoHud 这类叠加层在使用它时可能显示错误的帧率。
+lsfg-vk is not installed on this PC, so this switch does nothing yet. Get it from lsfg-vk.dev, and Lossless Scaling from Steam. ||| 这台电脑上没有安装 lsfg-vk，所以这个开关现在不起作用。请从 lsfg-vk.dev 获取它，并从 Steam 获取 Lossless Scaling。
+# the lsfg-vk install button
+Install lsfg-vk ||| 安装 lsfg-vk
+Remove lsfg-vk ||| 移除 lsfg-vk
+Lossless Scaling on Steam ||| Steam 上的 Lossless Scaling
+Downloads the newest lsfg-vk release from builds.lsfg-vk.dev and unpacks it into ~/.local. Nothing needs sudo. ||| 从 builds.lsfg-vk.dev 下载最新的 lsfg-vk 版本并解压到 ~/.local。不需要 sudo。
+Opens the Steam page of Lossless Scaling, which lsfg-vk takes its frame generation from. ||| 打开 Lossless Scaling 的 Steam 页面，lsfg-vk 的帧生成来自它。
+Remove the lsfg-vk files the launcher unpacked into ~/.local? ||| 要移除启动器解压到 ~/.local 的 lsfg-vk 文件吗？
+Download lsfg-vk from builds.lsfg-vk.dev and unpack it into ~/.local? ||| 要从 builds.lsfg-vk.dev 下载 lsfg-vk 并解压到 ~/.local 吗？
+Its Vulkan layer is then loaded by every Vulkan program of yours, and stays idle until it is told to work. Nothing needs sudo, and the same button takes it away again. ||| 之后你的所有 Vulkan 程序都会加载它的 Vulkan 层，在被要求工作之前它保持空闲。不需要 sudo，同一个按钮可以再把它移除。
+Looking for the newest lsfg-vk release... ||| 正在查找最新的 lsfg-vk 版本...
+Could not install lsfg-vk: {0} ||| 无法安装 lsfg-vk：{0}
+Could not remove lsfg-vk: {0} ||| 无法移除 lsfg-vk：{0}
 """;
 }

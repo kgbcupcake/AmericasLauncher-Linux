@@ -20,7 +20,7 @@ namespace AmericasLauncher;
 /// <summary>Settings: the game folder and the game exe, chosen by hand or with Find game.</summary>
 public partial class MainWindow
 {
-    private async void BrowseFolder_Click(object? sender, RoutedEventArgs e)
+    internal async void BrowseFolder_Click(object? sender, RoutedEventArgs e)
     {
         var folder = await Dialogs.PickFolderAsync(this, "Select the game folder", _config.GameFolder);
         if (folder != null) SetGameFolder(folder);
@@ -55,7 +55,7 @@ public partial class MainWindow
         FindGameStatus.Text = $"{game.Name}: {Path.GetFileName(game.Exe)}";
     }
 
-    private async void FindGame_Click(object? sender, RoutedEventArgs e)
+    internal async void FindGame_Click(object? sender, RoutedEventArgs e)
     {
         FindGameButton.IsEnabled = false;
         FindGameStatus.Foreground = Brushes.LightSlateGray;
@@ -111,7 +111,7 @@ public partial class MainWindow
         return picked;
     }
 
-    private async void BrowseExe_Click(object? sender, RoutedEventArgs e)
+    internal async void BrowseExe_Click(object? sender, RoutedEventArgs e)
     {
         var file = await Dialogs.PickFileAsync(this, "Select the game exe (game_scarlett_master.exe)", "Game executable (*.exe)", ["*.exe", "*.EXE", "*.Exe"], _config.GameFolder);
         if (file != null) SetGameExe(file);

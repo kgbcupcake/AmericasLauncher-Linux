@@ -116,10 +116,10 @@ public partial class MainWindow
         NvSettingsStatus.Text = "Loaded from " + Win(NvSettingsPath());
     }
 
-    private void NvSettingsExpander_Expanded(object? sender, RoutedEventArgs e) => LoadNvidiaSettings();
+    internal void NvSettingsExpander_Expanded(object? sender, RoutedEventArgs e) => LoadNvidiaSettings();
 
     /// <summary>The default mouse and keyboard keys (bindings.ini); the game's F1 > KEY BINDINGS changes them.</summary>
-    private async void NvKeybinds_Click(object? sender, RoutedEventArgs e)
+    internal async void NvKeybinds_Click(object? sender, RoutedEventArgs e)
     {
         await new KeybindsWindow(Path.GetDirectoryName(NvSettingsPath()) ?? "").ShowDialog(this);
     }
@@ -260,13 +260,13 @@ public partial class MainWindow
         NvXResRow.IsVisible = !(s);
     }
 
-    private void NvSetting_Changed(object? sender, RoutedEventArgs e)
+    internal void NvSetting_Changed(object? sender, RoutedEventArgs e)
     {
         if (!_nvLoading && IsLoaded) _nvDirty = true;
     }
 
     /// <summary>On Series S the picture size and the DLSS mode are one setting: DLSS sets the size, the size sets DLSS.</summary>
-    private void NvDlss_Changed(object? sender, RoutedEventArgs e)
+    internal void NvDlss_Changed(object? sender, RoutedEventArgs e)
     {
         if (_nvLoading || !IsLoaded) return;   // (also skips the events of InitializeComponent)
         _nvDirty = true;
@@ -276,7 +276,7 @@ public partial class MainWindow
         finally { _nvLoading = false; }
     }
 
-    private void NvSRes_Changed(object? sender, RoutedEventArgs e)
+    internal void NvSRes_Changed(object? sender, RoutedEventArgs e)
     {
         if (_nvLoading || !IsLoaded) return;   // (also skips the events of InitializeComponent)
         _nvDirty = true;
@@ -292,7 +292,7 @@ public partial class MainWindow
         finally { _nvLoading = false; }
     }
 
-    private void NvConsole_Changed(object? sender, RoutedEventArgs e)
+    internal void NvConsole_Changed(object? sender, RoutedEventArgs e)
     {
         if (_nvLoading || !IsLoaded) return;   // (also skips the events of InitializeComponent)
         _nvDirty = true;
@@ -300,7 +300,7 @@ public partial class MainWindow
     }
 
     /// <summary>Writes the settings above into darner-settings.txt; every other line of the file stays as it is.</summary>
-    private void NvSaveSettings_Click(object? sender, RoutedEventArgs e)
+    internal void NvSaveSettings_Click(object? sender, RoutedEventArgs e)
     {
         try
         {

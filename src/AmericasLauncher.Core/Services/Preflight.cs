@@ -22,6 +22,7 @@ public static class LinuxPreflight
     public const string FixD3dCompiler = "d3dcompiler";
     public const string FixStopRunners = "stop-runners";
     public const string FixShaderCache = "shader-cache";
+    public const string FixHelperProfile = "helper-profile";
 
     public static async Task<List<PreflightCheck>> RunAsync(LinuxPlatform linux, IReadOnlyCollection<string> runnerExeNames, CancellationToken ct = default)
     {
@@ -56,8 +57,12 @@ public static class LinuxPreflight
 
         if (LinuxPlatform.FindTool("nvidia-smi") is { } smi)
         {
-            checks.Add(Vram(await CaptureAsync(smi, "--query-gpu=memory.used,memory.total --format=csv,noheader,nounits", ct)));
+            if (NvidiaGraphics.DriverCheck(await CaptureAsync(smi, "--query-gpu=driver_version,name --format=csv,noheader", ct),
+                    Environment.GetEnvironmentVariable("XDG_SESSION_TYPE") == "wayland") is { } driver) checks.Add(driver);
+            checks.Add(Vram(await CaptureAsync(smi, "--query-gpu=memory.used,memory.total --format=csv,noheader,nounits", ct),
+                await CaptureAsync(smi, "pmon -c 1 -s m", ct)));
             if (await Task.Run(() => FolderBytes(LinuxPlatform.NvidiaShaderCacheDir), ct) is { } cached) checks.Add(ShaderCache(cached));
+            checks.Add(HelperProfile(NvidiaAppProfile.State()));
         }
 
         checks.Add(Disk(FreeBytes(LinuxPlatform.NvidiaShaderCacheDir), "the shader cache"));
@@ -137,12 +142,13 @@ public static class LinuxPreflight
         return File.Exists(dll) && !IsWineBuiltin(dll)
             ? new("d3dcompiler", title, CheckState.Ok, "Installed in the Wine prefix.")
             : new("d3dcompiler", title, CheckState.Warning,
-                "Not in the Wine prefix. Darner and XCL do not need it; the VIctory forks build their overlay shaders with it.",
+                "Not in the Wine prefix. Darner does not need it; the VIctory forks build their overlay shaders with it.",
                 FixD3dCompiler, "Install it");
     }
 
     /// <summary>From <c>nvidia-smi --query-gpu=memory.used,memory.total --format=csv,noheader,nounits</c> (MiB, one line per card).</summary>
-    internal static PreflightCheck Vram(string? csv)
+    /// <param name="pmon">The output of <c>nvidia-smi pmon -c 1 -s m</c>, to name the programs that hold the most (or null).</param>
+    internal static PreflightCheck Vram(string? csv, string? pmon = null)
     {
         const string title = "Graphics memory";
         var first = csv?.Split('\n').Select(l => l.Split(',')).FirstOrDefault(p => p.Length >= 2);
@@ -152,8 +158,10 @@ public static class LinuxPreflight
             return new("vram", title, CheckState.Warning, "Could not be read from nvidia-smi.");
         var text = $"{Gb(used)} of {Gb(total)} GB already in use by other programs.";
         // The game alone fills a 10 GB card: what a browser or a second monitor's programs hold comes off its share.
+        var most = NvidiaGraphics.TopMemoryPrograms(pmon);
         return used > Math.Max(1536, total / 5)
-            ? new("vram", title, CheckState.Warning, text + " Close programs that use the graphics card (browsers, video, other games) for a smoother game.")
+            ? new("vram", title, CheckState.Warning, text + " Close programs that use the graphics card (browsers, video, other games) for a smoother game." +
+                (most.Length > 0 ? $" The most is held by: {most}." : ""))
             : new("vram", title, CheckState.Ok, text);
     }
 
@@ -184,6 +192,21 @@ public static class LinuxPreflight
                 $"{gb} GB, far over its limit of 4 GB: the game can then build its shaders anew for minutes at every start. Emptying it costs one slow start.",
                 FixShaderCache, "Empty it")
             : new("shadercache", title, CheckState.Ok, $"{gb} GB of compiled shaders (the limit is 4 GB).");
+    }
+
+    /// <summary>See <see cref="NvidiaAppProfile"/>. <paramref name="covered"/>: its State().</summary>
+    internal static PreflightCheck HelperProfile(bool? covered)
+    {
+        const string title = "Shader cache of Wine's helper programs";
+        return covered switch
+        {
+            true => new("helperprofile", title, CheckState.Ok, "The driver's shader cache is off for explorer.exe and xalia.exe, so the game keeps its cache file."),
+            false => new("helperprofile", title, CheckState.Warning,
+                "Wine's helper programs (explorer.exe, xalia.exe) each take one of the driver's shader cache files at a start. The game can then get another file than last time and compile its shaders again. A driver profile switches the cache off for those two.",
+                FixHelperProfile, "Add the profile"),
+            _ => new("helperprofile", title, CheckState.Warning,
+                "~/.nv/nvidia-application-profiles-rc could not be read, so the launcher leaves it alone. The README says what to add by hand."),
+        };
     }
 
     /// <summary>The size of everything in <paramref name="dir"/>; null when there is no such folder.</summary>

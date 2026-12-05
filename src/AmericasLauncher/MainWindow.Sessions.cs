@@ -48,7 +48,13 @@ public partial class MainWindow
             log(session is { AverageFps: { } average, Low1Fps: { } low }
                 ? $"Session: {length}. Average {SessionStore.FpsText(average)} fps, 1% low {SessionStore.FpsText(low)} fps."
                 : $"Session: {length}.");
+            if (session.Measured && SessionStore.FindRegression(Sessions.Sessions, session.BuildSha, sha => NvBuilds.Find(sha)?.Name) is { } slower)
+            {
+                log("[!] " + slower.Text() + " The Sessions page offers to go back.");
+                if (!IsActive) Notify("This build runs slower", slower.Text());
+            }
             if (NvComparePanel.IsVisible) RefreshNvCompare();
+            if (SessionsView.IsVisible) RefreshSessionsPage();
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -56,7 +62,7 @@ public partial class MainWindow
         }
     }
 
-    private void NvCompare_Click(object? sender, RoutedEventArgs e)
+    internal void NvCompare_Click(object? sender, RoutedEventArgs e)
     {
         NvComparePanel.IsVisible = !NvComparePanel.IsVisible;
         NvCompareButton.Content = NvComparePanel.IsVisible ? "Hide the comparison" : "Compare builds";
@@ -120,5 +126,110 @@ public partial class MainWindow
                 : "Frame rates are measured on Linux only (by MangoHud). The build in use is green.",
             FontSize = 11.5, Foreground = Dialogs.Hex("#94A3B8"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 0)
         });
+    }
+
+    /// <summary>
+    /// The warning on top of the Sessions page while the Darner build in use runs noticeably slower than the build
+    /// measured before it (<see cref="SessionStore.FindRegression"/>), with a button that goes back to that build
+    /// when it is still kept. Null when there is nothing to say.
+    /// </summary>
+    private Control? RegressionBanner()
+    {
+        var active = NvidiaInstalled ? NvBuilds.ActiveFor(NvidiaExe)?.Sha256 : null;
+        if (active == null ||
+            SessionStore.FindRegression(Sessions.Sessions, active, sha => NvBuilds.Find(sha)?.Name) is not { } slower) return null;
+        var panel = new StackPanel();
+        panel.Children.Add(new TextBlock
+        {
+            Text = slower.Text(), FontSize = 13, FontWeight = FontWeight.SemiBold, Foreground = Dialogs.Hex("#FBBF24"), TextWrapping = TextWrapping.Wrap
+        });
+        panel.Children.Add(new TextBlock
+        {
+            Text = "Measured by MangoHud over the sessions of each build. Other Game Settings or another place in the game change the frame rate too.",
+            FontSize = 11.5, Foreground = Dialogs.Hex("#94A3B8"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 0)
+        });
+        if (NvBuilds.Find(slower.PreviousSha) is { } previous)
+        {
+            var back = new Button
+            {
+                Content = $"Go back to {previous.Name}", Theme = Dialogs.Theme("SecondaryButton"), Padding = new Thickness(14, 6, 14, 6),
+                Margin = new Thickness(0, 10, 0, 0), HorizontalAlignment = HorizontalAlignment.Left,
+                [ToolTip.TipProperty] = "Puts the build that ran faster in the game folder as darner.exe. The slower build stays kept."
+            };
+            back.Click += async (_, _) =>
+            {
+                await NvUseBuildAsync(previous);
+                RefreshSessionsPage();
+            };
+            panel.Children.Add(back);
+        }
+        return new Border
+        {
+            Background = Dialogs.Hex("#2A2110"), BorderBrush = Dialogs.Hex("#92670E"), BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(8), Padding = new Thickness(14, 10), Margin = new Thickness(0, 0, 0, 12), Child = panel
+        };
+    }
+
+    /// <summary>The most sessions the page lists (the file keeps more).</summary>
+    private const int SessionsShown = 200;
+
+    /// <summary>Sessions page: one line per run, the newest on top.</summary>
+    private void RefreshSessionsPage()
+    {
+        SessionsPanel.Children.Clear();
+        var all = Sessions.Sessions;
+        if (all.Count == 0)
+        {
+            SessionsSummaryText.Text = "No sessions yet. Each run is written down from now on.";
+            SessionsNoteText.Text = "";
+            return;
+        }
+        var played = SessionStore.PlayedText(TimeSpan.FromSeconds(all.Sum(s => (long)s.Seconds)));
+        SessionsSummaryText.Text = all.Count == 1 ? $"1 session, {played} played" : $"{all.Count} sessions, {played} played";
+
+        if (RegressionBanner() is { } banner) SessionsPanel.Children.Add(banner);
+
+        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,Auto,*,Auto,Auto,Auto,Auto,Auto") };
+        void Cell(int row, int column, string text, string color, bool bold = false)
+        {
+            var right = column is 4 or 5 or 6;
+            var cell = new TextBlock
+            {
+                Text = text, FontSize = 12.5, Foreground = Dialogs.Hex(color), FontWeight = bold ? FontWeight.SemiBold : FontWeight.Normal,
+                Margin = new Thickness(column == 0 ? 0 : 18, 4, 0, 4), TextTrimming = TextTrimming.CharacterEllipsis,
+                HorizontalAlignment = right ? HorizontalAlignment.Right : HorizontalAlignment.Left
+            };
+            Grid.SetRow(cell, row);
+            Grid.SetColumn(cell, column);
+            grid.Children.Add(cell);
+        }
+        grid.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
+        var heads = new[] { "Started", "Runner", "Darner build", "Profile", "Length", "Average fps", "1% low", "How it ended" };
+        for (var c = 0; c < heads.Length; c++) Cell(0, c, heads[c], "#94A3B8", bold: true);
+        var row = 1;
+        foreach (var s in all.Reverse().Take(SessionsShown))
+        {
+            grid.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
+            Cell(row, 0, s.StartedUtc.ToLocalTime().ToString("d MMM HH:mm", CultureInfo.InvariantCulture), "#CBD5E1");
+            Cell(row, 1, s.Runner, "#F8FAFC", bold: true);
+            Cell(row, 2, s.BuildSha.Length > 0 ? NvBuilds.Find(s.BuildSha)?.Name ?? s.Build : "–", "#CBD5E1");
+            Cell(row, 3, s.Profile.Length > 0 ? s.Profile : "–", "#CBD5E1");
+            Cell(row, 4, SessionStore.PlayedText(TimeSpan.FromSeconds(s.Seconds)), "#CBD5E1");
+            Cell(row, 5, s.AverageFps is { } average ? SessionStore.FpsText(average) : "–", "#CBD5E1", bold: s.AverageFps != null);
+            Cell(row, 6, s.Low1Fps is { } low ? SessionStore.FpsText(low) : "–", "#CBD5E1");
+            var (ended, color) = s.Ended switch
+            {
+                "error" => ($"Error code {s.ExitCode?.ToString(CultureInfo.InvariantCulture) ?? "?"}", "#FBBF24"),
+                "stopped" => ("Stopped", "#CBD5E1"),
+                _ => ("Ended well", "#86EFAC"),
+            };
+            Cell(row, 7, s.Preload ? $"{ended} · with a preload" : ended, color);
+            row++;
+        }
+        SessionsPanel.Children.Add(grid);
+        SessionsNoteText.Text = (all.Count > SessionsShown ? $"The newest {SessionsShown} are shown.\n" : "") +
+            (OperatingSystem.IsLinux()
+                ? "The frame rates are measured by MangoHud: turn it on in Settings > Linux."
+                : "Frame rates are measured on Linux only (by MangoHud).");
     }
 }

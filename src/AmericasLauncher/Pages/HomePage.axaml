@@ -1,0 +1,112 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:AmericasLauncher.Controls"
+             x:Class="AmericasLauncher.Pages.HomePage">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <Grid>
+        <StackPanel>
+
+                <TextBlock Text="Welcome to Americas Launcher" FontSize="36" FontWeight="Bold" Foreground="#F8FAFC"
+                           TextWrapping="Wrap" Margin="0,6,150,8"/>
+                <TextBlock Text="Install a runner, choose your settings and launch your own copy of the game. The Launcher is free and will always remain free."
+                           FontSize="13.5" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,0,0,20"/>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="16"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0">
+                        <!-- Quick Play: set up once, then check for updates, build and play -->
+                        <Border Background="#E0212838" BorderBrush="#2E3A52" BorderThickness="1" CornerRadius="12" Padding="20,16" Margin="0,0,0,0">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="Quick Play" FontSize="18" FontWeight="Bold" Foreground="#F8FAFC"/>
+                                    <TextBlock x:Name="OneClickInfoText" FontSize="12.5" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,4,0,12"/>
+                                    <WrapPanel>
+                                        <Button x:Name="OneClickSetupButton" Theme="{StaticResource PatriotBlueButton}" Content="Start setup" Margin="0,0,10,8" Click="OneClickNewSetup_Click"/>
+                                        <Button x:Name="OneClickCheckButton" Theme="{StaticResource PatriotBlueButton}" Content="Check Update" Margin="0,0,10,8" Click="OneClickCheck_Click"/>
+                                        <Button x:Name="OneClickBuildButton" Theme="{StaticResource SecondaryButton}" Content="Build" Margin="0,0,10,8" Click="OneClickBuild_Click"/>
+                                        <Button x:Name="OneClickPlayButton" Theme="{StaticResource PatriotRedButton}" Content="Play" Margin="0,0,10,8" Click="OneClickPlay_Click"/>
+                                    </WrapPanel>
+                                    <TextBlock x:Name="OneClickStatusText" FontSize="12" Foreground="#94A3B8" TextWrapping="Wrap"/>
+                                </StackPanel>
+                                <Button x:Name="OneClickGearButton" Grid.Column="1" VerticalAlignment="Top" Theme="{StaticResource SecondaryButton}"
+                                        Padding="10,4" ToolTip.Tip="Quick Play settings" Click="OneClickGear_Click">
+                                    <TextBlock Text="⚙" FontSize="16"/>
+                                </Button>
+                                <Popup x:Name="OneClickMenu" PlacementTarget="{Binding #OneClickGearButton}" Placement="Left"
+                                       HorizontalOffset="-6" IsLightDismissEnabled="True">
+                                    <Border Background="#1A2030" BorderBrush="#2E3A52" BorderThickness="1" CornerRadius="10" Padding="8">
+                                        <StackPanel MinWidth="180">
+                                            <Button x:Name="OneClickChangeButton" Theme="{StaticResource SecondaryButton}" Content="Change Settings" Margin="0,0,0,6" Click="OneClickChange_Click"/>
+                                            <Button x:Name="OneClickNewButton" Theme="{StaticResource SecondaryButton}" Content="New Setup" Margin="0,0,0,6" Click="OneClickNewSetup_Click"/>
+                                            <Button x:Name="OneClickDeleteButton" Theme="{StaticResource SecondaryButton}" Content="Delete Setup" Click="OneClickDelete_Click"/>
+                                        </StackPanel>
+                                    </Border>
+                                </Popup>
+                            </Grid>
+                        </Border>
+                        <!-- Profiles: named ways to start the game -->
+                        <Border Background="#E0212838" BorderBrush="#2E3A52" BorderThickness="1" CornerRadius="12" Padding="20,16" Margin="0,16,0,0">
+                            <StackPanel>
+                                <TextBlock Text="Profiles" FontSize="18" FontWeight="Bold" Foreground="#F8FAFC"/>
+                                <TextBlock FontSize="12.5" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,4,0,12"
+                                           Text="A profile keeps a runner with its start tools and, for Darner, the build and its Game Settings. Play puts all of it in place and starts the game."/>
+                                <StackPanel x:Name="ProfilesPanel"/>
+                                <TextBlock x:Name="ProfilesEmptyText" FontSize="12.5" Foreground="#CBD5E1" TextWrapping="Wrap" Margin="0,0,0,10"
+                                           Text="No profiles yet. Set the launcher up the way you want to play, then save it here."/>
+                                <Button x:Name="ProfileSaveButton" Theme="{StaticResource SecondaryButton}" Content="Save the current setup as a profile"
+                                        HorizontalAlignment="Left" Margin="0,4,0,0" Click="ProfileSave_Click"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Background="#E0212838" BorderBrush="#2E3A52" BorderThickness="1" CornerRadius="12" Padding="20,16" Margin="0,16,0,0">
+                            <StackPanel>
+                                <TextBlock Text="Planned / Future Updates" FontSize="18" FontWeight="Bold" Foreground="#F8FAFC"/>
+                                <TextBlock FontSize="12.5" Foreground="#CBD5E1" TextWrapping="Wrap" Margin="0,10,0,6"
+                                           Text="•  More launcher languages will be added over time (English, Russian, Spanish, French, Turkish, Polish, Portuguese and Simplified Chinese are already available)."/>
+                                <TextBlock FontSize="12.5" Foreground="#CBD5E1" TextWrapping="Wrap"
+                                           Text="•  The Kelvaroq runner will be added. It is still being built by its own developer and will be added here once it is published."/>
+                                <TextBlock FontSize="12.5" Foreground="#CBD5E1" TextWrapping="Wrap"
+                                           Text="•  Runner updates will be supported, and the launcher will be kept up to date with them."/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <Border Background="#E0212838" BorderBrush="#2E3A52" BorderThickness="1" CornerRadius="12" Padding="14,8">
+                            <Expander x:Name="ReleaseNotesExpander" IsExpanded="True" Foreground="#F8FAFC">
+                                <Expander.Header>
+                                    <TextBlock Text="Release Notes" FontSize="16" FontWeight="Bold" Foreground="#F8FAFC"/>
+                                </Expander.Header>
+                                <StackPanel x:Name="ReleaseNotesPanel" Margin="0,12,0,4"/>
+                            </Expander>
+                        </Border>
+                    </StackPanel>
+                </Grid>
+        </StackPanel>
+            <!-- Buy me a coffee: top right of Home, opens the link from the README -->
+            <Button x:Name="CoffeeButton" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,0,4,0" Cursor="Hand"
+                    ToolTip.Tip="https://buymeacoffee.com/americaslauncher" Click="Coffee_Click" ZIndex="5">
+                <Button.Styles>
+                    <Style Selector="Button:pointerover /template/ Border#Bd">
+                        <Setter Property="Background" Value="#33FBBF24"/>
+                    </Style>
+                </Button.Styles>
+                <Button.Template>
+                    <ControlTemplate>
+                        <Border Name="Bd" Background="Transparent" CornerRadius="10" Padding="12,6">
+                            <StackPanel HorizontalAlignment="Center">
+                                <TextBlock Text="☕" FontFamily="Segoe UI Emoji,Noto Color Emoji" FontSize="30" HorizontalAlignment="Center" Foreground="#FBBF24"/>
+                                <TextBlock Text="Buy me a coffee" FontSize="12.5" FontWeight="Bold" Foreground="#FBBF24" Margin="0,2,0,0"/>
+                            </StackPanel>
+                        </Border>
+                    </ControlTemplate>
+                </Button.Template>
+            </Button>
+        </Grid>
+    </ScrollViewer>
+</UserControl>

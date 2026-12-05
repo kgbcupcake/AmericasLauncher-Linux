@@ -25,7 +25,7 @@ public partial class MainWindow
                 p.Name = name;
     }
 
-    private async void RenameRunner_Click(object? sender, RoutedEventArgs e)
+    internal async void RenameRunner_Click(object? sender, RoutedEventArgs e)
     {
         e.Handled = true;   // not a click on the card
         if (sender is not Button { Tag: RunnerProfile profile } || !profile.IsCustom) return;
@@ -112,9 +112,9 @@ public partial class MainWindow
         if (!has) OneClickStatusText.Text = "";
     }
 
-    private void OneClickGear_Click(object? sender, RoutedEventArgs e) => OneClickMenu.IsOpen = !OneClickMenu.IsOpen;
+    internal void OneClickGear_Click(object? sender, RoutedEventArgs e) => OneClickMenu.IsOpen = !OneClickMenu.IsOpen;
 
-    private async void OneClickDelete_Click(object? sender, RoutedEventArgs e)
+    internal async void OneClickDelete_Click(object? sender, RoutedEventArgs e)
     {
         OneClickMenu.IsOpen = false;
         if (OneClickProfile == null) return;
@@ -127,14 +127,14 @@ public partial class MainWindow
         UpdateOneClickState();
     }
 
-    private void OneClickChange_Click(object? sender, RoutedEventArgs e)
+    internal void OneClickChange_Click(object? sender, RoutedEventArgs e)
     {
         OneClickMenu.IsOpen = false;
         if (OneClickProfile is { } p) _ = ShowRunnerSettingsPopup(p, finishSetup: false);
     }
 
     /// <summary>New Setup: pick a runner, then its settings in a pop-up; Save finishes the setup.</summary>
-    private async void OneClickNewSetup_Click(object? sender, RoutedEventArgs e)
+    internal async void OneClickNewSetup_Click(object? sender, RoutedEventArgs e)
     {
         OneClickMenu.IsOpen = false;
         if (OneClickProfile != null &&
@@ -288,7 +288,7 @@ public partial class MainWindow
 
     // Check Update / Update ------------------------------------------------------------------------------------
 
-    private async void OneClickCheck_Click(object? sender, RoutedEventArgs e)
+    internal async void OneClickCheck_Click(object? sender, RoutedEventArgs e)
     {
         if (OneClickProfile is not { } p) return;
 
@@ -361,7 +361,7 @@ public partial class MainWindow
         }
     }
 
-    private void OneClickBuild_Click(object? sender, RoutedEventArgs e)
+    internal void OneClickBuild_Click(object? sender, RoutedEventArgs e)
     {
         if (OneClickProfile is not { } p || IsNvidiaProfile(p)) return;
         RunnerBox.SelectedItem = _launchProfiles.FirstOrDefault(x => x.Id == p.Id);
@@ -369,7 +369,7 @@ public partial class MainWindow
         Install_Click(this, new RoutedEventArgs());   // Build with Review Before Build on, else download and build
     }
 
-    private async void OneClickPlay_Click(object? sender, RoutedEventArgs e)
+    internal async void OneClickPlay_Click(object? sender, RoutedEventArgs e)
     {
         if (OneClickProfile is not { } p) return;
         if (IsNvidiaProfile(p))

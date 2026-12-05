@@ -1,0 +1,19 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:AmericasLauncher.Controls"
+             x:Class="AmericasLauncher.Pages.SessionsPage">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel>
+            <TextBlock Text="Sessions" FontSize="26" FontWeight="Bold" Foreground="#F8FAFC" Margin="0,0,0,4"/>
+            <TextBlock FontSize="13" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,0,0,14"
+                       Text="Every run that was started from this launcher: when, with what, how long, how fast and how it ended. The newest is on top."/>
+            <Border Background="#E0212838" BorderBrush="#2E3A52" BorderThickness="1" CornerRadius="12" Padding="20,16">
+                <StackPanel>
+                    <TextBlock x:Name="SessionsSummaryText" FontSize="13" FontWeight="SemiBold" Foreground="#F8FAFC" TextWrapping="Wrap" Margin="0,0,0,10"/>
+                    <StackPanel x:Name="SessionsPanel"/>
+                    <TextBlock x:Name="SessionsNoteText" FontSize="11.5" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,10,0,0"/>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

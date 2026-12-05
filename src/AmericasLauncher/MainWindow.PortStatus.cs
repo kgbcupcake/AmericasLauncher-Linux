@@ -20,7 +20,7 @@ namespace AmericasLauncher;
 /// <summary>Port Status page: the community's list of how far each port is.</summary>
 public partial class MainWindow
 {
-    private async void PortRefresh_Click(object? sender, RoutedEventArgs e) => await LoadPortStatusAsync();
+    internal async void PortRefresh_Click(object? sender, RoutedEventArgs e) => await LoadPortStatusAsync();
 
     private async Task LoadPortStatusAsync()
     {
@@ -28,14 +28,7 @@ public partial class MainWindow
         PortUpdatedText.Text = "Loading...";
         try
         {
-            var report = await _portStatus.FetchAsync();
-            var leader = report.Leader;
-            PortUpdatedText.Text = string.IsNullOrWhiteSpace(report.UpdatedAt) ? "Updated" : $"Updated: {report.UpdatedAt}";
-            PortLeaderNameText.Text = leader?.Name ?? "-";
-            PortOverallScoreText.Text = leader == null ? "--%" : leader.ScoreText;
-            PortOverallProgressBar.Value = leader?.Score ?? 0;
-            PortTop3Text.Text = $"Top 3 avg: {report.Top3Average:0.0}% · Reached: {leader?.Reached ?? "-"}";
-            PortRaceList.ItemsSource = report.Race;
+            ShowPortReport(await _portStatus.FetchAsync());
         }
         catch (Exception ex)
         {
@@ -47,9 +40,9 @@ public partial class MainWindow
         }
     }
 
-    private void PortReport_Click(object? sender, RoutedEventArgs e) => OpenSite(PortStatusService.SiteUrl);
+    internal void PortReport_Click(object? sender, RoutedEventArgs e) => OpenSite(PortStatusService.SiteUrl);
 
-    private void PortRepo_Click(object? sender, RoutedEventArgs e)
+    internal void PortRepo_Click(object? sender, RoutedEventArgs e)
     {
         if (sender is Button { Tag: string url } && url.Length > 0) OpenSite(url);
     }

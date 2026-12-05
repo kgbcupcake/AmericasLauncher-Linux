@@ -20,7 +20,7 @@ namespace AmericasLauncher;
 /// <summary>Launch page: Update Source, Build, and starting and stopping the game with its log input.</summary>
 public partial class MainWindow
 {
-    private async void UpdateSource_Click(object? sender, RoutedEventArgs e)
+    internal async void UpdateSource_Click(object? sender, RoutedEventArgs e)
     {
         if (Selected is not { } profile) return;
         SetBusy(true);
@@ -45,7 +45,7 @@ public partial class MainWindow
     }
 
     /// <summary>"Install / Update" (download and build), or "Build" (build only) with Review Before Build on.</summary>
-    private async void Install_Click(object? sender, RoutedEventArgs e)
+    internal async void Install_Click(object? sender, RoutedEventArgs e)
     {
         if (Selected is not { } profile) return;
         if (IsLeila(profile)) { await LeilaInstallAsync(null, null); return; }   // prebuilt: nothing is built
@@ -81,7 +81,7 @@ public partial class MainWindow
         }
     }
 
-    private async void Launch_Click(object? sender, RoutedEventArgs e) => await LaunchGameAsync();
+    internal async void Launch_Click(object? sender, RoutedEventArgs e) => await LaunchGameAsync();
 
     /// <summary>The Launch button: returns once the game was started, or was not (the log says why).</summary>
     private async Task LaunchGameAsync()
@@ -235,7 +235,7 @@ public partial class MainWindow
         });
     }
 
-    private void LogInputBox_KeyDown(object sender, KeyEventArgs e)
+    internal void LogInputBox_KeyDown(object sender, KeyEventArgs e)
     {
         if (e.Key == Key.Enter)
         {
@@ -244,7 +244,7 @@ public partial class MainWindow
         }
     }
 
-    private void LogInputSend_Click(object? sender, RoutedEventArgs e) => SendCurrentLogInput();
+    internal void LogInputSend_Click(object? sender, RoutedEventArgs e) => SendCurrentLogInput();
 
     private void SendCurrentLogInput()
     {

@@ -5,6 +5,32 @@ namespace AmericasLauncher.Services;
 public static partial class Localizer
 {
     private const string PlData = """
+# ---- helper profile, logs, sessions page
+Shader cache of Wine's helper programs ||| Pamięć podręczna shaderów programów pomocniczych Wine
+The driver's shader cache is off for explorer.exe and xalia.exe, so the game keeps its cache file. ||| Pamięć podręczna shaderów sterownika jest wyłączona dla explorer.exe i xalia.exe, więc gra zachowuje swój plik pamięci podręcznej.
+Wine's helper programs (explorer.exe, xalia.exe) each take one of the driver's shader cache files at a start. The game can then get another file than last time and compile its shaders again. A driver profile switches the cache off for those two. ||| Programy pomocnicze Wine (explorer.exe, xalia.exe) przy każdym starcie zajmują po jednym pliku pamięci podręcznej shaderów sterownika. Gra może wtedy dostać inny plik niż ostatnio i ponownie kompilować shadery. Profil sterownika wyłącza pamięć podręczną dla tych dwóch.
+~/.nv/nvidia-application-profiles-rc could not be read, so the launcher leaves it alone. The README says what to add by hand. ||| Nie udało się odczytać ~/.nv/nvidia-application-profiles-rc, więc launcher go nie rusza. README mówi, co dodać ręcznie.
+Add the profile ||| Dodaj profil
+Add a profile to NVIDIA's settings file (~/.nv/nvidia-application-profiles-rc) that switches the shader cache off for Wine's explorer.exe and xalia.exe? ||| Dodać do pliku ustawień NVIDIA (~/.nv/nvidia-application-profiles-rc) profil, który wyłącza pamięć podręczną shaderów dla explorer.exe i xalia.exe z Wine?
+What is in the file stays, and a copy of it as it is now is kept beside it. It applies from the next start of the game. ||| To, co jest w pliku, zostaje, a obok zachowywana jest jego kopia w obecnym stanie. Działa od następnego startu gry.
+LOGS ||| DZIENNIKI
+Show every line in the logs, also the ones every start prints that say nothing about the game (Proton looking for SteamVR, game fixes that were skipped). ||| Pokazuj wszystkie wiersze w dziennikach, także te wypisywane przy każdym starcie, które nic nie mówią o grze (Proton szukający SteamVR, pominięte poprawki gier).
+Every run that was started from this launcher: when, with what, how long, how fast and how it ended. The newest is on top. ||| Każde uruchomienie z tego launchera: kiedy, z czym, jak długo, jak szybko i jak się zakończyło. Najnowsze jest na górze.
+No sessions yet. Each run is written down from now on. ||| Brak sesji. Od teraz każde uruchomienie jest zapisywane.
+{n0} sessions, {1} played ||| Sesji: {n0}, czas gry: {1}
+1 session, {0} played ||| 1 sesja, czas gry: {0}
+Started ||| Start
+Runner ||| Runner
+Profile ||| Profil
+Length ||| Czas trwania
+How it ended ||| Zakończenie
+Error code {n0} ||| Kod błędu {n0}
+Stopped ||| Zatrzymano
+Ended well ||| Zakończono poprawnie
+{0} · with a preload ||| {0} · ze wstępnym ładowaniem
+The newest {n0} are shown. ||| Pokazano {n0} najnowszych.
+The frame rates are measured by MangoHud: turn it on in Settings > Linux. ||| FPS mierzy MangoHud: włącz go w Ustawienia > Linux.
+Frame rates are measured on Linux only (by MangoHud). ||| FPS są mierzone tylko w systemie Linux (przez MangoHud).
 # ---- shader cache check
 A shader preload is running on the Darner page. Wait for it to finish, or press Stop there, then start the game. ||| Na stronie Darner trwa wstępne ładowanie shaderów. Poczekaj, aż się zakończy, albo kliknij tam „Zatrzymaj”, a potem uruchom grę.
 A shader preload is running on the Darner page. Wait for it to finish, or press Stop there, then save the profile. ||| Na stronie Darner trwa wstępne ładowanie shaderów. Poczekaj, aż się zakończy, albo kliknij tam „Zatrzymaj”, a potem zapisz profil.
@@ -145,7 +171,7 @@ d3d12.dll or d3d12core.dll is missing from the Wine prefix: choose a current GE-
 The prefix has Wine's own D3D12, which the runners cannot use ("no D3D12 device"): choose a current GE-Proton in Settings > Linux. ||| Prefiks zawiera własne D3D12 Wine, którego runnery nie mogą użyć ("no D3D12 device"): wybierz aktualny GE-Proton w Ustawienia > Linux.
 vkd3d-proton is in the Wine prefix. ||| vkd3d-proton jest w prefiksie Wine.
 Installed in the Wine prefix. ||| Zainstalowany w prefiksie Wine.
-Not in the Wine prefix. Darner and XCL do not need it; the VIctory forks build their overlay shaders with it. ||| Brak w prefiksie Wine. Darner i XCL go nie potrzebują; forki VIctory kompilują nim shadery swojej nakładki.
+Not in the Wine prefix. Darner does not need it; the VIctory forks build their overlay shaders with it. ||| Brak w prefiksie Wine. Darner go nie potrzebuje; forki VIctory kompilują nim shadery swojej nakładki.
 Install it ||| Zainstaluj
 DXC shader compiler ||| Kompilator shaderów DXC
 dxcompiler.dll and dxil.dll are installed. ||| dxcompiler.dll i dxil.dll są zainstalowane.
@@ -689,5 +715,90 @@ Found automatically: %LOCALAPPDATA%\victory\data\<TITLE_ID>\saves. The title ID 
 %LOCALAPPDATA%\victory\mods. The launcher creates it if it is missing. The folder cannot be changed here. ||| %LOCALAPPDATA%\victory\mods. Launcher tworzy go, jeśli go brakuje. Folderu nie można tu zmienić.
 # a problem in the question before a start: its title and what it says, each translated on its own
 • {0}: {1} ||| • {0}: {1}
+# Proton manager, Intel preset, notifications, and the slower-build warning
+Manage Proton ||| Zarządzaj Protonem
+Download a GE-Proton release, or delete one that is on this PC. ||| Pobiera wydanie GE-Proton albo usuwa takie, które jest na tym komputerze.
+INTEL GRAPHICS ||| GRAFIKA INTEL
+Intel preset: Mesa's shader cache gets its own folder and 10 GB instead of 1 GB, and on a PC with a second graphics card the game runs on the Intel one. ||| Ustawienie dla Intela: pamięć podręczna shaderów Mesy dostaje własny folder i 10 GB zamiast 1 GB, a na komputerze z drugą kartą graficzną gra działa na karcie Intela.
+No Intel graphics card was found on this PC: turned on, only the shader cache settings are set, and other drivers ignore them. ||| Na tym komputerze nie znaleziono karty graficznej Intel: po włączeniu ustawiane są tylko ustawienia pamięci podręcznej shaderów, a inne sterowniki je pomijają.
+This PC has an Intel graphics card and another one: turned on, the game runs on the Intel one. ||| Ten komputer ma kartę graficzną Intel i jeszcze jedną: po włączeniu gra działa na karcie Intela.
+This PC has an Intel graphics card: turned on, its shader cache gets more room. ||| Ten komputer ma kartę graficzną Intel: po włączeniu jej pamięć podręczna shaderów dostaje więcej miejsca.
+NOTIFICATIONS ||| POWIADOMIENIA
+Tell me when a port I follow on the Port Status page reaches another stage. ||| Powiadom mnie, gdy port obserwowany na stronie Status portów osiągnie kolejny etap.
+Tell me when an installed runner has new commits. ||| Powiadom mnie, gdy zainstalowany runner ma nowe commity.
+notify-send is not installed, so no notification can be shown. Install it with your package manager, e.g. sudo dnf install libnotify ||| notify-send nie jest zainstalowany, więc nie można pokazać żadnego powiadomienia. Zainstaluj go menedżerem pakietów, np. sudo dnf install libnotify
+The launcher looks every 30 minutes while it is open. Follow a port with the Follow button on its card on the Port Status page. ||| Launcher sprawdza co 30 minut, dopóki jest otwarty. Obserwuj port przyciskiem Obserwuj na jego karcie na stronie Status portów.
+★ Following ||| ★ Obserwujesz
+☆ Follow ||| ☆ Obserwuj
+Follow this build: a desktop notification says so when it reaches another stage. ||| Obserwuj tę kompilację: powiadomienie na pulpicie da znać, gdy osiągnie kolejny etap.
+Loading the GE-Proton releases... ||| Wczytywanie wydań GE-Proton...
+ON THIS PC ||| NA TYM KOMPUTERZE
+No Proton build was found. ||| Nie znaleziono żadnej kompilacji Protona.
+GE-PROTON RELEASES ||| WYDANIA GE-PROTON
+Installed ||| Zainstalowano
+In use · {0} ||| W użyciu · {0}
+{0} is installed. Choose it in the Proton list. ||| {0} jest zainstalowany. Wybierz go z listy Proton.
+Could not install {0}: {1} ||| Nie udało się zainstalować {0}: {1}
+Delete {0} from this PC? ||| Usunąć {0} z tego komputera?
+{0} was deleted. ||| Usunięto {0}.
+Could not delete {0}: {1} ||| Nie udało się usunąć {0}: {1}
+A download goes to {0}, where Steam and umu-run keep theirs. ||| Pobrane pliki trafiają do {0}, gdzie Steam i umu-run trzymają swoje.
+Could not load the GE-Proton releases: {0} ||| Nie udało się wczytać wydań GE-Proton: {0}
+Downloading {0}: {n1}% ||| Pobieranie {0}: {1}%
+Downloading {0}... ||| Pobieranie {0}...
+Checking {0}... ||| Sprawdzanie {0}...
+Unpacking {0}... ||| Rozpakowywanie {0}...
+{0} runs slower than {1}: {2}. ||| {0} działa wolniej niż {1}: {2}.
+average {0} fps, was {1} (-{n2}%); 1% low {3} fps, was {4} (-{n5}%) ||| średnio {0} fps, wcześniej {1} (-{2}%); 1% najniższych {3} fps, wcześniej {4} (-{5}%)
+average {0} fps, was {1} (-{n2}%) ||| średnio {0} fps, wcześniej {1} (-{2}%)
+1% low {0} fps, was {1} (-{n2}%) ||| 1% najniższych {0} fps, wcześniej {1} (-{2}%)
+Measured by MangoHud over the sessions of each build. Other Game Settings or another place in the game change the frame rate too. ||| Zmierzone przez MangoHud w sesjach każdej kompilacji. Inne ustawienia gry lub inne miejsce w grze też zmieniają liczbę klatek.
+Go back to {0} ||| Wróć do {0}
+Puts the build that ran faster in the game folder as darner.exe. The slower build stays kept. ||| Umieszcza szybszą kompilację w folderze gry jako darner.exe. Wolniejsza kompilacja zostaje zachowana.
+Its Proton "{0}" is no longer on this PC. Install it in Settings > Linux > Manage Proton, or press Update on the profile. ||| Jego Protona „{0}” nie ma już na tym komputerze. Zainstaluj go w Ustawienia > Linux > Zarządzaj Protonem albo naciśnij Aktualizuj przy profilu.
+# NVIDIA switches, the frame rate limit and the driver check
+NVIDIA GRAPHICS ||| GRAFIKA NVIDIA
+Run on the NVIDIA card: on a PC with a second graphics card, the game and the shader preload run on the NVIDIA one. ||| Uruchamiaj na karcie NVIDIA: na komputerze z drugą kartą graficzną gra i wstępne ładowanie shaderów działają na karcie NVIDIA.
+Smooth Motion: the driver adds a frame between every two frames of the game, for a smoother picture. RTX 40 series and newer. ||| Smooth Motion: sterownik dodaje klatkę między każdymi dwiema klatkami gry, dla płynniejszego obrazu. Seria RTX 40 i nowsze.
+NVIDIA's driver does this itself (NVPRESENT_ENABLE_SMOOTH_MOTION). It can clash with an overlay such as MangoHud: turn one of them off if the picture breaks. ||| Sterownik NVIDIA robi to sam (NVPRESENT_ENABLE_SMOOTH_MOTION). Może kolidować z nakładką taką jak MangoHud: wyłącz jedno z nich, jeśli obraz się psuje.
+The Intel preset is on and shows the game the Intel card only: turn it off to run the game on the NVIDIA card. ||| Ustawienie dla Intela jest włączone i pokazuje grze tylko kartę Intela: wyłącz je, aby uruchamiać grę na karcie NVIDIA.
+This PC has an NVIDIA graphics card and another one: with the first switch on, the game runs on the NVIDIA one. ||| Ten komputer ma kartę graficzną NVIDIA i jeszcze jedną: z włączonym pierwszym przełącznikiem gra działa na karcie NVIDIA.
+The NVIDIA card is the only graphics card of this PC: the game runs on it already, so the first switch changes nothing. ||| Karta NVIDIA jest jedyną kartą graficzną tego komputera: gra już na niej działa, więc pierwszy przełącznik niczego nie zmienia.
+Frame rate limit: the game draws at most this many frames a second, which keeps frame times even: ||| Limit klatek: gra rysuje najwyżej tyle klatek na sekundę, co utrzymuje równe czasy klatek:
+A number from 10 to 1000. A limit a little under what the graphics card reaches gives the steadiest picture. ||| Liczba od 10 do 1000. Limit nieco poniżej tego, co osiąga karta graficzna, daje najrówniejszy obraz.
+NVIDIA driver ||| Sterownik NVIDIA
+The driver was updated but its old kernel part is still loaded: the game finds no graphics card until the PC is restarted. ||| Sterownik został zaktualizowany, ale jego stara część w jądrze jest nadal załadowana: gra nie znajdzie karty graficznej, dopóki komputer nie zostanie uruchomiony ponownie.
+{0}, driver {1}. Drivers older than {2} can show frames out of order on Wayland: update the driver. ||| {0}, sterownik {1}. Sterowniki starsze niż {2} mogą na Waylandzie pokazywać klatki w złej kolejności: zaktualizuj sterownik.
+{0}, driver {1}. ||| {0}, sterownik {1}.
+# NVIDIA and Performance cards, and the programs that hold the graphics memory
+Switches for NVIDIA graphics cards. All are off until you turn them on, and each applies at the next start of the game. ||| Przełączniki dla kart graficznych NVIDIA. Wszystkie są wyłączone, dopóki ich nie włączysz, a każdy działa od następnego uruchomienia gry.
+Optional ways to a steadier picture, for any graphics card. All are off until you turn them on, and each applies at the next start of the game. ||| Opcjonalne sposoby na równiejszy obraz, dla każdej karty graficznej. Wszystkie są wyłączone, dopóki ich nie włączysz, a każdy działa od następnego uruchomienia gry.
+Newest DLSS: a runner that uses DLSS gets its newest version in place of the one it came with. A sharper picture; it can cost a little speed on older cards. ||| Najnowszy DLSS: runner, który używa DLSS, dostaje jego najnowszą wersję zamiast tej, z którą przyszedł. Ostrzejszy obraz; na starszych kartach może kosztować trochę szybkości.
+Variable refresh off: G-Sync is not used for the game. For X11 desktops: on Wayland the desktop decides. ||| Zmienne odświeżanie wyłączone: G-Sync nie jest używany dla gry. Dla pulpitów X11: na Waylandzie decyduje pulpit.
+Performance cores only: on a processor with fast and slow cores, the game runs on the fast ones only, which can stop stutter. ||| Tylko rdzenie wydajnościowe: na procesorze z szybkimi i wolnymi rdzeniami gra działa tylko na szybkich, co może usunąć przycięcia.
+Low input delay: at most one finished frame waits to be shown, so the game answers sooner. It can cost a little speed. ||| Małe opóźnienie wejścia: najwyżej jedna gotowa klatka czeka na pokazanie, więc gra reaguje szybciej. Może kosztować trochę szybkości.
+Wine's Wayland driver: the game draws straight to a Wayland desktop, without XWayland. Experimental; not used inside gamescope. ||| Sterownik Wayland w Wine: gra rysuje bezpośrednio na pulpicie Wayland, bez XWayland. Eksperymentalne; nieużywane wewnątrz gamescope.
+This processor has fast and slow cores: with Performance cores only on, the game runs on cores {0}. ||| Ten procesor ma szybkie i wolne rdzenie: z włączonym „Tylko rdzenie wydajnościowe” gra działa na rdzeniach {0}.
+This processor has one kind of core: Performance cores only changes nothing here. ||| Ten procesor ma tylko jeden rodzaj rdzeni: „Tylko rdzenie wydajnościowe” niczego tu nie zmienia.
+No NVIDIA graphics card was found on this PC: the switches of this card do nothing here. ||| Na tym komputerze nie znaleziono karty graficznej NVIDIA: przełączniki z tej karty nic tu nie robią.
+{0} of {1} GB already in use by other programs. Close programs that use the graphics card (browsers, video, other games) for a smoother game. The most is held by: {2}. ||| {0} z {1} GB jest już używane przez inne programy. Zamknij programy korzystające z karty graficznej (przeglądarki, wideo, inne gry), aby gra działała płynniej. Najwięcej zajmują: {2}.
+# lsfg-vk frame generation
+Frame generation (lsfg-vk): shows this many frames for every frame the game draws, on any graphics card. Needs lsfg-vk and Lossless Scaling from Steam: ||| Generowanie klatek (lsfg-vk): pokazuje tyle klatek na każdą klatkę narysowaną przez grę, na dowolnej karcie graficznej. Wymaga lsfg-vk i Lossless Scaling ze Steama:
+2, 3 or 4. With 2, one frame is added between every two of the game. ||| 2, 3 lub 4. Przy 2 między każdymi dwiema klatkami gry dodawana jest jedna klatka.
+Lighter frame generation: a faster model with a slightly worse picture, for a graphics card that is already busy. ||| Lżejsze generowanie klatek: szybszy model z nieco gorszym obrazem, dla karty graficznej, która już jest mocno obciążona.
+lsfg-vk is installed. It turns vertical sync on for the game, and an overlay such as MangoHud may show the wrong frame rate with it. ||| lsfg-vk jest zainstalowany. Włącza synchronizację pionową dla gry, a nakładka taka jak MangoHud może przy nim pokazywać błędną liczbę klatek.
+lsfg-vk is not installed on this PC, so this switch does nothing yet. Get it from lsfg-vk.dev, and Lossless Scaling from Steam. ||| lsfg-vk nie jest zainstalowany na tym komputerze, więc ten przełącznik na razie nic nie robi. Pobierz go z lsfg-vk.dev, a Lossless Scaling ze Steama.
+# the lsfg-vk install button
+Install lsfg-vk ||| Zainstaluj lsfg-vk
+Remove lsfg-vk ||| Usuń lsfg-vk
+Lossless Scaling on Steam ||| Lossless Scaling na Steamie
+Downloads the newest lsfg-vk release from builds.lsfg-vk.dev and unpacks it into ~/.local. Nothing needs sudo. ||| Pobiera najnowsze wydanie lsfg-vk z builds.lsfg-vk.dev i rozpakowuje je do ~/.local. Nie wymaga sudo.
+Opens the Steam page of Lossless Scaling, which lsfg-vk takes its frame generation from. ||| Otwiera stronę Lossless Scaling na Steamie, z którego lsfg-vk bierze generowanie klatek.
+Remove the lsfg-vk files the launcher unpacked into ~/.local? ||| Usunąć pliki lsfg-vk, które launcher rozpakował do ~/.local?
+Download lsfg-vk from builds.lsfg-vk.dev and unpack it into ~/.local? ||| Pobrać lsfg-vk z builds.lsfg-vk.dev i rozpakować do ~/.local?
+Its Vulkan layer is then loaded by every Vulkan program of yours, and stays idle until it is told to work. Nothing needs sudo, and the same button takes it away again. ||| Jego warstwę Vulkan ładują wtedy wszystkie twoje programy Vulkan, a pozostaje ona bezczynna, dopóki nie dostanie polecenia działania. Nie wymaga sudo, a ten sam przycisk usuwa go z powrotem.
+Looking for the newest lsfg-vk release... ||| Szukanie najnowszego wydania lsfg-vk...
+Could not install lsfg-vk: {0} ||| Nie udało się zainstalować lsfg-vk: {0}
+Could not remove lsfg-vk: {0} ||| Nie udało się usunąć lsfg-vk: {0}
 """;
 }

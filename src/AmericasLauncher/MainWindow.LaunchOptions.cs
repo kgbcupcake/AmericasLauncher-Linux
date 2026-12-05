@@ -21,20 +21,23 @@ namespace AmericasLauncher;
 public partial class MainWindow
 {
     /// <summary>
-    /// Fills the runner dropdown with the installed runners and shows one runner's settings: the one already
-    /// shown if it is still installed, else the runner selected on the Launch page, else the first installed one.
+    /// Fills the runner dropdown with every runner and shows one runner's settings: the one already shown, else
+    /// the runner selected on the Launch page, else the first one. The list is read each time Settings opens:
+    /// the Launch page's runners, every Darner build this PC keeps, FoxHound and the Custom Runners.
+    /// A runner that is not installed yet is listed too: its options are kept for when it is.
     /// </summary>
     private void LoadLaunchOptionsEditor()
     {
         FlushLaunchOptionsSave();
         LaunchEnvRows.ItemsSource = _envRows;
 
-        var installed = _launchProfiles.Where(p => RunnerInstalled(p)).ToList();
+        var installed = _launchProfiles.Where(p => !IsCustomId(p.Id))
+            .Concat(DarnerLaunchEntries())
+            .Append(_foxHoundEntry)
+            .Concat(_launchProfiles.Where(p => IsCustomId(p.Id)))
+            .ToList();
         var requested = _launchOptionsTarget;
         _launchOptionsTarget = null;
-        // Quick Play sets a runner up before it is installed: it is listed anyway.
-        if (requested != null && installed.All(p => p.Id != requested.Id) && _launchProfiles.Any(p => p.Id == requested.Id))
-            installed.Add(requested);
         var target = installed.FirstOrDefault(p => p.Id == requested?.Id)
                      ?? installed.FirstOrDefault(p => p.Id == _launchOptionsRunner?.Id)
                      ?? installed.FirstOrDefault(p => p.Id == Selected?.Id)
@@ -58,16 +61,45 @@ public partial class MainWindow
             _loadingLaunchOptions = false;
             UpdateEnvRowsEmptyText();
             SetLaunchOptionsStatus("No runners are installed yet. Install one on the Launch page first.", Brushes.LightSlateGray);
+            UpdateRecommendedText();
             return;
         }
 
         ShowLaunchOptions(target);
     }
 
+    /// <summary>Launch options are kept under this id for FoxHound (it is a program of its own, not in runners.json).</summary>
+    private const string FoxHoundOptionsId = "foxhound";
+
+    private readonly RunnerProfile _foxHoundEntry = new() { Id = FoxHoundOptionsId, Name = "FoxHound" };
+
+    /// <summary>The id a Darner build's launch options are kept under: each build has its own.</summary>
+    private static string DarnerOptionsId(RunnerBuild? build) => build == null ? "nvidia" : "nvidia:" + build.Sha256;
+
+    private static bool IsDarnerOptionsId(string? id) =>
+        id != null && (id.Equals("nvidia", StringComparison.OrdinalIgnoreCase) || id.StartsWith("nvidia:", StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>
+    /// One dropdown entry for each Darner build the launcher keeps (read from the build list, in the Darner page's
+    /// order: the build in use first), or a single "Darner" entry while there is no build yet.
+    /// </summary>
+    private List<RunnerProfile> DarnerLaunchEntries()
+    {
+        var active = NvActiveBuild();
+        var entries = NvBuilds.Builds
+            .OrderByDescending(b => b == active)
+            .ThenByDescending(b => NvSortKey(b.Name), StringComparer.OrdinalIgnoreCase)
+            .Select(b => new RunnerProfile { Id = DarnerOptionsId(b), Name = "Darner: " + b.Name })
+            .ToList();
+        if (entries.Count == 0) entries.Add(new RunnerProfile { Id = DarnerOptionsId(null), Name = "Darner" });
+        return entries;
+    }
+
     /// <summary>Loads one runner's saved launch options into the editor.</summary>
     private void ShowLaunchOptions(RunnerProfile profile)
     {
         _launchOptionsRunner = profile;
+        UpdateRecommendedText();   // the recommended settings shown are this runner's
         var options = _launchStore.Get(profile.Id);
 
         _loadingLaunchOptions = true;
@@ -85,7 +117,7 @@ public partial class MainWindow
     }
 
     /// <summary>The gear on a runner card: opens Settings with that runner's launch options (or Custom Runner settings).</summary>
-    private void OpenRunnerSettings_Click(object? sender, RoutedEventArgs e)
+    internal void OpenRunnerSettings_Click(object? sender, RoutedEventArgs e)
     {
         if (sender is not Button { Tag: RunnerProfile profile }) return;
         e.Handled = true;
@@ -98,12 +130,6 @@ public partial class MainWindow
             return;
         }
 
-        if (!RunnerInstalled(profile))
-        {
-            Log($"{profile.Name} is not installed yet. Install it to give it launch options.");
-            return;
-        }
-
         FlushLaunchOptionsSave();
         _launchOptionsTarget = profile;   // the editor switches to it when it next loads
 
@@ -113,7 +139,7 @@ public partial class MainWindow
         Dispatcher.UIThread.Post(() => LaunchOptionsCard.BringIntoView(), DispatcherPriority.Loaded);
     }
 
-    private void LaunchOptionsRunner_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    internal void LaunchOptionsRunner_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (_loadingLaunchOptions || LaunchOptionsRunnerBox.SelectedItem is not RunnerProfile profile) return;
         if (profile.Id == _launchOptionsRunner?.Id) return;
@@ -148,12 +174,12 @@ public partial class MainWindow
         if (e.PropertyName is nameof(EnvVarRow.Name) or nameof(EnvVarRow.Value)) ScheduleLaunchOptionsSave();
     }
 
-    private void LaunchOptionsArgs_TextChanged(object sender, TextChangedEventArgs e) =>
+    internal void LaunchOptionsArgs_TextChanged(object sender, TextChangedEventArgs e) =>
         ScheduleLaunchOptionsSave();
 
-    private void AddEnvRow_Click(object? sender, RoutedEventArgs e) => AddEnvRow();
+    internal void AddEnvRow_Click(object? sender, RoutedEventArgs e) => AddEnvRow();
 
-    private void RemoveEnvRow_Click(object? sender, RoutedEventArgs e)
+    internal void RemoveEnvRow_Click(object? sender, RoutedEventArgs e)
     {
         if (sender is not Button { Tag: EnvVarRow row }) return;
         row.PropertyChanged -= EnvRow_PropertyChanged;
@@ -162,7 +188,7 @@ public partial class MainWindow
         ScheduleLaunchOptionsSave();
     }
 
-    private async void RemoveAllEnvRows_Click(object? sender, RoutedEventArgs e)
+    internal async void RemoveAllEnvRows_Click(object? sender, RoutedEventArgs e)
     {
         if (_launchOptionsRunner is not { } profile || _envRows.Count == 0) return;
         var answer = await LocBox.Show(this, $"Remove all {_envRows.Count} environment variable(s) for {profile.Name}?",
@@ -174,7 +200,7 @@ public partial class MainWindow
     }
 
     /// <summary>Adds NAME=value lines from the clipboard; a name that already has a row gets the new value.</summary>
-    private async void PasteEnvList_Click(object? sender, RoutedEventArgs e)
+    internal async void PasteEnvList_Click(object? sender, RoutedEventArgs e)
     {
         string text;
         try { text = (Clipboard == null ? null : await Avalonia.Input.Platform.ClipboardExtensions.TryGetTextAsync(Clipboard)) ?? ""; }
@@ -208,7 +234,7 @@ public partial class MainWindow
     }
 
     /// <summary>Copies the variables as NAME=value lines (what Paste list reads), plus the extra arguments as a comment.</summary>
-    private async void CopyEnvList_Click(object? sender, RoutedEventArgs e)
+    internal async void CopyEnvList_Click(object? sender, RoutedEventArgs e)
     {
         var rows = _envRows.Where(r => r.Name.Trim() != "").ToList();
         var args = (LaunchOptionsArgsBox.Text ?? "").Trim();

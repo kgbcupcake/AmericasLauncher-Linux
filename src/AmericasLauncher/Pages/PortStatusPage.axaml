@@ -1,0 +1,144 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:AmericasLauncher.Controls"
+             x:Class="AmericasLauncher.Pages.PortStatusPage">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Margin="0,0,0,16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                <TextBlock Text="Port Status" FontSize="22" FontWeight="Bold" Foreground="#F8FAFC"/>
+                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                    <TextBlock FontSize="12.5" Foreground="#94A3B8" Text="Top 10 of The race, from "/>
+                    <Button Theme="{StaticResource LinkButton}" FontSize="12.5" Tag="https://portwatch-vi.xyz/" Click="Link_Click">
+                        <TextBlock Text="portwatch-vi.xyz"/>
+                    </Button>
+                    <TextBlock FontSize="12.5" Foreground="#94A3B8">
+                        <Run Text=" · "/>
+                        <Run x:Name="PortUpdatedText" Text="Loading..."/>
+                    </TextBlock>
+                </StackPanel>
+            </StackPanel>
+            <Button x:Name="PortReportButton" Grid.Column="1" Theme="{StaticResource SecondaryButton}"
+                    Content="Report a test" Margin="0,0,10,0" VerticalAlignment="Center"
+                    ToolTip.Tip="Opens portwatch-vi.xyz in your browser to report a test." Click="PortReport_Click"/>
+            <Button x:Name="PortRefreshButton" Grid.Column="2" Theme="{StaticResource SecondaryButton}"
+                    Content="Refresh" VerticalAlignment="Center" Click="PortRefresh_Click"/>
+        </Grid>
+
+        <Border Grid.Row="1" Background="#212838" BorderBrush="#2E3A52" BorderThickness="1"
+                CornerRadius="12" Padding="18,14" Margin="0,0,0,16">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Text="Closest effort to playable" FontSize="12.5" FontWeight="SemiBold" Foreground="#94A3B8"/>
+                    <TextBlock x:Name="PortLeaderNameText" Text="-" FontSize="18" FontWeight="Bold" Foreground="#F8FAFC" Margin="0,4,0,8"/>
+                    <ProgressBar x:Name="PortOverallProgressBar" Height="10" Minimum="0" Maximum="100" Value="0"
+                                 Background="#141822" Foreground="#2563EB" BorderBrush="#2E3A52" BorderThickness="1"/>
+                </StackPanel>
+                <StackPanel Grid.Column="1" HorizontalAlignment="Right" Margin="20,0,0,0">
+                    <TextBlock x:Name="PortOverallScoreText" Text="--%" FontSize="26" FontWeight="Bold" Foreground="#F8FAFC" HorizontalAlignment="Right"/>
+                    <TextBlock x:Name="PortTop3Text" Text="Top 3 avg: --%" FontSize="11.5" Foreground="#94A3B8" HorizontalAlignment="Right"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+            <ItemsControl x:Name="PortRaceList">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Background="#212838" BorderBrush="#2E3A52" BorderThickness="1"
+                                CornerRadius="12" Padding="18,14" Margin="0,0,0,10">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+
+                                <StackPanel Grid.Row="0" Grid.Column="0" Orientation="Horizontal">
+                                    <TextBlock Text="{Binding Rank, StringFormat='#{0}'}" FontSize="13" FontWeight="Bold" Foreground="#64748B" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                    <TextBlock Text="{Binding Name}" FontSize="16" FontWeight="Bold" Foreground="#F8FAFC" VerticalAlignment="Center"/>
+                                    <Border Background="#1E3A8A" CornerRadius="4" Padding="6,2" Margin="10,0,0,0" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Reached}" FontSize="11" FontWeight="SemiBold" Foreground="#DBEAFE"/>
+                                    </Border>
+                                    <!-- Hidden in the WPF version too (its style collapsed it in every case). -->
+                                    <Border Background="#3B1D1D" CornerRadius="4" Padding="6,2" Margin="8,0,0,0" VerticalAlignment="Center" IsVisible="False">
+                                        <TextBlock Text="{Binding Status}" FontSize="11" FontWeight="SemiBold" Foreground="#FCA5A5"/>
+                                    </Border>
+                                </StackPanel>
+                                <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding ScoreText}" FontSize="20" FontWeight="Bold" Foreground="#F8FAFC" VerticalAlignment="Center"/>
+
+                                <WrapPanel Grid.Row="1" Grid.Column="0" Margin="0,10,0,10">
+                                    <Border Background="#182030" CornerRadius="6" Padding="8,3" Margin="0,0,6,6">
+                                        <TextBlock Text="{Binding RtText}" FontSize="11.5" Foreground="#E2E8F0"/>
+                                    </Border>
+                                    <Border Background="#182030" CornerRadius="6" Padding="8,3" Margin="0,0,6,6">
+                                        <TextBlock Text="{Binding PlatformText}" FontSize="11.5" Foreground="#E2E8F0"/>
+                                    </Border>
+                                    <Border Background="#182030" CornerRadius="6" Padding="8,3" Margin="0,0,6,6">
+                                        <TextBlock Text="{Binding GpuText}" FontSize="11.5" Foreground="#E2E8F0"/>
+                                    </Border>
+                                </WrapPanel>
+
+                                <Grid Grid.Row="2" Grid.Column="0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="Frame rate" FontSize="11" Foreground="#94A3B8"/>
+                                        <TextBlock Text="{Binding FpsText}" FontSize="12.5" FontWeight="SemiBold" Foreground="#F8FAFC" Margin="0,3,0,0"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1">
+                                        <TextBlock Text="Graphical fidelity" FontSize="11" Foreground="#94A3B8"/>
+                                        <TextBlock Text="{Binding RenderText}" FontSize="12.5" FontWeight="SemiBold" Foreground="#F8FAFC" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="Memory use" FontSize="11" Foreground="#94A3B8"/>
+                                        <TextBlock Text="{Binding MemoryText}" FontSize="12.5" FontWeight="SemiBold" Foreground="#F8FAFC" Margin="0,3,0,0"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal"
+                                            VerticalAlignment="Bottom" HorizontalAlignment="Right">
+                                    <Button Theme="{StaticResource SecondaryButton}" Content="{Binding FollowText}" Padding="12,6"
+                                            Margin="0,0,8,0"
+                                            Tag="{Binding Key}"
+                                            ToolTip.Tip="Follow this build: a desktop notification says so when it reaches another stage."
+                                            Click="PortFollow_Click"/>
+                                    <Button Theme="{StaticResource SecondaryButton}" Content="Report a test" Padding="12,6"
+                                            Margin="0,0,8,0"
+                                            Tag="{Binding ReportUrl}"
+                                            ToolTip.Tip="Open this build's test report on portwatch-vi.xyz"
+                                            Click="PortRepo_Click"/>
+                                    <Button Theme="{StaticResource SecondaryButton}" Content="GitHub ↗" Padding="12,6"
+                                            Tag="{Binding RepoUrl}" IsEnabled="{Binding HasRepo}"
+                                            ToolTip.Tip="Open this project's repository"
+                                            Click="PortRepo_Click"/>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

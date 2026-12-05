@@ -69,8 +69,53 @@ public static class LinuxMenuEntry
         return changed ? string.Join("\n", lines) + "\n" : null;
     }
 
-    /// <summary>Brings this install's menu entry up to date. Never throws.</summary>
-    public static void Refresh()
+    /// <summary>The most profiles the menu entry lists: a right-click menu is not a place for a long list.</summary>
+    public const int MaxProfiles = 8;
+
+    /// <summary>
+    /// <paramref name="desktop"/> with one right-click action per profile ("Play: NAME", which starts
+    /// <paramref name="run"/> --profile NAME), in place of the ones it had. Other actions stay as they are.
+    /// </summary>
+    internal static string WithProfiles(string desktop, string run, IReadOnlyList<string> profiles)
+    {
+        var lines = desktop.Replace("\r\n", "\n").TrimEnd('\n').Split('\n').ToList();
+        // The profile actions that are there go: their groups, and their names in "Actions=".
+        for (var i = 0; i < lines.Count; i++)
+        {
+            if (!IsProfileGroup(lines[i])) continue;
+            var end = lines.FindIndex(i + 1, l => l.TrimStart().StartsWith('['));
+            if (end < 0) end = lines.Count;
+            var from = i > 0 && lines[i - 1].Trim().Length == 0 ? i - 1 : i;
+            lines.RemoveRange(from, end - from);
+            i = from - 1;
+        }
+        while (lines.Count > 0 && lines[^1].Trim().Length == 0) lines.RemoveAt(lines.Count - 1);
+        var names = profiles.Where(n => n.Trim().Length > 0 && !n.Contains('\n')).Take(MaxProfiles).ToList();
+        var actions = lines.FindIndex(l => l.StartsWith("Actions=", StringComparison.Ordinal));
+        if (actions < 0) return string.Join("\n", lines) + "\n";   // not an entry with actions: nothing to add them to
+        var ids = lines[actions]["Actions=".Length..].Split(';', StringSplitOptions.RemoveEmptyEntries)
+            .Where(id => !IsProfileId(id)).ToList();
+        ids.AddRange(names.Select((_, n) => $"Profile{n + 1}"));
+        lines[actions] = "Actions=" + string.Join(";", ids) + ";";
+        for (var n = 0; n < names.Count; n++)
+            lines.AddRange(["", $"[Desktop Action Profile{n + 1}]", $"Name=Play: {names[n]}", $"Exec=\"{run}\" --profile \"{ExecQuoted(names[n])}\""]);
+        return string.Join("\n", lines) + "\n";
+    }
+
+    private static bool IsProfileId(string id) => id.StartsWith("Profile", StringComparison.Ordinal) && id.Length > 7 && id[7..].All(char.IsAsciiDigit);
+
+    private static bool IsProfileGroup(string line) =>
+        line.StartsWith("[Desktop Action ", StringComparison.Ordinal) && line.EndsWith(']') && IsProfileId(line["[Desktop Action ".Length..^1]);
+
+    /// <summary>A word inside the double quotes of an Exec line: the menu's rules, then the shell-like ones.</summary>
+    internal static string ExecQuoted(string word) =>
+        word.Replace("\\", "\\\\").Replace("\"", "\\\"").Replace("`", "\\`").Replace("$", "\\$").Replace("%", "%%");
+
+    /// <summary>
+    /// Brings this install's menu entry up to date: the start through start.sh, the right-click actions and,
+    /// when <paramref name="profiles"/> is given, one action per profile. Never throws.
+    /// </summary>
+    public static void Refresh(IReadOnlyList<string>? profiles = null)
     {
         if (!OperatingSystem.IsLinux()) return;
         try
@@ -83,7 +128,11 @@ public static class LinuxMenuEntry
             // An update that lost the file's mode would leave a menu entry that starts nothing.
             if (hasStarter && (File.GetUnixFileMode(starter) & UnixFileMode.UserExecute) == 0)
                 File.SetUnixFileMode(starter, File.GetUnixFileMode(starter) | UnixFileMode.UserExecute | UnixFileMode.GroupExecute | UnixFileMode.OtherExecute);
-            if (Updated(File.ReadAllText(file), exe, hasStarter ? starter : null) is not { } updated) return;
+            var before = File.ReadAllText(file);
+            if (!IsOwn(before, exe, hasStarter ? starter : null)) return;
+            var updated = Updated(before, exe, hasStarter ? starter : null) ?? before;
+            if (profiles != null) updated = WithProfiles(updated, hasStarter ? starter : exe, profiles);
+            if (updated.TrimEnd('\n') == before.Replace("\r\n", "\n").TrimEnd('\n')) return;
             var part = file + ".part";
             File.WriteAllText(part, updated);
             File.SetUnixFileMode(part, File.GetUnixFileMode(file));
@@ -96,6 +145,18 @@ public static class LinuxMenuEntry
         {
             LauncherUpdateService.LogProblem("menu entry not updated: " + e.Message);
         }
+    }
+
+    /// <summary>The entry starts this install: its Exec is <paramref name="exe"/> or <paramref name="starter"/>.</summary>
+    internal static bool IsOwn(string desktop, string exe, string? starter)
+    {
+        var lines = desktop.Replace("\r\n", "\n").Split('\n');
+        var start = Array.FindIndex(lines, l => l.Trim() == "[Desktop Entry]");
+        if (start < 0) return false;
+        for (var i = start + 1; i < lines.Length && !lines[i].TrimStart().StartsWith('['); i++)
+            if (lines[i].StartsWith("Exec=", StringComparison.Ordinal))
+                return lines[i]["Exec=".Length..].Trim().Trim('"') is var program && (program == exe || program == starter);
+        return false;
     }
 
     private static void Run(string tool, string args)

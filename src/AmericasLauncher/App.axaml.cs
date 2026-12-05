@@ -30,8 +30,6 @@ public partial class App : Application
         {
             // Started by the self-updater: wait for the old version to exit, then delete the files it left behind.
             LauncherUpdateService.FinishUpdate(desktop.Args ?? []);
-            // A menu entry written by an older version gets the right-click actions this one has.
-            _ = Task.Run(LinuxMenuEntry.Refresh);
             desktop.ShutdownRequested += (_, _) => _shuttingDown = true;
             desktop.Exit += (_, _) => _shuttingDown = true;
             desktop.MainWindow = new MainWindow();

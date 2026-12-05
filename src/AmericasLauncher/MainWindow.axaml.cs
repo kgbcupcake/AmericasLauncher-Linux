@@ -41,6 +41,7 @@ public partial class MainWindow : Window
 
     public MainWindow()
     {
+        Current = this;   // before the pages are built: their events come here from the first moment
         InitializeComponent();
 
         // 1600x900 by default, but never larger than the usable area of a smaller screen.
@@ -123,7 +124,9 @@ public partial class MainWindow : Window
             var nav = page switch
             {
                 "launch" => LaunchNavButton, "settings" => SettingsNavButton, "port" => PortStatusNavButton,
-                "runners" => RunnersNavButton, "darner" => NvidiaNavButton, "checks" => LaunchNavButton, "report" => NvidiaNavButton, "compare" => NvidiaNavButton, _ => null
+                "runners" => RunnersNavButton, "darner" => NvidiaNavButton, "checks" => LaunchNavButton, "report" => NvidiaNavButton, "compare" => NvidiaNavButton,
+                "home" => HomeNavButton, "foxhound" => FoxHoundNavButton, "save" => SaveNavButton, "mods" => ModsNavButton,
+                "sessions" => SessionsNavButton, _ => null
             };
             if (nav != null) nav.IsChecked = true;
             if (page == "checks") Dispatcher.UIThread.Post(() => Checks_Click(LaunchChecksButton, new RoutedEventArgs()), DispatcherPriority.Background);
@@ -135,10 +138,11 @@ public partial class MainWindow : Window
         EnsureLogTimer();
 
 
-        Loaded += (_, _) => { SetRepositoryLinks(); LoadReleaseNotes(); UpdateOneClickState(); RefreshProfiles(); NvPreloadNewCheck.IsChecked = _config.PreloadNewBuilds; LocalizerScreen.ApplyAll(); };   // the launcher opens on Home
+        Loaded += (_, _) => { SetRepositoryLinks(); LoadReleaseNotes(); UpdateOneClickState(); RefreshProfiles(); RefreshProfileMenu(); NvPreloadNewCheck.IsChecked = _config.PreloadNewBuilds; LocalizerScreen.ApplyAll(); };   // the launcher opens on Home
         Loaded += async (_, _) => await AutoCheckUpdateAsync();
 
         Loaded += async (_, _) => await CheckAllRunnersHealthAsync();
+        Loaded += (_, _) => StartWatching();
         UpdateRunnerLegendAndButtons(Selected);
 
         // Attached after the initial selection so it does not fire during setup.
@@ -193,7 +197,14 @@ public partial class MainWindow : Window
     private readonly ConcurrentQueue<string> _nvidiaLogQueue = new();
     private DispatcherTimer? _logTimer;
 
-    private void Log(string msg) => _logQueue.Enqueue(msg);
+    private void Log(string msg)
+    {
+        _logQueue.Enqueue(msg);
+        // A runner that was updated can drop an option the launcher still passes (ReVIctory dropped --no-rt): its own
+        // message does not say where the option came from.
+        if (msg.StartsWith("error: unexpected argument", StringComparison.Ordinal))
+            _logQueue.Enqueue("[!!] The runner does not know this option. It comes from its recommended settings or its launch options: see Settings > Recommended Settings & Launch Options, and switch the recommended settings off or remove the option there.");
+    }
 
     private void EnsureLogTimer()
     {
@@ -210,13 +221,15 @@ public partial class MainWindow : Window
         Closed += (_, _) => _logTimer!.Stop();
     }
 
-    private static void FlushLog(ConcurrentQueue<string> queue, AnsiLogBox log)
+    private void FlushLog(ConcurrentQueue<string> queue, AnsiLogBox log)
     {
         if (queue.IsEmpty) return;
         var lines = new List<string>();
-        while (lines.Count < 80 && queue.TryDequeue(out var line))
-            lines.Add(line);
-        log.AppendLines(lines);
+        var all = _config.ShowAllLogLines;
+        // Lines that say nothing about the game (see LogNoise) are left out, unless Settings > Linux asks for all.
+        for (var taken = 0; taken < 80 && queue.TryDequeue(out var line); taken++)
+            if (all || !LogNoise.IsNoise(line)) lines.Add(line);
+        if (lines.Count > 0) log.AppendLines(lines);
     }
 
     private int _refreshCounter;

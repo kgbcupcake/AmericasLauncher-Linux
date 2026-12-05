@@ -22,7 +22,7 @@ public partial class MainWindow
 {
     private sealed record RunnerStorageItem(RunnerProfile Profile, string Name, string SizeText, bool CanDelete);
 
-    private async void RefreshStorage_Click(object? sender, RoutedEventArgs e) => await RefreshStorageAsync();
+    internal async void RefreshStorage_Click(object? sender, RoutedEventArgs e) => await RefreshStorageAsync();
 
     private async Task RefreshStorageAsync()
     {
@@ -51,7 +51,7 @@ public partial class MainWindow
         RunnerStorageList.ItemsSource = items;
     }
 
-    private async void DeletePipelineCache_Click(object? sender, RoutedEventArgs e)
+    internal async void DeletePipelineCache_Click(object? sender, RoutedEventArgs e)
     {
         try
         {
@@ -64,7 +64,7 @@ public partial class MainWindow
         }
     }
 
-    private async void DeleteRunner_Click(object? sender, RoutedEventArgs e)
+    internal async void DeleteRunner_Click(object? sender, RoutedEventArgs e)
     {
         if (sender is not Button { Tag: RunnerProfile profile }) return;
         try
@@ -91,7 +91,7 @@ public partial class MainWindow
         (Application.Current?.ApplicationLifetime as Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime)?.Shutdown();
 
     /// <summary>A web link (a link-styled button whose Tag is the address).</summary>
-    private void Link_Click(object? sender, RoutedEventArgs e)
+    internal void Link_Click(object? sender, RoutedEventArgs e)
     {
         if (sender is Control { Tag: string url }) Platforms.Current.OpenUrl(url);
         e.Handled = true;

@@ -229,8 +229,9 @@
         <Setter Property="Background" Value="Transparent"/>
         <Setter Property="Template">
             <ControlTemplate>
-                <StackPanel Orientation="Horizontal" Background="{TemplateBinding Background}">
-                    <Grid Width="42" Height="22" VerticalAlignment="Center">
+                <!-- A grid, not a horizontal StackPanel: the text column gets the width that is left, so a long label wraps. -->
+                <Grid ColumnDefinitions="Auto,*" Background="{TemplateBinding Background}">
+                    <Grid Grid.Column="0" Width="42" Height="22" VerticalAlignment="Center">
                         <Border Name="Track" CornerRadius="11" Background="#475569"/>
                         <Ellipse Name="Knob" Width="16" Height="16" Fill="#FFFFFF" HorizontalAlignment="Left" Margin="3,0,0,0">
                             <Ellipse.Transitions>
@@ -240,9 +241,9 @@
                             </Ellipse.Transitions>
                         </Ellipse>
                     </Grid>
-                    <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}"
+                    <ContentPresenter Grid.Column="1" Name="PART_ContentPresenter" Content="{TemplateBinding Content}"
                                       Margin="10,0,0,0" VerticalAlignment="Center" RecognizesAccessKey="True"/>
-                </StackPanel>
+                </Grid>
             </ControlTemplate>
         </Setter>
         <Style Selector="^ /template/ Ellipse#Knob">

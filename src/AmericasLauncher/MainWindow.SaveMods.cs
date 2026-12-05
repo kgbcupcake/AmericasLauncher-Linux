@@ -99,9 +99,9 @@ public partial class MainWindow
         SaveInfoText.IsVisible = false;
     }
 
-    private void SaveRefresh_Click(object? sender, RoutedEventArgs e) => RefreshSavePage();
+    internal void SaveRefresh_Click(object? sender, RoutedEventArgs e) => RefreshSavePage();
 
-    private void SaveOpen_Click(object? sender, RoutedEventArgs e)
+    internal void SaveOpen_Click(object? sender, RoutedEventArgs e)
     {
         if (_savesFolder != null && Directory.Exists(_savesFolder)) OpenFolder(_savesFolder);
     }
@@ -128,9 +128,9 @@ public partial class MainWindow
         ModsListBox.Text = count == 0 ? "No mods are installed." : text;
     }
 
-    private void ModsRefresh_Click(object? sender, RoutedEventArgs e) => RefreshModsPage();
+    internal void ModsRefresh_Click(object? sender, RoutedEventArgs e) => RefreshModsPage();
 
-    private void ModsOpen_Click(object? sender, RoutedEventArgs e)
+    internal void ModsOpen_Click(object? sender, RoutedEventArgs e)
     {
         if (_modsFolder != null && Directory.Exists(_modsFolder)) OpenFolder(_modsFolder);
     }
@@ -156,9 +156,9 @@ public partial class MainWindow
         SaveVicInfoText.IsVisible = false;
     }
 
-    private void SaveVicRefresh_Click(object? sender, RoutedEventArgs e) => RefreshVictorySavePage();
+    internal void SaveVicRefresh_Click(object? sender, RoutedEventArgs e) => RefreshVictorySavePage();
 
-    private void SaveVicOpen_Click(object? sender, RoutedEventArgs e)
+    internal void SaveVicOpen_Click(object? sender, RoutedEventArgs e)
     {
         if (_vicSavesFolder != null && Directory.Exists(_vicSavesFolder)) OpenFolder(_vicSavesFolder);
     }
@@ -185,9 +185,9 @@ public partial class MainWindow
         ModsVicListBox.Text = count == 0 ? "No mods are installed." : text;
     }
 
-    private void ModsVicRefresh_Click(object? sender, RoutedEventArgs e) => RefreshVictoryModsPage();
+    internal void ModsVicRefresh_Click(object? sender, RoutedEventArgs e) => RefreshVictoryModsPage();
 
-    private void ModsVicOpen_Click(object? sender, RoutedEventArgs e)
+    internal void ModsVicOpen_Click(object? sender, RoutedEventArgs e)
     {
         if (_vicModsFolder != null && Directory.Exists(_vicModsFolder)) OpenFolder(_vicModsFolder);
     }

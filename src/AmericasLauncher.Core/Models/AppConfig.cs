@@ -30,7 +30,7 @@ public sealed class AppConfig
 
     public string GameFolder { get; set; } = "";
     public string GameExe { get; set; } = "";
-    public string SelectedRunnerId { get; set; } = "xcl";
+    public string SelectedRunnerId { get; set; } = "sandbar";
     /// <summary>Apply each runner's recommended settings when it starts (your own Launch Options win over them).</summary>
     public bool UseRecommended { get; set; } = true;
     public bool AutoUpdate { get; set; } = false;
@@ -88,8 +88,61 @@ public sealed class AppConfig
     /// <summary>gamescope's own arguments, before the "--" (default: fullscreen).</summary>
     public string GamescopeArgs { get; set; } = "-f";
 
+    /// <summary>Off (default): lines every start prints that say nothing about the game are left out of the log boxes.</summary>
+    public bool ShowAllLogLines { get; set; }
+
     /// <summary>Darner: a build that was just installed or added is preloaded in the background, without being asked.</summary>
     public bool PreloadNewBuilds { get; set; } = true;
+
+    /// <summary>Intel graphics: Mesa's shader cache gets its own folder and more room, and with a second card the game is shown the Intel one only.</summary>
+    public bool UseIntelPreset { get; set; }
+
+    /// <summary>NVIDIA, a PC with a second graphics card: the game and the shader preload run on the NVIDIA one.</summary>
+    public bool UseNvidiaOffload { get; set; }
+
+    /// <summary>NVIDIA Smooth Motion: the driver puts a frame between every two of the game (RTX 40 series and newer).</summary>
+    public bool UseNvidiaSmoothMotion { get; set; }
+
+    /// <summary>The game draws at most <see cref="FrameLimit"/> frames a second (vkd3d-proton's and DXVK's own limit).</summary>
+    public bool UseFrameLimit { get; set; }
+
+    public int FrameLimit { get; set; } = 60;
+
+    /// <summary>NVIDIA: games that use DLSS get its newest version (Proton's PROTON_DLSS_UPGRADE).</summary>
+    public bool UseNvidiaDlssUpgrade { get; set; }
+
+    /// <summary>NVIDIA, X11 desktops: G-Sync / variable refresh is not used for the game.</summary>
+    public bool UseNvidiaVrrOff { get; set; }
+
+    /// <summary>A processor with fast and slow cores: the game runs on the fast ones only.</summary>
+    public bool UsePerformanceCores { get; set; }
+
+    /// <summary>At most one finished frame waits to be shown (vkd3d-proton's swapchain latency).</summary>
+    public bool UseLowLatency { get; set; }
+
+    /// <summary>Frame generation on any graphics card with lsfg-vk (lsfg-vk.dev; needs Lossless Scaling from Steam):
+    /// <see cref="LsfgMultiplier"/> frames are shown for every one the game draws.</summary>
+    public bool UseLsfg { get; set; }
+
+    public int LsfgMultiplier { get; set; } = 2;
+
+    /// <summary>lsfg-vk's lighter model: faster, a slightly worse picture.</summary>
+    public bool UseLsfgPerformance { get; set; }
+
+    /// <summary>Wine's Wayland driver in place of XWayland (Proton's PROTON_ENABLE_WAYLAND). Not inside gamescope.</summary>
+    public bool UseWineWayland { get; set; }
+
+    /// <summary>A desktop notification when a port followed on the Port Status page reaches another stage.</summary>
+    public bool NotifyPortChanges { get; set; } = true;
+
+    /// <summary>A desktop notification when an installed runner has new commits.</summary>
+    public bool NotifyRunnerUpdates { get; set; } = true;
+
+    /// <summary>Port Status: the keys of the builds that are followed (e.g. "victory-xmem").</summary>
+    public List<string> FollowedPorts { get; set; } = new();
+
+    /// <summary>Runner id -> the remote revision the user was already told about, so each is said once.</summary>
+    public Dictionary<string, string> NotifiedRunnerRevisions { get; set; } = new();
 
     /// <summary>Home > Profiles: named ways to start the game.</summary>
     public List<PlayProfile> Profiles { get; set; } = new();

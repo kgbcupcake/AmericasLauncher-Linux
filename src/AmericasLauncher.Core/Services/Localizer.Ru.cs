@@ -5,6 +5,32 @@ namespace AmericasLauncher.Services;
 public static partial class Localizer
 {
     private const string RuData = """
+# ---- helper profile, logs, sessions page
+Shader cache of Wine's helper programs ||| Кэш шейдеров вспомогательных программ Wine
+The driver's shader cache is off for explorer.exe and xalia.exe, so the game keeps its cache file. ||| Кэш шейдеров драйвера отключён для explorer.exe и xalia.exe, поэтому игра сохраняет свой файл кэша.
+Wine's helper programs (explorer.exe, xalia.exe) each take one of the driver's shader cache files at a start. The game can then get another file than last time and compile its shaders again. A driver profile switches the cache off for those two. ||| Вспомогательные программы Wine (explorer.exe, xalia.exe) при каждом запуске занимают по одному файлу кэша шейдеров драйвера. Тогда игре может достаться другой файл, чем в прошлый раз, и она заново скомпилирует шейдеры. Профиль драйвера отключает кэш для этих двух программ.
+~/.nv/nvidia-application-profiles-rc could not be read, so the launcher leaves it alone. The README says what to add by hand. ||| Не удалось прочитать ~/.nv/nvidia-application-profiles-rc, поэтому лаунчер его не трогает. В README сказано, что добавить вручную.
+Add the profile ||| Добавить профиль
+Add a profile to NVIDIA's settings file (~/.nv/nvidia-application-profiles-rc) that switches the shader cache off for Wine's explorer.exe and xalia.exe? ||| Добавить в файл настроек NVIDIA (~/.nv/nvidia-application-profiles-rc) профиль, отключающий кэш шейдеров для explorer.exe и xalia.exe из Wine?
+What is in the file stays, and a copy of it as it is now is kept beside it. It applies from the next start of the game. ||| Содержимое файла сохраняется, а рядом остаётся его копия в нынешнем виде. Действует со следующего запуска игры.
+LOGS ||| ЖУРНАЛЫ
+Show every line in the logs, also the ones every start prints that say nothing about the game (Proton looking for SteamVR, game fixes that were skipped). ||| Показывать все строки в журналах, включая те, что выводятся при каждом запуске и ничего не говорят об игре (Proton ищет SteamVR, пропущенные исправления игр).
+Every run that was started from this launcher: when, with what, how long, how fast and how it ended. The newest is on top. ||| Каждый запуск из этого лаунчера: когда, с чем, как долго, с какой скоростью и чем закончился. Самый новый — сверху.
+No sessions yet. Each run is written down from now on. ||| Сеансов пока нет. С этого момента каждый запуск записывается.
+{n0} sessions, {1} played ||| Сеансов: {n0}, время игры: {1}
+1 session, {0} played ||| 1 сеанс, время игры: {0}
+Started ||| Начало
+Runner ||| Раннер
+Profile ||| Профиль
+Length ||| Длительность
+How it ended ||| Чем закончился
+Error code {n0} ||| Код ошибки {n0}
+Stopped ||| Остановлен
+Ended well ||| Завершился нормально
+{0} · with a preload ||| {0} · с предзагрузкой
+The newest {n0} are shown. ||| Показаны {n0} самых новых.
+The frame rates are measured by MangoHud: turn it on in Settings > Linux. ||| Частоту кадров измеряет MangoHud: включите его в Настройки > Linux.
+Frame rates are measured on Linux only (by MangoHud). ||| Частота кадров измеряется только в Linux (с помощью MangoHud).
 # ---- shader cache check
 A shader preload is running on the Darner page. Wait for it to finish, or press Stop there, then start the game. ||| На странице Darner идёт предзагрузка шейдеров. Дождитесь её окончания или нажмите там «Стоп», затем запустите игру.
 A shader preload is running on the Darner page. Wait for it to finish, or press Stop there, then save the profile. ||| На странице Darner идёт предзагрузка шейдеров. Дождитесь её окончания или нажмите там «Стоп», затем сохраните профиль.
@@ -145,7 +171,7 @@ d3d12.dll or d3d12core.dll is missing from the Wine prefix: choose a current GE-
 The prefix has Wine's own D3D12, which the runners cannot use ("no D3D12 device"): choose a current GE-Proton in Settings > Linux. ||| В префиксе собственный D3D12 от Wine, который раннеры использовать не могут ("no D3D12 device"): выберите актуальный GE-Proton в «Настройки > Linux».
 vkd3d-proton is in the Wine prefix. ||| vkd3d-proton есть в префиксе Wine.
 Installed in the Wine prefix. ||| Установлен в префиксе Wine.
-Not in the Wine prefix. Darner and XCL do not need it; the VIctory forks build their overlay shaders with it. ||| Отсутствует в префиксе Wine. Darner и XCL он не нужен; форки VIctory собирают им шейдеры своего оверлея.
+Not in the Wine prefix. Darner does not need it; the VIctory forks build their overlay shaders with it. ||| Отсутствует в префиксе Wine. Darner он не нужен; форки VIctory собирают им шейдеры своего оверлея.
 Install it ||| Установить
 DXC shader compiler ||| Компилятор шейдеров DXC
 dxcompiler.dll and dxil.dll are installed. ||| dxcompiler.dll и dxil.dll установлены.
@@ -691,5 +717,90 @@ Found automatically: %LOCALAPPDATA%\victory\data\<TITLE_ID>\saves. The title ID 
 %LOCALAPPDATA%\victory\mods. The launcher creates it if it is missing. The folder cannot be changed here. ||| %LOCALAPPDATA%\victory\mods. Лаунчер создаёт её, если её нет. Папку здесь нельзя изменить.
 # a problem in the question before a start: its title and what it says, each translated on its own
 • {0}: {1} ||| • {0}: {1}
+# Proton manager, Intel preset, notifications, and the slower-build warning
+Manage Proton ||| Управление Proton
+Download a GE-Proton release, or delete one that is on this PC. ||| Скачивает выпуск GE-Proton или удаляет тот, что есть на этом ПК.
+INTEL GRAPHICS ||| ГРАФИКА INTEL
+Intel preset: Mesa's shader cache gets its own folder and 10 GB instead of 1 GB, and on a PC with a second graphics card the game runs on the Intel one. ||| Набор настроек для Intel: кэш шейдеров Mesa получает свою папку и 10 ГБ вместо 1 ГБ, а на ПК со второй видеокартой игра запускается на видеокарте Intel.
+No Intel graphics card was found on this PC: turned on, only the shader cache settings are set, and other drivers ignore them. ||| На этом ПК не найдена видеокарта Intel: при включении задаются только настройки кэша шейдеров, и другие драйверы их игнорируют.
+This PC has an Intel graphics card and another one: turned on, the game runs on the Intel one. ||| На этом ПК есть видеокарта Intel и ещё одна: при включении игра запускается на видеокарте Intel.
+This PC has an Intel graphics card: turned on, its shader cache gets more room. ||| На этом ПК есть видеокарта Intel: при включении её кэш шейдеров получает больше места.
+NOTIFICATIONS ||| УВЕДОМЛЕНИЯ
+Tell me when a port I follow on the Port Status page reaches another stage. ||| Сообщать, когда порт, за которым я слежу на странице Статус порта, достигает нового этапа.
+Tell me when an installed runner has new commits. ||| Сообщать, когда у установленного раннера появляются новые коммиты.
+notify-send is not installed, so no notification can be shown. Install it with your package manager, e.g. sudo dnf install libnotify ||| notify-send не установлен, поэтому уведомления показать нельзя. Установите его менеджером пакетов, например: sudo dnf install libnotify
+The launcher looks every 30 minutes while it is open. Follow a port with the Follow button on its card on the Port Status page. ||| Лаунчер проверяет каждые 30 минут, пока он открыт. Следить за портом можно кнопкой Следить на его карточке на странице Статус порта.
+★ Following ||| ★ Слежу
+☆ Follow ||| ☆ Следить
+Follow this build: a desktop notification says so when it reaches another stage. ||| Следить за этой сборкой: уведомление на рабочем столе сообщит, когда она достигнет нового этапа.
+Loading the GE-Proton releases... ||| Загрузка списка выпусков GE-Proton...
+ON THIS PC ||| НА ЭТОМ ПК
+No Proton build was found. ||| Сборок Proton не найдено.
+GE-PROTON RELEASES ||| ВЫПУСКИ GE-PROTON
+Installed ||| Установлено
+In use · {0} ||| Используется · {0}
+{0} is installed. Choose it in the Proton list. ||| {0} установлен. Выберите его в списке Proton.
+Could not install {0}: {1} ||| Не удалось установить {0}: {1}
+Delete {0} from this PC? ||| Удалить {0} с этого ПК?
+{0} was deleted. ||| {0} удалён.
+Could not delete {0}: {1} ||| Не удалось удалить {0}: {1}
+A download goes to {0}, where Steam and umu-run keep theirs. ||| Загрузка сохраняется в {0}, где Steam и umu-run хранят свои.
+Could not load the GE-Proton releases: {0} ||| Не удалось загрузить список выпусков GE-Proton: {0}
+Downloading {0}: {n1}% ||| Скачивание {0}: {1}%
+Downloading {0}... ||| Скачивание {0}...
+Checking {0}... ||| Проверка {0}...
+Unpacking {0}... ||| Распаковка {0}...
+{0} runs slower than {1}: {2}. ||| {0} работает медленнее, чем {1}: {2}.
+average {0} fps, was {1} (-{n2}%); 1% low {3} fps, was {4} (-{n5}%) ||| в среднем {0} fps, было {1} (-{2}%); 1% низких {3} fps, было {4} (-{5}%)
+average {0} fps, was {1} (-{n2}%) ||| в среднем {0} fps, было {1} (-{2}%)
+1% low {0} fps, was {1} (-{n2}%) ||| 1% низких {0} fps, было {1} (-{2}%)
+Measured by MangoHud over the sessions of each build. Other Game Settings or another place in the game change the frame rate too. ||| Измерено MangoHud по сессиям каждой сборки. Другие настройки игры или другое место в игре тоже меняют частоту кадров.
+Go back to {0} ||| Вернуться к {0}
+Puts the build that ran faster in the game folder as darner.exe. The slower build stays kept. ||| Кладёт сборку, которая работала быстрее, в папку игры как darner.exe. Более медленная сборка остаётся в списке.
+Its Proton "{0}" is no longer on this PC. Install it in Settings > Linux > Manage Proton, or press Update on the profile. ||| Его Proton «{0}» больше нет на этом ПК. Установите его в Настройки > Linux > Управление Proton или нажмите Обновить на профиле.
+# NVIDIA switches, the frame rate limit and the driver check
+NVIDIA GRAPHICS ||| ГРАФИКА NVIDIA
+Run on the NVIDIA card: on a PC with a second graphics card, the game and the shader preload run on the NVIDIA one. ||| Запускать на видеокарте NVIDIA: на ПК со второй видеокартой игра и предзагрузка шейдеров работают на видеокарте NVIDIA.
+Smooth Motion: the driver adds a frame between every two frames of the game, for a smoother picture. RTX 40 series and newer. ||| Smooth Motion: драйвер добавляет кадр между каждыми двумя кадрами игры, чтобы картинка была плавнее. Серия RTX 40 и новее.
+NVIDIA's driver does this itself (NVPRESENT_ENABLE_SMOOTH_MOTION). It can clash with an overlay such as MangoHud: turn one of them off if the picture breaks. ||| Драйвер NVIDIA делает это сам (NVPRESENT_ENABLE_SMOOTH_MOTION). Может конфликтовать с оверлеем, например MangoHud: отключите одно из двух, если картинка ломается.
+The Intel preset is on and shows the game the Intel card only: turn it off to run the game on the NVIDIA card. ||| Набор настроек для Intel включён и показывает игре только видеокарту Intel: отключите его, чтобы запускать игру на видеокарте NVIDIA.
+This PC has an NVIDIA graphics card and another one: with the first switch on, the game runs on the NVIDIA one. ||| На этом ПК есть видеокарта NVIDIA и ещё одна: с включённым первым переключателем игра запускается на видеокарте NVIDIA.
+The NVIDIA card is the only graphics card of this PC: the game runs on it already, so the first switch changes nothing. ||| Видеокарта NVIDIA — единственная на этом ПК: игра уже работает на ней, поэтому первый переключатель ничего не меняет.
+Frame rate limit: the game draws at most this many frames a second, which keeps frame times even: ||| Ограничение частоты кадров: игра рисует не больше этого числа кадров в секунду, что делает время кадра ровным:
+A number from 10 to 1000. A limit a little under what the graphics card reaches gives the steadiest picture. ||| Число от 10 до 1000. Ограничение чуть ниже того, что выдаёт видеокарта, даёт самую ровную картинку.
+NVIDIA driver ||| Драйвер NVIDIA
+The driver was updated but its old kernel part is still loaded: the game finds no graphics card until the PC is restarted. ||| Драйвер был обновлён, но его старая часть в ядре всё ещё загружена: игра не найдёт видеокарту, пока ПК не будет перезагружен.
+{0}, driver {1}. Drivers older than {2} can show frames out of order on Wayland: update the driver. ||| {0}, драйвер {1}. Драйверы старше {2} могут показывать кадры не по порядку в Wayland: обновите драйвер.
+{0}, driver {1}. ||| {0}, драйвер {1}.
+# NVIDIA and Performance cards, and the programs that hold the graphics memory
+Switches for NVIDIA graphics cards. All are off until you turn them on, and each applies at the next start of the game. ||| Переключатели для видеокарт NVIDIA. Все выключены, пока вы их не включите, и каждый действует со следующего запуска игры.
+Optional ways to a steadier picture, for any graphics card. All are off until you turn them on, and each applies at the next start of the game. ||| Необязательные способы получить более ровную картинку, для любой видеокарты. Все выключены, пока вы их не включите, и каждый действует со следующего запуска игры.
+Newest DLSS: a runner that uses DLSS gets its newest version in place of the one it came with. A sharper picture; it can cost a little speed on older cards. ||| Новейший DLSS: раннер, который использует DLSS, получает его новейшую версию вместо той, с которой он поставлялся. Картинка чётче; на старых видеокартах может немного снизить скорость.
+Variable refresh off: G-Sync is not used for the game. For X11 desktops: on Wayland the desktop decides. ||| Переменная частота обновления выключена: G-Sync для игры не используется. Для рабочих столов X11: в Wayland решает рабочий стол.
+Performance cores only: on a processor with fast and slow cores, the game runs on the fast ones only, which can stop stutter. ||| Только производительные ядра: на процессоре с быстрыми и медленными ядрами игра работает только на быстрых, что может убрать рывки.
+Low input delay: at most one finished frame waits to be shown, so the game answers sooner. It can cost a little speed. ||| Малая задержка ввода: показа ждёт не больше одного готового кадра, поэтому игра отвечает быстрее. Может немного снизить скорость.
+Wine's Wayland driver: the game draws straight to a Wayland desktop, without XWayland. Experimental; not used inside gamescope. ||| Драйвер Wayland в Wine: игра рисует прямо на рабочий стол Wayland, без XWayland. Экспериментально; не используется внутри gamescope.
+This processor has fast and slow cores: with Performance cores only on, the game runs on cores {0}. ||| У этого процессора есть быстрые и медленные ядра: с включённым «Только производительные ядра» игра работает на ядрах {0}.
+This processor has one kind of core: Performance cores only changes nothing here. ||| У этого процессора ядра одного вида: «Только производительные ядра» здесь ничего не меняет.
+No NVIDIA graphics card was found on this PC: the switches of this card do nothing here. ||| На этом ПК не найдена видеокарта NVIDIA: переключатели этой карточки здесь ничего не делают.
+{0} of {1} GB already in use by other programs. Close programs that use the graphics card (browsers, video, other games) for a smoother game. The most is held by: {2}. ||| {0} из {1} ГБ уже занято другими программами. Закройте программы, использующие видеокарту (браузеры, видео, другие игры), чтобы игра шла плавнее. Больше всего занимают: {2}.
+# lsfg-vk frame generation
+Frame generation (lsfg-vk): shows this many frames for every frame the game draws, on any graphics card. Needs lsfg-vk and Lossless Scaling from Steam: ||| Генерация кадров (lsfg-vk): показывает столько кадров на каждый кадр, нарисованный игрой, на любой видеокарте. Нужны lsfg-vk и Lossless Scaling из Steam:
+2, 3 or 4. With 2, one frame is added between every two of the game. ||| 2, 3 или 4. При 2 между каждыми двумя кадрами игры добавляется один кадр.
+Lighter frame generation: a faster model with a slightly worse picture, for a graphics card that is already busy. ||| Облегчённая генерация кадров: более быстрая модель с чуть худшей картинкой, для видеокарты, которая и так загружена.
+lsfg-vk is installed. It turns vertical sync on for the game, and an overlay such as MangoHud may show the wrong frame rate with it. ||| lsfg-vk установлен. Он включает вертикальную синхронизацию для игры, а оверлей вроде MangoHud может показывать с ним неверную частоту кадров.
+lsfg-vk is not installed on this PC, so this switch does nothing yet. Get it from lsfg-vk.dev, and Lossless Scaling from Steam. ||| lsfg-vk не установлен на этом ПК, поэтому этот переключатель пока ничего не делает. Возьмите его на lsfg-vk.dev, а Lossless Scaling — в Steam.
+# the lsfg-vk install button
+Install lsfg-vk ||| Установить lsfg-vk
+Remove lsfg-vk ||| Удалить lsfg-vk
+Lossless Scaling on Steam ||| Lossless Scaling в Steam
+Downloads the newest lsfg-vk release from builds.lsfg-vk.dev and unpacks it into ~/.local. Nothing needs sudo. ||| Скачивает новейший выпуск lsfg-vk с builds.lsfg-vk.dev и распаковывает его в ~/.local. sudo не нужен.
+Opens the Steam page of Lossless Scaling, which lsfg-vk takes its frame generation from. ||| Открывает страницу Lossless Scaling в Steam, откуда lsfg-vk берёт генерацию кадров.
+Remove the lsfg-vk files the launcher unpacked into ~/.local? ||| Удалить файлы lsfg-vk, которые лаунчер распаковал в ~/.local?
+Download lsfg-vk from builds.lsfg-vk.dev and unpack it into ~/.local? ||| Скачать lsfg-vk с builds.lsfg-vk.dev и распаковать в ~/.local?
+Its Vulkan layer is then loaded by every Vulkan program of yours, and stays idle until it is told to work. Nothing needs sudo, and the same button takes it away again. ||| Его слой Vulkan после этого загружают все ваши программы Vulkan, и он бездействует, пока ему не скажут работать. sudo не нужен, а та же кнопка убирает его обратно.
+Looking for the newest lsfg-vk release... ||| Поиск новейшего выпуска lsfg-vk...
+Could not install lsfg-vk: {0} ||| Не удалось установить lsfg-vk: {0}
+Could not remove lsfg-vk: {0} ||| Не удалось удалить lsfg-vk: {0}
 """;
 }

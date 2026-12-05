@@ -23,8 +23,10 @@ public partial class MainWindow
     /// <summary>"amd", "nvidia", or "off": the graphics card whose recommended settings are used for the selected runner.</summary>
     private static bool IsXcl(RunnerProfile p) => string.Equals(p.Id, "xcl", StringComparison.OrdinalIgnoreCase);
 
-    private string SelectedGpu => Selected == null ? "amd" :
-        _config.RunnerGpu.TryGetValue(Selected.Id, out var g) && (g == "amd" || g == "nvidia" || g == "off") ? g
+    private string SelectedGpu => GpuFor(Selected);
+
+    private string GpuFor(RunnerProfile? profile) => profile == null ? "amd" :
+        _config.RunnerGpu.TryGetValue(profile.Id, out var g) && (g == "amd" || g == "nvidia" || g == "off") ? g
         : "off"; // every runner starts with the GPU setting off; the user picks AMD or Nvidia
 
     private void UpdateGpuState()
@@ -43,7 +45,7 @@ public partial class MainWindow
         UpdateRecommendedText();
     }
 
-    private void Gpu_Click(object? sender, RoutedEventArgs e)
+    internal void Gpu_Click(object? sender, RoutedEventArgs e)
     {
         if (Selected == null) return;
         _config.RunnerGpu[Selected.Id] = SelectedGpu switch
@@ -56,7 +58,7 @@ public partial class MainWindow
         UpdateGpuState();
     }
 
-    private void UseRecommended_Changed(object? sender, RoutedEventArgs e)
+    internal void UseRecommended_Changed(object? sender, RoutedEventArgs e)
     {
         if (UseRecommendedToggle == null) return;
         _config.UseRecommended = UseRecommendedToggle.IsChecked == true;
@@ -64,26 +66,31 @@ public partial class MainWindow
         _configService.Save(_config);
     }
 
-    /// <summary>Settings > Recommended Settings: what the selected runner's project recommends, and what each setting does.</summary>
+    /// <summary>
+    /// Settings > Recommended Settings: what a runner's project recommends, and what each setting does. The runner
+    /// is the one picked in the Launch options dropdown below it, or the Launch page's until Settings has been opened.
+    /// </summary>
     private void UpdateRecommendedText()
     {
         if (RecommendedTitleText == null || RecommendedBodyText == null) return;
-        if (Selected is not { } profile)
+        if ((_launchOptionsRunner ?? Selected) is not { } profile)
         {
             RecommendedTitleText.Text = "";
             RecommendedBodyText.Text = "";
             return;
         }
 
-        var gpu = SelectedGpu;
+        var gpu = GpuFor(profile);
         var gpuLabel = gpu switch { "nvidia" => "Nvidia", "off" => "Off", _ => "AMD" };
-        RecommendedTitleText.Text = $"{profile.Name} — {gpuLabel}";
-        if (string.Equals(profile.Id, "nvidia", StringComparison.OrdinalIgnoreCase))
+        // Darner builds and FoxHound have no GPU choice on the Launch page.
+        var ownPage = IsDarnerOptionsId(profile.Id) || profile.Id == FoxHoundOptionsId;
+        RecommendedTitleText.Text = ownPage ? profile.Name : $"{profile.Name} — {gpuLabel}";
+        if (IsDarnerOptionsId(profile.Id))
         {
             RecommendedBodyText.Text = "Recommended settings are disabled for Darner (the runner manages its own settings).";
             return;
         }
-        if (gpu == "off")
+        if (gpu == "off" && !ownPage)
         {
             RecommendedBodyText.Text = "GPU is set to Off — recommended settings are disabled.";
             return;
@@ -141,7 +148,7 @@ public partial class MainWindow
         _ => (CustomRunnerUrlBox, CustomRunnerUrlStatusText)
     };
 
-    private void CustomRunnerUrlSave_Click(object? sender, RoutedEventArgs e) =>
+    internal void CustomRunnerUrlSave_Click(object? sender, RoutedEventArgs e) =>
         SaveCustomUrl((sender as Control)?.Tag as string ?? "custom");
 
     private void SaveCustomUrl(string id)
@@ -176,7 +183,7 @@ public partial class MainWindow
             CustomCacheDirBox.Text = Win(string.IsNullOrWhiteSpace(_config.CustomCacheDir) ? RunnerService.PipelineCacheDir : _config.CustomCacheDir);
     }
 
-    private async void BrowseCustomRunnersDir_Click(object? sender, RoutedEventArgs e)
+    internal async void BrowseCustomRunnersDir_Click(object? sender, RoutedEventArgs e)
     {
         var folder = await Dialogs.PickFolderAsync(this, "Select Custom Runners Directory");
         if (folder != null) SetCustomRunnersDir(folder);
@@ -193,7 +200,7 @@ public partial class MainWindow
         _ = RefreshVersionAsync();
     }
 
-    private void ResetCustomRunnersDir_Click(object? sender, RoutedEventArgs e)
+    internal void ResetCustomRunnersDir_Click(object? sender, RoutedEventArgs e)
     {
         _config.CustomRunnersDir = "";
         RunnerService.CustomRunnersRoot = "";
@@ -204,7 +211,7 @@ public partial class MainWindow
         _ = RefreshVersionAsync();
     }
 
-    private async void BrowseCustomCacheDir_Click(object? sender, RoutedEventArgs e)
+    internal async void BrowseCustomCacheDir_Click(object? sender, RoutedEventArgs e)
     {
         var folder = await Dialogs.PickFolderAsync(this, "Select Custom Pipeline / Shader Cache Directory");
         if (folder != null) SetCustomCacheDir(folder);
@@ -219,7 +226,7 @@ public partial class MainWindow
         RefreshStorage_Click(this, new RoutedEventArgs());
     }
 
-    private void ResetCustomCacheDir_Click(object? sender, RoutedEventArgs e)
+    internal void ResetCustomCacheDir_Click(object? sender, RoutedEventArgs e)
     {
         _config.CustomCacheDir = "";
         RunnerService.CustomCacheRoot = "";
@@ -228,7 +235,7 @@ public partial class MainWindow
         RefreshStorage_Click(this, new RoutedEventArgs());
     }
 
-    private async void CoolStart_Click(object? sender, RoutedEventArgs e)
+    internal async void CoolStart_Click(object? sender, RoutedEventArgs e)
     {
         var confirm = await LocBox.Show(
             "Cool Start will delete all installed runners (Victory / XCL), pipeline/shader cache, and reset Americas Launcher local files.\n\nAre you sure you want to start fresh?",
@@ -305,7 +312,7 @@ public partial class MainWindow
             : "This runner has no console selection.");
     }
 
-    private void Console_Click(object? sender, RoutedEventArgs e)
+    internal void Console_Click(object? sender, RoutedEventArgs e)
     {
         if (Selected is not { SupportsConsole: true } profile) return;
         _config.ConsoleMode[profile.Id] = SelectedConsoleMode switch

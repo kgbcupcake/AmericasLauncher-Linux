@@ -20,7 +20,7 @@ namespace AmericasLauncher;
 /// <summary>Launch page: a runner's version and health, its card, and the state of the buttons while something runs.</summary>
 public partial class MainWindow
 {
-    private async void OpenRunnerGithub_Click(object? sender, RoutedEventArgs e)
+    internal async void OpenRunnerGithub_Click(object? sender, RoutedEventArgs e)
     {
         if (sender is not Button { Tag: RunnerProfile profile }) return;
         var url = (profile.GitUrl ?? "").Trim();

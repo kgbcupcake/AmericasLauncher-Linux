@@ -5,6 +5,32 @@ namespace AmericasLauncher.Services;
 public static partial class Localizer
 {
     private const string TrData = """
+# ---- helper profile, logs, sessions page
+Shader cache of Wine's helper programs ||| Wine yardımcı programlarının shader önbelleği
+The driver's shader cache is off for explorer.exe and xalia.exe, so the game keeps its cache file. ||| Sürücünün shader önbelleği explorer.exe ve xalia.exe için kapalı; böylece oyun kendi önbellek dosyasını korur.
+Wine's helper programs (explorer.exe, xalia.exe) each take one of the driver's shader cache files at a start. The game can then get another file than last time and compile its shaders again. A driver profile switches the cache off for those two. ||| Wine'ın yardımcı programları (explorer.exe, xalia.exe) her başlatmada sürücünün shader önbellek dosyalarından birini alır. Oyun o zaman geçen seferkinden farklı bir dosya alabilir ve shader'larını yeniden derleyebilir. Bir sürücü profili bu ikisi için önbelleği kapatır.
+~/.nv/nvidia-application-profiles-rc could not be read, so the launcher leaves it alone. The README says what to add by hand. ||| ~/.nv/nvidia-application-profiles-rc okunamadı, bu yüzden launcher ona dokunmuyor. README elle ne eklenmesi gerektiğini anlatır.
+Add the profile ||| Profili ekle
+Add a profile to NVIDIA's settings file (~/.nv/nvidia-application-profiles-rc) that switches the shader cache off for Wine's explorer.exe and xalia.exe? ||| NVIDIA'nın ayar dosyasına (~/.nv/nvidia-application-profiles-rc), Wine'ın explorer.exe ve xalia.exe programları için shader önbelleğini kapatan bir profil eklensin mi?
+What is in the file stays, and a copy of it as it is now is kept beside it. It applies from the next start of the game. ||| Dosyadaki her şey kalır ve şimdiki halinin bir kopyası yanında saklanır. Oyunun bir sonraki başlatmasından itibaren geçerlidir.
+LOGS ||| GÜNLÜKLER
+Show every line in the logs, also the ones every start prints that say nothing about the game (Proton looking for SteamVR, game fixes that were skipped). ||| Günlüklerdeki her satırı göster; her başlatmanın yazdığı ve oyun hakkında bir şey söylemeyenler de dahil (SteamVR'ı arayan Proton, atlanan oyun düzeltmeleri).
+Every run that was started from this launcher: when, with what, how long, how fast and how it ended. The newest is on top. ||| Bu launcher'dan başlatılan her çalıştırma: ne zaman, neyle, ne kadar sürdü, ne kadar hızlıydı ve nasıl bitti. En yenisi en üsttedir.
+No sessions yet. Each run is written down from now on. ||| Henüz oturum yok. Bundan sonra her çalıştırma kaydedilir.
+{n0} sessions, {1} played ||| {n0} oturum, {1} oynandı
+1 session, {0} played ||| 1 oturum, {0} oynandı
+Started ||| Başlangıç
+Runner ||| Runner
+Profile ||| Profil
+Length ||| Süre
+How it ended ||| Nasıl bitti
+Error code {n0} ||| Hata kodu {n0}
+Stopped ||| Durduruldu
+Ended well ||| Sorunsuz bitti
+{0} · with a preload ||| {0} · ön yüklemeli
+The newest {n0} are shown. ||| En yeni {n0} tanesi gösteriliyor.
+The frame rates are measured by MangoHud: turn it on in Settings > Linux. ||| FPS değerlerini MangoHud ölçer: Ayarlar > Linux bölümünden açın.
+Frame rates are measured on Linux only (by MangoHud). ||| FPS yalnızca Linux'ta (MangoHud ile) ölçülür.
 # ---- shader cache check
 A shader preload is running on the Darner page. Wait for it to finish, or press Stop there, then start the game. ||| Darner sayfasında bir shader ön yüklemesi çalışıyor. Bitmesini bekleyin veya orada «Durdur»a basın, sonra oyunu başlatın.
 A shader preload is running on the Darner page. Wait for it to finish, or press Stop there, then save the profile. ||| Darner sayfasında bir shader ön yüklemesi çalışıyor. Bitmesini bekleyin veya orada «Durdur»a basın, sonra profili kaydedin.
@@ -145,7 +171,7 @@ d3d12.dll or d3d12core.dll is missing from the Wine prefix: choose a current GE-
 The prefix has Wine's own D3D12, which the runners cannot use ("no D3D12 device"): choose a current GE-Proton in Settings > Linux. ||| Ön ekte Wine'ın kendi D3D12'si var ve runner'lar bunu kullanamaz ("no D3D12 device"): Ayarlar > Linux'ta güncel bir GE-Proton seçin.
 vkd3d-proton is in the Wine prefix. ||| vkd3d-proton Wine ön ekinde.
 Installed in the Wine prefix. ||| Wine ön ekine kurulu.
-Not in the Wine prefix. Darner and XCL do not need it; the VIctory forks build their overlay shaders with it. ||| Wine ön ekinde yok. Darner ve XCL buna ihtiyaç duymaz; VIctory fork'ları overlay shader'larını bununla derler.
+Not in the Wine prefix. Darner does not need it; the VIctory forks build their overlay shaders with it. ||| Wine ön ekinde yok. Darner buna ihtiyaç duymaz; VIctory fork'ları overlay shader'larını bununla derler.
 Install it ||| Kur
 DXC shader compiler ||| DXC shader derleyicisi
 dxcompiler.dll and dxil.dll are installed. ||| dxcompiler.dll ve dxil.dll kurulu.
@@ -681,5 +707,90 @@ Found automatically: %LOCALAPPDATA%\victory\data\<TITLE_ID>\saves. The title ID 
 %LOCALAPPDATA%\victory\mods. The launcher creates it if it is missing. The folder cannot be changed here. ||| %LOCALAPPDATA%\victory\mods. Yoksa launcher oluşturur. Klasör burada değiştirilemez.
 # a problem in the question before a start: its title and what it says, each translated on its own
 • {0}: {1} ||| • {0}: {1}
+# Proton manager, Intel preset, notifications, and the slower-build warning
+Manage Proton ||| Proton'u yönet
+Download a GE-Proton release, or delete one that is on this PC. ||| Bir GE-Proton sürümü indirir veya bu bilgisayardaki bir sürümü siler.
+INTEL GRAPHICS ||| INTEL GRAFİK
+Intel preset: Mesa's shader cache gets its own folder and 10 GB instead of 1 GB, and on a PC with a second graphics card the game runs on the Intel one. ||| Intel ön ayarı: Mesa'nın shader önbelleği kendi klasörünü ve 1 GB yerine 10 GB alır; ikinci bir ekran kartı olan bilgisayarda oyun Intel kartta çalışır.
+No Intel graphics card was found on this PC: turned on, only the shader cache settings are set, and other drivers ignore them. ||| Bu bilgisayarda Intel ekran kartı bulunamadı: açıkken yalnızca shader önbelleği ayarları yapılır ve diğer sürücüler bunları yok sayar.
+This PC has an Intel graphics card and another one: turned on, the game runs on the Intel one. ||| Bu bilgisayarda bir Intel ekran kartı ve bir kart daha var: açıkken oyun Intel kartta çalışır.
+This PC has an Intel graphics card: turned on, its shader cache gets more room. ||| Bu bilgisayarda bir Intel ekran kartı var: açıkken shader önbelleği daha fazla yer alır.
+NOTIFICATIONS ||| BİLDİRİMLER
+Tell me when a port I follow on the Port Status page reaches another stage. ||| Port durumu sayfasında takip ettiğim bir port başka bir aşamaya ulaştığında haber ver.
+Tell me when an installed runner has new commits. ||| Kurulu bir runner'ın yeni commit'leri olduğunda haber ver.
+notify-send is not installed, so no notification can be shown. Install it with your package manager, e.g. sudo dnf install libnotify ||| notify-send kurulu değil, bu yüzden bildirim gösterilemiyor. Paket yöneticinle kur, örn. sudo dnf install libnotify
+The launcher looks every 30 minutes while it is open. Follow a port with the Follow button on its card on the Port Status page. ||| Launcher açıkken her 30 dakikada bir bakar. Bir portu, Port durumu sayfasındaki kartında bulunan Takip et düğmesiyle takip et.
+★ Following ||| ★ Takip ediliyor
+☆ Follow ||| ☆ Takip et
+Follow this build: a desktop notification says so when it reaches another stage. ||| Bu derlemeyi takip et: başka bir aşamaya ulaştığında bir masaüstü bildirimi haber verir.
+Loading the GE-Proton releases... ||| GE-Proton sürümleri yükleniyor...
+ON THIS PC ||| BU BİLGİSAYARDA
+No Proton build was found. ||| Hiç Proton derlemesi bulunamadı.
+GE-PROTON RELEASES ||| GE-PROTON SÜRÜMLERİ
+Installed ||| Kurulu
+In use · {0} ||| Kullanımda · {0}
+{0} is installed. Choose it in the Proton list. ||| {0} kuruldu. Proton listesinden seç.
+Could not install {0}: {1} ||| {0} kurulamadı: {1}
+Delete {0} from this PC? ||| {0} bu bilgisayardan silinsin mi?
+{0} was deleted. ||| {0} silindi.
+Could not delete {0}: {1} ||| {0} silinemedi: {1}
+A download goes to {0}, where Steam and umu-run keep theirs. ||| İndirilenler {0} klasörüne gider; Steam ve umu-run da kendilerininkini orada tutar.
+Could not load the GE-Proton releases: {0} ||| GE-Proton sürümleri yüklenemedi: {0}
+Downloading {0}: {n1}% ||| {0} indiriliyor: %{1}
+Downloading {0}... ||| {0} indiriliyor...
+Checking {0}... ||| {0} denetleniyor...
+Unpacking {0}... ||| {0} açılıyor...
+{0} runs slower than {1}: {2}. ||| {0}, {1} derlemesinden daha yavaş çalışıyor: {2}.
+average {0} fps, was {1} (-{n2}%); 1% low {3} fps, was {4} (-{n5}%) ||| ortalama {0} fps, önce {1} (-%{2}); en düşük %1 {3} fps, önce {4} (-%{5})
+average {0} fps, was {1} (-{n2}%) ||| ortalama {0} fps, önce {1} (-%{2})
+1% low {0} fps, was {1} (-{n2}%) ||| en düşük %1 {0} fps, önce {1} (-%{2})
+Measured by MangoHud over the sessions of each build. Other Game Settings or another place in the game change the frame rate too. ||| MangoHud tarafından her derlemenin oturumlarında ölçüldü. Başka oyun ayarları veya oyunda başka bir yer de kare hızını değiştirir.
+Go back to {0} ||| {0} derlemesine dön
+Puts the build that ran faster in the game folder as darner.exe. The slower build stays kept. ||| Daha hızlı çalışan derlemeyi oyun klasörüne darner.exe olarak koyar. Daha yavaş derleme saklanmaya devam eder.
+Its Proton "{0}" is no longer on this PC. Install it in Settings > Linux > Manage Proton, or press Update on the profile. ||| Profilin Proton'u "{0}" artık bu bilgisayarda yok. Ayarlar > Linux > Proton'u yönet bölümünden kur veya profilde Güncelle'ye bas.
+# NVIDIA switches, the frame rate limit and the driver check
+NVIDIA GRAPHICS ||| NVIDIA GRAFİK
+Run on the NVIDIA card: on a PC with a second graphics card, the game and the shader preload run on the NVIDIA one. ||| NVIDIA kartta çalıştır: ikinci bir ekran kartı olan bilgisayarda oyun ve shader ön yüklemesi NVIDIA kartta çalışır.
+Smooth Motion: the driver adds a frame between every two frames of the game, for a smoother picture. RTX 40 series and newer. ||| Smooth Motion: sürücü, daha akıcı bir görüntü için oyunun her iki karesinin arasına bir kare ekler. RTX 40 serisi ve daha yenileri.
+NVIDIA's driver does this itself (NVPRESENT_ENABLE_SMOOTH_MOTION). It can clash with an overlay such as MangoHud: turn one of them off if the picture breaks. ||| Bunu NVIDIA'nın sürücüsü kendisi yapar (NVPRESENT_ENABLE_SMOOTH_MOTION). MangoHud gibi bir katmanla çakışabilir: görüntü bozulursa ikisinden birini kapatın.
+The Intel preset is on and shows the game the Intel card only: turn it off to run the game on the NVIDIA card. ||| Intel ön ayarı açık ve oyuna yalnızca Intel kartı gösteriyor: oyunu NVIDIA kartta çalıştırmak için onu kapatın.
+This PC has an NVIDIA graphics card and another one: with the first switch on, the game runs on the NVIDIA one. ||| Bu bilgisayarda bir NVIDIA ekran kartı ve bir kart daha var: ilk anahtar açıkken oyun NVIDIA kartta çalışır.
+The NVIDIA card is the only graphics card of this PC: the game runs on it already, so the first switch changes nothing. ||| NVIDIA kart bu bilgisayarın tek ekran kartı: oyun zaten onda çalışıyor, bu yüzden ilk anahtar hiçbir şeyi değiştirmez.
+Frame rate limit: the game draws at most this many frames a second, which keeps frame times even: ||| Kare hızı sınırı: oyun saniyede en fazla bu kadar kare çizer, bu da kare sürelerini dengeli tutar:
+A number from 10 to 1000. A limit a little under what the graphics card reaches gives the steadiest picture. ||| 10 ile 1000 arasında bir sayı. Ekran kartının ulaştığı değerin biraz altındaki bir sınır en dengeli görüntüyü verir.
+NVIDIA driver ||| NVIDIA sürücüsü
+The driver was updated but its old kernel part is still loaded: the game finds no graphics card until the PC is restarted. ||| Sürücü güncellendi ama eski çekirdek parçası hâlâ yüklü: bilgisayar yeniden başlatılana kadar oyun ekran kartı bulamaz.
+{0}, driver {1}. Drivers older than {2} can show frames out of order on Wayland: update the driver. ||| {0}, sürücü {1}. {2} sürümünden eski sürücüler Wayland'de kareleri sırasız gösterebilir: sürücüyü güncelleyin.
+{0}, driver {1}. ||| {0}, sürücü {1}.
+# NVIDIA and Performance cards, and the programs that hold the graphics memory
+Switches for NVIDIA graphics cards. All are off until you turn them on, and each applies at the next start of the game. ||| NVIDIA ekran kartları için anahtarlar. Siz açana kadar hepsi kapalıdır ve her biri oyunun bir sonraki başlatılışında geçerli olur.
+Optional ways to a steadier picture, for any graphics card. All are off until you turn them on, and each applies at the next start of the game. ||| Her ekran kartı için, daha dengeli bir görüntü elde etmenin isteğe bağlı yolları. Siz açana kadar hepsi kapalıdır ve her biri oyunun bir sonraki başlatılışında geçerli olur.
+Newest DLSS: a runner that uses DLSS gets its newest version in place of the one it came with. A sharper picture; it can cost a little speed on older cards. ||| En yeni DLSS: DLSS kullanan bir runner, birlikte geldiği sürüm yerine en yeni sürümü alır. Daha keskin bir görüntü; eski kartlarda biraz hıza mal olabilir.
+Variable refresh off: G-Sync is not used for the game. For X11 desktops: on Wayland the desktop decides. ||| Değişken yenileme kapalı: oyun için G-Sync kullanılmaz. X11 masaüstleri için: Wayland'de masaüstü karar verir.
+Performance cores only: on a processor with fast and slow cores, the game runs on the fast ones only, which can stop stutter. ||| Yalnızca performans çekirdekleri: hızlı ve yavaş çekirdekleri olan bir işlemcide oyun yalnızca hızlı olanlarda çalışır, bu da takılmaları önleyebilir.
+Low input delay: at most one finished frame waits to be shown, so the game answers sooner. It can cost a little speed. ||| Düşük giriş gecikmesi: gösterilmeyi en fazla bir hazır kare bekler, böylece oyun daha çabuk tepki verir. Biraz hıza mal olabilir.
+Wine's Wayland driver: the game draws straight to a Wayland desktop, without XWayland. Experimental; not used inside gamescope. ||| Wine'ın Wayland sürücüsü: oyun, XWayland olmadan doğrudan Wayland masaüstüne çizer. Deneysel; gamescope içinde kullanılmaz.
+This processor has fast and slow cores: with Performance cores only on, the game runs on cores {0}. ||| Bu işlemcinin hızlı ve yavaş çekirdekleri var: "Yalnızca performans çekirdekleri" açıkken oyun {0} çekirdeklerinde çalışır.
+This processor has one kind of core: Performance cores only changes nothing here. ||| Bu işlemcide tek tür çekirdek var: "Yalnızca performans çekirdekleri" burada hiçbir şeyi değiştirmez.
+No NVIDIA graphics card was found on this PC: the switches of this card do nothing here. ||| Bu bilgisayarda NVIDIA ekran kartı bulunamadı: bu karttaki anahtarlar burada hiçbir şey yapmaz.
+{0} of {1} GB already in use by other programs. Close programs that use the graphics card (browsers, video, other games) for a smoother game. The most is held by: {2}. ||| {1} GB'ın {0} GB'ı başka programlar tarafından kullanılıyor. Daha akıcı bir oyun için ekran kartını kullanan programları (tarayıcılar, video, diğer oyunlar) kapatın. En çok yer tutanlar: {2}.
+# lsfg-vk frame generation
+Frame generation (lsfg-vk): shows this many frames for every frame the game draws, on any graphics card. Needs lsfg-vk and Lossless Scaling from Steam: ||| Kare üretimi (lsfg-vk): oyunun çizdiği her kare için bu kadar kare gösterir, her ekran kartında. lsfg-vk ve Steam'den Lossless Scaling gerekir:
+2, 3 or 4. With 2, one frame is added between every two of the game. ||| 2, 3 veya 4. 2 ile oyunun her iki karesinin arasına bir kare eklenir.
+Lighter frame generation: a faster model with a slightly worse picture, for a graphics card that is already busy. ||| Daha hafif kare üretimi: zaten meşgul olan bir ekran kartı için, biraz daha kötü görüntü veren daha hızlı bir model.
+lsfg-vk is installed. It turns vertical sync on for the game, and an overlay such as MangoHud may show the wrong frame rate with it. ||| lsfg-vk kurulu. Oyun için dikey eşitlemeyi açar ve MangoHud gibi bir katman onunla yanlış kare hızı gösterebilir.
+lsfg-vk is not installed on this PC, so this switch does nothing yet. Get it from lsfg-vk.dev, and Lossless Scaling from Steam. ||| lsfg-vk bu bilgisayarda kurulu değil, bu yüzden bu anahtar henüz hiçbir şey yapmaz. Onu lsfg-vk.dev adresinden, Lossless Scaling'i Steam'den edinin.
+# the lsfg-vk install button
+Install lsfg-vk ||| lsfg-vk'yi kur
+Remove lsfg-vk ||| lsfg-vk'yi kaldır
+Lossless Scaling on Steam ||| Steam'de Lossless Scaling
+Downloads the newest lsfg-vk release from builds.lsfg-vk.dev and unpacks it into ~/.local. Nothing needs sudo. ||| En yeni lsfg-vk sürümünü builds.lsfg-vk.dev adresinden indirir ve ~/.local içine açar. sudo gerekmez.
+Opens the Steam page of Lossless Scaling, which lsfg-vk takes its frame generation from. ||| lsfg-vk'nin kare üretimini aldığı Lossless Scaling'in Steam sayfasını açar.
+Remove the lsfg-vk files the launcher unpacked into ~/.local? ||| Launcher'ın ~/.local içine açtığı lsfg-vk dosyaları kaldırılsın mı?
+Download lsfg-vk from builds.lsfg-vk.dev and unpack it into ~/.local? ||| lsfg-vk, builds.lsfg-vk.dev adresinden indirilip ~/.local içine açılsın mı?
+Its Vulkan layer is then loaded by every Vulkan program of yours, and stays idle until it is told to work. Nothing needs sudo, and the same button takes it away again. ||| Vulkan katmanını bundan sonra tüm Vulkan programlarınız yükler ve çalışması söylenene kadar boşta kalır. sudo gerekmez ve aynı düğme onu yeniden kaldırır.
+Looking for the newest lsfg-vk release... ||| En yeni lsfg-vk sürümü aranıyor...
+Could not install lsfg-vk: {0} ||| lsfg-vk kurulamadı: {0}
+Could not remove lsfg-vk: {0} ||| lsfg-vk kaldırılamadı: {0}
 """;
 }

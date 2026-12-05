@@ -84,17 +84,17 @@ public partial class MainWindow
     }
 
     /// <summary>Install / Install ▾: the menu with Install last and Install old.</summary>
-    private void FoxHoundInstall_Click(object? sender, RoutedEventArgs e) => FoxHoundInstallMenu.IsOpen = true;
+    internal void FoxHoundInstall_Click(object? sender, RoutedEventArgs e) => FoxHoundInstallMenu.IsOpen = true;
 
     /// <summary>Install last: the newest stable release only (GitHub's "latest" never returns a prerelease).</summary>
-    private async void FoxHoundInstallLast_Click(object? sender, RoutedEventArgs e)
+    internal async void FoxHoundInstallLast_Click(object? sender, RoutedEventArgs e)
     {
         FoxHoundInstallMenu.IsOpen = false;
         await FoxHoundInstallAsync(null, null);
     }
 
     /// <summary>Install old: lists every release, experimental ones included, and installs the one picked.</summary>
-    private async void FoxHoundInstallOld_Click(object? sender, RoutedEventArgs e)
+    internal async void FoxHoundInstallOld_Click(object? sender, RoutedEventArgs e)
     {
         FoxHoundInstallMenu.IsOpen = false;
         if (_foxBusy) return;
@@ -206,7 +206,7 @@ public partial class MainWindow
         }
     }
 
-    private async void FoxHoundCheck_Click(object? sender, RoutedEventArgs e)
+    internal async void FoxHoundCheck_Click(object? sender, RoutedEventArgs e)
     {
         if (_foxBusy) return;
         _foxBusy = true;
@@ -232,13 +232,18 @@ public partial class MainWindow
         }
     }
 
-    private async void FoxHoundOpen_Click(object? sender, RoutedEventArgs e)
+    internal async void FoxHoundOpen_Click(object? sender, RoutedEventArgs e)
     {
         if (!FoxHoundInstalled) return;
         try
         {
             if (!await Platforms.Current.PrepareAsync(line => { _foxNote = line; UpdateFoxHoundState(); }, CancellationToken.None)) return;
-            using var _ = Process.Start(Platforms.Current.ExeStartInfo(FoxHoundExe, "", FoxHoundRoot));
+            // Settings > Launch options for FoxHound: the extra arguments and environment variables set there.
+            var options = _launchStore.Get(FoxHoundOptionsId);
+            var psi = Platforms.Current.ExeStartInfo(FoxHoundExe, LaunchOptionsService.ComposeArgs("", options), FoxHoundRoot);
+            LaunchOptionsService.Apply(psi.Environment, LaunchOptionsService.ResolveEnv(options, FoxHoundRoot, _config.GameFolder, _config.GameExe,
+                line => { _foxNote = line; UpdateFoxHoundState(); }, Platforms.Current.ToRunnerPath));
+            using var _ = Process.Start(psi);
         }
         catch (Exception ex)
         {
@@ -247,7 +252,7 @@ public partial class MainWindow
         }
     }
 
-    private void FoxHoundReleases_Click(object? sender, RoutedEventArgs e) =>
+    internal void FoxHoundReleases_Click(object? sender, RoutedEventArgs e) =>
         Platforms.Current.OpenUrl($"https://github.com/{FoxHoundRepo}/releases");
 }
 
@@ -338,7 +343,7 @@ public partial class MainWindow
     private static void FoxSelect(ComboBox box, string? value, string fallback) =>
         NvSelectTag(box, value ?? fallback, fallback);
 
-    private void FoxSave_Click(object? sender, RoutedEventArgs e)
+    internal void FoxSave_Click(object? sender, RoutedEventArgs e)
     {
         if (!File.Exists(FoxIniPath))
         {
@@ -371,13 +376,13 @@ public partial class MainWindow
         }
     }
 
-    private async void FoxBrowseExe_Click(object? sender, RoutedEventArgs e)
+    internal async void FoxBrowseExe_Click(object? sender, RoutedEventArgs e)
     {
         if (await Dialogs.PickFileAsync(this, "Game exe (game_scarlett_master.exe)", "Game executable (*.exe)", ["*.exe", "*.EXE", "*.Exe"]) is { } file)
             FoxGameExeBox.Text = Platforms.Current.ToRunnerPath(file);   // FoxHound is a Windows program: Z:\… on Linux
     }
 
-    private async void FoxBrowseStreamline_Click(object? sender, RoutedEventArgs e)
+    internal async void FoxBrowseStreamline_Click(object? sender, RoutedEventArgs e)
     {
         if (await Dialogs.PickFolderAsync(this, "Streamline folder (bin\\x64)") is { } folder)
             FoxStreamlineBox.Text = Platforms.Current.ToRunnerPath(folder);

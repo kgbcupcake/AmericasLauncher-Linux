@@ -1,0 +1,32 @@
+// SPDX-License-Identifier: GPL-2.0-only
+using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+
+namespace AmericasLauncher.Pages;
+
+/// <summary>
+/// Launch page: the runners, their settings, and the log of the game. Only the layout is here (LaunchPage.axaml). What the page does is in MainWindow's
+/// parts: each event of the page is passed on to MainWindow's method of the same name, and MainWindow reaches the
+/// page's controls through MainWindow.PageControls.cs.
+/// </summary>
+public partial class LaunchPage : UserControl
+{
+    public LaunchPage() => InitializeComponent();
+
+    private static MainWindow? Host => MainWindow.Current;
+
+    private void Checks_Click(object? sender, RoutedEventArgs e) => Host?.Checks_Click(sender!, e);
+    private void Console_Click(object? sender, RoutedEventArgs e) => Host?.Console_Click(sender!, e);
+    private void Gpu_Click(object? sender, RoutedEventArgs e) => Host?.Gpu_Click(sender!, e);
+    private void Install_Click(object? sender, RoutedEventArgs e) => Host?.Install_Click(sender!, e);
+    private void Launch_Click(object? sender, RoutedEventArgs e) => Host?.Launch_Click(sender!, e);
+    private void LeilaInstallLast_Click(object? sender, RoutedEventArgs e) => Host?.LeilaInstallLast_Click(sender!, e);
+    private void LeilaInstallOld_Click(object? sender, RoutedEventArgs e) => Host?.LeilaInstallOld_Click(sender!, e);
+    private void LogInputBox_KeyDown(object? sender, KeyEventArgs e) => Host?.LogInputBox_KeyDown(sender!, e);
+    private void LogInputSend_Click(object? sender, RoutedEventArgs e) => Host?.LogInputSend_Click(sender!, e);
+    private void OpenRunnerSettings_Click(object? sender, RoutedEventArgs e) => Host?.OpenRunnerSettings_Click(sender!, e);
+    private void RenameRunner_Click(object? sender, RoutedEventArgs e) => Host?.RenameRunner_Click(sender!, e);
+    private void Report_Click(object? sender, RoutedEventArgs e) => Host?.Report_Click(sender!, e);
+    private void UpdateSource_Click(object? sender, RoutedEventArgs e) => Host?.UpdateSource_Click(sender!, e);
+}

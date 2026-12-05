@@ -18,6 +18,13 @@ namespace AmericasLauncher;
 /// </summary>
 public partial class MainWindow
 {
+    /// <summary>The application menu's entry lists the profiles as right-click actions ("Play: NAME"): brought up to date.</summary>
+    private void RefreshProfileMenu()
+    {
+        var names = _config.Profiles.Select(p => p.Name).ToList();
+        _ = Task.Run(() => LinuxMenuEntry.Refresh(names));
+    }
+
     private void RefreshProfiles()
     {
         if (ProfilesPanel == null) return;
@@ -88,6 +95,8 @@ public partial class MainWindow
         profile.UseGameMode = _config.UseGameMode;
         profile.UseGamescope = _config.UseGamescope;
         profile.GamescopeArgs = _config.GamescopeArgs;
+        profile.ProtonVersion = _config.ProtonVersion;
+        profile.Switches = StartSwitches.From(_config);
         profile.BuildSha = profile.BuildName = "";
         profile.DarnerSettings = null;
         if (runnerId != PlayProfile.DarnerId) return;
@@ -111,7 +120,7 @@ public partial class MainWindow
         return true;
     }
 
-    private async void ProfileSave_Click(object? sender, RoutedEventArgs e)
+    internal async void ProfileSave_Click(object? sender, RoutedEventArgs e)
     {
         if (await ProfilesWaitForPreloadAsync()) return;
         var runners = new List<(string Id, string Name)>();
@@ -158,6 +167,7 @@ public partial class MainWindow
         _config.Profiles.Add(profile);
         _configService.Save(_config);
         RefreshProfiles();
+        RefreshProfileMenu();
     }
 
     private async Task UpdateProfileAsync(PlayProfile profile)
@@ -168,6 +178,7 @@ public partial class MainWindow
         FillProfile(profile, profile.RunnerId);
         _configService.Save(_config);
         RefreshProfiles();
+        RefreshProfileMenu();
     }
 
     private async Task RenameProfileAsync(PlayProfile profile)
@@ -183,6 +194,7 @@ public partial class MainWindow
         profile.Name = name;
         _configService.Save(_config);
         RefreshProfiles();
+        RefreshProfileMenu();
     }
 
     private async Task DeleteProfileAsync(PlayProfile profile)
@@ -192,6 +204,7 @@ public partial class MainWindow
         _config.Profiles.Remove(profile);
         _configService.Save(_config);
         RefreshProfiles();
+        RefreshProfileMenu();
     }
 
     /// <summary>
@@ -218,6 +231,10 @@ public partial class MainWindow
             if (runner == null) return $"There is no runner \"{profile.RunnerId}\" any more.";
         }
 
+        if (!string.IsNullOrWhiteSpace(profile.ProtonVersion) && OperatingSystem.IsLinux() &&
+            LinuxPlatform.ResolveProtonDir(profile.ProtonVersion, LinuxPlatform.InstalledProtons()) == null)
+            return $"Its Proton \"{profile.ProtonVersion}\" is no longer on this PC. Install it in Settings > Linux > Manage Proton, or press Update on the profile.";
+
         // The start tools last: a profile that cannot be put in place (its build was not switched to, its Game
         // Settings could not be written) leaves them as they were.
         void ApplyTools()
@@ -226,6 +243,8 @@ public partial class MainWindow
             _config.UseGameMode = profile.UseGameMode;
             _config.UseGamescope = profile.UseGamescope;
             _config.GamescopeArgs = profile.GamescopeArgs;
+            if (profile.ProtonVersion != null) _config.ProtonVersion = profile.ProtonVersion;
+            profile.Switches?.ApplyTo(_config);
             _configService.Save(_config);
             InitLinuxSettings();
         }

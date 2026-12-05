@@ -1,0 +1,257 @@
+// SPDX-License-Identifier: GPL-2.0-only
+using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+using Avalonia.Controls.Documents;
+using Avalonia.Controls.Shapes;
+using AmericasLauncher.Controls;
+
+namespace AmericasLauncher;
+
+/// <summary>
+/// The controls of the pages (Pages/*.axaml), under the names MainWindow's code has always used for them. Each
+/// page's layout is its own file since the window's one layout file was split; the code that works with the
+/// controls stayed in MainWindow, and reaches them through these. A control is null until its page is built, as a
+/// control of the window itself was before: the code that runs that early checks for it.
+/// </summary>
+public partial class MainWindow
+{
+    /// <summary>The window, for the pages to pass their events on to (there is one).</summary>
+    internal static MainWindow? Current { get; private set; }
+
+    // ---- SessionsPage (SessionsView)
+    private TextBlock SessionsSummaryText => SessionsView?.SessionsSummaryText!;
+    private StackPanel SessionsPanel => SessionsView?.SessionsPanel!;
+    private TextBlock SessionsNoteText => SessionsView?.SessionsNoteText!;
+
+    // ---- LaunchPage (LaunchView)
+    private ListBox RunnerBox => LaunchView?.RunnerBox!;
+    private TextBlock RunnerColorLegendTitle => LaunchView?.RunnerColorLegendTitle!;
+    private TextBlock RunnerColorLegendText => LaunchView?.RunnerColorLegendText!;
+    private Button GpuButton => LaunchView?.GpuButton!;
+    private Button ConsoleButton => LaunchView?.ConsoleButton!;
+    private Button UpdateSourceButton => LaunchView?.UpdateSourceButton!;
+    private Button InstallButton => LaunchView?.InstallButton!;
+    private Button LeilaInstallLastButton => LaunchView?.LeilaInstallLastButton!;
+    private Button LeilaInstallOldButton => LaunchView?.LeilaInstallOldButton!;
+    private Button LaunchButton => LaunchView?.LaunchButton!;
+    private Button LaunchChecksButton => LaunchView?.LaunchChecksButton!;
+    private Button LaunchReportButton => LaunchView?.LaunchReportButton!;
+    private TextBlock VersionText => LaunchView?.VersionText!;
+    private TextBlock StatusText => LaunchView?.StatusText!;
+    private Border MissingPathsBanner => LaunchView?.MissingPathsBanner!;
+    private ProgressBar Progress => LaunchView?.Progress!;
+    private AnsiLogBox LogBox => LaunchView?.LogBox!;
+    private Grid LogInputPanel => LaunchView?.LogInputPanel!;
+    private TextBox LogInputBox => LaunchView?.LogInputBox!;
+
+    // ---- HomePage (HomeView)
+    private TextBlock OneClickInfoText => HomeView?.OneClickInfoText!;
+    private Button OneClickSetupButton => HomeView?.OneClickSetupButton!;
+    private Button OneClickCheckButton => HomeView?.OneClickCheckButton!;
+    private Button OneClickBuildButton => HomeView?.OneClickBuildButton!;
+    private Button OneClickPlayButton => HomeView?.OneClickPlayButton!;
+    private TextBlock OneClickStatusText => HomeView?.OneClickStatusText!;
+    private Button OneClickGearButton => HomeView?.OneClickGearButton!;
+    private Popup OneClickMenu => HomeView?.OneClickMenu!;
+    private Button OneClickChangeButton => HomeView?.OneClickChangeButton!;
+    private Button OneClickNewButton => HomeView?.OneClickNewButton!;
+    private Button OneClickDeleteButton => HomeView?.OneClickDeleteButton!;
+    private StackPanel ProfilesPanel => HomeView?.ProfilesPanel!;
+    private TextBlock ProfilesEmptyText => HomeView?.ProfilesEmptyText!;
+    private Button ProfileSaveButton => HomeView?.ProfileSaveButton!;
+    private Expander ReleaseNotesExpander => HomeView?.ReleaseNotesExpander!;
+    private StackPanel ReleaseNotesPanel => HomeView?.ReleaseNotesPanel!;
+    private Button CoffeeButton => HomeView?.CoffeeButton!;
+
+    // ---- DarnerPage (NvidiaView)
+    private Button NvidiaGearButton => NvidiaView?.NvidiaGearButton!;
+    private Popup NvidiaGearMenu => NvidiaView?.NvidiaGearMenu!;
+    private TextBlock NvidiaStatusText => NvidiaView?.NvidiaStatusText!;
+    private Button NvidiaInstallButton => NvidiaView?.NvidiaInstallButton!;
+    private Popup NvidiaInstallMenu => NvidiaView?.NvidiaInstallMenu!;
+    private Button NvidiaInstallLastButton => NvidiaView?.NvidiaInstallLastButton!;
+    private Button NvidiaInstallOldButton => NvidiaView?.NvidiaInstallOldButton!;
+    private Button NvidiaCheckButton => NvidiaView?.NvidiaCheckButton!;
+    private Button NvBuildAddButton => NvidiaView?.NvBuildAddButton!;
+    private Button NvBuildRollbackButton => NvidiaView?.NvBuildRollbackButton!;
+    private StackPanel NvBuildsSection => NvidiaView?.NvBuildsSection!;
+    private ComboBox NvBuildBox => NvidiaView?.NvBuildBox!;
+    private Button NvBuildManageButton => NvidiaView?.NvBuildManageButton!;
+    private Button NvCompareButton => NvidiaView?.NvCompareButton!;
+    private StackPanel NvBuildsPanel => NvidiaView?.NvBuildsPanel!;
+    private StackPanel NvComparePanel => NvidiaView?.NvComparePanel!;
+    private Expander NvSettingsExpander => NvidiaView?.NvSettingsExpander!;
+    private TextBlock NvSettingsLockText => NvidiaView?.NvSettingsLockText!;
+    private StackPanel NvSettingsBody => NvidiaView?.NvSettingsBody!;
+    private ComboBox NvDlssBox => NvidiaView?.NvDlssBox!;
+    private ComboBox NvFramegenBox => NvidiaView?.NvFramegenBox!;
+    private ComboBox NvFgTypeBox => NvidiaView?.NvFgTypeBox!;
+    private ComboBox NvFpsBox => NvidiaView?.NvFpsBox!;
+    private ComboBox NvConsoleBox => NvidiaView?.NvConsoleBox!;
+    private StackPanel NvXResRow => NvidiaView?.NvXResRow!;
+    private ComboBox NvXResBox => NvidiaView?.NvXResBox!;
+    private StackPanel NvSResRow => NvidiaView?.NvSResRow!;
+    private ComboBox NvSResBox => NvidiaView?.NvSResBox!;
+    private ComboBox NvModelBox => NvidiaView?.NvModelBox!;
+    private ComboBox NvTexQualityBox => NvidiaView?.NvTexQualityBox!;
+    private CheckBox NvMfgCheck => NvidiaView?.NvMfgCheck!;
+    private CheckBox NvFpsLineCheck => NvidiaView?.NvFpsLineCheck!;
+    private CheckBox NvPanelCheck => NvidiaView?.NvPanelCheck!;
+    private CheckBox NvFullscreenCheck => NvidiaView?.NvFullscreenCheck!;
+    private CheckBox NvMouseCheck => NvidiaView?.NvMouseCheck!;
+    private CheckBox NvMnkCheck => NvidiaView?.NvMnkCheck!;
+    private CheckBox NvPreloadCheck => NvidiaView?.NvPreloadCheck!;
+    private CheckBox NvPreloadNewCheck => NvidiaView?.NvPreloadNewCheck!;
+    private Expander NvOtherExpander => NvidiaView?.NvOtherExpander!;
+    private StackPanel NvOtherPanel => NvidiaView?.NvOtherPanel!;
+    private Button NvSaveSettingsButton => NvidiaView?.NvSaveSettingsButton!;
+    private TextBlock NvSettingsStatus => NvidiaView?.NvSettingsStatus!;
+    private Border NvPreloadCard => NvidiaView?.NvPreloadCard!;
+    private TextBlock NvPreloadTitleText => NvidiaView?.NvPreloadTitleText!;
+    private TextBlock NvPreloadStepText => NvidiaView?.NvPreloadStepText!;
+    private ProgressBar NvPreloadBar => NvidiaView?.NvPreloadBar!;
+    private TextBlock NvPreloadCountText => NvidiaView?.NvPreloadCountText!;
+    private AnsiLogBox NvidiaLogBox => NvidiaView?.NvidiaLogBox!;
+    private TextBox NvidiaInputBox => NvidiaView?.NvidiaInputBox!;
+    private Button NvChecksButton => NvidiaView?.NvChecksButton!;
+    private Button NvReportButton => NvidiaView?.NvReportButton!;
+    private Button NvidiaStopButton => NvidiaView?.NvidiaStopButton!;
+    private Button NvidiaFramegenButton => NvidiaView?.NvidiaFramegenButton!;
+
+    // ---- PortStatusPage (PortStatusView)
+    private Run PortUpdatedText => PortStatusView?.PortUpdatedText!;
+    private Button PortReportButton => PortStatusView?.PortReportButton!;
+    private Button PortRefreshButton => PortStatusView?.PortRefreshButton!;
+    private TextBlock PortLeaderNameText => PortStatusView?.PortLeaderNameText!;
+    private ProgressBar PortOverallProgressBar => PortStatusView?.PortOverallProgressBar!;
+    private TextBlock PortOverallScoreText => PortStatusView?.PortOverallScoreText!;
+    private TextBlock PortTop3Text => PortStatusView?.PortTop3Text!;
+    private ItemsControl PortRaceList => PortStatusView?.PortRaceList!;
+
+    // ---- RunnersPage (RunnersView)
+    private ItemsControl RunnersDirectoryList => RunnersView?.RunnersDirectoryList!;
+
+    // ---- FoxHoundPage (FoxHoundView)
+    private TextBlock FoxHoundStatusText => FoxHoundView?.FoxHoundStatusText!;
+    private Button FoxHoundInstallButton => FoxHoundView?.FoxHoundInstallButton!;
+    private Popup FoxHoundInstallMenu => FoxHoundView?.FoxHoundInstallMenu!;
+    private Button FoxHoundInstallLastButton => FoxHoundView?.FoxHoundInstallLastButton!;
+    private Button FoxHoundInstallOldButton => FoxHoundView?.FoxHoundInstallOldButton!;
+    private Button FoxHoundCheckButton => FoxHoundView?.FoxHoundCheckButton!;
+    private Button FoxHoundOpenButton => FoxHoundView?.FoxHoundOpenButton!;
+    private Expander FoxSettingsExpander => FoxHoundView?.FoxSettingsExpander!;
+    private TextBlock FoxSettingsInfo => FoxHoundView?.FoxSettingsInfo!;
+    private TextBox FoxGameExeBox => FoxHoundView?.FoxGameExeBox!;
+    private TextBox FoxStreamlineBox => FoxHoundView?.FoxStreamlineBox!;
+    private ComboBox FoxResBox => FoxHoundView?.FoxResBox!;
+    private ComboBox FoxDlssBox => FoxHoundView?.FoxDlssBox!;
+    private ComboBox FoxFramegenBox => FoxHoundView?.FoxFramegenBox!;
+    private ComboBox FoxDisplayBox => FoxHoundView?.FoxDisplayBox!;
+    private ComboBox FoxFpsBox => FoxHoundView?.FoxFpsBox!;
+    private ComboBox FoxTexBox => FoxHoundView?.FoxTexBox!;
+    private ComboBox FoxPriorityBox => FoxHoundView?.FoxPriorityBox!;
+    private ComboBox FoxProfileBox => FoxHoundView?.FoxProfileBox!;
+    private TextBox FoxVramBox => FoxHoundView?.FoxVramBox!;
+    private TextBox FoxAmbientBox => FoxHoundView?.FoxAmbientBox!;
+    private TextBox FoxWaterBox => FoxHoundView?.FoxWaterBox!;
+    private TextBox FoxLogBox => FoxHoundView?.FoxLogBox!;
+    private Button FoxSaveButton => FoxHoundView?.FoxSaveButton!;
+    private TextBlock FoxSettingsStatus => FoxHoundView?.FoxSettingsStatus!;
+
+    // ---- SavePage (SaveView)
+    private TextBox SavePathBox => SaveView?.SavePathBox!;
+    private Button SaveOpenButton => SaveView?.SaveOpenButton!;
+    private TextBlock SaveInfoText => SaveView?.SaveInfoText!;
+    private TextBox SaveVicPathBox => SaveView?.SaveVicPathBox!;
+    private Button SaveVicOpenButton => SaveView?.SaveVicOpenButton!;
+    private TextBlock SaveVicInfoText => SaveView?.SaveVicInfoText!;
+
+    // ---- ModsPage (ModsView)
+    private TextBox ModsPathBox => ModsView?.ModsPathBox!;
+    private Button ModsOpenButton => ModsView?.ModsOpenButton!;
+    private TextBlock ModsInfoText => ModsView?.ModsInfoText!;
+    private TextBox ModsListBox => ModsView?.ModsListBox!;
+    private TextBox ModsVicPathBox => ModsView?.ModsVicPathBox!;
+    private Button ModsVicOpenButton => ModsView?.ModsVicOpenButton!;
+    private TextBlock ModsVicInfoText => ModsView?.ModsVicInfoText!;
+    private TextBox ModsVicListBox => ModsView?.ModsVicListBox!;
+
+    // ---- SettingsPage (SettingsView)
+    private Button CheckLauncherUpdateButton => SettingsView?.CheckLauncherUpdateButton!;
+    private ToggleButton AutoUpdateToggle => SettingsView?.AutoUpdateToggle!;
+    private TextBlock LauncherUpdateStatusText => SettingsView?.LauncherUpdateStatusText!;
+    private Button OpenReleaseButton => SettingsView?.OpenReleaseButton!;
+    private Button FindGameButton => SettingsView?.FindGameButton!;
+    private TextBlock FindGameStatus => SettingsView?.FindGameStatus!;
+    private TextBox GameFolderBox => SettingsView?.GameFolderBox!;
+    private TextBox GameExeBox => SettingsView?.GameExeBox!;
+    private Border LinuxCard => SettingsView?.LinuxCard!;
+    private Expander LinuxExpander => SettingsView?.LinuxExpander!;
+    private ComboBox ProtonBox => SettingsView?.ProtonBox!;
+    private TextBox WinePrefixBox => SettingsView?.WinePrefixBox!;
+    private TextBox DxcDirBox => SettingsView?.DxcDirBox!;
+    private Button DownloadDxcButton => SettingsView?.DownloadDxcButton!;
+    private TextBlock DxcStatusText => SettingsView?.DxcStatusText!;
+    private CheckBox XwinLicenseToggle => SettingsView?.XwinLicenseToggle!;
+    private TextBlock LinuxToolsText => SettingsView?.LinuxToolsText!;
+    private CheckBox MangoHudToggle => SettingsView?.MangoHudToggle!;
+    private CheckBox GameModeToggle => SettingsView?.GameModeToggle!;
+    private CheckBox GamescopeToggle => SettingsView?.GamescopeToggle!;
+    private TextBox GamescopeArgsBox => SettingsView?.GamescopeArgsBox!;
+    private TextBlock GameToolsText => SettingsView?.GameToolsText!;
+    private CheckBox ShowAllLogToggle => SettingsView?.ShowAllLogToggle!;
+    private CheckBox IntelPresetToggle => SettingsView?.IntelPresetToggle!;
+    private TextBlock IntelPresetText => SettingsView?.IntelPresetText!;
+    private CheckBox NvidiaOffloadToggle => SettingsView?.NvidiaOffloadToggle!;
+    private CheckBox NvidiaSmoothMotionToggle => SettingsView?.NvidiaSmoothMotionToggle!;
+    private TextBlock NvidiaText => SettingsView?.NvidiaText!;
+    private Border NvidiaCard => SettingsView?.NvidiaCard!;
+    private Border PerformanceCard => SettingsView?.PerformanceCard!;
+    private CheckBox NvidiaDlssToggle => SettingsView?.NvidiaDlssToggle!;
+    private CheckBox NvidiaVrrOffToggle => SettingsView?.NvidiaVrrOffToggle!;
+    private CheckBox PerformanceCoresToggle => SettingsView?.PerformanceCoresToggle!;
+    private CheckBox LowLatencyToggle => SettingsView?.LowLatencyToggle!;
+    private CheckBox WineWaylandToggle => SettingsView?.WineWaylandToggle!;
+    private TextBlock PerformanceText => SettingsView?.PerformanceText!;
+    private CheckBox LsfgToggle => SettingsView?.LsfgToggle!;
+    private TextBox LsfgMultiplierBox => SettingsView?.LsfgMultiplierBox!;
+    private CheckBox LsfgPerformanceToggle => SettingsView?.LsfgPerformanceToggle!;
+    private TextBlock LsfgText => SettingsView?.LsfgText!;
+    private Button LsfgInstallButton => SettingsView?.LsfgInstallButton!;
+    private CheckBox FrameLimitToggle => SettingsView?.FrameLimitToggle!;
+    private TextBox FrameLimitBox => SettingsView?.FrameLimitBox!;
+    private CheckBox NotifyPortsToggle => SettingsView?.NotifyPortsToggle!;
+    private CheckBox NotifyRunnersToggle => SettingsView?.NotifyRunnersToggle!;
+    private TextBlock NotifyText => SettingsView?.NotifyText!;
+    private Border CustomRunnerCard => SettingsView?.CustomRunnerCard!;
+    private Expander CustomRunnersExpander => SettingsView?.CustomRunnersExpander!;
+    private TextBox CustomRunnerUrlBox => SettingsView?.CustomRunnerUrlBox!;
+    private TextBlock CustomRunnerUrlStatusText => SettingsView?.CustomRunnerUrlStatusText!;
+    private TextBox CustomRunner2UrlBox => SettingsView?.CustomRunner2UrlBox!;
+    private TextBlock CustomRunner2UrlStatusText => SettingsView?.CustomRunner2UrlStatusText!;
+    private TextBox CustomRunner3UrlBox => SettingsView?.CustomRunner3UrlBox!;
+    private TextBlock CustomRunner3UrlStatusText => SettingsView?.CustomRunner3UrlStatusText!;
+    private Border LaunchOptionsCard => SettingsView?.LaunchOptionsCard!;
+    private Expander RunnerSettingsExpander => SettingsView?.RunnerSettingsExpander!;
+    private ToggleButton UseRecommendedToggle => SettingsView?.UseRecommendedToggle!;
+    private TextBlock RecommendedTitleText => SettingsView?.RecommendedTitleText!;
+    private TextBox RecommendedBodyText => SettingsView?.RecommendedBodyText!;
+    private ComboBox LaunchOptionsRunnerBox => SettingsView?.LaunchOptionsRunnerBox!;
+    private TextBox LaunchOptionsArgsBox => SettingsView?.LaunchOptionsArgsBox!;
+    private Grid LaunchEnvHeader => SettingsView?.LaunchEnvHeader!;
+    private ItemsControl LaunchEnvRows => SettingsView?.LaunchEnvRows!;
+    private TextBlock LaunchEnvEmptyText => SettingsView?.LaunchEnvEmptyText!;
+    private Button AddEnvRowButton => SettingsView?.AddEnvRowButton!;
+    private Button PasteEnvListButton => SettingsView?.PasteEnvListButton!;
+    private Button CopyEnvListButton => SettingsView?.CopyEnvListButton!;
+    private Button RemoveAllEnvRowsButton => SettingsView?.RemoveAllEnvRowsButton!;
+    private TextBlock LaunchOptionsStatusText => SettingsView?.LaunchOptionsStatusText!;
+    private Expander StorageExpander => SettingsView?.StorageExpander!;
+    private TextBox CustomRunnersDirBox => SettingsView?.CustomRunnersDirBox!;
+    private TextBox CustomCacheDirBox => SettingsView?.CustomCacheDirBox!;
+    private TextBlock PipelineCachePathText => SettingsView?.PipelineCachePathText!;
+    private TextBlock PipelineCacheSizeText => SettingsView?.PipelineCacheSizeText!;
+    private Button DeletePipelineCacheButton => SettingsView?.DeletePipelineCacheButton!;
+    private ItemsControl RunnerStorageList => SettingsView?.RunnerStorageList!;
+    private ToggleButton ReviewBeforeBuildToggle => SettingsView?.ReviewBeforeBuildToggle!;
+}

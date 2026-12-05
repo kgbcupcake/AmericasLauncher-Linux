@@ -2,7 +2,7 @@
 
 ![Americas Launcher: the Home page](docs/images/home-view.png)
 
-Americas Launcher sets up, builds and starts Xbox Series X|S (GDK) compatibility layers such as XCL, Darner and the VIctory forks. This is the Linux version: a native app that builds the runners on Linux and starts them through Proton.
+Americas Launcher sets up, builds and starts Xbox Series X|S (GDK) compatibility layers such as Darner and the VIctory forks. This is the Linux version: a native app that builds the runners on Linux and starts them through Proton.
 
 It is a fork of [Americas Launcher](https://github.com/isaac-btw/AmericasLauncher) by isaac-btw. The launcher is free and will always remain free.
 
@@ -20,6 +20,7 @@ It is a fork of [Americas Launcher](https://github.com/isaac-btw/AmericasLaunche
   - [Darner](#darner)
   - [FoxHound](#foxhound)
   - [Save and Mods](#save-and-mods)
+  - [Sessions](#sessions)
   - [Port Status](#port-status)
   - [Runners](#runners)
   - [Settings](#settings)
@@ -43,7 +44,12 @@ It is a fork of [Americas Launcher](https://github.com/isaac-btw/AmericasLaunche
 - **Shader preload in the background:** a new Darner build is preloaded without starting the game, with a progress bar and a notification when it is done.
 - **Checks before a start:** the launcher looks at Proton, the graphics driver, DXC, memory and disk space, and can fix some problems itself.
 - **Save report:** one file with the last run, the checks, your system and the log, to attach to a bug report.
-- **Session stats:** every run is recorded, with the frame rate when MangoHud is on.
+- **Session stats:** every run is recorded, with the frame rate when MangoHud is on. A Darner build that runs noticeably slower than the one before is pointed out, with a button to go back.
+- **Proton manager:** download a GE-Proton release or delete one from inside the launcher. A profile keeps the Proton it was saved with.
+- **Notifications:** a desktop notification when a port you follow reaches another stage, or an installed runner has new commits.
+- **Intel preset:** more room for Mesa's shader cache, and the game on the Intel card when the PC has a second one.
+- **NVIDIA card in Settings:** the game on the NVIDIA card when the PC has a second one, the driver's Smooth Motion (RTX 40 series and newer), the newest DLSS, and variable refresh off. All are off until you turn them on.
+- **Performance card in Settings:** an optional frame rate limit, performance cores only, low input delay, and Wine's Wayland driver. All are off until you turn them on, and a play profile keeps them.
 - **MangoHud, GameMode and gamescope:** three switches start every runner with these tools.
 - **Find game:** searches your drives for unpacked Xbox Series games and fills in the game folder and exe.
 - **Port Status:** live progress of the ports, from [Portwatch VI](https://portwatch-vi.xyz/).
@@ -122,7 +128,7 @@ MangoHud, GameMode and gamescope are optional.
 2. **Settings > Find game**, or pick the game folder yourself: the folder with the game's own files (`MicrosoftGame.config`), not a Wine prefix made by Lutris, Bottles or Steam.
 3. **Launch:** pick a runner, then **Install / Update** and **Launch Game**.
 
-The first start sets up the Wine prefix (about ten seconds). With XCL, the first start of a game prepares its shaders for your GPU before the game appears, which can take 10–20 minutes; later starts reuse that cache.
+The first start sets up the Wine prefix (about ten seconds). The first start of a game with a runner prepares its shaders for your GPU, which can take several minutes; later starts reuse that cache.
 
 ## The pages
 
@@ -217,9 +223,17 @@ For Darner and the VIctory based runners.
 
 Both pages only open the folder. They cannot move it.
 
+### Sessions
+
+Every run started from the launcher, newest on top: when it started, the runner, the Darner build, the profile, how long it ran, the average frame rate and 1% low (with MangoHud on), and how it ended.
+
+When the Darner build in use is at least 10% under the build measured before it, in its average frame rate or its 1% low, a warning on top of the page says so. **Go back to …** puts the faster build in use again; the slower one stays kept. Only runs with MangoHud that lasted two minutes or more and did not preload are counted. Other Game Settings or another place in the game change the frame rate too, so read it as a hint.
+
 ### Port Status
 
 Live data from [Portwatch VI](https://portwatch-vi.xyz/): the leading build, its overall progress and milestones, and what changed lately. **Refresh** loads it again and **Report a test** opens the page for sending in your own result.
+
+**Follow** on a build's card follows it: a desktop notification says so when the build reaches another stage (for example from *First frame* to *Main menu*). The launcher looks every 30 minutes while it is open.
 
 ### Runners
 
@@ -231,7 +245,7 @@ A list of all runners. Click one to open its repository in your browser.
 |---|---|
 | Updates | **Check for Updates**, **Update Now** and **Auto Update**, which installs a new version as soon as the launcher opens. |
 | Game | **Find game**, **Select Game Folder** and **Select Game Exe**. Paths can be typed or pasted as Windows (`Z:\…`) or Linux (`/home/…`) paths. |
-| Linux | The Proton version, the Wine prefix, **Download DXC**, Microsoft's license for cargo-xwin, the tools that were found, and **START THE GAME WITH**. |
+| Linux | The Proton version and **Manage Proton**, the Wine prefix, **Download DXC**, Microsoft's license for cargo-xwin, the tools that were found, **START THE GAME WITH**, **INTEL GRAPHICS** and **NOTIFICATIONS**. |
 | Custom Runners | Three slots. Enter a GitHub repository URL without `.git`. It must build like a VIctory fork. |
 | Recommended Settings & Launch Options | What each runner's project recommends for your GPU, plus your own extra arguments and environment variables. Yours win. |
 | Storage & Cache | The size of each installed runner and of the shader cache, with buttons to delete them. **Cool Start (Reset)** resets everything. |
@@ -243,6 +257,26 @@ A list of all runners. Click one to open its repository in your browser.
 - **gamescope:** runs the game in its own display session.
 
 They are saved as soon as you switch them and apply to every runner at its next start. A tool that is not installed is left out, and the log says so.
+
+**Manage Proton** lists the Proton builds on this PC and the newest GE-Proton releases. **Install** downloads a release, checks it against the checksum its release lists, and unpacks it to `~/.local/share/Steam/compatibilitytools.d`, where Steam and umu-run keep theirs. **Delete** removes a build from that folder; Steam's own Proton builds are left alone. A profile keeps the Proton that was chosen when it was saved (press **Update** on an older profile to give it one).
+
+**INTEL GRAPHICS** has one switch, the Intel preset. It gives Mesa's shader cache its own folder and 10 GB instead of 1 GB (`MESA_SHADER_CACHE_DIR`, `MESA_SHADER_CACHE_MAX_SIZE`). On a PC with an Intel card and another one, it also shows the game the Intel card only (`VKD3D_FILTER_DEVICE_NAME`, `DXVK_FILTER_DEVICE_NAME`). Your own values for these variables win.
+
+Settings also has an **NVIDIA** card and a **Performance** card above the Linux one. Every switch in them is off until you turn it on, applies at the next start of the game, and is kept by a play profile. Your own environment variables and a runner's Launch Options win over all of them.
+
+| Card | Switch | What it sets |
+|---|---|---|
+| NVIDIA | Run on the NVIDIA card | On a PC with a second graphics card: `__NV_PRIME_RENDER_OFFLOAD`, `__VK_LAYER_NV_optimus`, `__GLX_VENDOR_LIBRARY_NAME`, and the device filters of vkd3d-proton and DXVK. Left out while the Intel preset is on. |
+| NVIDIA | Smooth Motion | `NVPRESENT_ENABLE_SMOOTH_MOTION`: the driver adds a frame between every two (RTX 40 series and newer). |
+| NVIDIA | Newest DLSS | `PROTON_DLSS_UPGRADE`, for a runner that uses DLSS. |
+| NVIDIA | Variable refresh off | `__GL_VRR_ALLOWED=0`, `__GL_GSYNC_ALLOWED=0`. X11 desktops; on Wayland the desktop decides. |
+| Performance | Frame rate limit | `VKD3D_FRAME_RATE`, `DXVK_FRAME_RATE`: a number from 10 to 1000. |
+| Performance | Frame generation (lsfg-vk) | `LSFGVK_ENV=1`, `LSFGVK_MULTIPLIER` (2 to 4) and, for the lighter model, `LSFGVK_PERFORMANCE_MODE`. Works on any graphics card; needs [lsfg-vk](https://lsfg-vk.dev) installed and Lossless Scaling from Steam. It turns vertical sync on. **Install lsfg-vk** under the switch downloads the newest release from builds.lsfg-vk.dev into `~/.local` (no sudo), and the same button removes it again. |
+| Performance | Performance cores only | Starts the game with `taskset` on the fast cores of a processor that has slow ones too. |
+| Performance | Low input delay | `VKD3D_SWAPCHAIN_LATENCY_FRAMES=1`. |
+| Performance | Wine's Wayland driver | `PROTON_ENABLE_WAYLAND`. Experimental; not used inside gamescope. |
+
+**NOTIFICATIONS** has two switches: one for the ports you follow on the Port Status page, one for installed runners that have new commits. They need `notify-send` (package `libnotify`), and the launcher has to be open.
 
 The language box is at the bottom of the sidebar.
 
@@ -261,9 +295,7 @@ The launcher's entry in the application menu has the first two as right-click ac
 
 | Runner | What it is | Source |
 |---|---|---|
-| XCL | Independent Xbox Series compatibility layer | [xcl-dev/xcl](https://github.com/xcl-dev/xcl) |
 | Darner (Old Nvidia-VIctory) | VIctory fork for NVIDIA, downloaded ready-made | [TrustNo1/Darner](https://codefloe.com/TrustNo1/Darner) |
-| CGBJ - Victory Based | VIctory fork | [DoubleGhosty/cool_fox](https://github.com/DoubleGhosty/cool_fox) |
 | ReVIctory | VIctory fork | [ReTerryDavis/ReVIctory](https://github.com/ReTerryDavis/ReVIctory) |
 | VIctory - SandBar | VIctory fork | [SandBar-developer/VIctory-SandBar](https://github.com/SandBar-developer/VIctory-SandBar) |
 | Leila | Independent, downloaded ready-made | [tshadofr/Leila](https://github.com/tshadofr/Leila) |
@@ -271,6 +303,8 @@ The launcher's entry in the application menu has the first two as right-click ac
 | Custom Runner 1 / 2 / 3 | Your own repository | The URL you enter in Settings |
 
 Runners are other people's projects, and most are built from source on your PC. Review a runner's code before you run it.
+
+XCL and CGBJ were removed in v2.2.6: their source repositories are no longer public, so they could not be downloaded or updated any more.
 
 ## Where things are
 
@@ -280,7 +314,6 @@ Runners are other people's projects, and most are built from source on your PC. 
 | Settings, runners, logs | `~/.local/share/AmericasLauncher/` |
 | Game log | `~/.local/share/AmericasLauncher/logs/game.log` |
 | Wine prefix | `~/.local/share/AmericasLauncher/prefix/` |
-| XCL's log | `prefix/drive_c/users/steamuser/AppData/Local/XCL/<game>/logs/xcl.log` |
 
 ## Troubleshooting
 
@@ -288,15 +321,30 @@ Start with **Checks** on the Launch or Darner page: it names what is missing and
 
 - **The launcher ends at once with nothing on screen (Arch):** install `openssl-3`. See [Arch: install openssl-3](#arch-install-openssl-3).
 - **Black screen when the game starts:** the runner can't find DXC, which it needs to build the shader that shows the picture. Press **Settings > Linux > Download DXC** (the warning there shows when it is missing).
-- **Low frame rate:** known, being worked on. The first start of a game with XCL is also slow while it prepares shaders; later starts reuse that cache.
+- **Low frame rate:** known, being worked on. The first start of a game is also slow while the runner prepares its shaders; later starts reuse that cache.
 - **"no D3D12 device: WARP: Not implemented":** D3D12 is not coming from vkd3d-proton. Check your Vulkan driver (`vulkaninfo --summary`) and use a current GE-Proton.
 - **"Unable to find the specified file":** the launcher was open while it was reinstalled. Close it and start it again.
 - **The game exe is not found:** the game folder is probably a Wine prefix (it has `drive_c`). Use **Find game**.
+- **The game compiles its shaders again at a start (NVIDIA):** Wine's helper programs `explorer.exe` and `xalia.exe` each take one of the driver's shader cache files, so the game can get a different one than last time. **Checks > Shader cache of Wine's helper programs > Add the profile** switches the cache off for those two. By hand, add this to `~/.nv/nvidia-application-profiles-rc` (merge it with what is there):
+
+  ```json
+  {
+    "rules": [
+      { "pattern": { "feature": "commname", "matches": "explorer.exe" }, "profile": "no-shader-cache-for-wine-helpers" },
+      { "pattern": { "feature": "cmdline", "matches": "explorer.exe" }, "profile": "no-shader-cache-for-wine-helpers" },
+      { "pattern": { "feature": "commname", "matches": "xalia.exe" }, "profile": "no-shader-cache-for-wine-helpers" },
+      { "pattern": { "feature": "cmdline", "matches": "xalia.exe" }, "profile": "no-shader-cache-for-wine-helpers" }
+    ],
+    "profiles": [
+      { "name": "no-shader-cache-for-wine-helpers", "settings": [ { "key": "GLShaderDiskCache", "value": false } ] }
+    ]
+  }
+  ```
 - **Missing tools:** **Settings > Linux** lists them, and **Install / Update** prints the command to install each.
 
 ## Status
 
-Tested on Fedora 44 (KDE Plasma), NVIDIA RTX 3080, GE-Proton 11-16: the launcher installs, builds XCL, and starts a game that loads and plays into Chapter 1. The frame rate is still low; that is being worked on. **AMD GPUs are not tested**: I don't have an AMD card, so I can't check them myself. If you have one, a report saying whether it works helps a lot. Other distributions are untested too: please report what you find in this fork's [issues](https://github.com/kgbcupcake/AmericasLauncher-Linux/issues/new/choose). The bug report form asks for your distribution, GPU, driver, Proton version and logs.
+Tested on Fedora 44 (KDE Plasma), NVIDIA RTX 3080, GE-Proton 11-16: the launcher installs, builds the runners, and starts a game that loads and plays into Chapter 1. The frame rate is still low; that is being worked on. **AMD GPUs are not tested**: I don't have an AMD card, so I can't check them myself. If you have one, a report saying whether it works helps a lot. Other distributions are untested too: please report what you find in this fork's [issues](https://github.com/kgbcupcake/AmericasLauncher-Linux/issues/new/choose). The bug report form asks for your distribution, GPU, driver, Proton version and logs.
 
 ## License
 

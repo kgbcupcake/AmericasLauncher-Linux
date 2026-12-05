@@ -55,7 +55,7 @@ public partial class MainWindow
         return checks;
     }
 
-    private async void Checks_Click(object? sender, RoutedEventArgs e)
+    internal async void Checks_Click(object? sender, RoutedEventArgs e)
     {
         Action<string> log = ReferenceEquals(sender, NvChecksButton) ? NvidiaLog : Log;
         await ShowChecksAsync(log);
@@ -165,6 +165,14 @@ public partial class MainWindow
                     var freed = await Task.Run(() => LinuxPreflight.EmptyFolder(LinuxPlatform.NvidiaShaderCacheDir));
                     log($"[ok] The NVIDIA shader cache is empty: {(freed / 1073741824.0).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)} GB freed. The next start is slow once.");
                     break;
+                case LinuxPreflight.FixHelperProfile:
+                    if (await LocBox.Show(
+                            "Add a profile to NVIDIA's settings file (~/.nv/nvidia-application-profiles-rc) that switches the shader cache off for Wine's explorer.exe and xalia.exe?\n\nWhat is in the file stays, and a copy of it as it is now is kept beside it. It applies from the next start of the game.",
+                            "Checks", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) break;
+                    log(await Task.Run(NvidiaAppProfile.Apply)
+                        ? "[ok] NVIDIA's settings file has the profile for Wine's helper programs. It applies from the next start."
+                        : "[!!] NVIDIA's settings file could not be read as JSON, so it was left alone.");
+                    break;
                 case LinuxPreflight.FixStopRunners:
                     await Task.Run(() => linux.AfterStop(log));
                     log("Stopped what was running in the Wine prefix.");
@@ -201,7 +209,7 @@ public partial class MainWindow
     // ---- --launch: start a runner right away ------------------------------------------------------------------
 
     /// <summary>
-    /// "--launch darner" or "--launch RUNNER-ID" (xcl, revictory, ...; no id: the runner chosen on the Launch page):
+    /// "--launch darner" or "--launch RUNNER-ID" (revictory, sandbar, ...; no id: the runner chosen on the Launch page):
     /// the launcher opens on that runner's page and starts the game at once, steps out of the way while it runs,
     /// and closes when the game ended well. For a desktop shortcut or a Steam entry.
     /// </summary>

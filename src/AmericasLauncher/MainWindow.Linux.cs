@@ -6,6 +6,7 @@ using System.Text.Json;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Media;
+using Avalonia.Threading;
 using AmericasLauncher.Platform;
 using AmericasLauncher.Services;
 
@@ -23,6 +24,8 @@ public partial class MainWindow
     {
         if (Linux is not { } linux) return;
         LinuxCard.IsVisible = true;
+        NvidiaCard.IsVisible = true;
+        PerformanceCard.IsVisible = true;
         _linuxLoading = true;
 
         ProtonBox.Items.Clear();
@@ -44,22 +47,157 @@ public partial class MainWindow
         GameModeToggle.IsChecked = _config.UseGameMode;
         GamescopeToggle.IsChecked = _config.UseGamescope;
         GamescopeArgsBox.Text = _config.GamescopeArgs;
+        ShowAllLogToggle.IsChecked = _config.ShowAllLogLines;
+        IntelPresetToggle.IsChecked = _config.UseIntelPreset;
+        NvidiaOffloadToggle.IsChecked = _config.UseNvidiaOffload;
+        NvidiaSmoothMotionToggle.IsChecked = _config.UseNvidiaSmoothMotion;
+        NvidiaDlssToggle.IsChecked = _config.UseNvidiaDlssUpgrade;
+        NvidiaVrrOffToggle.IsChecked = _config.UseNvidiaVrrOff;
+        PerformanceCoresToggle.IsChecked = _config.UsePerformanceCores;
+        LowLatencyToggle.IsChecked = _config.UseLowLatency;
+        WineWaylandToggle.IsChecked = _config.UseWineWayland;
+        LsfgToggle.IsChecked = _config.UseLsfg;
+        LsfgPerformanceToggle.IsChecked = _config.UseLsfgPerformance;
+        LsfgMultiplierBox.Text = _config.LsfgMultiplier.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        FrameLimitToggle.IsChecked = _config.UseFrameLimit;
+        FrameLimitBox.Text = _config.FrameLimit.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        NotifyPortsToggle.IsChecked = _config.NotifyPortChanges;
+        NotifyRunnersToggle.IsChecked = _config.NotifyRunnerUpdates;
         _linuxLoading = false;
         UpdateLinuxStatus();
         UpdateGameToolsText();
+        UpdateIntelPresetText();
+        UpdateNvidiaText();
+        UpdateNotifyText();
     }
 
-    private void GameTool_Changed(object? sender, RoutedEventArgs e)
+    internal void GameTool_Changed(object? sender, RoutedEventArgs e)
     {
         if (_linuxLoading) return;
         _config.UseMangoHud = MangoHudToggle.IsChecked == true;
         _config.UseGameMode = GameModeToggle.IsChecked == true;
         _config.UseGamescope = GamescopeToggle.IsChecked == true;
+        _config.UseIntelPreset = IntelPresetToggle.IsChecked == true;
+        _config.UseNvidiaOffload = NvidiaOffloadToggle.IsChecked == true;
+        _config.UseNvidiaSmoothMotion = NvidiaSmoothMotionToggle.IsChecked == true;
+        _config.UseFrameLimit = FrameLimitToggle.IsChecked == true;
+        _config.UseLsfg = LsfgToggle.IsChecked == true;
+        _config.UseLsfgPerformance = LsfgPerformanceToggle.IsChecked == true;
+        _config.UseNvidiaDlssUpgrade = NvidiaDlssToggle.IsChecked == true;
+        _config.UseNvidiaVrrOff = NvidiaVrrOffToggle.IsChecked == true;
+        _config.UsePerformanceCores = PerformanceCoresToggle.IsChecked == true;
+        _config.UseLowLatency = LowLatencyToggle.IsChecked == true;
+        _config.UseWineWayland = WineWaylandToggle.IsChecked == true;
         _configService.Save(_config);
         UpdateGameToolsText();
+        UpdateIntelPresetText();
+        UpdateNvidiaText();
     }
 
-    private void GamescopeArgs_LostFocus(object? sender, RoutedEventArgs e)
+    /// <summary>Says what the NVIDIA switches do on this PC: it depends on the graphics cards that are in it.</summary>
+    private void UpdateNvidiaText()
+    {
+        var vendors = IntelGraphics.CardVendors();
+        var anyOn = _config.UseNvidiaOffload || _config.UseNvidiaSmoothMotion || _config.UseNvidiaDlssUpgrade || _config.UseNvidiaVrrOff;
+        var cores = NvidiaGraphics.PerformanceCores();
+        PerformanceText.Text = cores != null
+            ? $"This processor has fast and slow cores: with Performance cores only on, the game runs on cores {cores}."
+            : "This processor has one kind of core: Performance cores only changes nothing here.";
+        PerformanceText.Foreground = _config.UsePerformanceCores && cores == null ? Brushes.Orange : Brushes.LightSlateGray;
+        var lsfg = NvidiaGraphics.LsfgInstalled();
+        LsfgText.Text = lsfg
+            ? "lsfg-vk is installed. It turns vertical sync on for the game, and an overlay such as MangoHud may show the wrong frame rate with it."
+            : "lsfg-vk is not installed on this PC, so this switch does nothing yet. Get it from lsfg-vk.dev, and Lossless Scaling from Steam.";
+        LsfgText.Foreground = _config.UseLsfg && !lsfg ? Brushes.Orange : Brushes.LightSlateGray;
+        // Install when it is not there; Remove when the launcher put it there; neither for one from a package.
+        LsfgInstallButton.Content = LsfgInstaller.InstalledByLauncher && lsfg ? "Remove lsfg-vk" : "Install lsfg-vk";
+        LsfgInstallButton.IsVisible = !lsfg || LsfgInstaller.InstalledByLauncher;
+        var clash = _config.UseNvidiaOffload && _config.UseIntelPreset;
+        NvidiaText.Text = !NvidiaGraphics.HasNvidia(vendors)
+            ? "No NVIDIA graphics card was found on this PC: the switches of this card do nothing here."
+            : clash
+                ? "The Intel preset is on and shows the game the Intel card only: turn it off to run the game on the NVIDIA card."
+                : NvidiaGraphics.HasSecondCard(vendors)
+                    ? "This PC has an NVIDIA graphics card and another one: with the first switch on, the game runs on the NVIDIA one."
+                    : "The NVIDIA card is the only graphics card of this PC: the game runs on it already, so the first switch changes nothing.";
+        NvidiaText.Foreground = clash || (anyOn && !NvidiaGraphics.HasNvidia(vendors)) ? Brushes.Orange : Brushes.LightSlateGray;
+    }
+
+    internal void LosslessScaling_Click(object? sender, RoutedEventArgs e) => Platforms.Current.OpenUrl(LsfgInstaller.LosslessScalingUrl);
+
+    internal async void LsfgInstall_Click(object? sender, RoutedEventArgs e)
+    {
+        var remove = LsfgInstaller.InstalledByLauncher && NvidiaGraphics.LsfgInstalled();
+        if (await LocBox.Show(remove
+                    ? "Remove the lsfg-vk files the launcher unpacked into ~/.local?"
+                    : "Download lsfg-vk from builds.lsfg-vk.dev and unpack it into ~/.local?\n\nIts Vulkan layer is then loaded by every Vulkan program of yours, and stays idle until it is told to work. Nothing needs sudo, and the same button takes it away again.",
+                "lsfg-vk", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+        LsfgInstallButton.IsEnabled = false;
+        try
+        {
+            LsfgText.Foreground = Brushes.LightSlateGray;
+            if (remove) await Task.Run(LsfgInstaller.Remove);
+            else await LsfgInstaller.InstallAsync(text => Dispatcher.UIThread.Post(() => LsfgText.Text = text));
+            UpdateNvidiaText();
+        }
+        catch (Exception ex)
+        {
+            LsfgText.Foreground = Brushes.IndianRed;
+            LsfgText.Text = (remove ? "Could not remove lsfg-vk: " : "Could not install lsfg-vk: ") + ex.Message;
+        }
+        finally
+        {
+            LsfgInstallButton.IsEnabled = true;
+        }
+    }
+
+    internal void LsfgMultiplier_LostFocus(object? sender, RoutedEventArgs e)
+    {
+        if (_linuxLoading) return;
+        // Not 2, 3 or 4: the number that was there stays, and the box shows it again.
+        if (int.TryParse((LsfgMultiplierBox.Text ?? "").Trim(), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var times) &&
+            times is >= 2 and <= 4 && times != _config.LsfgMultiplier)
+        {
+            _config.LsfgMultiplier = times;
+            _configService.Save(_config);
+        }
+        LsfgMultiplierBox.Text = _config.LsfgMultiplier.ToString(System.Globalization.CultureInfo.InvariantCulture);
+    }
+
+    internal void FrameLimit_LostFocus(object? sender, RoutedEventArgs e)
+    {
+        if (_linuxLoading) return;
+        // Not a number from 10 to 1000: the limit that was there stays, and the box shows it again.
+        if (int.TryParse((FrameLimitBox.Text ?? "").Trim(), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var limit) &&
+            limit is >= 10 and <= 1000 && limit != _config.FrameLimit)
+        {
+            _config.FrameLimit = limit;
+            _configService.Save(_config);
+        }
+        FrameLimitBox.Text = _config.FrameLimit.ToString(System.Globalization.CultureInfo.InvariantCulture);
+    }
+
+    /// <summary>Says what the Intel preset does on this PC: it depends on the graphics cards that are in it.</summary>
+    private void UpdateIntelPresetText()
+    {
+        var vendors = IntelGraphics.CardVendors();
+        var intel = IntelGraphics.HasIntel(vendors);
+        IntelPresetText.Text = !intel
+            ? "No Intel graphics card was found on this PC: turned on, only the shader cache settings are set, and other drivers ignore them."
+            : vendors.Any(v => v != IntelGraphics.IntelVendor)
+                ? "This PC has an Intel graphics card and another one: turned on, the game runs on the Intel one."
+                : "This PC has an Intel graphics card: turned on, its shader cache gets more room.";
+        IntelPresetText.Foreground = _config.UseIntelPreset && !intel ? Brushes.Orange : Brushes.LightSlateGray;
+    }
+
+    internal void ShowAllLog_Changed(object? sender, RoutedEventArgs e)
+    {
+        if (_linuxLoading) return;
+        _config.ShowAllLogLines = ShowAllLogToggle.IsChecked == true;
+        _configService.Save(_config);
+    }
+
+    internal void GamescopeArgs_LostFocus(object? sender, RoutedEventArgs e)
     {
         if (_linuxLoading) return;
         var args = (GamescopeArgsBox.Text ?? "").Trim();
@@ -88,7 +226,7 @@ public partial class MainWindow
         if (Linux is not { } linux) return;
         DxcStatusText.Text = linux.HasDxc
             ? "DXC is installed."
-            : "DXC is not installed: XCL cannot compile shaders without it. Click Download DXC.";
+            : "DXC is not installed: the runners cannot compile their shaders without it. Click Download DXC.";
         DxcStatusText.Foreground = linux.HasDxc ? Brushes.LimeGreen : Brushes.Orange;
 
         var missing = new[] { "git", "rustup", "cargo-xwin", "clang-cl", "lld-link", "umu-run" }
@@ -100,14 +238,14 @@ public partial class MainWindow
         LinuxToolsText.Foreground = missing.Count == 0 ? Brushes.LimeGreen : Brushes.Orange;
     }
 
-    private void ProtonBox_SelectionChanged(object? sender, SelectionChangedEventArgs e)
+    internal void ProtonBox_SelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
         if (_linuxLoading || ProtonBox.SelectedItem is not ComboBoxItem { Tag: string tag }) return;
         _config.ProtonVersion = tag;
         _configService.Save(_config);
     }
 
-    private async void BrowseWinePrefix_Click(object? sender, RoutedEventArgs e)
+    internal async void BrowseWinePrefix_Click(object? sender, RoutedEventArgs e)
     {
         if (await Dialogs.PickFolderAsync(this, "Choose the Wine prefix for the runners", Linux?.Prefix) is not { } folder) return;
         _config.WinePrefix = folder;
@@ -115,14 +253,14 @@ public partial class MainWindow
         InitLinuxSettings();
     }
 
-    private void ResetWinePrefix_Click(object? sender, RoutedEventArgs e)
+    internal void ResetWinePrefix_Click(object? sender, RoutedEventArgs e)
     {
         _config.WinePrefix = "";
         _configService.Save(_config);
         InitLinuxSettings();
     }
 
-    private async void BrowseDxc_Click(object? sender, RoutedEventArgs e)
+    internal async void BrowseDxc_Click(object? sender, RoutedEventArgs e)
     {
         if (await Dialogs.PickFolderAsync(this, "Choose the folder with dxcompiler.dll and dxil.dll", Linux?.DxcDir) is not { } folder) return;
         _config.DxcDir = folder;
@@ -130,7 +268,7 @@ public partial class MainWindow
         InitLinuxSettings();
     }
 
-    private void XwinLicense_Changed(object? sender, RoutedEventArgs e)
+    internal void XwinLicense_Changed(object? sender, RoutedEventArgs e)
     {
         if (_linuxLoading) return;
         _config.XwinLicenseAccepted = XwinLicenseToggle.IsChecked == true;
@@ -138,7 +276,7 @@ public partial class MainWindow
     }
 
     /// <summary>Downloads the newest DXC release (Windows build) and puts its x64 DLLs in the launcher's dxc folder.</summary>
-    private async void DownloadDxc_Click(object? sender, RoutedEventArgs e) => await DownloadDxcAsync();
+    internal async void DownloadDxc_Click(object? sender, RoutedEventArgs e) => await DownloadDxcAsync();
 
     private async Task DownloadDxcAsync()
     {
@@ -202,5 +340,117 @@ public partial class MainWindow
         {
             DownloadDxcButton.IsEnabled = true;
         }
+    }
+
+    // ---- Manage Proton: download a GE-Proton release, delete one that is on this PC
+
+    private static readonly HttpClient ProtonHttp = CreateProtonHttp();
+
+    private static HttpClient CreateProtonHttp()
+    {
+        var client = new HttpClient { Timeout = TimeSpan.FromMinutes(30) };
+        client.DefaultRequestHeaders.UserAgent.ParseAdd($"AmericasLauncher/{LauncherUpdateService.CurrentVersionString}");
+        return client;
+    }
+
+    internal async void ManageProton_Click(object? sender, RoutedEventArgs e)
+    {
+        if (Linux is not { } linux) return;
+        var win = NewDialog("Manage Proton", 580, 620);
+        var status = Txt("Loading the GE-Proton releases...", 12, "#94A3B8");
+        status.Margin = new Avalonia.Thickness(0, 10, 0, 0);
+        var list = new StackPanel();
+        var releases = new List<ProtonRelease>();
+        var busy = false;
+        var closing = new CancellationTokenSource();
+
+        void Row(string name, string note, string label, bool enabled, Func<Task>? click)
+        {
+            var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Margin = new Avalonia.Thickness(0, 0, 0, 6) };
+            var text = new StackPanel { VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center };
+            text.Children.Add(new TextBlock { Text = name, FontSize = 13, FontWeight = FontWeight.SemiBold, Foreground = Hex("#F8FAFC"), TextTrimming = TextTrimming.CharacterEllipsis });
+            if (note.Length > 0) text.Children.Add(new TextBlock { Text = note, FontSize = 11.5, Foreground = Hex("#94A3B8"), TextTrimming = TextTrimming.CharacterEllipsis });
+            grid.Children.Add(text);
+            if (click != null)
+            {
+                var button = new Button { Content = label, Theme = Dialogs.Theme("SecondaryButton"), Padding = new Avalonia.Thickness(14, 6, 14, 6), IsEnabled = enabled };
+                button.Click += async (_, _) => await click();
+                Grid.SetColumn(button, 1);
+                grid.Children.Add(button);
+            }
+            list.Children.Add(grid);
+        }
+
+        void Render()
+        {
+            list.Children.Clear();
+            var installed = LinuxPlatform.InstalledProtons();
+            var inUse = linux.ProtonDir();
+            list.Children.Add(Txt("ON THIS PC", 11.5, "#94A3B8"));
+            if (installed.Count == 0) list.Children.Add(Txt("No Proton build was found.", 12.5));
+            foreach (var (name, dir) in installed)
+            {
+                var used = dir == inUse;
+                var mine = ProtonManager.CanDelete(dir);
+                Row(name, used ? "In use · " + Win(dir) : Win(dir), "Delete", mine && !used && !busy && !GameRunningHere,
+                    mine ? () => DeleteAsync(name, dir) : null);
+            }
+            list.Children.Add(new TextBlock { Text = "GE-PROTON RELEASES", FontSize = 11.5, Foreground = Hex("#94A3B8"), Margin = new Avalonia.Thickness(0, 12, 0, 8) });
+            foreach (var release in releases)
+            {
+                var have = installed.Any(p => p.Name == release.Tag);
+                Row(release.Tag, ProtonManager.SizeText(release.Size), have ? "Installed" : "Install", !have && !busy, () => InstallAsync(release));
+            }
+        }
+
+        async Task InstallAsync(ProtonRelease release)
+        {
+            busy = true;
+            Render();
+            try
+            {
+                await Task.Run(() => ProtonManager.InstallAsync(ProtonHttp, release,
+                    text => Dispatcher.UIThread.Post(() => status.Text = text), closing.Token));
+                status.Text = $"{release.Tag} is installed. Choose it in the Proton list.";
+            }
+            catch (OperationCanceledException) { /* the window was closed */ }
+            catch (Exception ex) { status.Text = $"Could not install {release.Tag}: {ex.Message}"; }
+            finally { busy = false; Render(); }
+        }
+
+        async Task DeleteAsync(string name, string dir)
+        {
+            if (await LocBox.Show($"Delete {name} from this PC?\n\n{Win(dir)}", "Manage Proton", MessageBoxButton.YesNo, MessageBoxImage.Question)
+                != MessageBoxResult.Yes) return;
+            busy = true;
+            Render();
+            try
+            {
+                await Task.Run(() => ProtonManager.Delete(dir));
+                status.Text = $"{name} was deleted.";
+            }
+            catch (Exception ex) { status.Text = $"Could not delete {name}: {ex.Message}"; }
+            finally { busy = false; Render(); }
+        }
+
+        var scroll = new ScrollViewer { Content = list, Height = 470, VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto };
+        var close = new Button { Content = "Close", Theme = Dialogs.Theme("SecondaryButton"), Padding = new Avalonia.Thickness(18, 8, 18, 8), IsCancel = true };
+        close.Click += (_, _) => win.Close();
+        win.Content = DialogLayout(new Control[] { scroll, status }, close);
+        win.Opened += async (_, _) =>
+        {
+            Render();
+            try
+            {
+                releases = await ProtonManager.ListAsync(ProtonHttp, closing.Token);
+                status.Text = "A download goes to " + Win(ProtonManager.InstallRoot) + ", where Steam and umu-run keep theirs.";
+            }
+            catch (OperationCanceledException) { return; }
+            catch (Exception ex) { status.Text = "Could not load the GE-Proton releases: " + ex.Message; }
+            Render();
+        };
+        await Dialogs.ShowAsync(win, this);
+        closing.Cancel();   // a download that is still running stops and its part is removed
+        InitLinuxSettings();
     }
 }
