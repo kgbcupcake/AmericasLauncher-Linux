@@ -216,4 +216,43 @@ public sealed class RunnerBuildStoreTests : IDisposable
         again.MarkPreloaded(again.Builds[0], null);
         Assert.Null(Assert.Single(Store().Builds).PreloadedUtc);
     }
+
+    [Fact]
+    public void A_build_placed_for_a_preload_is_put_back_even_by_the_next_launcher()
+    {
+        var store = Store();
+        var mine = store.Add(FileWith("mine.exe", "the build in use"), "mine", "file");
+        var fresh = store.Add(FileWith("new.exe", "a new build"), "new", "file");
+        store.Activate(mine, _exe, "");
+        var previous = store.Previous;
+
+        store.Place(fresh, _exe, mine);
+        Assert.Equal("a new build", File.ReadAllText(_exe));
+        Assert.Same(previous, store.Previous);   // Roll back still goes where it went
+
+        // The launcher ended here. The next one finds what is left to do.
+        var next = Store();
+        Assert.Equal("mine", next.PendingPutBack?.Name);
+        Assert.Equal("mine", next.PutBack(_exe)?.Name);
+        Assert.Equal("the build in use", File.ReadAllText(_exe));
+        Assert.Null(next.PendingPutBack);
+        Assert.Null(Store().PendingPutBack);
+        Assert.Null(next.PutBack(_exe));   // nothing left: the exe stays as it is
+        Assert.Equal("the build in use", File.ReadAllText(_exe));
+    }
+
+    [Fact]
+    public void Nothing_is_put_back_when_no_build_was_in_use_or_it_was_deleted()
+    {
+        var store = Store();
+        var fresh = store.Add(FileWith("new.exe", "a new build"), "new", "file");
+        store.Place(fresh, _exe, null);
+        Assert.Null(store.PendingPutBack);
+
+        var mine = store.Add(FileWith("mine.exe", "the build in use"), "mine", "file");
+        store.Place(fresh, _exe, mine);
+        store.Remove(mine);
+        Assert.Null(Store().PutBack(_exe));
+        Assert.Equal("a new build", File.ReadAllText(_exe));
+    }
 }

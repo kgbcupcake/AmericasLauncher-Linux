@@ -25,7 +25,11 @@ public partial class MainWindow
     /// <summary>Before a start: what an earlier run (or another program) left in the frame log folder is not this run's.</summary>
     private static void ClearFrameLogs()
     {
-        if (OperatingSystem.IsLinux()) FrameLog.Clear(FrameLog.Dir);
+        if (!OperatingSystem.IsLinux()) return;
+        FrameLog.Clear(FrameLog.Dir);
+        // MangoHud writes its log into the folder but does not make it.
+        try { Directory.CreateDirectory(FrameLog.Dir); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { /* then there is no frame rate for this run */ }
     }
 
     private void RecordSession(RunInfo run, Action<string> log, string? buildSha, bool preload, string? profile)

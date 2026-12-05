@@ -73,7 +73,7 @@ public partial class MainWindow
     {
         var missing = new List<string>();
         if (_config.UseMangoHud && LinuxPlatform.FindTool("mangohud") == null) missing.Add("mangohud");
-        if (_config.UseGameMode && LinuxPlatform.FindTool("gamemoderun") == null) missing.Add("gamemode");
+        if (_config.UseGameMode && LinuxPlatform.FindTool("gamemoded") == null) missing.Add("gamemode");
         if (_config.UseGamescope && LinuxPlatform.FindTool("gamescope") == null) missing.Add("gamescope");
         GameToolsText.Text = missing.Count > 0
             ? "Not installed, so left out of the start: " + string.Join(", ", missing) + ". Install with your package manager, e.g. sudo dnf install " + string.Join(" ", missing)

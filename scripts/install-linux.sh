@@ -37,7 +37,10 @@ install_files() {   # $1: folder with the published app
     rm -rf "$APP_DIR"
     mkdir -p "$APP_DIR"
     cp -r "$1"/. "$APP_DIR"/
-    chmod +x "$APP_DIR/AmericasLauncher" "$APP_DIR/start.sh"
+    chmod +x "$APP_DIR/AmericasLauncher"
+    # start.sh checks the system's libraries first. A release from before it existed has none: started directly then.
+    START="$APP_DIR/AmericasLauncher"
+    if [[ -f "$APP_DIR/start.sh" ]]; then chmod +x "$APP_DIR/start.sh"; START="$APP_DIR/start.sh"; fi
 }
 
 case "${1:-}" in
@@ -100,7 +103,7 @@ Type=Application
 Name=Americas Launcher
 GenericName=Xbox Series compatibility layer launcher
 Comment=Build and launch Xbox Series (GDK) compatibility layers through Proton
-Exec="$APP_DIR/start.sh"
+Exec="$START"
 Path=$APP_DIR
 Icon=americas-launcher
 Terminal=false
@@ -111,14 +114,16 @@ Actions=PlayDarner;PlaySelected;
 
 [Desktop Action PlayDarner]
 Name=Play with Darner
-Exec="$APP_DIR/start.sh" --launch darner
+Exec="$START" --launch darner
 
 [Desktop Action PlaySelected]
 Name=Play with the runner chosen on the Launch page
-Exec="$APP_DIR/start.sh" --launch
+Exec="$START" --launch
 EOF
 chmod +x "$DESKTOP"
 refresh_menu
-echo "Done. Start \"Americas Launcher\" from the application menu, or run: $APP_DIR/start.sh"
+echo "Done. Start \"Americas Launcher\" from the application menu, or run: $START"
 # The launcher cannot start without these, and would not say why: said now, with the package to install.
-"$APP_DIR/start.sh" --check-libraries || echo "Install what is named above, then start the launcher."
+if [[ "$START" == *start.sh ]]; then
+    "$START" --check-libraries || echo "Install what is named above, then start the launcher."
+fi

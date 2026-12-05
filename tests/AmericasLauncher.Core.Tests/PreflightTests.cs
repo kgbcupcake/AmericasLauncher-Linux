@@ -118,7 +118,10 @@ public sealed class PreflightTests : IDisposable
         return (LinuxPlatform.GameWrappers(config, t => installed.Contains(t) ? "/usr/bin/" + t : null, env), env);
     }
 
-    private static readonly string[] All = ["gamescope", "mangohud", "mangoapp", "gamemoderun"];
+    private static readonly string[] All = ["gamescope", "mangohud", "mangoapp", "gamemoderun", "gamemoded"];
+
+    // GameMode: a shell that asks the service for its own process number, then becomes the program to start.
+    private static readonly string[] GameMode = ["/bin/sh", "-c", "'/usr/bin/gamemoded' -r$$ >/dev/null 2>&1; exec \"$@\"", "sh"];
 
     [Fact]
     public void Nothing_turned_on_adds_nothing()
@@ -138,14 +141,14 @@ public sealed class PreflightTests : IDisposable
 
     [Fact]
     public void GameMode_goes_right_in_front_of_the_start() =>
-        Assert.Equal(["/usr/bin/gamemoderun"], Wrap(new AppConfig { UseGameMode = true }, All).Words);
+        Assert.Equal(GameMode, Wrap(new AppConfig { UseGameMode = true }, All).Words);
 
     [Fact]
     public void Gamescope_wraps_everything_and_shows_MangoHud_itself()
     {
         var config = new AppConfig { UseGamescope = true, UseMangoHud = true, UseGameMode = true, GamescopeArgs = "-f -W 2560 -H 1440 --" };
         var (words, env) = Wrap(config, All);
-        Assert.Equal(["/usr/bin/gamescope", "-f", "-W", "2560", "-H", "1440", "--mangoapp", "--", "/usr/bin/gamemoderun"], words);
+        Assert.Equal(["/usr/bin/gamescope", "-f", "-W", "2560", "-H", "1440", "--mangoapp", "--", .. GameMode], words);
         Assert.False(env.ContainsKey("MANGOHUD"));
     }
 
@@ -178,7 +181,7 @@ public sealed class PreflightTests : IDisposable
         var (_, inGamescope) = Wrap(new AppConfig { UseMangoHud = true, UseGamescope = true }, All);
         Assert.Contains("autostart_log=1", inGamescope["MANGOHUD_CONFIG"]);
         // Not installed, or not turned on: nothing is asked of it.
-        Assert.False(Wrap(new AppConfig { UseMangoHud = true }, "gamemoderun").Env.ContainsKey("MANGOHUD_CONFIG"));
+        Assert.False(Wrap(new AppConfig { UseMangoHud = true }, "gamemoded").Env.ContainsKey("MANGOHUD_CONFIG"));
         Assert.False(Wrap(new AppConfig { UseGameMode = true }, All).Env.ContainsKey("MANGOHUD_CONFIG"));
     }
 

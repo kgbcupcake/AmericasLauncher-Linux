@@ -6,6 +6,9 @@ public static partial class Localizer
 {
     private const string TrData = """
 # ---- shader cache check
+A shader preload is running on the Darner page. Wait for it to finish, or press Stop there, then start the game. ||| Darner sayfasında bir shader ön yüklemesi çalışıyor. Bitmesini bekleyin veya orada «Durdur»a basın, sonra oyunu başlatın.
+A shader preload is running on the Darner page. Wait for it to finish, or press Stop there, then save the profile. ||| Darner sayfasında bir shader ön yüklemesi çalışıyor. Bitmesini bekleyin veya orada «Durdur»a basın, sonra profili kaydedin.
+Darner is running. Stop it on the Darner page first. ||| Darner çalışıyor. Önce Darner sayfasında durdurun.
 NVIDIA shader cache ||| NVIDIA shader önbelleği
 {0} GB, far over its limit of 4 GB: the game can then build its shaders anew for minutes at every start. Emptying it costs one slow start. ||| {0} GB, 4 GB sınırının çok üzerinde: oyun her başlatmada shader'larını dakikalarca yeniden oluşturabilir. Boşaltmak bir yavaş başlatmaya mal olur.
 {0} GB of compiled shaders (the limit is 4 GB). ||| {0} GB derlenmiş shader (sınır 4 GB).

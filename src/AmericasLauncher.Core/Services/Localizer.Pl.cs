@@ -6,6 +6,9 @@ public static partial class Localizer
 {
     private const string PlData = """
 # ---- shader cache check
+A shader preload is running on the Darner page. Wait for it to finish, or press Stop there, then start the game. ||| Na stronie Darner trwa wstępne ładowanie shaderów. Poczekaj, aż się zakończy, albo kliknij tam „Zatrzymaj”, a potem uruchom grę.
+A shader preload is running on the Darner page. Wait for it to finish, or press Stop there, then save the profile. ||| Na stronie Darner trwa wstępne ładowanie shaderów. Poczekaj, aż się zakończy, albo kliknij tam „Zatrzymaj”, a potem zapisz profil.
+Darner is running. Stop it on the Darner page first. ||| Darner jest uruchomiony. Najpierw zatrzymaj go na stronie Darner.
 NVIDIA shader cache ||| Pamięć podręczna shaderów NVIDIA
 {0} GB, far over its limit of 4 GB: the game can then build its shaders anew for minutes at every start. Emptying it costs one slow start. ||| {0} GB, znacznie powyżej limitu 4 GB: gra może wtedy przy każdym starcie przez kilka minut tworzyć shadery od nowa. Opróżnienie kosztuje jeden powolny start.
 {0} GB of compiled shaders (the limit is 4 GB). ||| {0} GB skompilowanych shaderów (limit to 4 GB).

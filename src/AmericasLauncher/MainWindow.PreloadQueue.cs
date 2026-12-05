@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-only
+using Avalonia.Controls;
 using Avalonia.Interactivity;
 using System.IO;
 using AmericasLauncher.Platform;
@@ -17,6 +18,61 @@ public partial class MainWindow
 {
     private readonly PreloadQueue _nvQueue = new();
     private bool _nvQueueRunning;
+    private Task? _nvQueueTask;
+    private bool _closingAfterPreload;
+    private DateTime _nvQueueKicked;
+
+    /// <summary>
+    /// From the log timer, every two seconds: a build that waited for something to end (a Launch-page game, Leila,
+    /// an install) starts now that it has. Nothing tells the queue when each of those ends, so it looks.
+    /// </summary>
+    private void NvQueueTick()
+    {
+        if (_nvQueue.Count == 0 || DateTime.UtcNow - _nvQueueKicked < TimeSpan.FromSeconds(2)) return;
+        _nvQueueKicked = DateTime.UtcNow;
+        NvStartPreloadQueue();
+    }
+
+    private void NvStartPreloadQueue()
+    {
+        if (_nvQueueTask is { IsCompleted: false }) return;
+        _nvQueueTask = NvRunPreloadQueueAsync();
+    }
+
+    /// <summary>
+    /// The window is closing while a background preload has its build in the game folder: the preload is stopped
+    /// and the build that was in use is put back first, then the window closes.
+    /// </summary>
+    private async void ClosingDuringPreload(object? sender, WindowClosingEventArgs e)
+    {
+        if (_closingAfterPreload || !_nvQueueRunning || _nvQueueTask is not { IsCompleted: false } task) return;
+        e.Cancel = true;
+        _closingAfterPreload = true;
+        _nvQueue.Clear();
+        _nvidiaCts?.Cancel();
+        try { await task; } catch (Exception) { /* closing either way */ }
+        Close();
+    }
+
+    /// <summary>
+    /// At the launcher's start: a background preload that never got to put the build in use back (the launcher was
+    /// ended in the middle of it) is finished now, unless darner.exe is running.
+    /// </summary>
+    private void NvPutBackAfterInterruptedPreload()
+    {
+        try
+        {
+            if (NvBuilds.PendingPutBack == null || !Directory.Exists(_config.NvidiaFolder)) return;
+            if (OperatingSystem.IsLinux() && LinuxPreflight.OpenRunners(["darner.exe"]).Count > 0) return;
+            if (NvBuilds.PutBack(Path.Combine(_config.NvidiaFolder, "darner.exe")) is { } build)
+                NvidiaLog($"A shader preload was cut off when the launcher closed: \"{build.Name}\" is back in the game folder.");
+            UpdateNvidiaState();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            NvidiaLog("Could not put the build in use back after a preload that was cut off: " + ex.Message + " Choose it under Build in use.");
+        }
+    }
 
     /// <summary>Puts a build in the queue and starts on it when nothing else runs.</summary>
     private void NvQueuePreload(RunnerBuild build, bool byHand)
@@ -27,7 +83,7 @@ public partial class MainWindow
             ? $"\"{build.Name}\" waits for its shader preload: it starts when nothing else is running."
             : byHand ? $"Preloading the shaders of \"{build.Name}\" in the background."
             : $"\"{build.Name}\" is new: its shaders are preloaded in the background, so it is ready when you play. Stop ends it; the switch for this is under Game Settings.");
-        _ = NvRunPreloadQueueAsync();
+        NvStartPreloadQueue();
     }
 
     private Task NvPreloadBuildAsync(RunnerBuild build)
@@ -95,8 +151,8 @@ public partial class MainWindow
             var inUse = NvActiveBuild();
             if (inUse?.Sha256 != build.Sha256)
             {
-                await Task.Run(() => NvBuilds.Place(build, exe), cts.Token);
                 putBack = inUse;
+                await Task.Run(() => NvBuilds.Place(build, exe, inUse), cts.Token);
                 NvidiaLog($"\"{build.Name}\" is in the game folder for its preload" +
                           (putBack != null ? $"; \"{putBack.Name}\" is put back after it." : "."));
             }
@@ -143,7 +199,7 @@ public partial class MainWindow
             {
                 try
                 {
-                    NvBuilds.Place(putBack, exe);
+                    NvBuilds.PutBack(exe);
                     NvidiaLog($"\"{putBack.Name}\" is back in the game folder.");
                 }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)

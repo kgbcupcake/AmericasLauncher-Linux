@@ -102,8 +102,18 @@ public partial class MainWindow
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { /* the profile leaves Game Settings as they are */ }
     }
 
+    /// <summary>True (after saying so) while a background preload has another build in the game folder: a profile saved now would keep that one.</summary>
+    private async Task<bool> ProfilesWaitForPreloadAsync()
+    {
+        if (!_nvQueueRunning) return false;
+        await LocBox.Show("A shader preload is running on the Darner page. Wait for it to finish, or press Stop there, then save the profile.",
+            "Profiles", MessageBoxButton.OK, MessageBoxImage.Information);
+        return true;
+    }
+
     private async void ProfileSave_Click(object? sender, RoutedEventArgs e)
     {
+        if (await ProfilesWaitForPreloadAsync()) return;
         var runners = new List<(string Id, string Name)>();
         if (NvidiaInstalled) runners.Add((PlayProfile.DarnerId, "Darner"));
         runners.AddRange(_launchProfiles.Where(RunnerInstalled).Select(p => (p.Id, p.Name)));
@@ -152,6 +162,7 @@ public partial class MainWindow
 
     private async Task UpdateProfileAsync(PlayProfile profile)
     {
+        if (await ProfilesWaitForPreloadAsync()) return;
         if (await LocBox.Show($"Save what is set up right now into \"{profile.Name}\"?", "Profiles", MessageBoxButton.YesNo, MessageBoxImage.Question)
             != MessageBoxResult.Yes) return;
         FillProfile(profile, profile.RunnerId);
@@ -207,16 +218,22 @@ public partial class MainWindow
             if (runner == null) return $"There is no runner \"{profile.RunnerId}\" any more.";
         }
 
-        _config.UseMangoHud = profile.UseMangoHud;
-        _config.UseGameMode = profile.UseGameMode;
-        _config.UseGamescope = profile.UseGamescope;
-        _config.GamescopeArgs = profile.GamescopeArgs;
-        _configService.Save(_config);
-        InitLinuxSettings();
+        // The start tools last: a profile that cannot be put in place (its build was not switched to, its Game
+        // Settings could not be written) leaves them as they were.
+        void ApplyTools()
+        {
+            _config.UseMangoHud = profile.UseMangoHud;
+            _config.UseGameMode = profile.UseGameMode;
+            _config.UseGamescope = profile.UseGamescope;
+            _config.GamescopeArgs = profile.GamescopeArgs;
+            _configService.Save(_config);
+            InitLinuxSettings();
+        }
 
         if (runner != null)
         {
             RunnerBox.SelectedItem = runner;
+            ApplyTools();
             return null;
         }
         if (build != null && !(NvidiaInstalled && NvBuilds.ActiveFor(NvidiaExe) == build))
@@ -243,6 +260,7 @@ public partial class MainWindow
                 return "Its Game Settings could not be written: " + ex.Message;
             }
         }
+        ApplyTools();
         return null;
     }
 

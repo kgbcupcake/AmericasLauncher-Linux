@@ -79,7 +79,11 @@ public static class LinuxMenuEntry
             if (!File.Exists(file)) return;
             var exe = Path.Combine(LauncherUpdateService.InstallDir, "AmericasLauncher");
             var starter = Path.Combine(LauncherUpdateService.InstallDir, "start.sh");
-            if (Updated(File.ReadAllText(file), exe, File.Exists(starter) ? starter : null) is not { } updated) return;
+            var hasStarter = File.Exists(starter);
+            // An update that lost the file's mode would leave a menu entry that starts nothing.
+            if (hasStarter && (File.GetUnixFileMode(starter) & UnixFileMode.UserExecute) == 0)
+                File.SetUnixFileMode(starter, File.GetUnixFileMode(starter) | UnixFileMode.UserExecute | UnixFileMode.GroupExecute | UnixFileMode.OtherExecute);
+            if (Updated(File.ReadAllText(file), exe, hasStarter ? starter : null) is not { } updated) return;
             var part = file + ".part";
             File.WriteAllText(part, updated);
             File.SetUnixFileMode(part, File.GetUnixFileMode(file));

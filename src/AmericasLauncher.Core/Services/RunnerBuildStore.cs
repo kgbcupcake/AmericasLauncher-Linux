@@ -37,6 +37,8 @@ public sealed class RunnerBuildStore
         public string PreviousSha256 { get; set; } = "";
         /// <summary>Builds the user deleted: a file found in the game folder that is one of them is not kept again.</summary>
         public List<string> DeletedSha256 { get; set; } = new();
+        /// <summary>The build a background preload took out of the game folder and has not put back yet ("": none).</summary>
+        public string PutBackSha256 { get; set; } = "";
     }
 
     private static readonly JsonSerializerOptions Options = new() { WriteIndented = true };
@@ -184,7 +186,28 @@ public sealed class RunnerBuildStore
     /// Puts <paramref name="build"/> in place as <paramref name="exe"/> for a moment (a background preload, which
     /// has to run from the exe's own place): "Roll back" still goes where it went before.
     /// </summary>
-    public void Place(RunnerBuild build, string exe) => CopyWhole(FileOf(build), exe);
+    /// <remarks>
+    /// <paramref name="putBack"/> (the build that was in use) is written down first and stays written down until
+    /// <see cref="PutBack"/>: a launcher that is closed or ends in between finds it at its next start.
+    /// </remarks>
+    public void Place(RunnerBuild build, string exe, RunnerBuild? putBack)
+    {
+        _index.PutBackSha256 = putBack?.Sha256 ?? "";
+        Save();
+        CopyWhole(FileOf(build), exe);
+    }
+
+    /// <summary>The build a background preload still has to put back, or null.</summary>
+    public RunnerBuild? PendingPutBack => Find(_index.PutBackSha256);
+
+    /// <summary>Puts the build written down by <see cref="Place"/> back as <paramref name="exe"/>. Null: there was none.</summary>
+    public RunnerBuild? PutBack(string exe)
+    {
+        var build = PendingPutBack;
+        if (build != null) CopyWhole(FileOf(build), exe);
+        if (_index.PutBackSha256.Length > 0) { _index.PutBackSha256 = ""; Save(); }
+        return build;
+    }
 
     /// <summary>Notes that the exe in use is about to be replaced by something else (a download): kept, and the one to roll back to.</summary>
     public void KeepBeforeReplace(string exe, string nameForUnkept)
@@ -205,6 +228,7 @@ public sealed class RunnerBuildStore
     {
         _index.Builds.Remove(build);
         if (_index.PreviousSha256 == build.Sha256) _index.PreviousSha256 = "";
+        if (_index.PutBackSha256 == build.Sha256) _index.PutBackSha256 = "";
         if (!_index.DeletedSha256.Contains(build.Sha256)) _index.DeletedSha256.Add(build.Sha256);
         try { File.Delete(FileOf(build)); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { /* the list no longer names it */ }
         Save();

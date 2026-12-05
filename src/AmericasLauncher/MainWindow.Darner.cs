@@ -365,7 +365,7 @@ public partial class MainWindow
             NoteRun(new RunInfo("Darner", exe, build?.Name, exitCode, started, DateTime.UtcNow - started, StoppedByUser: stopped), NvidiaLog,
                 build?.Sha256, preload, sessionProfile);
             AutoLaunchEnded(exitCode == 0);
-            _ = NvRunPreloadQueueAsync();   // builds that waited for the game to end
+            NvStartPreloadQueue();   // builds that waited for the game to end
         }
     }
 

@@ -157,6 +157,8 @@ public partial class MainWindow : Window
         };
         Loaded += async (_, _) => await RefreshVersionAsync();
         Closing += (_, _) => FlushLaunchOptionsSave();   // a launch-options edit made just before closing is saved
+        Closing += ClosingDuringPreload;
+        Loaded += (_, _) => NvPutBackAfterInterruptedPreload();
         PropertyChanged += (_, e) =>
         {
             if (e.Property != WindowStateProperty) return;
@@ -202,6 +204,7 @@ public partial class MainWindow : Window
             FlushLog(_logQueue, LogBox);
             FlushLog(_nvidiaLogQueue, NvidiaLogBox);
             NvPreloadTick();
+            NvQueueTick();
         };
         _logTimer.Start();
         Closed += (_, _) => _logTimer!.Stop();

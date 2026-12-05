@@ -96,6 +96,17 @@ public partial class MainWindow
         }
 
         if (Selected is not { } profile) return;
+        // A background preload has the graphics card and the Wine prefix: a game beside it would starve, and
+        // stopping either one ends both.
+        if (_nvidiaRunning)
+        {
+            _autoLaunch = null;
+            await LocBox.Show(_nvQueueRunning
+                    ? "A shader preload is running on the Darner page. Wait for it to finish, or press Stop there, then start the game."
+                    : "Darner is running. Stop it on the Darner page first.",
+                "Launch", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
         FlushLaunchOptionsSave();
 
         if (IsLeila(profile))

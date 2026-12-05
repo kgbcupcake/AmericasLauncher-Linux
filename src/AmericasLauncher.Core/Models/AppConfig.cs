@@ -79,7 +79,7 @@ public sealed class AppConfig
     /// <summary>Show MangoHud's overlay (frame rate, frame times, load) over the game.</summary>
     public bool UseMangoHud { get; set; }
 
-    /// <summary>Start the game with Feral GameMode (gamemoderun): CPU governor and priorities for games.</summary>
+    /// <summary>Start the game with Feral GameMode (asked of its service, gamemoded): CPU governor and priorities for games.</summary>
     public bool UseGameMode { get; set; }
 
     /// <summary>Start the game inside gamescope (its own compositor) with <see cref="GamescopeArgs"/>.</summary>

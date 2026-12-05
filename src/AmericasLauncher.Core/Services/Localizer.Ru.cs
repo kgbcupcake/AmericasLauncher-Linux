@@ -6,6 +6,9 @@ public static partial class Localizer
 {
     private const string RuData = """
 # ---- shader cache check
+A shader preload is running on the Darner page. Wait for it to finish, or press Stop there, then start the game. ||| На странице Darner идёт предзагрузка шейдеров. Дождитесь её окончания или нажмите там «Стоп», затем запустите игру.
+A shader preload is running on the Darner page. Wait for it to finish, or press Stop there, then save the profile. ||| На странице Darner идёт предзагрузка шейдеров. Дождитесь её окончания или нажмите там «Стоп», затем сохраните профиль.
+Darner is running. Stop it on the Darner page first. ||| Darner запущен. Сначала остановите его на странице Darner.
 NVIDIA shader cache ||| Кэш шейдеров NVIDIA
 {0} GB, far over its limit of 4 GB: the game can then build its shaders anew for minutes at every start. Emptying it costs one slow start. ||| {0} ГБ, намного больше лимита в 4 ГБ: игра может при каждом запуске минутами заново создавать шейдеры. Очистка стоит одного медленного запуска.
 {0} GB of compiled shaders (the limit is 4 GB). ||| {0} ГБ скомпилированных шейдеров (лимит — 4 ГБ).

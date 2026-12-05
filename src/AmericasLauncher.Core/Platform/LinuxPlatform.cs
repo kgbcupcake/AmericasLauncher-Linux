@@ -498,7 +498,7 @@ public sealed class LinuxPlatform : IPlatform
 
     /// <summary>
     /// The words that go in front of "umu-run" for the tools turned on in Settings > Linux, in the order they wrap
-    /// each other: <c>gamescope ARGS -- gamemoderun umu-run …</c>. A tool that is not installed is left out.
+    /// each other: <c>gamescope ARGS -- [GameMode] umu-run …</c> (GameMode: see <see cref="GameModeWords"/>). A tool that is not installed is left out.
     /// MangoHud is turned on the way each case needs: inside gamescope with gamescope's own <c>--mangoapp</c>
     /// (the overlay is drawn by gamescope, not into the game), else with MANGOHUD=1, which loads its Vulkan layer
     /// in the game (the runners draw through vkd3d-proton, that is, Vulkan).
@@ -517,7 +517,7 @@ public sealed class LinuxPlatform : IPlatform
         {
             environment["MANGOHUD"] = "1";
         }
-        if (config.UseGameMode && findTool("gamemoderun") is { } gamemode) words.Add(gamemode);
+        if (config.UseGameMode && findTool("gamemoded") is { } gamemoded) words.AddRange(GameModeWords(gamemoded));
         // With MangoHud (its layer in the game, or gamescope's mangoapp) the frame rate is also written down, for
         // the session's numbers: see FrameLog.
         if (config.UseMangoHud && (environment.ContainsKey("MANGOHUD") || words.Contains("--mangoapp")) &&
@@ -526,13 +526,23 @@ public sealed class LinuxPlatform : IPlatform
         return words;
     }
 
+    /// <summary>
+    /// GameMode for the start that follows these words, without "gamemoderun". That one works by LD_PRELOAD, which
+    /// reaches every process in Proton's container, where its second library (libgamemode.so) is not: each Wine
+    /// process then printed "gamemodeauto: dlopen failed" into the log, dozens of lines a start. Here a shell asks
+    /// GameMode's own service for its process number and then becomes the program to start (exec keeps the number):
+    /// GameMode is on while that program runs and goes off by itself when it ends. Nothing is preloaded.
+    /// </summary>
+    internal static string[] GameModeWords(string gamemoded) =>
+        ["/bin/sh", "-c", $"'{gamemoded.Replace("'", "'\\''")}' -r$$ >/dev/null 2>&1; exec \"$@\"", "sh"];
+
     /// <summary>What the turned-on tools add to a start, for the log ("MangoHud, GameMode"), or "".</summary>
     public string GameToolsText()
     {
         var on = new List<string>();
         if (Config.UseGamescope) on.Add(FindTool("gamescope") != null ? $"gamescope {Config.GamescopeArgs}".Trim() : "gamescope (not installed, left out)");
         if (Config.UseMangoHud) on.Add(FindTool("mangohud") != null ? "MangoHud" : "MangoHud (not installed, left out)");
-        if (Config.UseGameMode) on.Add(FindTool("gamemoderun") != null ? "GameMode" : "GameMode (not installed, left out)");
+        if (Config.UseGameMode) on.Add(FindTool("gamemoded") != null ? "GameMode" : "GameMode (not installed, left out)");
         return string.Join(", ", on);
     }
 

@@ -6,6 +6,9 @@ public static partial class Localizer
 {
     private const string ZhData = """
 # ---- shader cache check
+A shader preload is running on the Darner page. Wait for it to finish, or press Stop there, then start the game. ||| Darner 页面正在进行着色器预加载。请等待它完成，或在那里点击“停止”，然后再启动游戏。
+A shader preload is running on the Darner page. Wait for it to finish, or press Stop there, then save the profile. ||| Darner 页面正在进行着色器预加载。请等待它完成，或在那里点击“停止”，然后再保存配置档。
+Darner is running. Stop it on the Darner page first. ||| Darner 正在运行。请先在 Darner 页面停止它。
 NVIDIA shader cache ||| NVIDIA 着色器缓存
 {0} GB, far over its limit of 4 GB: the game can then build its shaders anew for minutes at every start. Emptying it costs one slow start. ||| {0} GB，远超 4 GB 的上限：游戏每次启动时可能要花几分钟重新生成着色器。清空后只有一次启动会变慢。
 {0} GB of compiled shaders (the limit is 4 GB). ||| {0} GB 已编译的着色器（上限为 4 GB）。

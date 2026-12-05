@@ -86,7 +86,7 @@ jobs:
 
       - name: Pack output
         run: |
-          chmod +x publish/AmericasLauncher
+          chmod +x publish/AmericasLauncher publish/start.sh
           tar -czf AmericasLauncher-${{ github.ref_name }}-linux-x64.tar.gz -C publish .
 
       # One file that runs on any distro. appimagetool is a fixed release, checked against its SHA-256; it is itself an

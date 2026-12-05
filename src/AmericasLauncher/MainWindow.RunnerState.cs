@@ -198,7 +198,7 @@ public partial class MainWindow
         SetLogInputSender(null);
         cts.Dispose();
         SetLaunchUi(false);
-        _ = NvRunPreloadQueueAsync();   // builds that waited for the game to end
+        NvStartPreloadQueue();   // builds that waited for the game to end
     }
 
     /// <summary>
