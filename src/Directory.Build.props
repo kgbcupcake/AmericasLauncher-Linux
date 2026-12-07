@@ -1,7 +1,7 @@
 <Project>
   <!-- One version for the launcher and its Core library (the self-updater compares it with the newest release). -->
   <PropertyGroup>
-    <Version>2.2.5</Version>
+    <Version>2.2.6</Version>
     <!-- The GitHub repository whose releases the launcher updates from. The release workflow sets it to the repository
          that builds the release (-p:UpdateRepository=owner/name), so a fork's builds update from the fork. -->
     <UpdateRepository Condition="'$(UpdateRepository)' == ''">kgbcupcake/AmericasLauncher-Linux</UpdateRepository>
