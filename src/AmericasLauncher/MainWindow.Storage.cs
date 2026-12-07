@@ -22,6 +22,9 @@ public partial class MainWindow
 {
     private sealed record RunnerStorageItem(RunnerProfile Profile, string Name, string SizeText, bool CanDelete);
 
+    private readonly RunnerProfile _cnfStorageEntry = new() { Id = "cnf", Name = "Original CNF" };
+    private readonly RunnerProfile _cnfCommunityStorageEntry = new() { Id = "cnf-community", Name = "Larpcity (Community)" };
+
     internal async void RefreshStorage_Click(object? sender, RoutedEventArgs e) => await RefreshStorageAsync();
 
     private async Task RefreshStorageAsync()
@@ -29,9 +32,14 @@ public partial class MainWindow
         var cacheDir = RunnerService.PipelineCacheDir;
         PipelineCachePathText.Text = Win(cacheDir);
 
-        var (cacheBytes, items) = await Task.Run(() =>
+        var cnfDirs = new[] { (_cnfStorageEntry, CnfOriginalFolder), (_cnfCommunityStorageEntry, CnfCommunityFolder) };
+        var cnfCaches = CnfCacheDirs;
+        CnfCachePathText.Text = string.Join("\n", cnfCaches.Select(Win));
+
+        var (cacheBytes, cnfCacheBytes, items) = await Task.Run(() =>
         {
             var cBytes = RunnerService.GetDirectorySize(cacheDir);
+            var cnfBytes = cnfCaches.Sum(RunnerService.GetDirectorySize);
             var list = _profiles.Select(p =>
             {
                 var dir = RunnerService.SourceDir(p);
@@ -43,11 +51,17 @@ public partial class MainWindow
                     exists ? RunnerService.FormatBytes(bytes) : "Not installed",
                     exists);
             }).ToList();
-            return (cBytes, list);
+            // The CNF runners are not profiles: their rows show the size of their folders and cannot be deleted from here.
+            foreach (var (entry, dir) in cnfDirs)
+                list.Add(new RunnerStorageItem(entry, entry.Name,
+                    Directory.Exists(dir) ? RunnerService.FormatBytes(RunnerService.GetDirectorySize(dir)) : "Not installed", false));
+            return (cBytes, cnfBytes, list);
         });
 
         PipelineCacheSizeText.Text = Directory.Exists(cacheDir) ? RunnerService.FormatBytes(cacheBytes) : "0 B";
         DeletePipelineCacheButton.IsEnabled = Directory.Exists(cacheDir);
+        CnfCacheSizeText.Text = RunnerService.FormatBytes(cnfCacheBytes);
+        DeleteCnfCacheButton.IsEnabled = cnfCaches.Any(Directory.Exists);
         RunnerStorageList.ItemsSource = items;
     }
 

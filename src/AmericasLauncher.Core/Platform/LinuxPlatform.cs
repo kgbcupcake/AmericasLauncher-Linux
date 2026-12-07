@@ -443,22 +443,23 @@ public sealed class LinuxPlatform : IPlatform
     }
 
     /// <summary>
-    /// Installs Microsoft's d3dcompiler_47.dll in the prefix with winetricks (which Proton brings along and umu-run
-    /// starts): the VIctory forks build their overlay and runtime shaders with it, and Wine's own does not do.
+    /// Installs Microsoft's current d3dcompiler_47.dll in the prefix (<see cref="D3dCompilerService"/>): the runners
+    /// build their overlay and present shaders with it, and neither Wine's own nor the 2013 one of winetricks
+    /// compiles them (larp / CNF: a black screen). Wine is told to load it by <see cref="ProtonDllOverrides"/>.
     /// </summary>
     public async Task<bool> InstallD3dCompilerAsync(Action<string> log, CancellationToken ct)
     {
         if (!await PrepareAsync(log, ct)) return false;
-        if (FindTool("umu-run") is not { } umu) return false;
-        log("> umu-run winetricks d3dcompiler_47");
-        var env = new Dictionary<string, string?>
+        try
         {
-            ["WINEPREFIX"] = Prefix, ["GAMEID"] = "umu-0", ["PROTONPATH"] = ProtonPath, ["PROTON_VERB"] = null,
-        };
-        var code = await ProcessRunner.RunAsync(umu, "winetricks d3dcompiler_47", null,
-            line => { if (!line.StartsWith("ProtonFixes", StringComparison.Ordinal)) log(line); }, ct, env);
-        if (code != 0) log($"[!!] winetricks ended with exit code {code}.");
-        return code == 0;
+            await D3dCompilerService.InstallAsync(Prefix, log, ct);
+            return true;
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            log("[!!] d3dcompiler_47 could not be downloaded: " + ex.Message);
+            return false;
+        }
     }
 
     /// <summary>
@@ -572,7 +573,7 @@ public sealed class LinuxPlatform : IPlatform
     }
 
     /// <summary>The DLL overrides a normal Proton start sets: DXVK, vkd3d-proton and DXVK-NVAPI (DLSS) from the prefix.</summary>
-    public const string ProtonDllOverrides = "d3d8,d3d9,d3d10core,d3d11,dxgi,d3d12,d3d12core=n;nvapi64,nvapi,nvofapi64=n,b;nvcuda=b";
+    public const string ProtonDllOverrides = "d3d8,d3d9,d3d10core,d3d11,dxgi,d3d12,d3d12core=n;nvapi64,nvapi,nvofapi64=n,b;d3dcompiler_47=n,b;nvcuda=b";
 
     /// <summary>The folder NVIDIA's driver keeps the runners' compiled pipelines in.</summary>
     public static string NvidiaShaderCacheDir => Path.Combine(

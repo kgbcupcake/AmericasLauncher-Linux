@@ -158,6 +158,32 @@ public partial class MainWindow
     private Button FoxSaveButton => FoxHoundView?.FoxSaveButton!;
     private TextBlock FoxSettingsStatus => FoxHoundView?.FoxSettingsStatus!;
 
+    // ---- CnfPage (CnfView)
+    private TextBlock CnfHeaderDescription => CnfView?.CnfHeaderDescription!;
+    private Border CnfCardOriginal => CnfView?.CnfCardOriginal!;
+    private Border CnfCardCommunity => CnfView?.CnfCardCommunity!;
+    private TextBlock CnfCardOriginalUpdate => CnfView?.CnfCardOriginalUpdate!;
+    private TextBlock CnfCardCommunityUpdate => CnfView?.CnfCardCommunityUpdate!;
+    private StackPanel CnfDetailPanel => CnfView?.CnfDetailPanel!;
+    private StackPanel CnfOriginalFolderItems => CnfView?.CnfOriginalFolderItems!;
+    private Button CnfSetDefaultFolderButton => CnfView?.CnfSetDefaultFolderButton!;
+    private TextBlock CnfFolderText => CnfView?.CnfFolderText!;
+    private Button CnfGitHubButton => CnfView?.CnfGitHubButton!;
+    private Popup CnfGearMenu => CnfView?.CnfGearMenu!;
+    private TextBlock CnfStatusText => CnfView?.CnfStatusText!;
+    private Button CnfInstallButton => CnfView?.CnfInstallButton!;
+    private Popup CnfInstallMenu => CnfView?.CnfInstallMenu!;
+    private Button CnfCheckButton => CnfView?.CnfCheckButton!;
+    private Button CnfPlaySButton => CnfView?.CnfPlaySButton!;
+    private Button CnfPlayXButton => CnfView?.CnfPlayXButton!;
+    private Button CnfStopButton => CnfView?.CnfStopButton!;
+    private TextBlock CnfSettingsStatusText => CnfView?.CnfSettingsStatusText!;
+    private WrapPanel CnfPicturePanel => CnfView?.CnfPicturePanel!;
+    private Expander CnfOtherExpander => CnfView?.CnfOtherExpander!;
+    private WrapPanel CnfOtherPanel => CnfView?.CnfOtherPanel!;
+    private AnsiLogBox CnfLogBox => CnfView?.CnfLogBox!;
+    private TextBox CnfInputBox => CnfView?.CnfInputBox!;
+
     // ---- SavePage (SaveView)
     private TextBox SavePathBox => SaveView?.SavePathBox!;
     private Button SaveOpenButton => SaveView?.SaveOpenButton!;
@@ -166,7 +192,16 @@ public partial class MainWindow
     private Button SaveVicOpenButton => SaveView?.SaveVicOpenButton!;
     private TextBlock SaveVicInfoText => SaveView?.SaveVicInfoText!;
 
+    private TextBox CnfSavePathBox => SaveView?.CnfSavePathBox!;
+    private Button CnfSaveOpenButton => SaveView?.CnfSaveOpenButton!;
+    private TextBox CnfCommunitySavePathBox => SaveView?.CnfCommunitySavePathBox!;
+    private Button CnfCommunitySaveOpenButton => SaveView?.CnfCommunitySaveOpenButton!;
+
     // ---- ModsPage (ModsView)
+    private TextBox CnfModsPathBox => ModsView?.CnfModsPathBox!;
+    private Button CnfModsOpenButton => ModsView?.CnfModsOpenButton!;
+    private TextBox CnfCommunityModsPathBox => ModsView?.CnfCommunityModsPathBox!;
+    private Button CnfCommunityModsOpenButton => ModsView?.CnfCommunityModsOpenButton!;
     private TextBox ModsPathBox => ModsView?.ModsPathBox!;
     private Button ModsOpenButton => ModsView?.ModsOpenButton!;
     private TextBlock ModsInfoText => ModsView?.ModsInfoText!;
@@ -252,6 +287,9 @@ public partial class MainWindow
     private TextBlock PipelineCachePathText => SettingsView?.PipelineCachePathText!;
     private TextBlock PipelineCacheSizeText => SettingsView?.PipelineCacheSizeText!;
     private Button DeletePipelineCacheButton => SettingsView?.DeletePipelineCacheButton!;
+    private TextBlock CnfCachePathText => SettingsView?.CnfCachePathText!;
+    private TextBlock CnfCacheSizeText => SettingsView?.CnfCacheSizeText!;
+    private Button DeleteCnfCacheButton => SettingsView?.DeleteCnfCacheButton!;
     private ItemsControl RunnerStorageList => SettingsView?.RunnerStorageList!;
     private ToggleButton ReviewBeforeBuildToggle => SettingsView?.ReviewBeforeBuildToggle!;
 }

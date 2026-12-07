@@ -125,7 +125,7 @@ public partial class MainWindow : Window
             {
                 "launch" => LaunchNavButton, "settings" => SettingsNavButton, "port" => PortStatusNavButton,
                 "runners" => RunnersNavButton, "darner" => NvidiaNavButton, "checks" => LaunchNavButton, "report" => NvidiaNavButton, "compare" => NvidiaNavButton,
-                "home" => HomeNavButton, "foxhound" => FoxHoundNavButton, "save" => SaveNavButton, "mods" => ModsNavButton,
+                "home" => HomeNavButton, "foxhound" => FoxHoundNavButton, "cnf" => CnfNavButton, "save" => SaveNavButton, "mods" => ModsNavButton,
                 "sessions" => SessionsNavButton, _ => null
             };
             if (nav != null) nav.IsChecked = true;
@@ -214,6 +214,7 @@ public partial class MainWindow : Window
         {
             FlushLog(_logQueue, LogBox);
             FlushLog(_nvidiaLogQueue, NvidiaLogBox);
+            FlushLog(_cnfLogQueue, CnfLogBox);
             NvPreloadTick();
             NvQueueTick();
         };

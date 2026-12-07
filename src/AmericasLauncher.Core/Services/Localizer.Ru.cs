@@ -803,5 +803,92 @@ Looking for the newest lsfg-vk release... ||| Поиск новейшего вы
 Could not install lsfg-vk: {0} ||| Не удалось установить lsfg-vk: {0}
 Could not remove lsfg-vk: {0} ||| Не удалось удалить lsfg-vk: {0}
 lsfg-vk is installed, but Lossless Scaling was not found in a Steam library. Frame generation is left out of the start until it is installed from Steam. ||| lsfg-vk установлен, но Lossless Scaling не найден ни в одной библиотеке Steam. Генерация кадров не используется при запуске, пока он не будет установлен из Steam.
+# ---- CNF page, its community fix and game settings (from upstream)
+GitHub ||| GitHub
+Running... ||| Выполняется...
+1.5. Get Community Fix ||| 1.5. Получить community fix
+3. Game settings ||| 3. Настройки игры
+A community patch/fix for larp.exe, but it is not required. When you update the runner normally, you need to apply this patch again. ||| Патч/фикс сообщества для larp.exe, но он не обязателен. Когда вы обновляете runner обычным способом, этот патч нужно применить снова.
+(Patch applied) ||| (Патч применён)
+(Not applied, but not required) ||| (Не применён, но не обязателен)
+Install V ||| Установить V
+Delete Community fix ||| Удалить community fix
+Change game folder ||| Изменить папку игры
+Pick the game folder. It is also the Game Folder in Settings, and game-dir.txt is rewritten with it. ||| Выберите папку игры. Она же Game Folder в настройках, и game-dir.txt будет перезаписан этим путём.
+Choose the game folder ||| Выберите папку игры
+Choose a fix release (newest first): ||| Выберите релиз фикса (сначала новые):
+Choose a CNF release to download: ||| Выберите релиз CNF для загрузки:
+Download the normal runner first: 1. Get the runner. ||| Сначала скачайте обычный runner: 1. Получить runner.
+Not applied yet. Click Install V. ||| Ещё не применён. Нажмите «Установить V».
+Puts back the normal larp.exe (larp-original.exe). Works only while the fix is applied. ||| Возвращает обычный larp.exe (larp-original.exe). Работает, только пока фикс применён.
+Pipeline / shared cache for CNF ||| Pipeline / общий кэш для CNF
+Mods for CNF may not work yet. This has not been tested. ||| Моды для CNF могут пока не работать. Это не проверено.
+%LOCALAPPDATA%\CNF-Larp\mods. The launcher creates it if it is missing. The folder cannot be changed here. ||| %LOCALAPPDATA%\CNF-Larp\mods. Лаунчер создаст папку, если её нет. Папку здесь изменить нельзя.
+Found automatically: %LOCALAPPDATA%\CNF-Larp\data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| Находится автоматически: %LOCALAPPDATA%\CNF-Larp\data\<TITLE_ID>\saves. ID игры у каждого компьютера свой, поэтому лаунчер находит папку сам. Папку здесь изменить нельзя.
+Not found yet. Start CNF once so its data\TITLE_ID\saves folder is created, then press Refresh. ||| Пока не найдено. Запустите CNF один раз, чтобы создалась папка data\TITLE_ID\saves, затем нажмите Refresh.
+Not found yet. Start CNF once, so its data\TITLE_ID folder is made, then open this page again. ||| Пока не найдено. Запустите CNF один раз, чтобы создалась папка data\TITLE_ID, затем снова откройте эту страницу.
+Play Series S ||| Играть Series S
+Play Series X ||| Играть Series X
+Wait until CNF has finished. ||| Дождитесь окончания CNF.
+Set the Game Folder in Settings first. game-dir.txt is written with it. ||| Сначала задайте Game Folder в настройках. Через него будет записан game-dir.txt.
+Install downloads larp.zip, extracts it and writes game-dir.txt with your Game Folder. Play runs series-s.cmd or series-x.cmd. ||| Install скачивает larp.zip, распаковывает его и записывает game-dir.txt с вашей Game Folder. Play запускает series-s.cmd или series-x.cmd.
+Downloads the newest larp.zip. ||| Скачивает новейший larp.zip.
+Could not load the CNF releases: {0} ||| Не удалось загрузить релизы CNF: {0}
+Could not load the fix releases: {0} ||| Не удалось загрузить релизы фикса: {0}
+Could not read the CNF release page: {0} ||| Не удалось прочитать страницу релизов CNF: {0}
+Could not read the fix releases: {0} ||| Не удалось прочитать релизы фикса: {0}
+Failed to delete the CNF cache: {0} ||| Не удалось удалить кэш CNF: {0}
+Not written: {0} ||| Не записано: {0}
+Install failed (is the game still running?): {0} ||| Ошибка установки (игра ещё запущена?): {0}
+Delete failed (is the game still running?): {0} ||| Ошибка удаления (игра ещё запущена?): {0}
+Downloading larp.zip... ||| Скачивается larp.zip...
+No Windows fix was found in the releases. ||| В релизах не найдено фикса для Windows.
+No releases with a larp.zip were found. ||| Не найдено релизов с larp.zip.
+Pick any release. ||| Выберите любой релиз.
+CNF Mods Folder ||| Папка модов CNF
+CNF Save folder ||| Папка сохранений CNF
+The options of the game's F10 menu. Each change is written to settings.ini. ||| Параметры меню F10 игры. Каждое изменение записывается в settings.ini.
+F9 shows the performance panel (frame rate and time, memory); F10 the settings menu: the upscaler (DLSS or FSR) with its mode and sharpening, frame generation (by DLSS or FSR) and Reflex, kept for the next launch. ||| F9 показывает панель производительности (частота кадров и время, память); F10 — меню настроек: апскейлер (DLSS или FSR) с его режимом и резкостью, генерация кадров (через DLSS или FSR) и Reflex, сохраняются до следующего запуска.
+Install from a zip file ||| Установить из zip-файла
+Original CNF ||| Оригинальный CNF
+original CNF build ||| оригинальная сборка CNF
+Larpcity (Community) ||| Larpcity (Community)
+Community CNF-Larp ||| CNF-Larp от сообщества
+Check manually added CNF ||| Проверить вручную добавленный CNF
+Move CNF folder ||| Переместить папку CNF
+Set default folder ||| Установить папку по умолчанию
+Pick a CNF-Larp folder you put in place yourself. Updates, the shared cache and the saves then use that folder. ||| Выберите папку CNF-Larp, которую вы разместили сами. Обновления, общий кэш и сохранения будут использовать эту папку.
+Move the whole CNF-Larp folder to another place. Updates, the shared cache and the saves then use the new place. ||| Переместить всю папку CNF-Larp в другое место. Обновления, общий кэш и сохранения будут использовать новое место.
+Use the standard CNF-Larp folder in your AppData again. Files are not moved. ||| Снова использовать стандартную папку CNF-Larp в AppData. Файлы не перемещаются.
+Original CNF save folder ||| Папка сохранений оригинального CNF
+Larpcity (Community) save folder ||| Папка сохранений CNF-Larp от сообщества
+Original CNF Mods Folder ||| Папка модов Original CNF
+Larpcity (Community) Mods Folder ||| Папка модов Larpcity (Community)
+Could not connect to git.gtahub.st. The site may be blocked on your network or temporarily unavailable. Check your internet connection (or try a different network), then try again. ||| Не удалось подключиться к git.gtahub.st. Сайт может быть заблокирован в вашей сети или временно недоступен. Проверьте интернет-соединение (или попробуйте другую сеть) и повторите попытку.
+This folder does not look like CNF-Larp. Pick the folder that contains bin\larp.exe, series-s.cmd or series-x.cmd. ||| Эта папка не похожа на CNF-Larp. Выберите папку, в которой есть bin\larp.exe, series-s.cmd или series-x.cmd.
+CNF is not installed here, so there is nothing to move. ||| CNF здесь не установлен, поэтому перемещать нечего.
+The CNF-Larp folder will be moved to a new place. Moving it can break system settings that point to the old folder, for example shortcuts or links. Continue carefully? ||| Папка CNF-Larp будет перемещена в новое место. Это может сломать системные настройки, которые ссылаются на старую папку, например ярлыки или ссылки. Продолжайте осторожно.
+Pick a place outside the CNF-Larp folder. ||| Выберите место вне папки CNF-Larp.
+A folder named CNF-Larp already exists in {0}. Pick another place. ||| Папка CNF-Larp уже существует в {0}. Выберите другое место.
+Preparing the move... ||| Подготовка перемещения...
+Moving CNF-Larp: {0}% ({1} of {2}) ||| Перемещение CNF-Larp: {0}% ({1} из {2})
+Could not move CNF-Larp: {0} ||| Не удалось переместить CNF-Larp: {0}
+CNF-Larp was moved to: {0} ||| CNF-Larp перемещена в: {0}
+Choose the CNF-Larp folder ||| Выберите папку CNF-Larp
+Choose where to move CNF-Larp ||| Выберите, куда переместить CNF-Larp
+Pick a runner. Its install, Play, game settings and log show under the cards. ||| Выберите раннер. Его установка, «Играть», настройки игры и журнал появятся под карточками.
+Downloads the newest release. ||| Скачивает самый новый релиз.
+Pick a zip of the runner that is on this PC already. ||| Выберите zip раннера, который уже есть на этом ПК.
+Found automatically: %LOCALAPPDATA%\CNF-Larp-Community\data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| Находится автоматически: %LOCALAPPDATA%\CNF-Larp-Community\data\<TITLE_ID>\saves. ID игры на каждом компьютере свой, поэтому лаунчер ищет его за вас. Папку здесь изменить нельзя.
+%LOCALAPPDATA%\CNF-Larp-Community\mods. The launcher creates it if it is missing. The folder cannot be changed here. ||| %LOCALAPPDATA%\CNF-Larp-Community\mods. Лаунчер создаёт её, если её нет. Папку здесь изменить нельзя.
+Folder: ||| Папка:
+Install downloads a FULL build from github.com/larpcity/larp, extracts it and writes game-dir.txt with your Game Folder. Play runs series-s.cmd or series-x.cmd. ||| «Установить» скачивает сборку FULL с github.com/larpcity/larp, распаковывает её и записывает game-dir.txt с папкой игры. «Играть» запускает series-s.cmd или series-x.cmd.
+Could not connect to github.com. Check your internet connection, then try again. ||| Не удалось подключиться к github.com. Проверьте подключение к интернету и попробуйте ещё раз.
+The download of the original CNF cannot be reached. Larpcity (Community) is the same runner, kept up by the community on GitHub. ||| Загрузка оригинального CNF недоступна. Larpcity (Community) — тот же раннер, который поддерживает сообщество на GitHub.
+Install Larpcity (Community) instead? ||| Установить вместо него Larpcity (Community)?
+Installed (manual install). ||| Установлено (вручную).
+New commits: ||| Новые коммиты:
+Update available: {0} ||| Доступно обновление: {0}
+Tell me when an installed runner has new commits or a new release. Runners with an update get an Update badge in the sidebar either way. ||| Сообщать, когда у установленного раннера появились новые коммиты или новый релиз. Раннеры с обновлением в любом случае получают значок «Обновить» на боковой панели.
 """;
 }

@@ -9,6 +9,15 @@ public sealed class AppConfig
     /// <summary>FoxHound page: the release tag of the FoxHound zip that was unpacked.</summary>
     public string FoxHoundTag { get; set; } = "";
 
+    /// <summary>CNF page: the release tag of the larp.zip that was unpacked into %LOCALAPPDATA%\CNF-Larp.</summary>
+    public string CnfTag { get; set; } = "";
+
+    /// <summary>CNF page, Larpcity (Community): the release tag unpacked into %LOCALAPPDATA%\CNF-Larp-Community.</summary>
+    public string CnfCommunityTag { get; set; } = "";
+
+    /// <summary>The original CNF's folder when the user chose or moved it; empty means %LOCALAPPDATA%\CNF-Larp.</summary>
+    public string CnfFolder { get; set; } = "";
+
     /// <summary>Darner page: the release tag of the darner.exe that was downloaded.</summary>
     public string NvidiaTag { get; set; } = "";
 
@@ -135,13 +144,13 @@ public sealed class AppConfig
     /// <summary>A desktop notification when a port followed on the Port Status page reaches another stage.</summary>
     public bool NotifyPortChanges { get; set; } = true;
 
-    /// <summary>A desktop notification when an installed runner has new commits.</summary>
+    /// <summary>A desktop notification when an installed runner has new commits or a new release.</summary>
     public bool NotifyRunnerUpdates { get; set; } = true;
 
     /// <summary>Port Status: the keys of the builds that are followed (e.g. "victory-xmem").</summary>
     public List<string> FollowedPorts { get; set; } = new();
 
-    /// <summary>Runner id -> the remote revision the user was already told about, so each is said once.</summary>
+    /// <summary>Runner id ("release:" + key for runners from releases) -> the revision or release tag the user was already told about, so each is said once.</summary>
     public Dictionary<string, string> NotifiedRunnerRevisions { get; set; } = new();
 
     /// <summary>Home > Profiles: named ways to start the game.</summary>

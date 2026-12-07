@@ -793,5 +793,92 @@ Looking for the newest lsfg-vk release... ||| En yeni lsfg-vk sürümü aranıyo
 Could not install lsfg-vk: {0} ||| lsfg-vk kurulamadı: {0}
 Could not remove lsfg-vk: {0} ||| lsfg-vk kaldırılamadı: {0}
 lsfg-vk is installed, but Lossless Scaling was not found in a Steam library. Frame generation is left out of the start until it is installed from Steam. ||| lsfg-vk kurulu, ancak Lossless Scaling hiçbir Steam kitaplığında bulunamadı. Steam'den kurulana kadar kare üretimi başlatmaya dahil edilmez.
+# ---- CNF page, its community fix and game settings (from upstream)
+GitHub ||| GitHub
+Running... ||| Çalışıyor...
+1.5. Get Community Fix ||| 1.5. Community Fix'i al
+3. Game settings ||| 3. Oyun ayarları
+A community patch/fix for larp.exe, but it is not required. When you update the runner normally, you need to apply this patch again. ||| larp.exe için topluluk yaması/fix'i, ama zorunlu değil. Runner'ı normal şekilde güncellediğinizde bu yamayı tekrar uygulamanız gerekir.
+(Patch applied) ||| (Yama uygulandı)
+(Not applied, but not required) ||| (Uygulanmadı, ama zorunlu değil)
+Install V ||| Install V
+Delete Community fix ||| Community fix'i sil
+Change game folder ||| Oyun klasörünü değiştir
+Pick the game folder. It is also the Game Folder in Settings, and game-dir.txt is rewritten with it. ||| Oyun klasörünü seçin. Bu, Ayarlar'daki Oyun Klasörü'dür ve game-dir.txt bu yolla yeniden yazılır.
+Choose the game folder ||| Oyun klasörünü seçin
+Choose a fix release (newest first): ||| Bir fix sürümü seçin (en yeniden eskiye):
+Choose a CNF release to download: ||| İndirmek için bir CNF sürümü seçin:
+Download the normal runner first: 1. Get the runner. ||| Önce normal runner'ı indirin: 1. Get the runner.
+Not applied yet. Click Install V. ||| Henüz uygulanmadı. Install V'ye tıklayın.
+Puts back the normal larp.exe (larp-original.exe). Works only while the fix is applied. ||| Normal larp.exe'yi geri koyar (larp-original.exe). Yalnızca fix uygulanmışken çalışır.
+Pipeline / shared cache for CNF ||| CNF için pipeline / ortak önbellek
+Mods for CNF may not work yet. This has not been tested. ||| CNF modları henüz çalışmayabilir. Test edilmedi.
+%LOCALAPPDATA%\CNF-Larp\mods. The launcher creates it if it is missing. The folder cannot be changed here. ||| %LOCALAPPDATA%\CNF-Larp\mods. Eksikse launcher oluşturur. Klasör burada değiştirilemez.
+Found automatically: %LOCALAPPDATA%\CNF-Larp\data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| Otomatik bulunur: %LOCALAPPDATA%\CNF-Larp\data\<TITLE_ID>\saves. Başlık kimliği her bilgisayarda farklıdır, bu yüzden launcher onu sizin için bulur. Klasör burada değiştirilemez.
+Not found yet. Start CNF once so its data\TITLE_ID\saves folder is created, then press Refresh. ||| Henüz bulunamadı. data\TITLE_ID\saves klasörü oluşsun diye CNF'i bir kez açın, sonra Refresh'e basın.
+Not found yet. Start CNF once, so its data\TITLE_ID folder is made, then open this page again. ||| Henüz bulunamadı. data\TITLE_ID klasörü oluşsun diye CNF'i bir kez açın, sonra bu sayfayı tekrar açın.
+Play Series S ||| Series S ile oyna
+Play Series X ||| Series X ile oyna
+Wait until CNF has finished. ||| CNF bitene kadar bekleyin.
+Set the Game Folder in Settings first. game-dir.txt is written with it. ||| Önce Ayarlar'dan Game Folder'ı belirleyin. game-dir.txt bununla yazılır.
+Install downloads larp.zip, extracts it and writes game-dir.txt with your Game Folder. Play runs series-s.cmd or series-x.cmd. ||| Install, larp.zip'i indirir, açar ve game-dir.txt'yi Game Folder'ınızla yazar. Play, series-s.cmd veya series-x.cmd'yi çalıştırır.
+Downloads the newest larp.zip. ||| En yeni larp.zip'i indirir.
+Could not load the CNF releases: {0} ||| CNF sürümleri yüklenemedi: {0}
+Could not load the fix releases: {0} ||| Fix sürümleri yüklenemedi: {0}
+Could not read the CNF release page: {0} ||| CNF sürüm sayfası okunamadı: {0}
+Could not read the fix releases: {0} ||| Fix sürümleri okunamadı: {0}
+Failed to delete the CNF cache: {0} ||| CNF önbelleği silinemedi: {0}
+Not written: {0} ||| Yazılamadı: {0}
+Install failed (is the game still running?): {0} ||| Kurulum başarısız (oyun hâlâ çalışıyor mu?): {0}
+Delete failed (is the game still running?): {0} ||| Silme başarısız (oyun hâlâ çalışıyor mu?): {0}
+Downloading larp.zip... ||| larp.zip indiriliyor...
+No Windows fix was found in the releases. ||| Sürümlerde Windows fix'i bulunamadı.
+No releases with a larp.zip were found. ||| larp.zip içeren sürüm bulunamadı.
+Pick any release. ||| Herhangi bir sürüm seçin.
+CNF Mods Folder ||| CNF mod klasörü
+CNF Save folder ||| CNF kayıt klasörü
+The options of the game's F10 menu. Each change is written to settings.ini. ||| Oyunun F10 menüsündeki seçenekler. Her değişiklik settings.ini'ye yazılır.
+F9 shows the performance panel (frame rate and time, memory); F10 the settings menu: the upscaler (DLSS or FSR) with its mode and sharpening, frame generation (by DLSS or FSR) and Reflex, kept for the next launch. ||| F9 performans panelini (kare hızı ve süre, bellek) gösterir; F10 ayarlar menüsünü: upscaler'ı (DLSS veya FSR) modu ve keskinliğiyle, kare üretimini (DLSS veya FSR ile) ve Reflex'i gösterir; bir sonraki başlatma için saklanır.
+Install from a zip file ||| Zip dosyasından yükle
+Original CNF ||| Orijinal CNF
+original CNF build ||| orijinal CNF derlemesi
+Larpcity (Community) ||| Larpcity (Community)
+Community CNF-Larp ||| Topluluk CNF-Larp
+Check manually added CNF ||| Elle eklenen CNF'yi kontrol et
+Move CNF folder ||| CNF klasörünü taşı
+Set default folder ||| Varsayılan klasörü ayarla
+Pick a CNF-Larp folder you put in place yourself. Updates, the shared cache and the saves then use that folder. ||| Kendiniz yerleştirdiğiniz bir CNF-Larp klasörünü seçin. Güncellemeler, ortak önbellek ve kayıtlar bu klasörü kullanır.
+Move the whole CNF-Larp folder to another place. Updates, the shared cache and the saves then use the new place. ||| Tüm CNF-Larp klasörünü başka bir yere taşıyın. Güncellemeler, ortak önbellek ve kayıtlar yeni yeri kullanır.
+Use the standard CNF-Larp folder in your AppData again. Files are not moved. ||| AppData içindeki standart CNF-Larp klasörünü yeniden kullan. Dosyalar taşınmaz.
+Original CNF save folder ||| Orijinal CNF kayıt klasörü
+Larpcity (Community) save folder ||| Topluluk CNF-Larp kayıt klasörü
+Original CNF Mods Folder ||| Original CNF mod klasörü
+Larpcity (Community) Mods Folder ||| Larpcity (Community) mod klasörü
+Could not connect to git.gtahub.st. The site may be blocked on your network or temporarily unavailable. Check your internet connection (or try a different network), then try again. ||| git.gtahub.st'e bağlanılamadı. Site ağınızda engellenmiş olabilir ya da geçici olarak erişilemiyor olabilir. İnternet bağlantınızı kontrol edin (veya başka bir ağı deneyin) ve tekrar deneyin.
+This folder does not look like CNF-Larp. Pick the folder that contains bin\larp.exe, series-s.cmd or series-x.cmd. ||| Bu klasör CNF-Larp'a benzemiyor. bin\larp.exe, series-s.cmd veya series-x.cmd içeren klasörü seçin.
+CNF is not installed here, so there is nothing to move. ||| CNF burada kurulu değil, taşınacak bir şey yok.
+The CNF-Larp folder will be moved to a new place. Moving it can break system settings that point to the old folder, for example shortcuts or links. Continue carefully? ||| CNF-Larp klasörü yeni bir yere taşınacak. Taşıma, eski klasöre işaret eden sistem ayarlarını (örneğin kısayolları veya bağlantıları) bozabilir. Dikkatli şekilde devam edilsin mi?
+Pick a place outside the CNF-Larp folder. ||| CNF-Larp klasörünün dışında bir yer seçin.
+A folder named CNF-Larp already exists in {0}. Pick another place. ||| {0} içinde zaten CNF-Larp adlı bir klasör var. Başka bir yer seçin.
+Preparing the move... ||| Taşıma hazırlanıyor...
+Moving CNF-Larp: {0}% ({1} of {2}) ||| CNF-Larp taşınıyor: %{0} ({1} / {2})
+Could not move CNF-Larp: {0} ||| CNF-Larp taşınamadı: {0}
+CNF-Larp was moved to: {0} ||| CNF-Larp şuraya taşındı: {0}
+Choose the CNF-Larp folder ||| CNF-Larp klasörünü seçin
+Choose where to move CNF-Larp ||| CNF-Larp'ın taşınacağı yeri seçin
+Pick a runner. Its install, Play, game settings and log show under the cards. ||| Bir runner seçin. Kurulumu, Oyna, oyun ayarları ve günlüğü kartların altında görünür.
+Downloads the newest release. ||| En yeni sürümü indirir.
+Pick a zip of the runner that is on this PC already. ||| Bu bilgisayarda zaten bulunan runner zip dosyasını seçin.
+Found automatically: %LOCALAPPDATA%\CNF-Larp-Community\data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| Otomatik bulunur: %LOCALAPPDATA%\CNF-Larp-Community\data\<TITLE_ID>\saves. Başlık kimliği her bilgisayarda farklıdır, bu yüzden başlatıcı onu sizin için arar. Klasör burada değiştirilemez.
+%LOCALAPPDATA%\CNF-Larp-Community\mods. The launcher creates it if it is missing. The folder cannot be changed here. ||| %LOCALAPPDATA%\CNF-Larp-Community\mods. Eksikse başlatıcı oluşturur. Klasör burada değiştirilemez.
+Folder: ||| Klasör:
+Install downloads a FULL build from github.com/larpcity/larp, extracts it and writes game-dir.txt with your Game Folder. Play runs series-s.cmd or series-x.cmd. ||| Kur, github.com/larpcity/larp üzerinden bir FULL sürüm indirir, çıkarır ve game-dir.txt dosyasına oyun klasörünüzü yazar. Oyna, series-s.cmd veya series-x.cmd çalıştırır.
+Could not connect to github.com. Check your internet connection, then try again. ||| github.com adresine bağlanılamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.
+The download of the original CNF cannot be reached. Larpcity (Community) is the same runner, kept up by the community on GitHub. ||| Orijinal CNF indirmesine ulaşılamıyor. Larpcity (Community), topluluğun GitHub'da sürdürdüğü aynı runner'dır.
+Install Larpcity (Community) instead? ||| Bunun yerine Larpcity (Community) kurulsun mu?
+Installed (manual install). ||| Kuruldu (elle kurulum).
+New commits: ||| Yeni commit'ler:
+Update available: {0} ||| Güncelleme mevcut: {0}
+Tell me when an installed runner has new commits or a new release. Runners with an update get an Update badge in the sidebar either way. ||| Kurulu bir runner'da yeni commit'ler veya yeni bir sürüm olduğunda bana haber ver. Güncellemesi olan runner'lar her durumda kenar çubuğunda Güncelle rozeti alır.
 """;
 }

@@ -146,4 +146,24 @@ public sealed class LocalizerNewTextTests : IDisposable
         Assert.Contains("37", Localizer.T("Downloading GE-Proton10-4: 37%"));
         Assert.Contains("GE-Proton10-4", Localizer.T(ShownNewest[^1]));
     }
+
+    // The CNF page with its two runners, and its cards on Save, Mods and Storage. It is in this class because the
+    // language is one setting for the whole program: tests of one class do not run at the same time.
+    private static readonly string[] ShownCnf =
+    [
+        "Original CNF", "Community CNF-Larp", "3. Game settings", "Play Series S", "Original CNF save folder",
+        "Larpcity (Community) Mods Folder", "Pipeline / shared cache for CNF", "Check manually added CNF", "Move CNF folder",
+        "Could not load the CNF releases: timed out", "Wait until CNF has finished.", "Install from a zip file",
+        "Install Larpcity (Community) instead?", "Installed (manual install).",
+        "Install downloads a FULL build from github.com/larpcity/larp, extracts it and writes game-dir.txt with your Game Folder. Play runs series-s.cmd or series-x.cmd.",
+    ];
+
+    [Theory, MemberData(nameof(Languages))]
+    public void The_text_of_the_CNF_page_is_translated(string language)
+    {
+        Localizer.SetLanguage(language);
+        foreach (var text in ShownCnf)
+            Assert.NotEqual(text, Localizer.T(text));
+        Assert.Contains("timed out", Localizer.T("Could not load the CNF releases: timed out"));
+    }
 }

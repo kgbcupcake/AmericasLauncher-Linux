@@ -16,6 +16,9 @@ public partial class SavePage : UserControl
 
     private static MainWindow? Host => MainWindow.Current;
 
+    private void CnfSaveOpen_Click(object? sender, RoutedEventArgs e) => Host?.CnfSaveOpen_Click(sender!, e);
+    private void CnfCommunitySaveOpen_Click(object? sender, RoutedEventArgs e) => Host?.CnfCommunitySaveOpen_Click(sender!, e);
+    private void CnfSaveRefresh_Click(object? sender, RoutedEventArgs e) => Host?.CnfSaveRefresh_Click(sender!, e);
     private void SaveOpen_Click(object? sender, RoutedEventArgs e) => Host?.SaveOpen_Click(sender!, e);
     private void SaveRefresh_Click(object? sender, RoutedEventArgs e) => Host?.SaveRefresh_Click(sender!, e);
     private void SaveVicOpen_Click(object? sender, RoutedEventArgs e) => Host?.SaveVicOpen_Click(sender!, e);

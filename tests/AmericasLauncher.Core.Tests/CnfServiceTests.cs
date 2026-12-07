@@ -1,0 +1,276 @@
+// SPDX-License-Identifier: GPL-2.0-only
+using System.IO.Compression;
+using System.Text.Json;
+using AmericasLauncher.Models;
+using AmericasLauncher.Services;
+
+namespace AmericasLauncher.Core.Tests;
+
+/// <summary>CNF: which file of a release is installed, how zips are unpacked, and how settings.ini is edited.</summary>
+public sealed class CnfServiceTests : IDisposable
+{
+    private readonly string _dir = Directory.CreateTempSubdirectory("cnf-tests-").FullName;
+
+    public void Dispose()
+    {
+        try { Directory.Delete(_dir, recursive: true); } catch { /* temp folder */ }
+    }
+
+    private static JsonElement Json(string json)
+    {
+        using var doc = JsonDocument.Parse(json);
+        return doc.RootElement.Clone();
+    }
+
+    private static string Asset(string name, long size = 1000) =>
+        $$"""{"name":"{{name}}","size":{{size}},"browser_download_url":"https://example.test/{{name}}"}""";
+
+    private static JsonElement Release(string tag, string published, params string[] assets) =>
+        Json($$"""{"tag_name":"{{tag}}","published_at":"{{published}}","assets":[{{string.Join(",", assets)}}]}""");
+
+    [Fact]
+    public void The_runner_zip_is_larp_zip_else_the_first_zip()
+    {
+        Assert.Equal("https://example.test/LARP.zip", CnfService.AssetUrl(Release("v1", "", Asset("other.zip"), Asset("LARP.zip"))));
+        Assert.Equal("https://example.test/other.zip", CnfService.AssetUrl(Release("v1", "", Asset("notes.txt"), Asset("other.zip"))));
+        Assert.Equal("", CnfService.AssetUrl(Release("v1", "", Asset("larp.exe"))));
+        Assert.Equal("", CnfService.AssetUrl(Json("""{"tag_name":"v1"}""")));
+    }
+
+    /// <summary>A zip in the temp folder with the given entries (a name ending in / is a folder).</summary>
+    private string MakeZip(params (string Name, string Text)[] entries)
+    {
+        var path = Path.Combine(_dir, Guid.NewGuid().ToString("N") + ".zip");
+        using (var zip = ZipFile.Open(path, ZipArchiveMode.Create))
+            foreach (var (name, text) in entries)
+            {
+                var entry = zip.CreateEntry(name);
+                if (name.EndsWith('/')) continue;
+                using var writer = new StreamWriter(entry.Open());
+                writer.Write(text);
+            }
+        return path;
+    }
+
+    [Fact]
+    public void A_zip_is_unpacked_over_what_is_there()
+    {
+        var target = Path.Combine(_dir, "CNF-Larp");
+        Directory.CreateDirectory(Path.Combine(target, "bin"));
+        File.WriteAllText(Path.Combine(target, "bin", "larp.exe"), "old");
+        File.WriteAllText(Path.Combine(target, "game-dir.txt"), "Z:\\games\\vi");
+
+        var count = CnfService.ExtractInto(MakeZip(("bin/larp.exe", "new"), ("empty/", ""), ("series-s.cmd", "bin\\larp.exe"), ("data\\win\\style.txt", "x")), target);
+
+        Assert.Equal(3, count);
+        Assert.Equal("new", File.ReadAllText(Path.Combine(target, "bin", "larp.exe")));
+        Assert.True(Directory.Exists(Path.Combine(target, "empty")));
+        Assert.True(File.Exists(Path.Combine(target, "data", "win", "style.txt")));
+        Assert.Equal("Z:\\games\\vi", File.ReadAllText(Path.Combine(target, "game-dir.txt")));   // not in the zip: kept
+    }
+
+    [Fact]
+    public void A_zip_spelled_in_another_case_writes_to_the_folder_that_is_there()
+    {
+        var target = Path.Combine(_dir, "CNF-Larp");
+        Directory.CreateDirectory(Path.Combine(target, "bin"));
+        File.WriteAllText(Path.Combine(target, "bin", "larp.exe"), "old");
+
+        CnfService.ExtractInto(MakeZip(("Bin/LARP.exe", "new")), target);
+
+        Assert.Equal("new", File.ReadAllText(Path.Combine(target, "bin", "larp.exe")));
+        Assert.Single(Directory.GetDirectories(target));
+        Assert.Single(Directory.GetFiles(Path.Combine(target, "bin")));
+    }
+
+    [Theory]
+    [InlineData("../outside.txt")]
+    [InlineData("bin/../../outside.txt")]
+    [InlineData("..\\outside.txt")]
+    [InlineData("C:/outside.txt")]
+    public void A_zip_cannot_write_outside_the_folder(string name)
+    {
+        var target = Path.Combine(_dir, "CNF-Larp");
+        Assert.Throws<InvalidDataException>(() => CnfService.ExtractInto(MakeZip((name, "x")), target));
+        Assert.False(File.Exists(Path.Combine(_dir, "outside.txt")));
+    }
+
+    [Theory]
+    [InlineData("exit 0", true)]
+    [InlineData("  EXIT -1073741819  ", true)]
+    [InlineData("\u001b[0mexit 3\r", true)]
+    [InlineData("Press any key to continue . . .", true)]
+    [InlineData("exit", false)]
+    [InlineData("the game will exit 3 times", false)]
+    [InlineData("[renderer] exit 0 pending", false)]
+    public void The_scripts_last_line_is_recognised(string line, bool expected) =>
+        Assert.Equal(expected, CnfService.IsGameExitLine(line));
+
+    private const string Ini = "; made by the game\r\n[picture]\r\nresolution = 1920x1080 ; output\r\nupscaler=dlss\r\n\r\n[untested]\r\ntree_quality = high\r\n";
+
+    [Fact]
+    public void Ini_values_are_read_without_their_comments()
+    {
+        var values = CnfService.ParseIniValues(Ini);
+        Assert.Equal("1920x1080", values["resolution"]);
+        Assert.Equal("dlss", values["UPSCALER"]);
+        Assert.Equal("high", values["tree_quality"]);
+        Assert.Equal(3, values.Count);
+    }
+
+    [Fact]
+    public void A_value_that_is_there_is_replaced_in_place()
+    {
+        var text = CnfService.SetIniValue(Ini, "picture", "upscaler", "fsr");
+        Assert.Equal("fsr", CnfService.ParseIniValues(text)["upscaler"]);
+        Assert.Contains("; made by the game\n[picture]\nresolution = 1920x1080 ; output\nupscaler = fsr\n\n[untested]", text);
+    }
+
+    [Fact]
+    public void A_new_value_goes_to_the_end_of_its_section()
+    {
+        var text = CnfService.SetIniValue(Ini, "picture", "reflex", "boost");
+        Assert.Contains("upscaler=dlss\nreflex = boost\n\n[untested]", text);
+    }
+
+    [Fact]
+    public void A_missing_section_is_added_at_the_end()
+    {
+        Assert.Equal("[picture]\nreflex = on", CnfService.SetIniValue("", "picture", "reflex", "on"));
+        Assert.EndsWith("a = 1\n\n[untested]\nvrs_enabled = off", CnfService.SetIniValue("[picture]\na = 1", "untested", "vrs_enabled", "off"));
+    }
+
+    [Fact]
+    public void Every_setting_has_a_default_first_and_its_own_key()
+    {
+        var all = CnfSettings.Picture.Concat(CnfSettings.Untested).ToList();
+        Assert.All(all, s => Assert.Equal("default", s.Default));
+        Assert.All(all, s => Assert.Equal(s.Values.Length, s.Values.Select(v => v.Value).Distinct().Count()));
+        Assert.Equal(all.Count, all.Select(s => s.Key).Distinct().Count());
+    }
+
+    // ---- Larpcity (Community): its FULL builds
+
+    private const long Full = 127L * 1024 * 1024;
+
+    private static string CommunityReleases => $$"""
+        [
+          {"tag_name":"v1.2.3","assets":[{{Asset("larp-v1.2.3-windows-FULL.zip", Full)}},{{Asset("larp-v1.2.3-windows-UPDATE.zip", 16_000_000)}}]},
+          {"tag_name":"v1.2.3-linux.1","prerelease":true,"assets":[{{Asset("larp-v1.2.3-linux.1-linux-FULL.zip", Full)}}]},
+          {"tag_name":"v1.2.3-amd.2","prerelease":true,"assets":[{{Asset("larp-v1.2.3-amd.2-windows-amd-FULL.zip", Full)}}]},
+          {"tag_name":"v1.2.1","assets":[{{Asset("larp-v1.2.1-linux-FULL.zip", Full)}},{{Asset("larp-v1.2.1-windows-amd-FULL.zip", Full)}},
+              {{Asset("larp-v1.2.1-windows-FULL.zip", Full)}},{{Asset("larp-v1.2.1-windows-UPDATE.zip", 16_000_000)}}]},
+          {"tag_name":"v1.1.1","draft":true,"assets":[{{Asset("larp-v1.1.1-windows-nvidia-FULL.zip", Full)}}]}
+        ]
+        """;
+
+    [Fact]
+    public void Install_old_lists_the_Windows_and_Linux_builds_but_no_AMD_build_nor_update()
+    {
+        var labels = Json(CommunityReleases).EnumerateArray().SelectMany(CnfService.CommunityBuilds).Select(b => b.Label).ToList();
+        Assert.Equal(["v1.2.3 Windows", "v1.2.3-linux.1 Linux", "v1.2.1 Windows", "v1.2.1 Linux"], labels);
+    }
+
+    [Fact]
+    public void Install_last_on_Windows_is_the_newest_stable_Windows_build()
+    {
+        var build = CnfService.PickCommunityLatest(Json(CommunityReleases), linux: false)!;
+        Assert.Equal(("v1.2.3", "https://example.test/larp-v1.2.3-windows-FULL.zip"), (build.Tag, build.Url));
+    }
+
+    [Fact]
+    public void Install_last_on_Linux_is_the_Linux_build_of_that_version()
+    {
+        var build = CnfService.PickCommunityLatest(Json(CommunityReleases), linux: true)!;
+        Assert.Equal(("v1.2.3-linux.1", "https://example.test/larp-v1.2.3-linux.1-linux-FULL.zip"), (build.Tag, build.Url));
+        var older = Json(CommunityReleases).EnumerateArray().Skip(3).Take(1).ToList();
+        var inRelease = CnfService.PickCommunityLatest(Json("[" + older[0].GetRawText() + "]"), linux: true)!;
+        Assert.Equal("v1.2.1 Linux", inRelease.Label);
+    }
+
+    [Fact]
+    public void Install_last_on_Linux_takes_the_Windows_build_when_there_is_no_Linux_one()
+    {
+        var releases = Json($$"""[{"tag_name":"v9","assets":[{{Asset("larp-v9-windows-nvidia-FULL.zip", Full)}}]}]""");
+        Assert.Equal("v9 Windows", CnfService.PickCommunityLatest(releases, linux: true)!.Label);
+        Assert.Null(CnfService.PickCommunityLatest(Json("""{"message":"rate limited"}"""), linux: true));
+    }
+
+    [Fact]
+    public void An_install_keeps_the_users_saves_mods_and_options()
+    {
+        var target = Path.Combine(_dir, "keep");
+        Directory.CreateDirectory(Path.Combine(target, "data", "T1"));
+        File.WriteAllText(Path.Combine(target, "data", "T1", "settings.ini"), "mine");
+        File.WriteAllText(Path.Combine(target, "options.ini"), "frame_rate = 40");
+        var zip = MakeZip(("Larp/bin/larp.exe", "new"), ("Larp/options.ini", "frame_rate = 60"), ("Larp/data/T1/settings.ini", "theirs"),
+            ("Larp/data/T1/new.ini", "added"), ("Larp/mods/readme.txt", "x"));
+        Assert.Equal(3, CnfService.ExtractInto(zip, target));
+        Assert.Equal("mine", File.ReadAllText(Path.Combine(target, "data", "T1", "settings.ini")));
+        Assert.Equal("frame_rate = 40", File.ReadAllText(Path.Combine(target, "options.ini")));
+        Assert.Equal("added", File.ReadAllText(Path.Combine(target, "data", "T1", "new.ini")));
+        Assert.True(CnfService.IsKeptFile("mods\\a.dll"));
+        Assert.False(CnfService.IsKeptFile("bin/options.ini"));
+    }
+
+    [Fact]
+    public void The_folder_a_full_build_is_wrapped_in_is_left_out()
+    {
+        Assert.Equal("Larp", CnfService.WrappingFolder(["Larp/", "Larp/bin/larp.exe", "Larp/series-s.cmd", "Larp/linux/run.sh"]));
+        Assert.Equal("Larp", CnfService.WrappingFolder(["Larp\\bin\\larp.exe", "Larp\\options.ini"]));
+        // An update holds bin/... itself: bin is not a wrapper.
+        Assert.Null(CnfService.WrappingFolder(["bin/shader-replace/a.dxil", "bin/larp.exe"]));
+        Assert.Null(CnfService.WrappingFolder(["bin/larp.exe", "series-s.cmd"]));
+        Assert.Null(CnfService.WrappingFolder(["docs/readme.txt", "docs/linux.md"]));
+        Assert.Null(CnfService.WrappingFolder([]));
+
+        var target = Path.Combine(_dir, "CNF-Larp");
+        var zip = MakeZip(("Larp/", ""), ("Larp/bin/larp.exe", "MZ"), ("Larp/series-s.cmd", "s"), ("Larp/options.ini", "frame_rate = 60"));
+        Assert.True(CnfService.HoldsRunner(zip));
+        Assert.Equal(3, CnfService.ExtractInto(zip, target));
+        Assert.True(File.Exists(Path.Combine(target, "bin", "larp.exe")));
+        Assert.True(File.Exists(Path.Combine(target, "series-s.cmd")));
+        Assert.False(Directory.Exists(Path.Combine(target, "Larp")));
+    }
+
+    [Fact]
+    public void A_zip_without_larp_exe_is_not_the_runner()
+    {
+        Assert.True(CnfService.HoldsRunner(MakeZip(("bin/LARP.EXE", "MZ"), ("series-x.cmd", "x"))));
+        Assert.False(CnfService.HoldsRunner(MakeZip(("bin/shader-replace/a.dxil", "x"))));
+        Assert.False(CnfService.HoldsRunner(MakeZip(("holiday/photo.jpg", "x"))));
+    }
+
+    // ---- starting larp.exe without the PowerShell script (Proton)
+
+    private const string Home = "C:\\users\\steamuser\\AppData\\Local\\CNF-Larp";
+    private const string Game = "Z:\\games\\GTA VI\\game_scarlett_master.exe";
+
+    [Fact]
+    public void The_start_is_what_launch_ps1_starts()
+    {
+        var x = CnfService.PlanStart("", Home, Game, seriesS: false);
+        Assert.Equal($"run \"{Game}\" --execute -- -skipToIIS", x.Arguments);
+        Assert.Equal(Home + "\\cache", x.Environment["LARP_CACHE_DIR"]);
+        Assert.Equal(Home + "\\data", x.Environment["LARP_DATA_DIR"]);
+        Assert.Equal(Home + "\\bin\\dlss", x.Environment["LARP_DLSS_PATH"]);
+        Assert.Equal(Home + "\\bin\\fsr", x.Environment["LARP_FSR_PATH"]);
+        Assert.Equal("60", x.Environment["LARP_FRAME_RATE"]);
+
+        var s = CnfService.PlanStart("; comment\r\nframe_rate = 40 ; cap\r\nSTREAM_BUDGET = 2000\r\n", Home + "\\", Game, seriesS: true, intro: true);
+        Assert.Equal($"run \"{Game}\" --execute --console series-s --stream-budget 2000 --", s.Arguments);
+        Assert.Equal("40", s.Environment["LARP_FRAME_RATE"]);
+        Assert.Equal(Home + "\\cache", s.Environment["LARP_CACHE_DIR"]);
+        // The game's path stays one argument although it has a space in it.
+        Assert.Equal(Game, AmericasLauncher.Platform.CommandLine.Split(s.Arguments)[1]);
+    }
+
+    [Theory]
+    [InlineData("frame_rate = 144")]
+    [InlineData("stream_budget = lots")]
+    [InlineData("stream_budget = 0")]
+    [InlineData("resolution = 4k")]
+    [InlineData("frame_rate")]
+    public void An_options_ini_the_script_refuses_is_refused(string options) =>
+        Assert.Throws<InvalidDataException>(() => CnfService.PlanStart(options, Home, Game, seriesS: false));
+}

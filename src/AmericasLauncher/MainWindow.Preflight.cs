@@ -148,7 +148,7 @@ public partial class MainWindow
                     log(linux.HasDxc ? "[ok] DXC is installed." : "[!!] DXC could not be downloaded (Settings > Linux says why).");
                     break;
                 case LinuxPreflight.FixD3dCompiler:
-                    log("Installing Microsoft's d3dcompiler_47 in the Wine prefix (a download from Microsoft, through winetricks)...");
+                    log("Installing Microsoft's d3dcompiler_47 in the Wine prefix (from Microsoft's Windows SDK on nuget.org)...");
                     log(await linux.InstallD3dCompilerAsync(log, CancellationToken.None)
                         ? "[ok] d3dcompiler_47 is installed."
                         : "[!!] d3dcompiler_47 could not be installed.");

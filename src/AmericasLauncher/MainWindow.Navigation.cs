@@ -84,14 +84,15 @@ public partial class MainWindow
 
     private async void Nav_Checked(object? sender, RoutedEventArgs e)
     {
-        if (LaunchView == null || PortStatusView == null || RunnersView == null || SettingsView == null || NvidiaView == null || FoxHoundView == null || HomeView == null || SessionsView == null || SaveView == null || ModsView == null) return;
+        if (LaunchView == null || PortStatusView == null || RunnersView == null || SettingsView == null || NvidiaView == null || FoxHoundView == null || CnfView == null || HomeView == null || SessionsView == null || SaveView == null || ModsView == null) return;
         // Avalonia raises Checked before it unchecks the group's other buttons (WPF does it the other way
         // round), so the page that was open would stay visible: uncheck the others first.
         if (sender is RadioButton clicked)
-            foreach (var other in new[] { HomeNavButton, LaunchNavButton, NvidiaNavButton, FoxHoundNavButton, SaveNavButton,
+            foreach (var other in new[] { HomeNavButton, LaunchNavButton, NvidiaNavButton, FoxHoundNavButton, CnfNavButton, SaveNavButton,
                          ModsNavButton, SessionsNavButton, PortStatusNavButton, RunnersNavButton, SettingsNavButton })
                 if (other != clicked) other.IsChecked = false;
         FlushLaunchOptionsSave();   // an edit made just before leaving Settings is saved
+        RefreshUpdateBadges();      // a runner installed or updated on the page that was open
         HomeView.IsVisible = HomeNavButton.IsChecked == true;
         if (HomeNavButton.IsChecked == true) { LoadReleaseNotes(); UpdateOneClickState(); }
         SaveView.IsVisible = SaveNavButton.IsChecked == true;
@@ -104,6 +105,10 @@ public partial class MainWindow
         if (NvidiaNavButton.IsChecked == true || LaunchNavButton.IsChecked == true) _ = RefreshChecksAsync();
         FoxHoundView.IsVisible = FoxHoundNavButton.IsChecked == true;
         if (FoxHoundNavButton.IsChecked == true) { UpdateFoxHoundState(); LoadFoxSettings(); }
+        CnfView.IsVisible = CnfNavButton.IsChecked == true;
+        if (CnfNavButton.IsChecked == true || SaveNavButton.IsChecked == true || ModsNavButton.IsChecked == true) MigrateCnfCommunityInstall();
+        if (CnfNavButton.IsChecked == true) ShowCnfRunner();
+        if (SaveNavButton.IsChecked == true || ModsNavButton.IsChecked == true) RefreshCnfPaths();
         SessionsView.IsVisible = SessionsNavButton.IsChecked == true;
         if (SessionsNavButton.IsChecked == true) RefreshSessionsPage();
         PortStatusView.IsVisible = PortStatusNavButton.IsChecked == true;

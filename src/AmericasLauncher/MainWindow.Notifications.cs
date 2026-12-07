@@ -11,7 +11,8 @@ namespace AmericasLauncher;
 
 /// <summary>
 /// Desktop notifications for what changes while the launcher is open: a port followed on the Port Status page
-/// reaches another stage (<see cref="PortWatch"/>), an installed runner has new commits. Looked up shortly after
+/// reaches another stage (<see cref="PortWatch"/>), an installed runner has new commits or a new release
+/// (<see cref="WatchReleasesAsync"/>, which also shows the update badges in the sidebar). Looked up shortly after
 /// the start and then every 30 minutes. Linux only (notify-send).
 /// </summary>
 public partial class MainWindow
@@ -39,14 +40,24 @@ public partial class MainWindow
         _watchRunning = true;
         try
         {
-            if (_config.NotifyPortChanges && _config.FollowedPorts.Count > 0) await WatchPortsAsync();
-            if (_config.NotifyRunnerUpdates) await WatchRunnersAsync();
+            // Each look on its own: one site that is down does not stop the others.
+            async Task Look(string what, Func<Task> look)
+            {
+                try { await look(); }
+                catch (Exception ex) when (ex is not OperationCanceledException)
+                {
+                    LauncherUpdateService.LogProblem($"{what}: " + ex.Message);   // offline, the site is down: next time
+                }
+            }
+            if (_config.NotifyPortChanges && _config.FollowedPorts.Count > 0) await Look("notifications", WatchPortsAsync);
+            if (_config.NotifyRunnerUpdates) await Look("notifications", WatchRunnersAsync);
+            await Look("update badges", WatchReleasesAsync);   // the badges also show with notifications off
         }
-        catch (Exception ex) when (ex is not OperationCanceledException)
+        finally
         {
-            LauncherUpdateService.LogProblem("notifications: " + ex.Message);   // offline, the site is down: next time
+            _watchRunning = false;
+            RefreshUpdateBadges();
         }
-        finally { _watchRunning = false; }
     }
 
     private async Task WatchPortsAsync()

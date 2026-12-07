@@ -21,7 +21,7 @@
                 </StackPanel>
             </Border>
 
-            <Border Background="#E0212838" BorderBrush="#2E3A52" BorderThickness="1" CornerRadius="12" Padding="20,16">
+            <Border Background="#E0212838" BorderBrush="#2E3A52" BorderThickness="1" CornerRadius="12" Padding="20,16" Margin="0,0,0,16">
                 <StackPanel>
                     <TextBlock Text="VIctory Based Runners Save folder" FontSize="14" FontWeight="Bold" Foreground="#F8FAFC"/>
                     <TextBlock Text="Found automatically: %LOCALAPPDATA%\victory\data\&lt;TITLE_ID&gt;\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here."
@@ -32,6 +32,32 @@
                         <Button Theme="{StaticResource SecondaryButton}" Content="Refresh" Click="SaveVicRefresh_Click"/>
                     </WrapPanel>
                     <TextBlock x:Name="SaveVicInfoText" FontSize="12" Foreground="#94A3B8" TextWrapping="Wrap" IsVisible="False"/>
+                </StackPanel>
+            </Border>
+
+            <Border Background="#E0212838" BorderBrush="#2E3A52" BorderThickness="1" CornerRadius="12" Padding="20,16" Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Text="Original CNF save folder" FontSize="14" FontWeight="Bold" Foreground="#F8FAFC"/>
+                    <TextBlock Text="Found automatically: %LOCALAPPDATA%\CNF-Larp\data\&lt;TITLE_ID&gt;\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here."
+                               FontSize="12" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,4,0,10"/>
+                    <TextBox x:Name="CnfSavePathBox" IsReadOnly="True" Theme="{StaticResource ModernTextBox}" FontFamily="Cascadia Mono,Consolas,DejaVu Sans Mono,monospace" FontSize="12.5" Margin="0,0,0,10"/>
+                    <WrapPanel>
+                        <Button x:Name="CnfSaveOpenButton" Theme="{StaticResource PatriotBlueButton}" Content="Open save folder" Margin="0,0,10,0" Click="CnfSaveOpen_Click"/>
+                        <Button Theme="{StaticResource SecondaryButton}" Content="Refresh" Click="CnfSaveRefresh_Click"/>
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+
+            <Border Background="#E0212838" BorderBrush="#2E3A52" BorderThickness="1" CornerRadius="12" Padding="20,16">
+                <StackPanel>
+                    <TextBlock Text="Larpcity (Community) save folder" FontSize="14" FontWeight="Bold" Foreground="#F8FAFC"/>
+                    <TextBlock Text="Found automatically: %LOCALAPPDATA%\CNF-Larp-Community\data\&lt;TITLE_ID&gt;\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here."
+                               FontSize="12" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,4,0,10"/>
+                    <TextBox x:Name="CnfCommunitySavePathBox" IsReadOnly="True" Theme="{StaticResource ModernTextBox}" FontFamily="Cascadia Mono,Consolas,DejaVu Sans Mono,monospace" FontSize="12.5" Margin="0,0,0,10"/>
+                    <WrapPanel>
+                        <Button x:Name="CnfCommunitySaveOpenButton" Theme="{StaticResource PatriotBlueButton}" Content="Open save folder" Margin="0,0,10,0" Click="CnfCommunitySaveOpen_Click"/>
+                        <Button Theme="{StaticResource SecondaryButton}" Content="Refresh" Click="CnfSaveRefresh_Click"/>
+                    </WrapPanel>
                 </StackPanel>
             </Border>
         </StackPanel>

@@ -1,0 +1,312 @@
+// SPDX-License-Identifier: GPL-2.0-only
+using System.IO.Compression;
+using System.Text.Json;
+using System.Text.RegularExpressions;
+
+namespace AmericasLauncher.Services;
+
+/// <summary>The CNF runners the CNF page installs and plays: the original CNF and Larpcity (Community).</summary>
+public enum CnfRunner { Original, Community }
+
+/// <summary>One downloadable full build of a runner. Label: what Install old shows (the tag, and the platform for Larpcity).</summary>
+public sealed record CnfBuild(string Tag, string Label, string Url, bool Prerelease);
+
+/// <summary>
+/// What the CNF page does with the release lists of the original CNF (git.gtahub.st/recklessfish/CNF-Larp) and Larpcity
+/// (github.com/larpcity/larp), with their zips and with the game's settings.ini. Nothing here touches the window, so it
+/// is tested on its own.
+/// </summary>
+public static partial class CnfService
+{
+    public const string ZipName = "larp.zip";
+
+    private static string Text(JsonElement el, string name) =>
+        el.ValueKind == JsonValueKind.Object && el.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() ?? "" : "";
+
+    /// <summary>The larp.zip of a release (else its first zip); "" when there is none.</summary>
+    public static string AssetUrl(JsonElement release)
+    {
+        if (!release.TryGetProperty("assets", out var assets) || assets.ValueKind != JsonValueKind.Array) return "";
+        var fallback = "";
+        foreach (var asset in assets.EnumerateArray())
+        {
+            var name = Text(asset, "name");
+            var url = Text(asset, "browser_download_url");
+            if (url.Length == 0 || !name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase)) continue;
+            if (string.Equals(name, ZipName, StringComparison.OrdinalIgnoreCase)) return url;
+            if (fallback.Length == 0) fallback = url;
+        }
+        return fallback;
+    }
+
+    private static bool IsTrue(JsonElement el, string name) =>
+        el.ValueKind == JsonValueKind.Object && el.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.True;
+
+    /// <summary>
+    /// The full builds of a Larpcity release, as its release page has them: "Windows" (-windows-nvidia-FULL.zip, else
+    /// -windows-FULL.zip) and "Linux" (a FULL zip named for Linux). The AMD builds and the UPDATE zips are left out.
+    /// </summary>
+    public static List<CnfBuild> CommunityBuilds(JsonElement release)
+    {
+        var builds = new List<CnfBuild>();
+        var tag = Text(release, "tag_name");
+        if (tag.Length == 0 || IsTrue(release, "draft")) return builds;
+        if (!release.TryGetProperty("assets", out var assets) || assets.ValueKind != JsonValueKind.Array) return builds;
+        string? nvidia = null, windows = null, linux = null;
+        foreach (var asset in assets.EnumerateArray())
+        {
+            var name = Text(asset, "name");
+            var url = Text(asset, "browser_download_url");
+            if (url.Length == 0 || !name.EndsWith("FULL.zip", StringComparison.OrdinalIgnoreCase)) continue;
+            if (name.Contains("amd", StringComparison.OrdinalIgnoreCase)) continue;
+            if (name.EndsWith("-windows-nvidia-FULL.zip", StringComparison.OrdinalIgnoreCase)) nvidia ??= url;
+            else if (name.EndsWith("-windows-FULL.zip", StringComparison.OrdinalIgnoreCase)) windows ??= url;
+            else if (name.Contains("linux", StringComparison.OrdinalIgnoreCase)) linux ??= url;
+        }
+        var pre = IsTrue(release, "prerelease");
+        if ((nvidia ?? windows) is { } win) builds.Add(new CnfBuild(tag, tag + " Windows", win, pre));
+        if (linux != null) builds.Add(new CnfBuild(tag, tag + " Linux", linux, pre));
+        return builds;
+    }
+
+    /// <summary>
+    /// What Install last takes for Larpcity: the Windows build of the newest release (prereleases left out; the list is
+    /// newest first, as GitHub gives it). <paramref name="linux"/>: the Linux build of that version comes first, the one
+    /// in the release itself or in its Linux prerelease ("v1.2.3-linux.1" for "v1.2.3"). Both are the same Windows
+    /// program started through Proton; the Linux one is the build its makers tested there.
+    /// </summary>
+    public static CnfBuild? PickCommunityLatest(JsonElement releases, bool linux)
+    {
+        if (releases.ValueKind != JsonValueKind.Array) return null;
+        var all = releases.EnumerateArray().ToList();
+        foreach (var release in all)
+        {
+            if (IsTrue(release, "prerelease")) continue;
+            var builds = CommunityBuilds(release);
+            var windows = builds.FirstOrDefault(b => b.Label.EndsWith(" Windows", StringComparison.Ordinal));
+            if (windows == null) continue;
+            if (!linux) return windows;
+            var own = builds.FirstOrDefault(b => b.Label.EndsWith(" Linux", StringComparison.Ordinal));
+            if (own != null) return own;
+            foreach (var other in all)
+            {
+                var tag = Text(other, "tag_name");
+                if (!tag.StartsWith(windows.Tag + "-linux", StringComparison.OrdinalIgnoreCase)) continue;
+                if (CommunityBuilds(other).FirstOrDefault(b => b.Label.EndsWith(" Linux", StringComparison.Ordinal)) is { } build)
+                    return build;
+            }
+            return windows;
+        }
+        return null;
+    }
+
+    /// <summary>
+    /// The user's files: saves and settings (data), mods, and the options the scripts and the game read. An install or
+    /// update never overwrites one that is there already; it only adds what is missing.
+    /// </summary>
+    public static bool IsKeptFile(string relative)
+    {
+        var r = relative.Replace('\\', '/').TrimStart('/');
+        return r.StartsWith("data/", StringComparison.OrdinalIgnoreCase)
+            || r.StartsWith("mods/", StringComparison.OrdinalIgnoreCase)
+            || r.Equals("options.ini", StringComparison.OrdinalIgnoreCase)
+            || r.Equals("controls.ini", StringComparison.OrdinalIgnoreCase)
+            || r.Equals("game-dir.txt", StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>
+    /// Extracts every entry of a zip into the folder, overwriting, except the user's files (<see cref="IsKeptFile"/>)
+    /// that are there already; the paths must stay inside it. Returns the number of files written. The zips are made for Windows, where "Bin\larp.exe" and "bin\larp.exe" are one file: a folder or
+    /// file that is already there under another spelling is the one written to, so Linux does not end up with both.
+    /// </summary>
+    public static int ExtractInto(string zipPath, string folder)
+    {
+        Directory.CreateDirectory(folder);
+        var root = Path.GetFullPath(folder);
+        var count = 0;
+        using var zip = ZipFile.OpenRead(zipPath);
+        var wrapper = WrappingFolder(zip.Entries.Select(e => e.FullName));
+        foreach (var entry in zip.Entries)
+        {
+            var name = entry.FullName.Replace('\\', '/');
+            if (wrapper != null) name = name.Length > wrapper.Length ? name[(wrapper.Length + 1)..] : "";
+            var isFolder = name.EndsWith('/');
+            var target = root;
+            foreach (var part in name.Split('/', StringSplitOptions.RemoveEmptyEntries))
+            {
+                if (part is "." or ".." || part.Contains(':'))
+                    throw new InvalidDataException("unsafe path in the zip: " + entry.FullName);
+                target = Path.Combine(target, ExistingName(target, part));
+            }
+            if (target == root) continue;
+            if (isFolder)
+            {
+                Directory.CreateDirectory(target);
+                continue;
+            }
+            if (IsKeptFile(name) && File.Exists(target)) continue;
+            Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+            entry.ExtractToFile(target, overwrite: true);
+            count++;
+        }
+        return count;
+    }
+
+    /// <summary>
+    /// The one folder a zip keeps the whole runner in ("Larp" of the community's full builds: Larp/bin/larp.exe,
+    /// Larp/series-s.cmd ...), or null. It is left out when the zip is unpacked, so bin lands in the CNF folder itself.
+    /// A zip that only holds bin/... (an update) has no such folder.
+    /// </summary>
+    public static string? WrappingFolder(IEnumerable<string> entryNames)
+    {
+        var names = entryNames.Select(n => n.Replace('\\', '/').TrimStart('/')).Where(n => n.Length > 0).ToList();
+        if (names.Count == 0) return null;
+        var first = names[0].Split('/')[0];
+        if (names.Any(n => n != first + "/" && !n.StartsWith(first + "/", StringComparison.Ordinal))) return null;
+        var inside = names.Select(n => n.Length > first.Length ? n[(first.Length + 1)..] : "").ToList();
+        return inside.Any(n => n.StartsWith("bin/", StringComparison.OrdinalIgnoreCase)) ? first : null;
+    }
+
+    /// <summary>True when the zip holds the runner itself (bin/larp.exe, in its wrapping folder or not), not only parts of it.</summary>
+    public static bool HoldsRunner(string zipPath)
+    {
+        using var zip = ZipFile.OpenRead(zipPath);
+        var names = zip.Entries.Select(e => e.FullName.Replace('\\', '/')).ToList();
+        var wrapper = WrappingFolder(names);
+        var exe = (wrapper == null ? "" : wrapper + "/") + "bin/larp.exe";
+        return names.Any(n => string.Equals(n, exe, StringComparison.OrdinalIgnoreCase));
+    }
+
+    /// <summary>The name as it is spelled in the folder already (ignoring case), else the name given.</summary>
+    private static string ExistingName(string folder, string name)
+    {
+        if (OperatingSystem.IsWindows() || !Directory.Exists(folder)) return name;
+        if (File.Exists(Path.Combine(folder, name)) || Directory.Exists(Path.Combine(folder, name))) return name;
+        foreach (var entry in Directory.EnumerateFileSystemEntries(folder))
+        {
+            var existing = Path.GetFileName(entry);
+            if (string.Equals(existing, name, StringComparison.OrdinalIgnoreCase)) return existing;
+        }
+        return name;
+    }
+
+    /// <summary>How larp.exe is started: its arguments (a Windows command line) and the LARP_* variables it reads.</summary>
+    public sealed record CnfStart(string Arguments, IReadOnlyDictionary<string, string?> Environment, string FrameRate, string StreamBudget);
+
+    [GeneratedRegex(@"^(default|[1-9][0-9]{0,6})$")]
+    private static partial Regex StreamBudget();
+
+    /// <summary>
+    /// What bin\launch.ps1 of the runner does, for where there is no PowerShell to run it (Proton): the options of
+    /// options.ini (frame_rate: 30, 40 or 60; stream_budget: default or a number of MB), the LARP_* variables and the
+    /// arguments of larp.exe. The paths are the ones the runner sees (Windows paths). Throws
+    /// <see cref="InvalidDataException"/> for an options.ini the script would refuse too.
+    /// </summary>
+    public static CnfStart PlanStart(string optionsIni, string folder, string gameExe, bool seriesS, bool intro = false)
+    {
+        var frameRate = "60";
+        var budget = "default";
+        foreach (var raw in optionsIni.Split('\n'))
+        {
+            var t = raw.Split(';', '#')[0].Trim();
+            if (t.Length == 0) continue;
+            var eq = t.IndexOf('=');
+            var key = (eq < 0 ? t : t[..eq]).Trim().ToLowerInvariant();
+            var value = eq < 0 ? null : t[(eq + 1)..].Trim().ToLowerInvariant();
+            if (value == null || key is not ("frame_rate" or "stream_budget"))
+                throw new InvalidDataException("options.ini: not an option: " + raw.Trim());
+            if (key == "frame_rate") frameRate = value; else budget = value;
+        }
+        if (frameRate is not ("30" or "40" or "60"))
+            throw new InvalidDataException("options.ini: frame_rate is 30, 40 or 60, not " + frameRate);
+        if (!StreamBudget().IsMatch(budget))
+            throw new InvalidDataException("options.ini: stream_budget is default or a number of MB (as 2000), not " + budget);
+
+        var home = folder.TrimEnd('\\', '/');
+        var environment = new Dictionary<string, string?>
+        {
+            ["LARP_CACHE_DIR"] = home + "\\cache",
+            ["LARP_DATA_DIR"] = home + "\\data",
+            ["LARP_FRAME_RATE"] = frameRate,
+            ["LARP_DLSS_PATH"] = home + "\\bin\\dlss",
+            ["LARP_FSR_PATH"] = home + "\\bin\\fsr",
+            ["LARP_DS_TRIGGERS"] = "1",
+            ["LARP_PROMPTS"] = "auto",
+            ["LARP_TRAINER"] = "1",
+        };
+        var args = $"run \"{gameExe}\" --execute";
+        if (seriesS) args += " --console series-s";
+        if (budget != "default") args += " --stream-budget " + budget;
+        args += " --";
+        if (!intro) args += " -skipToIIS";
+        return new CnfStart(args, environment, frameRate, budget);
+    }
+
+    [GeneratedRegex(@"^exit\s+-?\d+$", RegexOptions.IgnoreCase)]
+    private static partial Regex ExitLine();
+
+    /// <summary>
+    /// The line series-s.cmd / series-x.cmd prints when the game has closed ("exit N"), or its pause prompt. The
+    /// script then waits for a key that never comes from the launcher, so this is where it is stopped.
+    /// </summary>
+    public static bool IsGameExitLine(string line)
+    {
+        var plain = TerminalText.StripControlSequences(line).Trim();
+        return ExitLine().IsMatch(plain) || plain.Contains("Press any key", StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>Key / value pairs of an ini text (comments after ; or # are dropped).</summary>
+    public static Dictionary<string, string> ParseIniValues(string text)
+    {
+        var values = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var raw in text.Split('\n'))
+        {
+            var t = raw.Trim();
+            if (t.Length == 0 || t[0] is ';' or '#' or '[') continue;
+            var eq = t.IndexOf('=');
+            if (eq <= 0) continue;
+            values[t[..eq].Trim()] = t[(eq + 1)..].Split(';', '#')[0].Trim();
+        }
+        return values;
+    }
+
+    /// <summary>
+    /// The text with key = value in place of the key's line, else added at the end of its section (the section is added at
+    /// the end of the file when missing). Every other line, and every comment, stays as it is.
+    /// </summary>
+    public static string SetIniValue(string text, string section, string key, string value)
+    {
+        // An empty file has no lines (not one empty line, which would put a blank line above the first section).
+        var lines = text.Length == 0 ? new List<string>() : text.Replace("\r\n", "\n").Split('\n').ToList();
+        var line = key + " = " + value;
+        for (var i = 0; i < lines.Count; i++)
+        {
+            var t = lines[i].Trim();
+            if (t.Length == 0 || t[0] is ';' or '#' or '[') continue;
+            var eq = t.IndexOf('=');
+            if (eq > 0 && t[..eq].Trim() == key)
+            {
+                lines[i] = line;
+                return string.Join("\n", lines);
+            }
+        }
+
+        var header = "[" + section + "]";
+        var h = lines.FindIndex(l => l.Trim() == header);
+        if (h < 0)
+        {
+            if (lines.Count > 0 && lines[^1].Length > 0) lines.Add("");
+            lines.Add(header);
+            lines.Add(line);
+        }
+        else
+        {
+            var next = h + 1;
+            while (next < lines.Count && !lines[next].Trim().StartsWith('[')) next++;
+            var at = next;
+            while (at > h + 1 && lines[at - 1].Trim().Length == 0) at--;
+            lines.Insert(at, line);
+        }
+        return string.Join("\n", lines);
+    }
+}

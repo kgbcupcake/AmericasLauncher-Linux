@@ -286,7 +286,7 @@
                             <TextBlock TextWrapping="Wrap" FontSize="12.5" Foreground="#E2E8F0" Text="Tell me when a port I follow on the Port Status page reaches another stage."/>
                         </CheckBox>
                         <CheckBox x:Name="NotifyRunnersToggle" Margin="0,6,0,0" IsCheckedChanged="Notify_Changed">
-                            <TextBlock TextWrapping="Wrap" FontSize="12.5" Foreground="#E2E8F0" Text="Tell me when an installed runner has new commits."/>
+                            <TextBlock TextWrapping="Wrap" FontSize="12.5" Foreground="#E2E8F0" Text="Tell me when an installed runner has new commits or a new release. Runners with an update get an Update badge in the sidebar either way."/>
                         </CheckBox>
                         <TextBlock x:Name="NotifyText" FontSize="12" Foreground="#94A3B8" Margin="0,8,0,0" TextWrapping="Wrap"/>
                     </StackPanel>
@@ -646,6 +646,40 @@
                                     Content="Delete Cache"
                                     Padding="12,6"
                                     Click="DeletePipelineCache_Click"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- CNF cache: %localappdata%\CNF-Larp\cache -->
+                    <Border Background="#182030"
+                            BorderBrush="#2B364D"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            Padding="14,10"
+                            Margin="0,0,0,12">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                <TextBlock Text="Pipeline / shared cache for CNF" FontSize="13" FontWeight="SemiBold" Foreground="#F8FAFC"/>
+                                <TextBlock x:Name="CnfCachePathText" Text="%LocalAppData%\CNF-Larp\cache" FontSize="11" Foreground="#94A3B8"/>
+                            </StackPanel>
+                            <TextBlock x:Name="CnfCacheSizeText"
+                                       Grid.Column="1"
+                                       Text="0 B"
+                                       FontSize="13"
+                                       FontWeight="SemiBold"
+                                       Foreground="#CBD5E1"
+                                       VerticalAlignment="Center"
+                                       Margin="16,0"/>
+                            <Button x:Name="DeleteCnfCacheButton"
+                                    Grid.Column="2"
+                                    Theme="{StaticResource PatriotRedButton}"
+                                    Content="Delete Cache"
+                                    Padding="12,6"
+                                    Click="DeleteCnfCache_Click"/>
                         </Grid>
                     </Border>
 

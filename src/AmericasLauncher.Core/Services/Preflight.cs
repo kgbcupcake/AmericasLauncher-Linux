@@ -139,11 +139,15 @@ public static class LinuxPreflight
     internal static PreflightCheck D3dCompiler(string dll)
     {
         const string title = "Microsoft d3dcompiler_47";
-        return File.Exists(dll) && !IsWineBuiltin(dll)
-            ? new("d3dcompiler", title, CheckState.Ok, "Installed in the Wine prefix.")
-            : new("d3dcompiler", title, CheckState.Warning,
-                "Not in the Wine prefix. Darner does not need it; the VIctory forks build their overlay shaders with it.",
+        if (!File.Exists(dll) || IsWineBuiltin(dll))
+            return new("d3dcompiler", title, CheckState.Warning,
+                "Not in the Wine prefix. Darner does not need it; the VIctory forks and CNF build their overlay shaders with it.",
                 FixD3dCompiler, "Install it");
+        return D3dCompilerService.IsOld2013(dll)
+            ? new("d3dcompiler", title, CheckState.Problem,
+                "The 2013 version (from winetricks) is in the Wine prefix: it cannot compile shader model 5.1, so CNF shows a black screen.",
+                FixD3dCompiler, "Update it")
+            : new("d3dcompiler", title, CheckState.Ok, "Installed in the Wine prefix.");
     }
 
     /// <summary>From <c>nvidia-smi --query-gpu=memory.used,memory.total --format=csv,noheader,nounits</c> (MiB, one line per card).</summary>

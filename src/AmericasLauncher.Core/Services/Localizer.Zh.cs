@@ -845,5 +845,92 @@ Looking for the newest lsfg-vk release... ||| 正在查找最新的 lsfg-vk 版�
 Could not install lsfg-vk: {0} ||| 无法安装 lsfg-vk：{0}
 Could not remove lsfg-vk: {0} ||| 无法移除 lsfg-vk：{0}
 lsfg-vk is installed, but Lossless Scaling was not found in a Steam library. Frame generation is left out of the start until it is installed from Steam. ||| lsfg-vk 已安装，但在 Steam 库中没有找到 Lossless Scaling。在从 Steam 安装它之前，启动游戏时不会使用帧生成。
+# ---- CNF page, its community fix and game settings (from upstream)
+GitHub ||| GitHub
+Running... ||| 运行中...
+1.5. Get Community Fix ||| 1.5. 获取社区补丁
+3. Game settings ||| 3. 游戏设置
+A community patch/fix for larp.exe, but it is not required. When you update the runner normally, you need to apply this patch again. ||| larp.exe 的社区补丁/修复，但不是必需的。正常更新 runner 后，需要重新应用此补丁。
+(Patch applied) ||| （已应用补丁）
+(Not applied, but not required) ||| （未应用，但不是必需的）
+Install V ||| 安装 V
+Delete Community fix ||| 删除社区补丁
+Change game folder ||| 更改游戏文件夹
+Pick the game folder. It is also the Game Folder in Settings, and game-dir.txt is rewritten with it. ||| 选择游戏文件夹。它同时也是设置中的 Game Folder，并会用它重写 game-dir.txt。
+Choose the game folder ||| 选择游戏文件夹
+Choose a fix release (newest first): ||| 选择一个修复版本（最新的在前）：
+Choose a CNF release to download: ||| 选择要下载的 CNF 版本：
+Download the normal runner first: 1. Get the runner. ||| 请先下载普通 runner：1. 获取 runner。
+Not applied yet. Click Install V. ||| 尚未应用。请点击“安装 V”。
+Puts back the normal larp.exe (larp-original.exe). Works only while the fix is applied. ||| 恢复普通的 larp.exe（larp-original.exe）。仅在已应用补丁时可用。
+Pipeline / shared cache for CNF ||| CNF 的管线/共享缓存
+Mods for CNF may not work yet. This has not been tested. ||| CNF 的模组可能暂时无法使用，尚未测试。
+%LOCALAPPDATA%\CNF-Larp\mods. The launcher creates it if it is missing. The folder cannot be changed here. ||| %LOCALAPPDATA%\CNF-Larp\mods。如果缺失，启动器会创建它。此处无法更改该文件夹。
+Found automatically: %LOCALAPPDATA%\CNF-Larp\data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| 自动查找：%LOCALAPPDATA%\CNF-Larp\data\<TITLE_ID>\saves。每台电脑的标题 ID 不同，因此启动器会自动为你查找。此处无法更改该文件夹。
+Not found yet. Start CNF once so its data\TITLE_ID\saves folder is created, then press Refresh. ||| 尚未找到。请先启动一次 CNF 以创建 data\TITLE_ID\saves 文件夹，然后点击 Refresh。
+Not found yet. Start CNF once, so its data\TITLE_ID folder is made, then open this page again. ||| 尚未找到。请先启动一次 CNF 以创建 data\TITLE_ID 文件夹，然后重新打开此页面。
+Play Series S ||| 运行 Series S
+Play Series X ||| 运行 Series X
+Wait until CNF has finished. ||| 请等待 CNF 完成。
+Set the Game Folder in Settings first. game-dir.txt is written with it. ||| 请先在设置中设置 Game Folder，game-dir.txt 将据此写入。
+Install downloads larp.zip, extracts it and writes game-dir.txt with your Game Folder. Play runs series-s.cmd or series-x.cmd. ||| Install 会下载 larp.zip 并解压，同时用你的 Game Folder 写入 game-dir.txt。Play 会运行 series-s.cmd 或 series-x.cmd。
+Downloads the newest larp.zip. ||| 下载最新的 larp.zip。
+Could not load the CNF releases: {0} ||| 无法加载 CNF 版本：{0}
+Could not load the fix releases: {0} ||| 无法加载修复版本：{0}
+Could not read the CNF release page: {0} ||| 无法读取 CNF 发布页面：{0}
+Could not read the fix releases: {0} ||| 无法读取修复版本：{0}
+Failed to delete the CNF cache: {0} ||| 无法删除 CNF 缓存：{0}
+Not written: {0} ||| 未写入：{0}
+Install failed (is the game still running?): {0} ||| 安装失败（游戏是否仍在运行？）：{0}
+Delete failed (is the game still running?): {0} ||| 删除失败（游戏是否仍在运行？）：{0}
+Downloading larp.zip... ||| 正在下载 larp.zip...
+No Windows fix was found in the releases. ||| 发布中未找到适用于 Windows 的修复。
+No releases with a larp.zip were found. ||| 未找到包含 larp.zip 的发布。
+Pick any release. ||| 选择任意发布。
+CNF Mods Folder ||| CNF 模组文件夹
+CNF Save folder ||| CNF 存档文件夹
+The options of the game's F10 menu. Each change is written to settings.ini. ||| 游戏 F10 菜单的选项。每次更改都会写入 settings.ini。
+F9 shows the performance panel (frame rate and time, memory); F10 the settings menu: the upscaler (DLSS or FSR) with its mode and sharpening, frame generation (by DLSS or FSR) and Reflex, kept for the next launch. ||| F9 显示性能面板（帧率、时间、内存）；F10 显示设置菜单：超分辨率（DLSS 或 FSR）及其模式和锐化、帧生成（DLSS 或 FSR）和 Reflex，并保留到下次启动。
+Install from a zip file ||| 从 zip 文件安装
+Original CNF ||| 原版 CNF
+original CNF build ||| 原版 CNF 构建
+Larpcity (Community) ||| Larpcity (Community)
+Community CNF-Larp ||| 社区 CNF-Larp
+Check manually added CNF ||| 检查手动添加的 CNF
+Move CNF folder ||| 移动 CNF 文件夹
+Set default folder ||| 设置默认文件夹
+Pick a CNF-Larp folder you put in place yourself. Updates, the shared cache and the saves then use that folder. ||| 选择你自己放置的 CNF-Larp 文件夹。之后的更新、共享缓存和存档都将使用该文件夹。
+Move the whole CNF-Larp folder to another place. Updates, the shared cache and the saves then use the new place. ||| 将整个 CNF-Larp 文件夹移动到其他位置。之后的更新、共享缓存和存档都将使用新位置。
+Use the standard CNF-Larp folder in your AppData again. Files are not moved. ||| 重新使用 AppData 中的标准 CNF-Larp 文件夹。文件不会被移动。
+Original CNF save folder ||| 原版 CNF 存档文件夹
+Larpcity (Community) save folder ||| 社区 CNF-Larp 存档文件夹
+Original CNF Mods Folder ||| Original CNF 模组文件夹
+Larpcity (Community) Mods Folder ||| Larpcity (Community) 模组文件夹
+Could not connect to git.gtahub.st. The site may be blocked on your network or temporarily unavailable. Check your internet connection (or try a different network), then try again. ||| 无法连接到 git.gtahub.st。该网站可能在你的网络中被屏蔽，或暂时无法访问。请检查网络连接（或尝试其他网络）后重试。
+This folder does not look like CNF-Larp. Pick the folder that contains bin\larp.exe, series-s.cmd or series-x.cmd. ||| 此文件夹看起来不像 CNF-Larp。请选择包含 bin\larp.exe、series-s.cmd 或 series-x.cmd 的文件夹。
+CNF is not installed here, so there is nothing to move. ||| 此处未安装 CNF，因此没有可移动的内容。
+The CNF-Larp folder will be moved to a new place. Moving it can break system settings that point to the old folder, for example shortcuts or links. Continue carefully? ||| CNF-Larp 文件夹将被移动到新位置。移动可能会破坏指向旧文件夹的系统设置，例如快捷方式或链接。请谨慎继续吗？
+Pick a place outside the CNF-Larp folder. ||| 请选择 CNF-Larp 文件夹之外的位置。
+A folder named CNF-Larp already exists in {0}. Pick another place. ||| {0} 中已存在名为 CNF-Larp 的文件夹。请选择其他位置。
+Preparing the move... ||| 正在准备移动...
+Moving CNF-Larp: {0}% ({1} of {2}) ||| 正在移动 CNF-Larp：{0}%（{1} / {2}）
+Could not move CNF-Larp: {0} ||| 无法移动 CNF-Larp：{0}
+CNF-Larp was moved to: {0} ||| CNF-Larp 已移动到：{0}
+Choose the CNF-Larp folder ||| 选择 CNF-Larp 文件夹
+Choose where to move CNF-Larp ||| 选择 CNF-Larp 的移动位置
+Pick a runner. Its install, Play, game settings and log show under the cards. ||| 选择一个运行器。它的安装、开始游戏、游戏设置和日志会显示在卡片下方。
+Downloads the newest release. ||| 下载最新版本。
+Pick a zip of the runner that is on this PC already. ||| 选择这台电脑上已有的运行器 zip。
+Found automatically: %LOCALAPPDATA%\CNF-Larp-Community\data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| 自动查找：%LOCALAPPDATA%\CNF-Larp-Community\data\<TITLE_ID>\saves。每台电脑的游戏 ID 都不同，所以启动器会替你查找。此处无法更改该文件夹。
+%LOCALAPPDATA%\CNF-Larp-Community\mods. The launcher creates it if it is missing. The folder cannot be changed here. ||| %LOCALAPPDATA%\CNF-Larp-Community\mods。缺失时启动器会创建它。此处无法更改该文件夹。
+Folder: ||| 文件夹：
+Install downloads a FULL build from github.com/larpcity/larp, extracts it and writes game-dir.txt with your Game Folder. Play runs series-s.cmd or series-x.cmd. ||| 安装会从 github.com/larpcity/larp 下载 FULL 版本，解压并将你的游戏文件夹写入 game-dir.txt。开始游戏会运行 series-s.cmd 或 series-x.cmd。
+Could not connect to github.com. Check your internet connection, then try again. ||| 无法连接到 github.com。请检查网络连接，然后重试。
+The download of the original CNF cannot be reached. Larpcity (Community) is the same runner, kept up by the community on GitHub. ||| 无法访问原版 CNF 的下载。Larpcity (Community) 是同一个运行器，由社区在 GitHub 上维护。
+Install Larpcity (Community) instead? ||| 改为安装 Larpcity (Community)？
+Installed (manual install). ||| 已安装（手动安装）。
+New commits: ||| 新提交：
+Update available: {0} ||| 有可用更新：{0}
+Tell me when an installed runner has new commits or a new release. Runners with an update get an Update badge in the sidebar either way. ||| 已安装的运行器有新提交或新版本时通知我。无论如何，有更新的运行器都会在侧边栏显示“更新”标记。
 """;
 }

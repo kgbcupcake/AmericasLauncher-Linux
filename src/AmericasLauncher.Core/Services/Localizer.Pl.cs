@@ -801,5 +801,92 @@ Looking for the newest lsfg-vk release... ||| Szukanie najnowszego wydania lsfg-
 Could not install lsfg-vk: {0} ||| Nie udało się zainstalować lsfg-vk: {0}
 Could not remove lsfg-vk: {0} ||| Nie udało się usunąć lsfg-vk: {0}
 lsfg-vk is installed, but Lossless Scaling was not found in a Steam library. Frame generation is left out of the start until it is installed from Steam. ||| lsfg-vk jest zainstalowany, ale nie znaleziono Lossless Scaling w żadnej bibliotece Steama. Generowanie klatek jest pomijane przy uruchamianiu, dopóki nie zostanie zainstalowany ze Steama.
+# ---- CNF page, its community fix and game settings (from upstream)
+GitHub ||| GitHub
+Running... ||| Działa...
+1.5. Get Community Fix ||| 1.5. Pobierz Community Fix
+3. Game settings ||| 3. Ustawienia gry
+A community patch/fix for larp.exe, but it is not required. When you update the runner normally, you need to apply this patch again. ||| Poprawka/fix społeczności dla larp.exe, ale nie jest wymagana. Po zwykłej aktualizacji runnera trzeba ją zastosować ponownie.
+(Patch applied) ||| (Poprawka zastosowana)
+(Not applied, but not required) ||| (Nie zastosowana, ale nie jest wymagana)
+Install V ||| Zainstaluj V
+Delete Community fix ||| Usuń Community Fix
+Change game folder ||| Zmień folder gry
+Pick the game folder. It is also the Game Folder in Settings, and game-dir.txt is rewritten with it. ||| Wybierz folder gry. To także Game Folder w Ustawieniach, a game-dir.txt zostanie nadpisany tą ścieżką.
+Choose the game folder ||| Wybierz folder gry
+Choose a fix release (newest first): ||| Wybierz wydanie poprawki (najnowsze najpierw):
+Choose a CNF release to download: ||| Wybierz wydanie CNF do pobrania:
+Download the normal runner first: 1. Get the runner. ||| Najpierw pobierz zwykły runner: 1. Pobierz runner.
+Not applied yet. Click Install V. ||| Jeszcze nie zastosowano. Kliknij Zainstaluj V.
+Puts back the normal larp.exe (larp-original.exe). Works only while the fix is applied. ||| Przywraca zwykły larp.exe (larp-original.exe). Działa tylko, gdy poprawka jest zastosowana.
+Pipeline / shared cache for CNF ||| Pipeline / wspólny cache dla CNF
+Mods for CNF may not work yet. This has not been tested. ||| Mody do CNF mogą jeszcze nie działać. Nie zostało to przetestowane.
+%LOCALAPPDATA%\CNF-Larp\mods. The launcher creates it if it is missing. The folder cannot be changed here. ||| %LOCALAPPDATA%\CNF-Larp\mods. Launcher tworzy go, jeśli go brakuje. Folderu nie można tu zmienić.
+Found automatically: %LOCALAPPDATA%\CNF-Larp\data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| Znajdowane automatycznie: %LOCALAPPDATA%\CNF-Larp\data\<TITLE_ID>\saves. ID tytułu jest na każdym komputerze inne, więc launcher wyszukuje je za Ciebie. Folderu nie można tu zmienić.
+Not found yet. Start CNF once so its data\TITLE_ID\saves folder is created, then press Refresh. ||| Jeszcze nie znaleziono. Uruchom CNF raz, aby utworzyć folder data\TITLE_ID\saves, a potem kliknij Refresh.
+Not found yet. Start CNF once, so its data\TITLE_ID folder is made, then open this page again. ||| Jeszcze nie znaleziono. Uruchom CNF raz, aby utworzyć folder data\TITLE_ID, a potem ponownie otwórz tę stronę.
+Play Series S ||| Graj Series S
+Play Series X ||| Graj Series X
+Wait until CNF has finished. ||| Poczekaj, aż CNF się zakończy.
+Set the Game Folder in Settings first. game-dir.txt is written with it. ||| Najpierw ustaw Game Folder w Ustawieniach. Zapisywany jest w nim game-dir.txt.
+Install downloads larp.zip, extracts it and writes game-dir.txt with your Game Folder. Play runs series-s.cmd or series-x.cmd. ||| Install pobiera larp.zip, rozpakowuje go i zapisuje game-dir.txt z Game Folder. Play uruchamia series-s.cmd lub series-x.cmd.
+Downloads the newest larp.zip. ||| Pobiera najnowszy larp.zip.
+Could not load the CNF releases: {0} ||| Nie udało się wczytać wydań CNF: {0}
+Could not load the fix releases: {0} ||| Nie udało się wczytać wydań poprawki: {0}
+Could not read the CNF release page: {0} ||| Nie udało się odczytać strony wydań CNF: {0}
+Could not read the fix releases: {0} ||| Nie udało się odczytać wydań poprawki: {0}
+Failed to delete the CNF cache: {0} ||| Nie udało się usunąć cache CNF: {0}
+Not written: {0} ||| Nie zapisano: {0}
+Install failed (is the game still running?): {0} ||| Instalacja nie powiodła się (czy gra nadal działa?): {0}
+Delete failed (is the game still running?): {0} ||| Usuwanie nie powiodło się (czy gra nadal działa?): {0}
+Downloading larp.zip... ||| Pobieranie larp.zip...
+No Windows fix was found in the releases. ||| Nie znaleziono poprawki dla Windows w wydaniach.
+No releases with a larp.zip were found. ||| Nie znaleziono wydań z larp.zip.
+Pick any release. ||| Wybierz dowolne wydanie.
+CNF Mods Folder ||| Folder modów CNF
+CNF Save folder ||| Folder zapisów CNF
+The options of the game's F10 menu. Each change is written to settings.ini. ||| Opcje menu F10 gry. Każda zmiana jest zapisywana w settings.ini.
+F9 shows the performance panel (frame rate and time, memory); F10 the settings menu: the upscaler (DLSS or FSR) with its mode and sharpening, frame generation (by DLSS or FSR) and Reflex, kept for the next launch. ||| F9 pokazuje panel wydajności (liczba klatek i czas, pamięć); F10 menu ustawień: upscaler (DLSS lub FSR) z trybem i ostrością, generowanie klatek (przez DLSS lub FSR) i Reflex, zachowane do następnego uruchomienia.
+Install from a zip file ||| Zainstaluj z pliku zip
+Original CNF ||| Oryginalny CNF
+original CNF build ||| oryginalna wersja CNF
+Larpcity (Community) ||| Larpcity (Community)
+Community CNF-Larp ||| CNF-Larp od społeczności
+Check manually added CNF ||| Sprawdź ręcznie dodany CNF
+Move CNF folder ||| Przenieś folder CNF
+Set default folder ||| Ustaw domyślny folder
+Pick a CNF-Larp folder you put in place yourself. Updates, the shared cache and the saves then use that folder. ||| Wybierz folder CNF-Larp, który sam umieściłeś. Aktualizacje, wspólny cache i zapisy będą używać tego folderu.
+Move the whole CNF-Larp folder to another place. Updates, the shared cache and the saves then use the new place. ||| Przenieś cały folder CNF-Larp w inne miejsce. Aktualizacje, wspólny cache i zapisy będą używać nowego miejsca.
+Use the standard CNF-Larp folder in your AppData again. Files are not moved. ||| Wróć do standardowego folderu CNF-Larp w AppData. Pliki nie są przenoszone.
+Original CNF save folder ||| Folder zapisów oryginalnego CNF
+Larpcity (Community) save folder ||| Folder zapisów CNF-Larp od społeczności
+Original CNF Mods Folder ||| Folder modów Original CNF
+Larpcity (Community) Mods Folder ||| Folder modów Larpcity (Community)
+Could not connect to git.gtahub.st. The site may be blocked on your network or temporarily unavailable. Check your internet connection (or try a different network), then try again. ||| Nie udało się połączyć z git.gtahub.st. Strona może być zablokowana w Twojej sieci lub chwilowo niedostępna. Sprawdź połączenie z internetem (lub spróbuj innej sieci) i spróbuj ponownie.
+This folder does not look like CNF-Larp. Pick the folder that contains bin\larp.exe, series-s.cmd or series-x.cmd. ||| Ten folder nie wygląda na CNF-Larp. Wybierz folder, w którym jest bin\larp.exe, series-s.cmd lub series-x.cmd.
+CNF is not installed here, so there is nothing to move. ||| CNF nie jest tu zainstalowany, więc nie ma czego przenosić.
+The CNF-Larp folder will be moved to a new place. Moving it can break system settings that point to the old folder, for example shortcuts or links. Continue carefully? ||| Folder CNF-Larp zostanie przeniesiony w inne miejsce. Przeniesienie może zepsuć ustawienia systemu wskazujące na stary folder, na przykład skróty lub dowiązania. Kontynuować ostrożnie?
+Pick a place outside the CNF-Larp folder. ||| Wybierz miejsce poza folderem CNF-Larp.
+A folder named CNF-Larp already exists in {0}. Pick another place. ||| W {0} istnieje już folder CNF-Larp. Wybierz inne miejsce.
+Preparing the move... ||| Przygotowywanie przenoszenia...
+Moving CNF-Larp: {0}% ({1} of {2}) ||| Przenoszenie CNF-Larp: {0}% ({1} z {2})
+Could not move CNF-Larp: {0} ||| Nie udało się przenieść CNF-Larp: {0}
+CNF-Larp was moved to: {0} ||| Przeniesiono CNF-Larp do: {0}
+Choose the CNF-Larp folder ||| Wybierz folder CNF-Larp
+Choose where to move CNF-Larp ||| Wybierz, gdzie przenieść CNF-Larp
+Pick a runner. Its install, Play, game settings and log show under the cards. ||| Wybierz runner. Jego instalacja, Graj, ustawienia gry i dziennik pojawią się pod kartami.
+Downloads the newest release. ||| Pobiera najnowsze wydanie.
+Pick a zip of the runner that is on this PC already. ||| Wybierz zip runnera, który jest już na tym komputerze.
+Found automatically: %LOCALAPPDATA%\CNF-Larp-Community\data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| Znajdowany automatycznie: %LOCALAPPDATA%\CNF-Larp-Community\data\<TITLE_ID>\saves. ID tytułu jest inne na każdym komputerze, więc launcher wyszukuje je za Ciebie. Tego folderu nie można tu zmienić.
+%LOCALAPPDATA%\CNF-Larp-Community\mods. The launcher creates it if it is missing. The folder cannot be changed here. ||| %LOCALAPPDATA%\CNF-Larp-Community\mods. Launcher tworzy go, jeśli go brakuje. Tego folderu nie można tu zmienić.
+Folder: ||| Folder:
+Install downloads a FULL build from github.com/larpcity/larp, extracts it and writes game-dir.txt with your Game Folder. Play runs series-s.cmd or series-x.cmd. ||| Instaluj pobiera wersję FULL z github.com/larpcity/larp, rozpakowuje ją i zapisuje game-dir.txt z folderem gry. Graj uruchamia series-s.cmd lub series-x.cmd.
+Could not connect to github.com. Check your internet connection, then try again. ||| Nie udało się połączyć z github.com. Sprawdź połączenie z internetem i spróbuj ponownie.
+The download of the original CNF cannot be reached. Larpcity (Community) is the same runner, kept up by the community on GitHub. ||| Pobieranie oryginalnego CNF jest nieosiągalne. Larpcity (Community) to ten sam runner, utrzymywany przez społeczność na GitHubie.
+Install Larpcity (Community) instead? ||| Zainstalować zamiast tego Larpcity (Community)?
+Installed (manual install). ||| Zainstalowano (instalacja ręczna).
+New commits: ||| Nowe commity:
+Update available: {0} ||| Dostępna aktualizacja: {0}
+Tell me when an installed runner has new commits or a new release. Runners with an update get an Update badge in the sidebar either way. ||| Powiadom mnie, gdy zainstalowany runner ma nowe commity lub nowe wydanie. Runnery z aktualizacją i tak dostają znaczek Aktualizuj na pasku bocznym.
 """;
 }

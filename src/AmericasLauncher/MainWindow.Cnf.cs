@@ -1,0 +1,969 @@
+// SPDX-License-Identifier: GPL-2.0-only
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.Layout;
+using AmericasLauncher.Controls;
+using AmericasLauncher.Platform;
+using AmericasLauncher.Services;
+using System.Collections.Concurrent;
+using System.IO;
+using System.Text.Json;
+
+namespace AmericasLauncher;
+
+/// <summary>
+/// CNF, a sub-page of Launch, with two runners shown as cards: the original CNF (git.gtahub.st/recklessfish/CNF-Larp,
+/// in %LOCALAPPDATA%\CNF-Larp or a folder the user chose) and Larpcity (Community) (github.com/larpcity/larp, in
+/// %LOCALAPPDATA%\CNF-Larp-Community). On Linux both folders are inside the Wine prefix. Clicking a card shows that
+/// runner's sections and log under the cards; Install, Play, the settings and the log then work on its folder.
+/// Install unpacks a release and writes game-dir.txt with the Game Folder (what the runner's configure.cmd does). The
+/// user's saves, mods and options are never overwritten. Play runs series-s.cmd / series-x.cmd (Linux: bin\larp.exe
+/// itself through Proton, as the scripts need PowerShell).
+/// </summary>
+public partial class MainWindow
+{
+    private const string CnfSite = "https://git.gtahub.st";
+    private const string CnfRepo = "recklessfish/CNF-Larp";
+    private const string CnfPageUrl = CnfSite + "/" + CnfRepo + "/";
+    private const string CommunityApi = "https://api.github.com/repos/larpcity/larp";
+    private const string CommunityPageUrl = "https://github.com/larpcity/larp";
+
+    private bool _cnfBusy;
+    private bool _cnfRunning;
+    private bool _cnfExpanded;
+    private string? _cnfNote;
+    private string? _cnfLatestTag;
+    private string? _cnfLatestUrl;
+    private Action<string>? _cnfSend;
+    private CancellationTokenSource? _cnfCts;
+    private readonly ConcurrentQueue<string> _cnfLogQueue = new();
+
+    /// <summary>The runner the CNF page shows.</summary>
+    private CnfRunner CnfActive { get; set; } = CnfRunner.Original;
+
+    private bool CnfIsCommunity => CnfActive == CnfRunner.Community;
+
+    private static string CnfDefaultFolder => Path.Combine(Platforms.Current.RunnerLocalAppData, "CNF-Larp");
+
+    private static string CnfCommunityFolder => Path.Combine(Platforms.Current.RunnerLocalAppData, "CNF-Larp-Community");
+
+    /// <summary>The original CNF's folder: the one the user chose or moved it to, else the default one.</summary>
+    private string CnfOriginalFolder => string.IsNullOrWhiteSpace(_config.CnfFolder) ? CnfDefaultFolder : _config.CnfFolder;
+
+    private string CnfFolderFor(CnfRunner runner) => runner == CnfRunner.Community ? CnfCommunityFolder : CnfOriginalFolder;
+
+    /// <summary>The folder of the runner that is shown.</summary>
+    private string CnfFolderPath => CnfFolderFor(CnfActive);
+
+    private string CnfRunnerName => CnfIsCommunity ? "Larpcity (Community)" : "Original CNF";
+
+    /// <summary>The installed tag of the runner that is shown.</summary>
+    private string CnfActiveTag
+    {
+        get => CnfIsCommunity ? _config.CnfCommunityTag : _config.CnfTag;
+        set
+        {
+            if (CnfIsCommunity) _config.CnfCommunityTag = value;
+            else _config.CnfTag = value;
+        }
+    }
+
+    private string CnfGameDirFile => Path.Combine(CnfFolderPath, "game-dir.txt");
+
+    private string CnfExePath => Path.Combine(CnfFolderPath, "bin", "larp.exe");
+
+    /// <summary>Installed: the runner is in its folder (also when it was put there by hand), or the launcher installed it.</summary>
+    private bool CnfInstalled => File.Exists(CnfExePath) || (!string.IsNullOrEmpty(CnfActiveTag) && Directory.Exists(CnfFolderPath));
+
+    private void CnfLog(string msg) => _cnfLogQueue.Enqueue(msg);
+
+    /// <summary>
+    /// A Larpcity build installed before the page had two runners sits in CNF-Larp, noted as "community vX": it is moved
+    /// to CNF-Larp-Community (saves, cache and settings with it) and noted as Larpcity's.
+    /// </summary>
+    private void MigrateCnfCommunityInstall()
+    {
+        const string prefix = "community ";
+        if (!_config.CnfTag.StartsWith(prefix, StringComparison.Ordinal) || _config.CnfCommunityTag.Length > 0) return;
+        try
+        {
+            if (Directory.Exists(CnfOriginalFolder) && !Directory.Exists(CnfCommunityFolder))
+            {
+                Directory.Move(CnfOriginalFolder, CnfCommunityFolder);
+                CnfLog($"Larpcity {_config.CnfTag[prefix.Length..]} was moved to {Win(CnfCommunityFolder)}, the folder of Larpcity (Community).");
+            }
+            _config.CnfCommunityTag = _config.CnfTag[prefix.Length..];
+            _config.CnfTag = "";
+            _configService.Save(_config);
+        }
+        catch (Exception ex)
+        {
+            CnfLog("The Larpcity install could not be moved to its own folder: " + ex.Message);
+        }
+    }
+
+    private void UpdateCnfState()
+    {
+        if (CnfStatusText == null) return;
+        var installed = CnfInstalled;
+        var tag = CnfActiveTag;
+        // A zip from this PC or a folder added by hand is not one of the releases: nothing to compare it with.
+        var release = ReleaseTags.CanCompare(tag);
+        var hasUpdate = installed && ReleaseTags.IsNewer(tag, _cnfLatestTag);
+
+        if (_cnfNote != null) CnfStatusText.Text = _cnfNote;
+        else if (_cnfBusy) CnfStatusText.Text = "Working...";
+        else if (_cnfRunning) CnfStatusText.Text = "Running...";
+        else if (!installed) CnfStatusText.Text = "Not installed yet. Click Install.";
+        else if (tag.Length == 0) CnfStatusText.Text = "Installed (manual install).";
+        else if (hasUpdate) CnfStatusText.Text = $"Installed: {tag}. Update available: {_cnfLatestTag}.";
+        else CnfStatusText.Text = $"Installed: {tag}" + (_cnfLatestTag == null || !release ? "" : " (up to date).");
+
+        var idle = !_cnfBusy && !_cnfRunning;
+        CnfInstallButton.IsEnabled = idle;
+        CnfCheckButton.IsEnabled = idle;
+        CnfPlaySButton.IsEnabled = installed && idle;
+        CnfPlayXButton.IsEnabled = installed && idle;
+        CnfStopButton.IsEnabled = _cnfRunning;
+        CnfOriginalFolderItems.IsVisible = !CnfIsCommunity;
+        CnfSetDefaultFolderButton.IsVisible = !CnfIsCommunity && !string.IsNullOrWhiteSpace(_config.CnfFolder);
+        CnfFolderText.Text = Localizer.T("Folder:") + " " + Win(CnfFolderPath);
+        RefreshUpdateBadges();
+    }
+
+    // ---- The runner cards -----------------------------------------------------------------------------------------
+
+    internal void CnfCardOriginal_Click(object? sender, RoutedEventArgs e) => CnfSelectRunner(CnfRunner.Original);
+
+    internal void CnfCardCommunity_Click(object? sender, RoutedEventArgs e) => CnfSelectRunner(CnfRunner.Community);
+
+    /// <summary>Shows the runner's sections and log under the cards; clicking the shown runner again hides them.</summary>
+    private async void CnfSelectRunner(CnfRunner runner)
+    {
+        if (_cnfBusy || _cnfRunning)
+        {
+            await LocBox.Show("Wait until CNF has finished.", "CNF", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+        _cnfExpanded = !(_cnfExpanded && CnfActive == runner);
+        if (CnfActive != runner)
+        {
+            _cnfNote = null;
+            _cnfLatestTag = null;
+            _cnfLatestUrl = null;
+        }
+        CnfActive = runner;
+        // What the update watch found already is shown at once (Install last looks up the download itself).
+        _cnfLatestTag ??= _latestRelease.GetValueOrDefault(CnfIsCommunity ? CnfCommunityReleaseKey : CnfReleaseKey);
+        ShowCnfRunner();
+    }
+
+    /// <summary>Shows the open runner: the cards' colors, the detail panel and the text that belongs to the runner.</summary>
+    private void ShowCnfRunner()
+    {
+        if (CnfDetailPanel == null) return;
+        CnfDetailPanel.IsVisible = _cnfExpanded;
+        CnfCardOriginal.Background = Hex(_cnfExpanded && !CnfIsCommunity ? "#2563EB" : "#E0212838");
+        CnfCardCommunity.Background = Hex(_cnfExpanded && CnfIsCommunity ? "#2563EB" : "#E0212838");
+        CnfHeaderDescription.Text = Localizer.T(CnfIsCommunity
+            ? "Install downloads a FULL build from github.com/larpcity/larp, extracts it and writes game-dir.txt with your Game Folder. Play runs series-s.cmd or series-x.cmd."
+            : "Install downloads larp.zip, extracts it and writes game-dir.txt with your Game Folder. Play runs series-s.cmd or series-x.cmd.");
+        ToolTip.SetTip(CnfGitHubButton, CnfIsCommunity ? CommunityPageUrl : CnfPageUrl);
+        UpdateCnfState();
+        LoadCnfSettings();
+    }
+
+    // ---- Releases -------------------------------------------------------------------------------------------------
+
+    private static async Task<JsonElement> GetJsonAsync(string url)
+    {
+        using var resp = await NvidiaHttp.GetAsync(url);
+        resp.EnsureSuccessStatusCode();
+        using var doc = JsonDocument.Parse(await resp.Content.ReadAsStringAsync());
+        return doc.RootElement.Clone();
+    }
+
+    private static Task<JsonElement> GetCnfApiAsync(string path) => GetJsonAsync($"{CnfSite}/api/v1/repos/{CnfRepo}/{path}");
+
+    /// <summary>The text for a failed release request; a site that cannot be reached gets a plain explanation.</summary>
+    private string CnfReadError(string what, Exception ex)
+    {
+        var network = ex is System.Net.Http.HttpRequestException or TaskCanceledException or System.Net.Sockets.SocketException
+                      || ex.InnerException is System.Net.Sockets.SocketException;
+        if (!network) return what + ": " + ex.Message;
+        return CnfIsCommunity
+            ? "Could not connect to github.com. Check your internet connection, then try again."
+            : "Could not connect to git.gtahub.st. The site may be blocked on your network or temporarily unavailable. Check your internet connection (or try a different network), then try again.";
+    }
+
+    /// <summary>Finds the newest release of the shown runner and keeps its tag and download.</summary>
+    private async Task<bool> CnfFetchLatestAsync()
+    {
+        try
+        {
+            if (CnfIsCommunity)
+            {
+                var build = CnfService.PickCommunityLatest(await GetJsonAsync($"{CommunityApi}/releases?per_page=30"), linux: !OperatingSystem.IsWindows())
+                            ?? throw new InvalidOperationException("no release has a FULL build.");
+                _cnfLatestTag = build.Tag;
+                _cnfLatestUrl = build.Url;
+                NoteLatestRelease(CnfCommunityReleaseKey, build.Tag);
+                return true;
+            }
+            var release = await GetCnfApiAsync("releases/latest");
+            var tag = JsonText(release, "tag_name");
+            var url = CnfService.AssetUrl(release);
+            if (tag.Length == 0 || url.Length == 0) throw new InvalidOperationException($"the newest release has no {CnfService.ZipName}.");
+            _cnfLatestTag = tag;
+            _cnfLatestUrl = url;
+            NoteLatestRelease(CnfReleaseKey, tag);
+            return true;
+        }
+        catch (Exception ex)
+        {
+            _cnfLatestTag = null;
+            _cnfLatestUrl = null;
+            _cnfNote = CnfReadError("Could not read the CNF release page", ex);
+            return false;
+        }
+    }
+
+    internal async void CnfCheck_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_cnfBusy || _cnfRunning) return;
+        _cnfBusy = true;
+        _cnfNote = "Checking for updates...";
+        UpdateCnfState();
+        try
+        {
+            if (await CnfFetchLatestAsync())
+                _cnfNote = string.IsNullOrEmpty(CnfActiveTag) ? $"Latest release: {_cnfLatestTag}. Click Install to download it."
+                    : !ReleaseTags.IsNewer(CnfActiveTag, _cnfLatestTag) ? $"Up to date ({CnfActiveTag})."
+                    : $"A new release is available ({CnfActiveTag} -> {_cnfLatestTag}). Click Install to update.";
+        }
+        finally
+        {
+            _cnfBusy = false;
+            UpdateCnfState();
+        }
+    }
+
+    internal void CnfGitHub_Click(object? sender, RoutedEventArgs e) => Platforms.Current.OpenUrl(CnfIsCommunity ? CommunityPageUrl : CnfPageUrl);
+
+    internal void CnfInstall_Click(object? sender, RoutedEventArgs e) => CnfInstallMenu.IsOpen = true;
+
+    internal async void CnfInstallLast_Click(object? sender, RoutedEventArgs e)
+    {
+        CnfInstallMenu.IsOpen = false;
+        await CnfInstallLastAsync();
+    }
+
+    private async Task CnfInstallLastAsync()
+    {
+        if (_cnfBusy || _cnfRunning) return;
+        if (_cnfLatestTag == null || _cnfLatestUrl == null)
+        {
+            _cnfBusy = true;
+            _cnfNote = "Checking for updates...";
+            UpdateCnfState();
+            var found = await CnfFetchLatestAsync();
+            _cnfBusy = false;
+            if (!found)
+            {
+                UpdateCnfState();
+                if (!CnfIsCommunity) await CnfOfferCommunityAsync();
+                return;
+            }
+        }
+        await CnfInstallAsync(_cnfLatestTag!, _cnfLatestUrl!);
+    }
+
+    /// <summary>Install old: lists the releases (Larpcity: each build of a release) and installs the one picked.</summary>
+    internal async void CnfInstallOld_Click(object? sender, RoutedEventArgs e)
+    {
+        CnfInstallMenu.IsOpen = false;
+        if (_cnfBusy || _cnfRunning) return;
+        _cnfBusy = true;
+        _cnfNote = "Loading releases...";
+        UpdateCnfState();
+        var list = new List<CnfBuild>();
+        try
+        {
+            var releases = CnfIsCommunity
+                ? await GetJsonAsync($"{CommunityApi}/releases?per_page=30")
+                : await GetCnfApiAsync("releases?limit=30");
+            if (releases.ValueKind == JsonValueKind.Array)
+                foreach (var release in releases.EnumerateArray())
+                {
+                    if (CnfIsCommunity)
+                    {
+                        list.AddRange(CnfService.CommunityBuilds(release));
+                        continue;
+                    }
+                    var tag = JsonText(release, "tag_name");
+                    var url = CnfService.AssetUrl(release);
+                    if (tag.Length == 0 || url.Length == 0) continue;
+                    var pre = release.TryGetProperty("prerelease", out var p) && p.ValueKind == JsonValueKind.True;
+                    list.Add(new CnfBuild(tag, tag, url, pre));
+                }
+            _cnfNote = null;
+        }
+        catch (Exception ex)
+        {
+            _cnfNote = CnfReadError("Could not load the CNF releases", ex);
+        }
+        finally
+        {
+            _cnfBusy = false;
+            UpdateCnfState();
+        }
+        if (list.Count == 0)
+        {
+            if (_cnfNote == null) await LocBox.Show("No releases with a larp.zip were found.", "CNF", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+
+        var win = NewDialog("Install an older version", 520, 560);
+        var stack = new StackPanel();
+        foreach (var build in list)
+        {
+            var installed = string.Equals(build.Tag, CnfActiveTag, StringComparison.OrdinalIgnoreCase);
+            var button = new Button
+            {
+                Content = build.Label + (build.Prerelease ? "  " + Localizer.T("(experimental)") : "") + (installed ? "  " + Localizer.T("(installed)") : ""),
+                Theme = Dialogs.Theme("SecondaryButton"),
+                HorizontalContentAlignment = HorizontalAlignment.Left,
+                Padding = new Thickness(14, 8, 14, 8),
+                Margin = new Thickness(0, 0, 0, 6)
+            };
+            button.Click += async (_, _) =>
+            {
+                win.Close();
+                await CnfInstallAsync(build.Tag, build.Url);
+            };
+            stack.Children.Add(button);
+        }
+        var scroll = new ScrollViewer { Content = stack, Height = 410, VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto };
+        var close = new Button { Content = "Close", Theme = Dialogs.Theme("SecondaryButton"), Padding = new Thickness(18, 8, 18, 8), IsCancel = true };
+        win.Content = DialogLayout(new Control[] { Txt(Localizer.T("Choose a CNF release to download:"), 14, "#F8FAFC"), scroll }, close);
+        await Dialogs.ShowAsync(win, this);
+    }
+
+    // ---- Install --------------------------------------------------------------------------------------------------
+
+    /// <summary>Downloads a file into a new folder only this user can open (the temp folder is shared on Linux).</summary>
+    private static async Task<string> CnfDownloadAsync(string url, string fileName, Action<string>? progress = null)
+    {
+        var folder = Directory.CreateTempSubdirectory("AmericasLauncher-cnf-").FullName;
+        var path = Path.Combine(folder, fileName);
+        try
+        {
+            using var resp = await NvidiaHttp.GetAsync(url, System.Net.Http.HttpCompletionOption.ResponseHeadersRead);
+            resp.EnsureSuccessStatusCode();
+            var total = resp.Content.Headers.ContentLength ?? 0;
+            await using var input = await resp.Content.ReadAsStreamAsync();
+            await using var output = File.Create(path);
+            var buffer = new byte[81920];
+            long done = 0;
+            var lastShown = DateTime.MinValue;
+            int n;
+            while ((n = await input.ReadAsync(buffer)) > 0)
+            {
+                await output.WriteAsync(buffer.AsMemory(0, n));
+                done += n;
+                if (progress == null || DateTime.UtcNow - lastShown < TimeSpan.FromMilliseconds(300)) continue;
+                lastShown = DateTime.UtcNow;
+                progress(total > 0 ? $"{done * 100 / total}%" : $"{done / 1048576} MB");
+            }
+            return path;
+        }
+        catch
+        {
+            CnfDeleteDownload(path);
+            throw;
+        }
+    }
+
+    private static void CnfDeleteDownload(string? path)
+    {
+        try { if (path != null) Directory.Delete(Path.GetDirectoryName(path)!, recursive: true); } catch { /* temp folder */ }
+    }
+
+    private async Task<bool> CnfHasGameFolderAsync()
+    {
+        if (!string.IsNullOrWhiteSpace(_config.GameFolder) && Directory.Exists(_config.GameFolder)) return true;
+        await LocBox.Show("Set the Game Folder in Settings first. game-dir.txt is written with it.", "CNF", MessageBoxButton.OK, MessageBoxImage.Information);
+        return false;
+    }
+
+    /// <summary>Downloads a release of the shown runner, extracts it into its folder and writes game-dir.txt.</summary>
+    private async Task CnfInstallAsync(string tag, string url)
+    {
+        if (_cnfBusy || _cnfRunning) return;
+        if (!await CnfHasGameFolderAsync()) return;
+
+        string? zipPath = null;
+        string? unreachable = null;
+        var file = CnfIsCommunity ? Uri.UnescapeDataString(Path.GetFileName(new Uri(url).LocalPath)) : CnfService.ZipName;
+        _cnfBusy = true;
+        _cnfNote = $"Downloading {file}...";
+        UpdateCnfState();
+        try
+        {
+            try
+            {
+                zipPath = await CnfDownloadAsync(url, "runner.zip", done => { _cnfNote = $"Downloading {file}... {done}"; UpdateCnfState(); });
+            }
+            catch (Exception ex) when (ex is System.Net.Http.HttpRequestException or TaskCanceledException)
+            {
+                // The original CNF's release only links to the file; it is kept on another server, which may be gone.
+                unreachable = ex.Message;
+                throw;
+            }
+            await CnfUnpackAsync(zipPath, tag, mustHoldRunner: CnfIsCommunity);
+            CnfLog($"Installed {CnfRunnerName} {tag} into {Win(CnfFolderPath)}. game-dir.txt: {Win(_config.GameFolder)}");
+        }
+        catch (Exception ex)
+        {
+            _cnfNote = "Install failed: " + ex.Message;
+        }
+        finally
+        {
+            _cnfBusy = false;
+            CnfDeleteDownload(zipPath);
+            UpdateCnfState();
+            LoadCnfSettings();
+        }
+
+        if (unreachable == null) return;
+        CnfLog($"The download of {CnfRunnerName} {tag} failed: {unreachable} ({url})");
+        if (!CnfIsCommunity) await CnfOfferCommunityAsync();
+    }
+
+    /// <summary>The original CNF's download is gone: offers Larpcity (Community), a runner that can be downloaded.</summary>
+    private async Task CnfOfferCommunityAsync()
+    {
+        var answer = await LocBox.Show(
+            "The download of the original CNF cannot be reached. Larpcity (Community) is the same runner, kept up by the community on GitHub.\n\nInstall Larpcity (Community) instead?",
+            "CNF", MessageBoxButton.YesNo, MessageBoxImage.Question);
+        if (answer != MessageBoxResult.Yes) return;
+        _cnfNote = null;
+        _cnfLatestTag = null;
+        _cnfLatestUrl = null;
+        _cnfExpanded = true;
+        CnfActive = CnfRunner.Community;
+        ShowCnfRunner();
+        await CnfInstallLastAsync();
+    }
+
+    /// <summary>
+    /// Unpacks a zip of the runner into the shown runner's folder, writes game-dir.txt and notes the tag. Called while
+    /// the page is busy; what goes wrong is thrown.
+    /// </summary>
+    private async Task CnfUnpackAsync(string zipPath, string tag, bool mustHoldRunner)
+    {
+        if (mustHoldRunner && !await Task.Run(() => CnfService.HoldsRunner(zipPath)))
+            throw new InvalidDataException("the zip has no bin\\larp.exe in it, so it is not the CNF runner.");
+        _cnfNote = "Unpacking...";
+        UpdateCnfState();
+        var dir = CnfFolderPath;
+        await Task.Run(() => CnfService.ExtractInto(zipPath, dir));
+        CnfWriteGameDir();
+        CnfActiveTag = tag;
+        _configService.Save(_config);
+        _cnfLatestTag ??= tag;
+        _cnfNote = null;
+        RefreshCnfPaths();
+    }
+
+    /// <summary>Install ▾ > Install from a zip file: a build of the runner that is on this PC already.</summary>
+    internal async void CnfInstallFile_Click(object? sender, RoutedEventArgs e)
+    {
+        CnfInstallMenu.IsOpen = false;
+        if (_cnfBusy || _cnfRunning) return;
+        if (!await CnfHasGameFolderAsync()) return;
+        var file = await Dialogs.PickFileAsync(this, "Choose the zip of the CNF runner", "Zip file (*.zip)", ["*.zip", "*.ZIP", "*.Zip"]);
+        if (string.IsNullOrWhiteSpace(file) || _cnfBusy || _cnfRunning) return;
+
+        _cnfBusy = true;
+        _cnfNote = "Unpacking...";
+        UpdateCnfState();
+        try
+        {
+            await CnfUnpackAsync(file, "from " + Path.GetFileName(file), mustHoldRunner: true);
+            CnfLog($"Installed {Win(file)} into {Win(CnfFolderPath)}. game-dir.txt: {Win(_config.GameFolder)}");
+        }
+        catch (Exception ex)
+        {
+            _cnfNote = "Install failed: " + ex.Message;
+        }
+        finally
+        {
+            _cnfBusy = false;
+            UpdateCnfState();
+            LoadCnfSettings();
+        }
+    }
+
+    /// <summary>
+    /// game-dir.txt holds the Game Folder path only: the old text is replaced, nothing else is written. The runner is
+    /// a Windows program, so the path is the one it sees (Linux: Z:\… or C:\… of the Wine prefix).
+    /// </summary>
+    private void CnfWriteGameDir() => File.WriteAllText(CnfGameDirFile, Win(_config.GameFolder));
+
+    // ---- The gear menu --------------------------------------------------------------------------------------------
+
+    internal void CnfGear_Click(object? sender, RoutedEventArgs e) => CnfGearMenu.IsOpen = true;
+
+    private async Task<bool> CnfIdleAsync()
+    {
+        CnfGearMenu.IsOpen = false;
+        if (!_cnfBusy && !_cnfRunning) return true;
+        await LocBox.Show("Wait until CNF has finished.", "CNF", MessageBoxButton.OK, MessageBoxImage.Information);
+        return false;
+    }
+
+    /// <summary>Gear > Change game folder: the picked folder becomes the Game Folder and is written to game-dir.txt.</summary>
+    internal async void CnfChangeGameFolder_Click(object? sender, RoutedEventArgs e)
+    {
+        if (!await CnfIdleAsync()) return;
+        var folder = await Dialogs.PickFolderAsync(this, "Choose the game folder", _config.GameFolder);
+        if (string.IsNullOrWhiteSpace(folder)) return;
+
+        SetGameFolder(folder);   // a folder above the game's own is replaced by the game's own
+        try
+        {
+            foreach (var runner in new[] { CnfRunner.Original, CnfRunner.Community })
+            {
+                var dir = CnfFolderFor(runner);
+                if (Directory.Exists(dir)) File.WriteAllText(Path.Combine(dir, "game-dir.txt"), Win(_config.GameFolder));
+            }
+            CnfLog($"Game folder set to {Win(_config.GameFolder)}. game-dir.txt of each installed runner was updated.");
+        }
+        catch (Exception ex)
+        {
+            CnfLog("game-dir.txt could not be written: " + ex.Message);
+        }
+    }
+
+    /// <summary>Remembers the original CNF's folder (the default one is stored as empty) and refreshes what uses it.</summary>
+    private void CnfSetFolder(string folder)
+    {
+        var full = Path.GetFullPath(folder).TrimEnd(Path.DirectorySeparatorChar);
+        _config.CnfFolder = string.Equals(full, Path.GetFullPath(CnfDefaultFolder).TrimEnd(Path.DirectorySeparatorChar), StringComparison.Ordinal) ? "" : full;
+        _configService.Save(_config);
+        RefreshCnfPaths();
+        UpdateCnfState();
+        LoadCnfSettings();
+        _ = RefreshStorageAsync();
+    }
+
+    /// <summary>Gear > Check manually added CNF: a CNF-Larp folder the user put in place becomes the original CNF's folder.</summary>
+    internal async void CnfCheckFolder_Click(object? sender, RoutedEventArgs e)
+    {
+        if (!await CnfIdleAsync()) return;
+        var folder = await Dialogs.PickFolderAsync(this, "Choose the CNF-Larp folder", Directory.Exists(CnfOriginalFolder) ? CnfOriginalFolder : null);
+        if (string.IsNullOrWhiteSpace(folder)) return;
+        var looksLikeCnf = File.Exists(Path.Combine(folder, "bin", "larp.exe"))
+                           || File.Exists(Path.Combine(folder, "series-s.cmd"))
+                           || File.Exists(Path.Combine(folder, "series-x.cmd"));
+        if (!looksLikeCnf)
+        {
+            await LocBox.Show("This folder does not look like CNF-Larp. Pick the folder that contains bin\\larp.exe, series-s.cmd or series-x.cmd.",
+                "CNF", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+        CnfSetFolder(folder);
+        if (string.IsNullOrEmpty(_config.CnfTag))
+        {
+            _config.CnfTag = "manual";
+            _configService.Save(_config);
+        }
+        try
+        {
+            if (Directory.Exists(_config.GameFolder)) CnfWriteGameDir();
+            CnfLog($"Original CNF now uses {Win(CnfOriginalFolder)}." + (Directory.Exists(_config.GameFolder) ? $" game-dir.txt: {Win(_config.GameFolder)}" : ""));
+        }
+        catch (Exception ex)
+        {
+            CnfLog("game-dir.txt could not be written: " + ex.Message);
+        }
+        UpdateCnfState();
+    }
+
+    /// <summary>Gear > Set default folder: the original CNF uses %LOCALAPPDATA%\CNF-Larp again. Files are not moved.</summary>
+    internal async void CnfSetDefaultFolder_Click(object? sender, RoutedEventArgs e)
+    {
+        if (!await CnfIdleAsync()) return;
+        CnfSetFolder(CnfDefaultFolder);
+        CnfLog($"Original CNF uses {Win(CnfDefaultFolder)} again.");
+    }
+
+    /// <summary>Gear > Move CNF folder: moves the original CNF's whole folder into another folder, as CNF-Larp.</summary>
+    internal async void CnfMoveFolder_Click(object? sender, RoutedEventArgs e)
+    {
+        if (!await CnfIdleAsync()) return;
+        var source = Path.GetFullPath(CnfOriginalFolder).TrimEnd(Path.DirectorySeparatorChar);
+        if (!Directory.Exists(source))
+        {
+            await LocBox.Show("CNF is not installed here, so there is nothing to move.", "CNF", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+        if (await LocBox.Show("The CNF-Larp folder will be moved to a new place. Moving it can break system settings that point to the old folder, for example shortcuts or links. Continue carefully?",
+                "CNF", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
+        var parent = await Dialogs.PickFolderAsync(this, "Choose where to move CNF-Larp", null);
+        if (string.IsNullOrWhiteSpace(parent)) return;
+        parent = Path.GetFullPath(parent).TrimEnd(Path.DirectorySeparatorChar);
+        if (parent == source || parent.StartsWith(source + Path.DirectorySeparatorChar, StringComparison.Ordinal))
+        {
+            await LocBox.Show("Pick a place outside the CNF-Larp folder.", "CNF", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+        var target = Path.Combine(parent, "CNF-Larp");
+        if (Directory.Exists(target) || File.Exists(target))
+        {
+            await LocBox.Show($"A folder named CNF-Larp already exists in {Win(parent)}. Pick another place.", "CNF", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        _cnfBusy = true;
+        _cnfNote = Localizer.T("Preparing the move...");
+        UpdateCnfState();
+        string? error = null;
+        string? leftover = null;
+        var template = Localizer.T("Moving CNF-Larp: {0}% ({1} of {2})");
+        var progress = new Progress<(long Done, long Total)>(p =>
+        {
+            var pct = p.Total <= 0 ? 100 : (int)Math.Min(100, p.Done * 100 / p.Total);
+            _cnfNote = string.Format(template, pct, RunnerService.FormatBytes(p.Done), RunnerService.FormatBytes(p.Total));
+            UpdateCnfState();
+        });
+        try
+        {
+            leftover = await Task.Run(() => CnfMoveTree(source, target, progress));
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            _cnfBusy = false;
+            _cnfNote = null;
+        }
+
+        if (error != null)
+        {
+            UpdateCnfState();
+            await LocBox.Show("Could not move CNF-Larp: " + error, "CNF", MessageBoxButton.OK, MessageBoxImage.Error);
+            return;
+        }
+        // The copy in the new place is complete, so the new place is the original CNF's folder either way.
+        CnfSetFolder(target);
+        CnfLog($"CNF-Larp was moved to: {Win(target)}");
+        if (leftover != null)
+            await LocBox.Show("CNF-Larp was copied to " + Win(target) + ", and CNF now uses that folder. " + leftover, "CNF", MessageBoxButton.OK, MessageBoxImage.Warning);
+    }
+
+    /// <summary>
+    /// Moves a folder: a rename on the same drive, else a copy and then the old folder is deleted. Returns a note when
+    /// the copy is complete but the old folder could not be fully deleted; throws (and removes the partial copy) when
+    /// the copy failed.
+    /// </summary>
+    private static string? CnfMoveTree(string source, string target, IProgress<(long Done, long Total)> progress)
+    {
+        try
+        {
+            Directory.Move(source, target);
+            progress.Report((1, 1));
+            return null;
+        }
+        catch (IOException)
+        {
+            // The new place is on another drive: copy everything, then delete the old folder.
+        }
+        var total = RunnerService.GetDirectorySize(source);
+        long done = 0;
+        try
+        {
+            foreach (var dir in Directory.EnumerateDirectories(source, "*", SearchOption.AllDirectories))
+                Directory.CreateDirectory(Path.Combine(target, Path.GetRelativePath(source, dir)));
+            Directory.CreateDirectory(target);
+            var buffer = new byte[1 << 20];
+            foreach (var file in Directory.EnumerateFiles(source, "*", SearchOption.AllDirectories))
+            {
+                using var input = File.OpenRead(file);
+                using var output = File.Create(Path.Combine(target, Path.GetRelativePath(source, file)));
+                int read;
+                while ((read = input.Read(buffer, 0, buffer.Length)) > 0)
+                {
+                    output.Write(buffer, 0, read);
+                    done += read;
+                    progress.Report((done, total));
+                }
+            }
+        }
+        catch
+        {
+            try { if (Directory.Exists(target)) Directory.Delete(target, recursive: true); } catch { /* best effort */ }
+            throw;
+        }
+        try
+        {
+            Directory.Delete(source, recursive: true);
+            return null;
+        }
+        catch (Exception ex)
+        {
+            return $"The old folder could not be fully deleted ({ex.Message}). Delete it by hand.";
+        }
+    }
+
+    // ---- Play -----------------------------------------------------------------------------------------------------
+
+    internal void CnfPlayS_Click(object? sender, RoutedEventArgs e) => _ = CnfRunAsync(seriesS: true);
+
+    internal void CnfPlayX_Click(object? sender, RoutedEventArgs e) => _ = CnfRunAsync(seriesS: false);
+
+    /// <summary>The script of the runner's folder under the name it has there (the zips are made for Windows, where case does not matter).</summary>
+    private string? CnfScriptName(string script)
+    {
+        if (!Directory.Exists(CnfFolderPath)) return null;
+        return Directory.EnumerateFiles(CnfFolderPath).Select(Path.GetFileName)
+            .FirstOrDefault(n => string.Equals(n, script, StringComparison.OrdinalIgnoreCase));
+    }
+
+    /// <summary>The game's exe: the one of Settings, else game_scarlett_master.exe of the Game Folder. Null when neither is there.</summary>
+    private string? CnfGameExe()
+    {
+        if (File.Exists(_config.GameExe)) return _config.GameExe;
+        if (string.IsNullOrWhiteSpace(_config.GameFolder)) return null;
+        var exe = Path.Combine(_config.GameFolder, "game_scarlett_master.exe");
+        return File.Exists(exe) ? exe : null;
+    }
+
+    /// <summary>
+    /// Starts the game. Windows runs series-s.cmd / series-x.cmd of the runner's folder. They hand on to PowerShell
+    /// (bin\launch.ps1), which Proton does not have: Linux starts bin\larp.exe itself, with what the script would
+    /// start it with (see <see cref="CnfService.PlanStart"/>). The output goes to the log below.
+    /// </summary>
+    private async Task CnfRunAsync(bool seriesS)
+    {
+        if (!CnfInstalled || _cnfRunning || _cnfBusy) return;
+        var direct = !OperatingSystem.IsWindows();
+        var script = seriesS ? "series-s.cmd" : "series-x.cmd";
+        var name = direct ? "larp.exe" : CnfScriptName(script);
+        if (name == null)
+        {
+            await LocBox.Show($"{script} is not in the CNF folder. Install CNF again.", "CNF", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+        if (direct && !File.Exists(CnfExePath))
+        {
+            await LocBox.Show("larp.exe is not in the CNF folder. Install CNF again.", "CNF", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+        var gameExe = CnfGameExe();
+        if (direct && gameExe == null)
+        {
+            await LocBox.Show("The game's exe (game_scarlett_master.exe) was not found. Set the Game Folder in Settings first.", "CNF", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+        var folder = CnfFolderPath;
+        var cts = new CancellationTokenSource();
+        _cnfCts = cts;
+        _cnfRunning = true;
+        var autoStopped = false;
+        _cnfNote = null;
+        UpdateCnfState();
+        try
+        {
+            if (!await Platforms.Current.PrepareAsync(CnfLog, cts.Token)) return;
+            // game-dir.txt is written again, so a Game Folder changed in Settings is the one used.
+            if (Directory.Exists(_config.GameFolder)) CnfWriteGameDir();
+
+            if (direct)
+            {
+                // larp.exe compiles the shaders that put the picture on screen with d3dcompiler_47: with Wine's own or
+                // winetricks' 2013 one they do not compile (vs_5_1) and the game runs behind a black screen.
+                if (Linux is { } linux && D3dCompilerService.NeedsInstall(linux.Prefix))
+                {
+                    CnfLog("d3dcompiler_47.dll in the Wine prefix is missing or too old for CNF: installing Microsoft's current one...");
+                    if (!await linux.InstallD3dCompilerAsync(CnfLog, cts.Token))
+                        CnfLog("CNF starts anyway, but the screen may stay black.");
+                }
+                var options = Path.Combine(folder, "options.ini");
+                var start = CnfService.PlanStart(File.Exists(options) ? File.ReadAllText(options) : "", Win(folder), Win(gameExe), seriesS);
+                Directory.CreateDirectory(Path.Combine(folder, "cache"));
+                Directory.CreateDirectory(Path.Combine(folder, "data"));
+                // What launch.ps1 does on Windows: the output is kept in logs\play.log too (written anew at each start),
+                // the file larp's bug reports ask for.
+                var logs = Path.Combine(folder, "logs");
+                Directory.CreateDirectory(logs);
+                using var playLog = new StreamWriter(Path.Combine(logs, "play.log"), append: false) { AutoFlush = true };
+                void PlayLine(string line)
+                {
+                    CnfLog(line);
+                    lock (playLog) playLog.WriteLine(line);
+                }
+                var exe = Path.Combine(folder, "bin", "larp.exe");
+                PlayLine($"> {Win(exe)} {start.Arguments}");
+                PlayLine($"{CnfRunnerName}, game: {Win(gameExe)}, as an Xbox Series {(seriesS ? "S" : "X")}");
+                PlayLine($"options.ini: {start.FrameRate} frames a second, stream budget {start.StreamBudget}");
+                PlayLine($"log:  {Win(Path.Combine(logs, "play.log"))}");
+                var psi = Platforms.Current.ExeStartInfo(exe, start.Arguments, folder, game: true);
+                var code = await ProcessRunner.RunInteractiveAsync(psi, PlayLine, send => { _cnfSend = send; }, cts.Token, start.Environment);
+                PlayLine($"larp.exe exited with code {code}.");
+                return;
+            }
+
+            // The script prints "exit N" when the game has closed and then waits at a pause. The pause prompt has no line
+            // break, so ProcessRunner does not emit it as a line: the "exit N" line is what stops the cmd window.
+            void Line(string line)
+            {
+                CnfLog(line);
+                if (autoStopped || !CnfService.IsGameExitLine(line)) return;
+                autoStopped = true;
+                cts.Cancel();
+            }
+            CnfLog($"> {name}");
+            var cmd = Platforms.Current.ExeStartInfo("cmd.exe", $"/c {name}", folder, game: true);
+            var result = await ProcessRunner.RunInteractiveAsync(cmd, Line, send => { _cnfSend = send; }, cts.Token);
+            CnfLog(autoStopped ? $"{name} closed: the game has exited, so the window was stopped." : $"{name} finished with code {result}.");
+        }
+        catch (OperationCanceledException)
+        {
+            Platforms.Current.AfterStop(CnfLog);   // Linux: what is left in the Wine prefix
+            CnfLog(autoStopped ? $"{name} closed: the game has exited, so the window was stopped." : $"{name} stopped.");
+        }
+        catch (Exception ex)
+        {
+            CnfLog("ERROR: " + ex.Message);
+        }
+        finally
+        {
+            _cnfSend = null;
+            _cnfCts = null;
+            cts.Dispose();
+            _cnfRunning = false;
+            UpdateCnfState();
+            LoadCnfSettings();   // the game may have changed settings.ini: show what it holds now
+            RefreshCnfPaths();
+        }
+    }
+
+    internal void CnfStop_Click(object? sender, RoutedEventArgs e) => _cnfCts?.Cancel();
+
+    // ---- Save and Mods pages --------------------------------------------------------------------------------------
+
+    /// <summary>A runner's saves folder (data\TITLE_ID\saves), or null until the game has made it.</summary>
+    private static string? CnfSavesIn(string folder) => FindSavesFolderIn(Path.Combine(folder, "data"));
+
+    /// <summary>The saves folder of the runner that is shown.</summary>
+    private string? CnfSavesPath => CnfSavesIn(CnfFolderPath);
+
+    /// <summary>
+    /// Shows each runner's saves and mods folder on the Save and Mods pages. A mods folder is created once its runner is
+    /// installed (not before: the runner's folder would then look installed in Storage).
+    /// </summary>
+    private void RefreshCnfPaths()
+    {
+        if (CnfSavePathBox == null || CnfModsPathBox == null) return;
+        SetCnfSaveBox(CnfSavePathBox, CnfSaveOpenButton, CnfOriginalFolder);
+        SetCnfSaveBox(CnfCommunitySavePathBox, CnfCommunitySaveOpenButton, CnfCommunityFolder);
+        SetCnfModsBox(CnfModsPathBox, CnfModsOpenButton, CnfOriginalFolder);
+        SetCnfModsBox(CnfCommunityModsPathBox, CnfCommunityModsOpenButton, CnfCommunityFolder);
+    }
+
+    private static void SetCnfSaveBox(TextBox box, Button open, string folder)
+    {
+        var saves = CnfSavesIn(folder);
+        box.Text = saves != null ? Win(saves)
+            : Localizer.T("Not found yet. Start CNF once so its data\\TITLE_ID\\saves folder is created, then press Refresh.");
+        open.IsEnabled = saves != null;
+    }
+
+    private void SetCnfModsBox(TextBox box, Button open, string folder)
+    {
+        var mods = Path.Combine(folder, "mods");
+        box.Text = Win(mods);
+        try
+        {
+            if (Directory.Exists(folder)) Directory.CreateDirectory(mods);
+        }
+        catch (Exception ex)
+        {
+            CnfLog("The CNF folders could not be created: " + ex.Message);
+        }
+        open.IsEnabled = Directory.Exists(mods);
+    }
+
+    internal void CnfSaveOpen_Click(object? sender, RoutedEventArgs e)
+    {
+        if (CnfSavesIn(CnfOriginalFolder) is { } saves) OpenFolder(saves);
+    }
+
+    internal void CnfCommunitySaveOpen_Click(object? sender, RoutedEventArgs e)
+    {
+        if (CnfSavesIn(CnfCommunityFolder) is { } saves) OpenFolder(saves);
+    }
+
+    internal void CnfSaveRefresh_Click(object? sender, RoutedEventArgs e) => RefreshCnfPaths();
+
+    internal void CnfModsOpen_Click(object? sender, RoutedEventArgs e) => OpenCnfMods(CnfOriginalFolder);
+
+    internal void CnfCommunityModsOpen_Click(object? sender, RoutedEventArgs e) => OpenCnfMods(CnfCommunityFolder);
+
+    private static void OpenCnfMods(string folder)
+    {
+        var mods = Path.Combine(folder, "mods");
+        if (Directory.Exists(mods)) OpenFolder(mods);
+    }
+
+    // ---- Log input ------------------------------------------------------------------------------------------------
+
+    internal void CnfInputBox_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Enter) return;
+        e.Handled = true;
+        SendCnfInput();
+    }
+
+    internal void CnfSend_Click(object? sender, RoutedEventArgs e) => SendCnfInput();
+
+    /// <summary>The input line works at any time; it reaches the script only while one is running.</summary>
+    private void SendCnfInput()
+    {
+        var text = CnfInputBox.Text ?? "";
+        CnfInputBox.Clear();
+        CnfLog($"> {text}");
+        if (_cnfSend != null) _cnfSend(text);
+        else CnfLog("(No script is running, so nothing received this.)");
+    }
+
+    // ---- Settings > Storage & Cache -------------------------------------------------------------------------------
+
+    /// <summary>The cache folders of both runners (each runner's cache folder).</summary>
+    private string[] CnfCacheDirs => [Path.Combine(CnfOriginalFolder, "cache"), Path.Combine(CnfCommunityFolder, "cache")];
+
+    internal async void DeleteCnfCache_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_cnfRunning)
+        {
+            await LocBox.Show("Wait until CNF has finished.", "CNF", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+        try
+        {
+            var dirs = CnfCacheDirs;
+            await Task.Run(() => { foreach (var dir in dirs) RunnerService.DeleteDirectorySafe(dir); });
+            await RefreshStorageAsync();
+        }
+        catch (Exception ex)
+        {
+            await LocBox.Show("Failed to delete the CNF cache: " + ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
+}

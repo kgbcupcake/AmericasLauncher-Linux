@@ -149,6 +149,9 @@
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="&#xF135;" Margin="0,0,10,0" VerticalAlignment="Center"/>
                                 <TextBlock Text="Launch" VerticalAlignment="Center"/>
+                                <Border x:Name="LaunchUpdateBadge" IsVisible="False" Background="#F59E0B" CornerRadius="6" Padding="6,1" Margin="8,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock Text="Update" FontSize="10" FontWeight="Bold" Foreground="#0F131C"/>
+                                </Border>
                             </StackPanel>
                         </RadioButton>
 
@@ -162,6 +165,9 @@
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="↳" Margin="0,0,8,0" VerticalAlignment="Center" Foreground="#64748B"/>
                                 <TextBlock Text="Darner" VerticalAlignment="Center"/>
+                                <Border x:Name="DarnerUpdateBadge" IsVisible="False" Background="#F59E0B" CornerRadius="6" Padding="6,1" Margin="8,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock Text="Update" FontSize="10" FontWeight="Bold" Foreground="#0F131C"/>
+                                </Border>
                             </StackPanel>
                         </RadioButton>
 
@@ -175,6 +181,25 @@
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="↳" Margin="0,0,8,0" VerticalAlignment="Center" Foreground="#64748B"/>
                                 <TextBlock Text="FoxHound" VerticalAlignment="Center"/>
+                                <Border x:Name="FoxHoundUpdateBadge" IsVisible="False" Background="#F59E0B" CornerRadius="6" Padding="6,1" Margin="8,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock Text="Update" FontSize="10" FontWeight="Bold" Foreground="#0F131C"/>
+                                </Border>
+                            </StackPanel>
+                        </RadioButton>
+
+                        <!-- CNF: a sub-page of Launch (larp.zip in %LOCALAPPDATA%\CNF-Larp, started by its .cmd files) -->
+                        <RadioButton x:Name="CnfNavButton" GroupName="Nav"
+                                     Theme="{StaticResource NavRadioStyle}"
+                                     Margin="22,-2,0,4"
+                                     Height="38"
+                                     FontSize="13"
+                                     Checked="Nav_Checked">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="↳" Margin="0,0,8,0" VerticalAlignment="Center" Foreground="#64748B"/>
+                                <TextBlock Text="CNF" VerticalAlignment="Center"/>
+                                <Border x:Name="CnfUpdateBadge" IsVisible="False" Background="#F59E0B" CornerRadius="6" Padding="6,1" Margin="8,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock Text="Update" FontSize="10" FontWeight="Bold" Foreground="#0F131C"/>
+                                </Border>
                             </StackPanel>
                         </RadioButton>
 
@@ -290,6 +315,9 @@
 
                 <!-- VIEW: FOXHOUND (a sub-page of Launch; a standalone program with its own settings window) -->
                 <pages:FoxHoundPage x:Name="FoxHoundView" IsVisible="False"/>
+
+                <!-- VIEW: CNF (a sub-page of Launch: Get the runner, Community Fix, Play, Game settings and a log) -->
+                <pages:CnfPage x:Name="CnfView" IsVisible="False"/>
 
                 <!-- VIEW: SAVE (Darner & Victory Based Runners in one page) -->
                 <pages:SavePage x:Name="SaveView" IsVisible="False"/>
