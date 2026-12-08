@@ -318,6 +318,7 @@ public partial class MainWindow
         _nvidiaCts = cts;
         _nvidiaRunning = true;
         UpdateNvidiaState();
+        DiscordRpcService.SetBuild("Darner");
         NvidiaLog($"> {exe}");
         Action<string> output = NvidiaLog;
         if (preload)
@@ -367,6 +368,7 @@ public partial class MainWindow
             if (build != null)
                 try { NvBuilds.MarkRun(build, started, DateTime.UtcNow - started); } catch (IOException) { /* only a note */ }
             UpdateNvidiaState();
+            DiscordRpcService.ClearBuild();
             LoadNvidiaSettings();   // the first run creates the settings file
             _ = RefreshChecksAsync();
             NoteRun(new RunInfo("Darner", exe, build?.Name, exitCode, started, DateTime.UtcNow - started, StoppedByUser: stopped), NvidiaLog,

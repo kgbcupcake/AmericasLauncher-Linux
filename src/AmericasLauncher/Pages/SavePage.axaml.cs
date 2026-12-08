@@ -16,6 +16,12 @@ public partial class SavePage : UserControl
 
     private static MainWindow? Host => MainWindow.Current;
 
+    private void AutoSaveInstall_Click(object? sender, RoutedEventArgs e) => Host?.AutoSaveInstall_Click(sender!, e);
+    private void AutoSaveReSave_Click(object? sender, RoutedEventArgs e) => Host?.AutoSaveReSave_Click(sender!, e);
+    private void AutoSaveExportImport_Click(object? sender, RoutedEventArgs e) => Host?.AutoSaveExportImport_Click(sender!, e);
+    private void AutoSaveRefresh_Click(object? sender, RoutedEventArgs e) => Host?.AutoSaveRefresh_Click(sender!, e);
+    private void AutoSaveExport_Click(object? sender, RoutedEventArgs e) => Host?.AutoSaveExport_Click(sender!, e);
+    private void AutoSaveImport_Click(object? sender, RoutedEventArgs e) => Host?.AutoSaveImport_Click(sender!, e);
     private void CnfSaveOpen_Click(object? sender, RoutedEventArgs e) => Host?.CnfSaveOpen_Click(sender!, e);
     private void CnfCommunitySaveOpen_Click(object? sender, RoutedEventArgs e) => Host?.CnfCommunitySaveOpen_Click(sender!, e);
     private void CnfSaveRefresh_Click(object? sender, RoutedEventArgs e) => Host?.CnfSaveRefresh_Click(sender!, e);

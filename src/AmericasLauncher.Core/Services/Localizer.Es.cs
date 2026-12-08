@@ -890,5 +890,60 @@ Installed (manual install). ||| Instalado (instalación manual).
 New commits: ||| Nuevos commits:
 Update available: {0} ||| Actualización disponible: {0}
 Tell me when an installed runner has new commits or a new release. Runners with an update get an Update badge in the sidebar either way. ||| Avísame cuando un runner instalado tenga nuevos commits o una nueva versión. Los runners con una actualización muestran una etiqueta Actualizar en la barra lateral en cualquier caso.
+# ---- ported from upstream v2.5.0: Auto Save, Export/Import, MFG Unlocker, Pre-launch tips, Discord RPC
+Discord RPC: OFF ||| Discord RPC: NO
+Discord RPC: ON ||| Discord RPC: SÍ
+Show Pre-launch Tips: ON ||| Mostrar consejos antes de jugar: SÍ
+Show Pre-launch Tips: OFF ||| Mostrar consejos antes de jugar: NO
+Don't show this again ||| No volver a mostrar
+Darner Mods Folder ||| Carpeta de mods de Darner
+VIctory Based Runners Mods Folder ||| Carpeta de mods de los runners basados en VIctory
+Not installed for any runner. ||| No está instalado para ningún runner.
+Auto Save ||| Guardado automático
+Re-Save ||| Volver a guardar
+Darner Save folder ||| Carpeta de guardado de Darner
+VIctory Based Runners Save folder ||| Carpeta de guardado de los runners basados en VIctory
+Choose at least one runner. ||| Elige al menos un runner.
+This backup stays the same from now on, however often you install. To bring your current save back, press Re-Save. ||| Esta copia de seguridad se mantiene igual a partir de ahora, sin importar cuántas veces instales. Para recuperar tu guardado actual, pulsa Re-Save.
+VIctory Based Runners ||| Runners basados en VIctory
+Installed for: {0} ||| Instalado para: {0}
+Latest version: {0} ||| Última versión: {0}
+Up to date ({0}). ||| Actualizado ({0}).
+Only Install "Update" if you have a full build! ||| Solo instala "Update" si tienes una versión completa.
+Export/Import Save ||| Exportar/Importar guardado
+Export Save ||| Exportar guardado
+Import Save ||| Importar guardado
+Choose the runner whose save you want to export. ||| Elige el runner cuyo guardado quieres exportar.
+No installed runner has a saves folder yet. ||| Ningún runner instalado tiene todavía una carpeta de guardados.
+Exported {0}. ||| Exportado {0}.
+Do not select a sub-folder or a parent folder of the saves folder. You must select the saves folder itself. ||| No selecciones una subcarpeta ni una carpeta superior de la carpeta de guardados. Debes seleccionar la carpeta de guardados en sí.
+Name this save ||| Nombra este guardado
+Give the save a name: ||| Dale un nombre al guardado:
+A save with this name already exists. ||| Ya existe un guardado con este nombre.
+Imported {0}. ||| Importado {0}.
+Export failed: {0} ||| Error al exportar: {0}
+Import failed: {0} ||| Error al importar: {0}
+The folder must be named "saves". Choose the saves folder itself. ||| La carpeta debe llamarse "saves". Elige la carpeta de guardados en sí.
+The name contains characters that are not allowed in a file name. ||| El nombre contiene caracteres no permitidos en un nombre de archivo.
+Choose folder ||| Elegir carpeta
+MFG Unlocker for Nvidia ||| MFG Unlocker para Nvidia
+Unlocks Multi Frame Generation for Nvidia cards. It does NOT work on AMD cards! ||| Desbloquea Multi Frame Generation para tarjetas Nvidia. ¡NO funciona en tarjetas AMD!
+Install MFG Unlocker into: ||| Instalar MFG Unlocker en:
+Could not read the MFG Unlocker release page: {0} ||| No se pudo leer la página de versiones de MFG Unlocker: {0}
+The newest release has no MFGUnlocker zip. ||| La versión más reciente no tiene el zip de MFGUnlocker.
+Could not read the MFG Unlocker releases: {0} ||| No se pudieron leer las versiones de MFG Unlocker: {0}
+No MFG Unlocker release with a zip was found. ||| No se encontró ninguna versión de MFG Unlocker con zip.
+Choose an MFG Unlocker version to download: ||| Elige una versión de MFG Unlocker para descargar:
+Install an older MFG Unlocker ||| Instalar una versión anterior de MFG Unlocker
+Delete winmm.dll from: {0}? Other mods are not touched. ||| ¿Eliminar winmm.dll de: {0}? Los demás mods no se tocan.
+Could not install MFG Unlocker: {0} ||| No se pudo instalar MFG Unlocker: {0}
+(newest) ||| (más reciente)
+Which runner's saves do you want to bring back? ||| ¿De qué runner quieres recuperar las partidas?
+There is no saves.old backup to bring back yet. A backup is made the first time you press Install. ||| Todavía no hay una copia saves.old que restaurar. Se crea la primera vez que pulsas Install.
+Choose a save in the list first. ||| Primero elige una partida de la lista.
+Loading saves... ||| Cargando partidas...
+No saves in the list yet. ||| Todavía no hay partidas en la lista.
+Install save ||| Instalar partida
+Could not delete everything: {0} ||| No se pudo borrar todo: {0}
 """;
 }

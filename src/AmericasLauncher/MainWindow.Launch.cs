@@ -140,20 +140,13 @@ public partial class MainWindow
         if (_launchCts != null) return;   // clicked twice while the checks ran
 
         // Tell the player what changed before the game starts; Cancel keeps the game from starting.
-        var notice = _autoLaunch != null ? MessageBoxResult.OK : await LocBox.Show(
-            "Before the game starts:\n\n" +
-            "• The Pipeline option no longer exists. The game already collects its cache while you play. " +
-            "By the second or third time you play, the pipelines are built.\n\n" +
-            "• The Xbox Series S / X option does not work with some runners. If you get a black screen or a crash, " +
-            "try the other Xbox Series version.\n\n" +
-            "• Using each runner's recommended settings is advised. You can see the recommended settings and what " +
-            "they do in Settings.",
-            "Before you launch", MessageBoxButton.OKCancel, MessageBoxImage.Information);
-        if (notice != MessageBoxResult.OK) return;
+        if (_autoLaunch == null && !await ConfirmBeforeLaunchAsync()) return;
+        if (_launchCts != null) return;
 
         var cts = new CancellationTokenSource();
         _launchCts = cts;
         _launchProfile = profile;
+        DiscordRpcService.SetBuild(DiscordBuildName(profile));
         SetLaunchUi(true);
         ClearFrameLogs();
         var started = DateTime.UtcNow;

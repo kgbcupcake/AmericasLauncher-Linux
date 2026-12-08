@@ -890,5 +890,60 @@ Installed (manual install). ||| Установлено (вручную).
 New commits: ||| Новые коммиты:
 Update available: {0} ||| Доступно обновление: {0}
 Tell me when an installed runner has new commits or a new release. Runners with an update get an Update badge in the sidebar either way. ||| Сообщать, когда у установленного раннера появились новые коммиты или новый релиз. Раннеры с обновлением в любом случае получают значок «Обновить» на боковой панели.
+# ---- ported from upstream v2.5.0: Auto Save, Export/Import, MFG Unlocker, Pre-launch tips, Discord RPC
+Discord RPC: OFF ||| Discord RPC: ВЫКЛ
+Discord RPC: ON ||| Discord RPC: ВКЛ
+Show Pre-launch Tips: ON ||| Показывать советы перед запуском: ВКЛ
+Show Pre-launch Tips: OFF ||| Показывать советы перед запуском: ВЫКЛ
+Don't show this again ||| Больше не показывать
+Darner Mods Folder ||| Папка модов Darner
+VIctory Based Runners Mods Folder ||| Папка модов раннеров на основе VIctory
+Not installed for any runner. ||| Не установлено ни для одного раннера.
+Auto Save ||| Автосохранение
+Re-Save ||| Восстановить сохранение
+Darner Save folder ||| Папка сохранений Darner
+VIctory Based Runners Save folder ||| Папка сохранений раннеров на основе VIctory
+Choose at least one runner. ||| Выберите хотя бы один раннер.
+This backup stays the same from now on, however often you install. To bring your current save back, press Re-Save. ||| Эта резервная копия теперь не меняется, сколько бы раз вы ни устанавливали. Чтобы вернуть текущее сохранение, нажмите Re-Save.
+VIctory Based Runners ||| Раннеры на основе VIctory
+Installed for: {0} ||| Установлено для: {0}
+Latest version: {0} ||| Последняя версия: {0}
+Up to date ({0}). ||| Актуально ({0}).
+Only Install "Update" if you have a full build! ||| Устанавливайте "Update" только если у вас полная сборка!
+Export/Import Save ||| Экспорт/импорт сохранения
+Export Save ||| Экспорт сохранения
+Import Save ||| Импорт сохранения
+Choose the runner whose save you want to export. ||| Выберите runner, сохранение которого хотите экспортировать.
+No installed runner has a saves folder yet. ||| Ни у одного установленного runner пока нет папки сохранений.
+Exported {0}. ||| Экспортировано: {0}.
+Do not select a sub-folder or a parent folder of the saves folder. You must select the saves folder itself. ||| Не выбирайте вложенную или родительскую папку папки сохранений. Выберите саму папку сохранений.
+Name this save ||| Назовите сохранение
+Give the save a name: ||| Введите имя сохранения:
+A save with this name already exists. ||| Сохранение с таким именем уже есть.
+Imported {0}. ||| Импортировано: {0}.
+Export failed: {0} ||| Ошибка экспорта: {0}
+Import failed: {0} ||| Ошибка импорта: {0}
+The folder must be named "saves". Choose the saves folder itself. ||| Папка должна называться "saves". Выберите саму папку сохранений.
+The name contains characters that are not allowed in a file name. ||| Имя содержит символы, которые нельзя использовать в имени файла.
+Choose folder ||| Выбрать папку
+MFG Unlocker for Nvidia ||| MFG Unlocker для Nvidia
+Unlocks Multi Frame Generation for Nvidia cards. It does NOT work on AMD cards! ||| Разблокирует Multi Frame Generation для карт Nvidia. НЕ работает на картах AMD!
+Install MFG Unlocker into: ||| Установить MFG Unlocker в:
+Could not read the MFG Unlocker release page: {0} ||| Не удалось открыть страницу релизов MFG Unlocker: {0}
+The newest release has no MFGUnlocker zip. ||| В последнем релизе нет zip-архива MFGUnlocker.
+Could not read the MFG Unlocker releases: {0} ||| Не удалось прочитать релизы MFG Unlocker: {0}
+No MFG Unlocker release with a zip was found. ||| Не найден релиз MFG Unlocker с zip-архивом.
+Choose an MFG Unlocker version to download: ||| Выберите версию MFG Unlocker для загрузки:
+Install an older MFG Unlocker ||| Установить более раннюю версию MFG Unlocker
+Delete winmm.dll from: {0}? Other mods are not touched. ||| Удалить winmm.dll из: {0}? Другие моды не затрагиваются.
+Could not install MFG Unlocker: {0} ||| Не удалось установить MFG Unlocker: {0}
+(newest) ||| (новейшая)
+Which runner's saves do you want to bring back? ||| Сохранения какого runner'а вернуть?
+There is no saves.old backup to bring back yet. A backup is made the first time you press Install. ||| Пока нет резервной копии saves.old для восстановления. Она создаётся при первом нажатии Install.
+Choose a save in the list first. ||| Сначала выберите сохранение в списке.
+Loading saves... ||| Загрузка сохранений...
+No saves in the list yet. ||| В списке пока нет сохранений.
+Install save ||| Установка сохранения
+Could not delete everything: {0} ||| Не удалось всё удалить: {0}
 """;
 }

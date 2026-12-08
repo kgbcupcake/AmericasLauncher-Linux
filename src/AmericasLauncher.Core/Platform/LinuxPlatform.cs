@@ -573,7 +573,10 @@ public sealed class LinuxPlatform : IPlatform
     }
 
     /// <summary>The DLL overrides a normal Proton start sets: DXVK, vkd3d-proton and DXVK-NVAPI (DLSS) from the prefix.</summary>
-    public const string ProtonDllOverrides = "d3d8,d3d9,d3d10core,d3d11,dxgi,d3d12,d3d12core=n;nvapi64,nvapi,nvofapi64=n,b;d3dcompiler_47=n,b;nvcuda=b";
+    /// <summary>Added to <see cref="ProtonDllOverrides"/> while MFG Unlocker's winmm.dll is in a mods folder.</summary>
+    public const string MfgDllOverride = "winmm=n,b";
+
+    public const string ProtonDllOverrides ="d3d8,d3d9,d3d10core,d3d11,dxgi,d3d12,d3d12core=n;nvapi64,nvapi,nvofapi64=n,b;d3dcompiler_47=n,b;nvcuda=b";
 
     /// <summary>The folder NVIDIA's driver keeps the runners' compiled pipelines in.</summary>
     public static string NvidiaShaderCacheDir => Path.Combine(
@@ -605,6 +608,9 @@ public sealed class LinuxPlatform : IPlatform
         // built-in D3D12 (no feature level 12_0), XCL found no D3D12 device and stopped after shader preparation.
         // The DLLs are in the prefix since PrepareAsync's first, full start. A runner's own launch options win.
         var overrides = ProtonDllOverrides;
+        // MFG Unlocker (Mods page) is a winmm.dll in a runner's mods folder. The game has Wine's own winmm loaded
+        // already, so without this Wine hands the runner that one and the mod never runs. Native first, then Wine's.
+        if (Config.MfgUnlockerInstalled.Count > 0) overrides += ";" + MfgDllOverride;
         if (Environment.GetEnvironmentVariable("WINEDLLOVERRIDES") is { Length: > 0 } own) overrides += ";" + own;
         psi.Environment["WINEDLLOVERRIDES"] = overrides;
         psi.Environment["WINEPREFIX"] = Prefix;

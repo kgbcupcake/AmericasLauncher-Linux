@@ -158,4 +158,16 @@ public sealed class AppConfig
 
     /// <summary>The user accepted the Microsoft license of the MSVC CRT and Windows SDK that cargo-xwin downloads.</summary>
     public bool XwinLicenseAccepted { get; set; }
+
+    /// <summary>Show the "Before you launch" tips before a start. Turned off by their "Don't show this again" box.</summary>
+    public bool ShowPreLaunchTips { get; set; } = true;
+
+    /// <summary>Discord Rich Presence: "In the launcher", and the runner while the game runs.</summary>
+    public bool DiscordRpcEnabled { get; set; } = true;
+
+    /// <summary>Save page > Auto Save: runner label ("Darner", "VIctory", "CNF", "Community CNF-Larp") -> the save installed there.</summary>
+    public Dictionary<string, string> AutoSaveInstalled { get; set; } = new();
+
+    /// <summary>Mods page > MFG Unlocker: runner key -> the release tag whose winmm.dll is in its mods folder.</summary>
+    public Dictionary<string, string> MfgUnlockerInstalled { get; set; } = new();
 }

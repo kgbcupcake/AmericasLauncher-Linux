@@ -1,0 +1,329 @@
+// SPDX-License-Identifier: GPL-2.0-only
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Interactivity;
+using Avalonia.Layout;
+using System.IO;
+using AmericasLauncher.Controls;
+using AmericasLauncher.Services;
+
+namespace AmericasLauncher;
+
+/// <summary>
+/// Save page > Auto Save (ported from upstream): the save zips of the saves folder in isaac-btw/AmericasLauncher, plus
+/// the saves exported or imported on this PC. Install puts a chosen save into the saves folder of the chosen runners
+/// (data\TITLE_ID\saves). The first Install keeps the current saves folder as saves.old; Re-Save deletes the saves
+/// folder and renames saves.old back to saves.
+/// </summary>
+public partial class MainWindow
+{
+    private const string AutoSaveListUrl = "https://api.github.com/repos/isaac-btw/AmericasLauncher/contents/saves";
+    private const string AutoSaveDarner = "Darner";
+    private const string AutoSaveVictory = "VIctory";
+    private const string AutoSaveCnf = "CNF";
+    private const string AutoSaveCommunity = "Community CNF-Larp";
+    private static readonly string[] AutoSaveAllLabels = [AutoSaveDarner, AutoSaveVictory, AutoSaveCnf, AutoSaveCommunity];
+    private const string AutoSaveBackupName = "saves.old";
+
+    /// <summary>One row of the list: the save, and the runners it is installed in.</summary>
+    public sealed record AutoSaveItem(string Name, string Url, string InstalledOn)
+    {
+        public override string ToString() => Name + InstalledOn;
+    }
+
+    private bool _autoSaveBusy;
+    private bool _autoSaveLoaded;
+    private List<(string Name, string Url)> _autoSaveSaves = new();
+
+    /// <summary>The saves folder of a runner (its newest data\TITLE_ID\saves), or null when the game has not made one yet.</summary>
+    private string? AutoSaveSavesFolder(string label) => label switch
+    {
+        AutoSaveDarner => FindSavesFolder(),
+        AutoSaveCnf => CnfSavesIn(CnfOriginalFolder),
+        AutoSaveCommunity => CnfSavesIn(CnfCommunityFolder),
+        _ => FindSavesFolderIn(Path.Combine(VictoryBasedHome(), "data"))
+    };
+
+    private static string AutoSaveBackupPath(string saves) =>
+        Path.Combine(Path.GetDirectoryName(saves)!, AutoSaveBackupName);
+
+    /// <summary>True when a runner's saves.old backup exists, so Re-Save has something to bring back.</summary>
+    private bool AutoSaveHasBackup() =>
+        AutoSaveAllLabels.Any(label => AutoSaveSavesFolder(label) is { } saves && Directory.Exists(AutoSaveBackupPath(saves)));
+
+    /// <summary>Install and Export/Import are off while busy; Re-Save is off while busy or until a saves.old backup exists.</summary>
+    private void UpdateAutoSaveButtons()
+    {
+        if (AutoSaveInstallButton == null) return;
+        AutoSaveInstallButton.IsEnabled = !_autoSaveBusy;
+        AutoSaveReSaveButton.IsEnabled = !_autoSaveBusy && AutoSaveHasBackup();
+        AutoSaveExportImportButton.IsEnabled = !_autoSaveBusy;
+    }
+
+    /// <summary>The Save page was opened: the GitHub list is loaded once, the local saves every time.</summary>
+    private void RefreshAutoSavePage()
+    {
+        if (AutoSaveListBox == null) return;
+        if (!_autoSaveLoaded)
+        {
+            _autoSaveLoaded = true;
+            _ = RefreshAutoSaveListAsync();
+        }
+        else RebuildAutoSaveList();
+    }
+
+    internal async void AutoSaveRefresh_Click(object? sender, RoutedEventArgs e)
+    {
+        _autoSaveLoaded = true;
+        await RefreshAutoSaveListAsync();
+    }
+
+    /// <summary>Loads the list of save zips from the GitHub saves folder.</summary>
+    private async Task RefreshAutoSaveListAsync()
+    {
+        if (AutoSaveListBox == null) return;
+        AutoSaveInfoText.Text = "Loading saves...";
+        try
+        {
+            using var resp = await NvidiaHttp.GetAsync(AutoSaveListUrl);
+            resp.EnsureSuccessStatusCode();
+            using var doc = System.Text.Json.JsonDocument.Parse(await resp.Content.ReadAsStringAsync());
+            var list = new List<(string Name, string Url)>();
+            foreach (var entry in doc.RootElement.EnumerateArray())
+            {
+                var file = JsonText(entry, "name");
+                var url = JsonText(entry, "download_url");
+                if (JsonText(entry, "type") != "file" || url.Length == 0 || !file.EndsWith(".zip", StringComparison.OrdinalIgnoreCase)) continue;
+                list.Add((Path.GetFileNameWithoutExtension(file), SaveZip.DownloadUrl(file, url)));
+            }
+            _autoSaveSaves = list.OrderBy(s => s.Name, StringComparer.OrdinalIgnoreCase).ToList();
+            AutoSaveInfoText.Text = _autoSaveSaves.Count == 0 ? "No saves in the list yet." : "";
+        }
+        catch (Exception ex)
+        {
+            // Keep the saves that were already loaded: a failed request must not look like "no saves".
+            AutoSaveInfoText.Text = "Could not load the saves list: " + ex.Message
+                + (_autoSaveSaves.Count > 0 ? " The last loaded list is still shown." : "");
+        }
+        RebuildAutoSaveList();
+    }
+
+    private void RebuildAutoSaveList()
+    {
+        if (AutoSaveListBox == null) return;
+        UpdateAutoSaveButtons();
+        var installed = _config.AutoSaveInstalled;
+        var selected = (AutoSaveListBox.SelectedItem as AutoSaveItem)?.Url;
+        var items = _autoSaveSaves.Concat(LocalSaveItems()).OrderBy(s => s.Name, StringComparer.OrdinalIgnoreCase).Select(save =>
+        {
+            var runners = AutoSaveAllLabels.Where(l => installed.TryGetValue(l, out var n) && n == save.Name).ToList();
+            return new AutoSaveItem(save.Name, save.Url, runners.Count == 0 ? "" : "   Installed: " + string.Join(", ", runners));
+        }).ToList();
+        AutoSaveListBox.ItemsSource = items;
+        AutoSaveListBox.SelectedItem = items.FirstOrDefault(i => i.Url == selected);
+    }
+
+    internal async void AutoSaveInstall_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_autoSaveBusy) return;
+        if (AutoSaveListBox.SelectedItem is not AutoSaveItem save)
+        {
+            await LocBox.Show("Choose a save in the list first.", "Auto Save", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+
+        // 1) The first Install keeps the current saves folder of each runner as saves.old. Made only when there is none yet.
+        var made = new List<string>();
+        try
+        {
+            foreach (var label in AutoSaveAllLabels)
+            {
+                var saves = AutoSaveSavesFolder(label);
+                if (saves == null) continue;
+                var backup = AutoSaveBackupPath(saves);
+                if (Directory.Exists(backup)) continue;
+                await Task.Run(() => SaveZip.CopyBackup(saves, backup));
+                made.Add(label);
+            }
+        }
+        catch (Exception ex)
+        {
+            await LocBox.Show("Could not make the saves.old backup: " + ex.Message, "Auto Save", MessageBoxButton.OK, MessageBoxImage.Error);
+            return;
+        }
+        if (made.Count > 0)
+        {
+            await LocBox.Show(
+                "Your current save was kept in a backup folder called saves.old, next to the saves folder, for: " +
+                string.Join(", ", made) + ".\n\n" +
+                "This backup stays the same from now on, however often you install. To bring your current save back, press Re-Save.",
+                "Auto Save", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+
+        // 2) Which runner(s) to install the save into.
+        CheckBox Box(string text, bool on) => new() { Content = text, IsChecked = on, Margin = new Thickness(0, 0, 0, 8), FontSize = 13 };
+        var darnerBox = Box("Darner", true);
+        var victoryBox = Box("VIctory Based Runners", false);
+        var cnfBox = Box("CNF", false);
+        var communityBox = Box("Community CNF-Larp", false);
+        var boxes = new[] { (darnerBox, AutoSaveDarner), (victoryBox, AutoSaveVictory), (cnfBox, AutoSaveCnf), (communityBox, AutoSaveCommunity) };
+        var ok = Dialogs.NewButton("Install", primary: true);
+        ok.IsDefault = true;
+        ok.Margin = new Thickness(0, 0, 8, 0);
+        var cancel = Dialogs.NewButton("Cancel", primary: false);
+        cancel.IsCancel = true;
+        var win = Dialogs.NewWindow("Install save", 460, 330);
+        var picked = false;
+        ok.Click += async (_, _) =>
+        {
+            if (boxes.All(b => b.Item1.IsChecked != true))
+            {
+                await LocBox.Show(win, "Choose at least one runner.", "Auto Save", MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+            picked = true;
+            win.Close();
+        };
+        cancel.Click += (_, _) => win.Close();
+        var title = new TextBlock { Text = "Install \"" + save.Name + "\" into:", FontSize = 14, Margin = new Thickness(0, 0, 0, 12), TextWrapping = Avalonia.Media.TextWrapping.Wrap };
+        win.Content = Dialogs.Layout([title, darnerBox, victoryBox, cnfBox, communityBox], ok, cancel);
+        await Dialogs.ShowAsync(win, this);
+        if (!picked) return;
+
+        var targets = boxes.Where(b => b.Item1.IsChecked == true).Select(b => b.Item2).ToList();
+        var missing = targets.Where(t => AutoSaveSavesFolder(t) == null).ToList();
+        if (missing.Count > 0)
+        {
+            await LocBox.Show("Start " + string.Join(" and ", missing) + " once first, so its saves folder (data\\<TITLE_ID>\\saves) is created. Nothing was installed there.",
+                "Auto Save", MessageBoxButton.OK, MessageBoxImage.Information);
+            targets = targets.Except(missing).ToList();
+            if (targets.Count == 0) return;
+        }
+
+        // 3) Download the zip (or take the local one) and put its saves folder in place of the current one.
+        _autoSaveBusy = true;
+        UpdateAutoSaveButtons();
+        var zipPath = Path.Combine(Path.GetTempPath(), "AmericasLauncher-save-" + Guid.NewGuid().ToString("N") + ".zip");
+        var done = new List<string>();
+        try
+        {
+            AutoSaveInfoText.Text = "Installing " + save.Name + "...";
+            if (save.Url.StartsWith(LocalSaveUrlPrefix, StringComparison.OrdinalIgnoreCase))
+            {
+                File.Copy(LocalSavePath(save.Url), zipPath, true);
+            }
+            else
+            {
+                using var resp = await NvidiaHttp.GetAsync(save.Url, System.Net.Http.HttpCompletionOption.ResponseHeadersRead);
+                resp.EnsureSuccessStatusCode();
+                await using var file = File.Create(zipPath);
+                await resp.Content.CopyToAsync(file);
+            }
+            foreach (var label in targets)
+            {
+                var saves = AutoSaveSavesFolder(label)!;
+                await Task.Run(() => SaveZip.ReplaceSavesFolder(zipPath, saves));
+                _config.AutoSaveInstalled[label] = save.Name;
+                done.Add(label);
+            }
+            AutoSaveInfoText.Text = "Installed " + save.Name + " into " + string.Join(", ", done) + ".";
+        }
+        catch (Exception ex)
+        {
+            AutoSaveInfoText.Text = "";
+            await LocBox.Show("Install failed: " + ex.Message, "Auto Save", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+        finally
+        {
+            try { File.Delete(zipPath); } catch { /* a temp file */ }
+            if (done.Count > 0) _configService.Save(_config);
+            _autoSaveBusy = false;
+            RebuildAutoSaveList();
+            RefreshSavePage();
+            RefreshVictorySavePage();
+            RefreshCnfPaths();
+        }
+    }
+
+    /// <summary>Asks which runners to pick from <paramref name="labels"/>: one button per runner, plus All when there are several.</summary>
+    private async Task<List<string>?> PickAutoSaveRunners(string title, string question, List<string> labels, bool offerAll)
+    {
+        List<string>? result = null;
+        var win = Dialogs.NewWindow(title, 420, 140 + 46 * (labels.Count + (offerAll && labels.Count > 1 ? 1 : 0)));
+        var stack = new StackPanel();
+        stack.Children.Add(new TextBlock { Text = question, FontSize = 14, Margin = new Thickness(0, 0, 0, 12), TextWrapping = Avalonia.Media.TextWrapping.Wrap });
+        void Add(string text, List<string> chosen)
+        {
+            var button = Dialogs.NewButton(text, primary: false);
+            button.HorizontalAlignment = HorizontalAlignment.Stretch;
+            button.HorizontalContentAlignment = HorizontalAlignment.Left;
+            button.Margin = new Thickness(0, 0, 0, 6);
+            button.Click += (_, _) => { result = chosen; win.Close(); };
+            stack.Children.Add(button);
+        }
+        foreach (var label in labels) Add(label, [label]);
+        if (offerAll && labels.Count > 1) Add("All (" + string.Join(", ", labels) + ")", new List<string>(labels));
+        var cancel = Dialogs.NewButton("Cancel", primary: false);
+        cancel.IsCancel = true;
+        cancel.Click += (_, _) => win.Close();
+        win.Content = Dialogs.Layout([stack], cancel);
+        await Dialogs.ShowAsync(win, this);
+        return result;
+    }
+
+    internal async void AutoSaveReSave_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_autoSaveBusy) return;
+        var backups = new List<(string Label, string Saves, string Backup)>();
+        foreach (var label in AutoSaveAllLabels)
+        {
+            var saves = AutoSaveSavesFolder(label);
+            if (saves == null) continue;
+            var backup = AutoSaveBackupPath(saves);
+            if (Directory.Exists(backup)) backups.Add((label, saves, backup));
+        }
+        if (backups.Count == 0)
+        {
+            UpdateAutoSaveButtons();
+            await LocBox.Show("There is no saves.old backup to bring back yet. A backup is made the first time you press Install.",
+                "Re-Save", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+        if (backups.Count > 1)
+        {
+            var picked = await PickAutoSaveRunners("Re-Save", "Which runner's saves do you want to bring back?", backups.Select(b => b.Label).ToList(), offerAll: true);
+            if (picked == null) return;
+            backups = backups.Where(b => picked.Contains(b.Label)).ToList();
+        }
+        var names = string.Join(", ", backups.Select(b => b.Label));
+        if (await LocBox.Show("Re-Save brings back the saves from before Install for: " + names + ". The current saves folder is deleted. Continue?",
+                "Re-Save", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
+            return;
+
+        _autoSaveBusy = true;
+        UpdateAutoSaveButtons();
+        try
+        {
+            await Task.Run(() =>
+            {
+                foreach (var b in backups)
+                {
+                    if (Directory.Exists(b.Saves)) Directory.Delete(b.Saves, true);
+                    Directory.Move(b.Backup, b.Saves);
+                }
+            });
+            foreach (var b in backups) _config.AutoSaveInstalled.Remove(b.Label);
+            _configService.Save(_config);
+            AutoSaveInfoText.Text = "Re-Saved: " + names + ".";
+        }
+        catch (Exception ex)
+        {
+            await LocBox.Show("Re-Save failed: " + ex.Message, "Re-Save", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+        finally
+        {
+            _autoSaveBusy = false;
+            RebuildAutoSaveList();
+        }
+    }
+}

@@ -198,6 +198,7 @@ public partial class MainWindow
         SetLogInputSender(null);
         cts.Dispose();
         SetLaunchUi(false);
+        DiscordRpcService.ClearBuild();
         NvStartPreloadQueue();   // builds that waited for the game to end
     }
 

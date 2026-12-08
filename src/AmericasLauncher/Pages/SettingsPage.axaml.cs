@@ -53,6 +53,8 @@ public partial class SettingsPage : UserControl
     private void ResetCustomRunnersDir_Click(object? sender, RoutedEventArgs e) => Host?.ResetCustomRunnersDir_Click(sender!, e);
     private void ResetWinePrefix_Click(object? sender, RoutedEventArgs e) => Host?.ResetWinePrefix_Click(sender!, e);
     private void ReviewBeforeBuild_Changed(object? sender, RoutedEventArgs e) => Host?.ReviewBeforeBuild_Changed(sender!, e);
+    private void ShowPreLaunchTips_Changed(object? sender, RoutedEventArgs e) => Host?.ShowPreLaunchTips_Changed(sender!, e);
+    private void DiscordRpc_Changed(object? sender, RoutedEventArgs e) => Host?.DiscordRpc_Changed(sender!, e);
     private void ShowAllLog_Changed(object? sender, RoutedEventArgs e) => Host?.ShowAllLog_Changed(sender!, e);
     private void UseRecommended_Changed(object? sender, RoutedEventArgs e) => Host?.UseRecommended_Changed(sender!, e);
     private void XwinLicense_Changed(object? sender, RoutedEventArgs e) => Host?.XwinLicense_Changed(sender!, e);

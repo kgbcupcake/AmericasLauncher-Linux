@@ -888,5 +888,61 @@ Installed (manual install). ||| Zainstalowano (instalacja ręczna).
 New commits: ||| Nowe commity:
 Update available: {0} ||| Dostępna aktualizacja: {0}
 Tell me when an installed runner has new commits or a new release. Runners with an update get an Update badge in the sidebar either way. ||| Powiadom mnie, gdy zainstalowany runner ma nowe commity lub nowe wydanie. Runnery z aktualizacją i tak dostają znaczek Aktualizuj na pasku bocznym.
+# ---- ported from upstream v2.5.0: Auto Save, Export/Import, MFG Unlocker, Pre-launch tips, Discord RPC
+Discord RPC: OFF ||| Discord RPC: WYŁ
+Discord RPC: ON ||| Discord RPC: WŁ
+Show Pre-launch Tips: ON ||| Pokazuj wskazówki przed uruchomieniem: WŁ
+Show Pre-launch Tips: OFF ||| Pokazuj wskazówki przed uruchomieniem: WYŁ
+Don't show this again ||| Nie pokazuj więcej
+Darner Mods Folder ||| Folder modów Darner
+VIctory Based Runners Mods Folder ||| Folder modów runnerów opartych na VIctory
+Not installed for any runner. ||| Nie zainstalowano dla żadnego runnera.
+Auto Save ||| Automatyczny zapis
+Re-Save ||| Przywróć zapis
+Darner Save folder ||| Folder zapisów Darner
+VIctory Based Runners Save folder ||| Folder zapisów runnerów opartych na VIctory
+Choose at least one runner. ||| Wybierz co najmniej jeden runner.
+This backup stays the same from now on, however often you install. To bring your current save back, press Re-Save. ||| Ta kopia zapasowa pozostaje taka sama od teraz, bez względu na liczbę instalacji. Aby przywrócić obecny zapis, naciśnij Re-Save.
+VIctory Based Runners ||| Runnery oparte na VIctory
+Installed for: {0} ||| Zainstalowano dla: {0}
+Latest version: {0} ||| Najnowsza wersja: {0}
+Up to date ({0}). ||| Aktualne ({0}).
+Only Install "Update" if you have a full build! ||| Instaluj "Update" tylko wtedy, gdy masz pełną wersję!
+Export/Import Save ||| Eksportuj/Importuj zapis
+Export Save ||| Eksportuj zapis
+Import Save ||| Importuj zapis
+Choose the runner whose save you want to export. ||| Wybierz runnera, którego zapis chcesz wyeksportować.
+No installed runner has a saves folder yet. ||| Żaden zainstalowany runner nie ma jeszcze folderu zapisów.
+Exported {0}. ||| Wyeksportowano {0}.
+Do not select a sub-folder or a parent folder of the saves folder. You must select the saves folder itself. ||| Nie wybieraj podfolderu ani folderu nadrzędnego folderu zapisów. Musisz wybrać sam folder zapisów.
+Name this save ||| Nazwij ten zapis
+Give the save a name: ||| Podaj nazwę zapisu:
+A save with this name already exists. ||| Zapis o tej nazwie już istnieje.
+Imported {0}. ||| Zaimportowano {0}.
+Export failed: {0} ||| Eksport nie powiódł się: {0}
+Import failed: {0} ||| Import nie powiódł się: {0}
+The folder must be named "saves". Choose the saves folder itself. ||| Folder musi nazywać się „saves”. Wybierz sam folder zapisów.
+The name contains characters that are not allowed in a file name. ||| Nazwa zawiera znaki niedozwolone w nazwie pliku.
+Choose folder ||| Wybierz folder
+MFG Unlocker for Nvidia ||| MFG Unlocker dla Nvidia
+Unlocks Multi Frame Generation for Nvidia cards. It does NOT work on AMD cards! ||| Odblokowuje Multi Frame Generation dla kart Nvidia. NIE działa na kartach AMD!
+Install MFG Unlocker into: ||| Zainstaluj MFG Unlocker w:
+Could not read the MFG Unlocker release page: {0} ||| Nie udało się odczytać strony wydań MFG Unlocker: {0}
+The newest release has no MFGUnlocker zip. ||| Najnowsze wydanie nie ma pliku zip MFGUnlocker.
+Could not read the MFG Unlocker releases: {0} ||| Nie udało się odczytać wydań MFG Unlocker: {0}
+No MFG Unlocker release with a zip was found. ||| Nie znaleziono wydania MFG Unlocker z plikiem zip.
+Choose an MFG Unlocker version to download: ||| Wybierz wersję MFG Unlocker do pobrania:
+Install an older MFG Unlocker ||| Zainstaluj starszą wersję MFG Unlocker
+Delete winmm.dll from: {0}? Other mods are not touched. ||| Usunąć winmm.dll z: {0}? Inne mody nie zostaną zmienione.
+Could not install MFG Unlocker: {0} ||| Nie udało się zainstalować MFG Unlocker: {0}
+(newest) ||| (najnowsza)
+Which runner's saves do you want to bring back? ||| Zapisy którego runnera chcesz przywrócić?
+There is no saves.old backup to bring back yet. A backup is made the first time you press Install. ||| Nie ma jeszcze kopii saves.old do przywrócenia. Kopia powstaje za pierwszym razem, gdy klikniesz Zainstaluj.
+Choose a save in the list first. ||| Najpierw wybierz zapis z listy.
+Loading saves... ||| Wczytywanie zapisów...
+No saves in the list yet. ||| Na liście nie ma jeszcze zapisów.
+Install save ||| Zainstaluj zapis
+Could not delete everything: {0} ||| Nie udało się wszystkiego usunąć: {0}
+%LocalAppData%\CNF-Larp\cache ||| %LocalAppData%\CNF-Larp\cache
 """;
 }

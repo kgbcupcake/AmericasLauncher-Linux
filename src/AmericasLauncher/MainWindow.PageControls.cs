@@ -185,6 +185,12 @@ public partial class MainWindow
     private TextBox CnfInputBox => CnfView?.CnfInputBox!;
 
     // ---- SavePage (SaveView)
+    private Button AutoSaveInstallButton => SaveView?.AutoSaveInstallButton!;
+    private Button AutoSaveReSaveButton => SaveView?.AutoSaveReSaveButton!;
+    private Button AutoSaveExportImportButton => SaveView?.AutoSaveExportImportButton!;
+    private StackPanel AutoSaveExportImportPanel => SaveView?.AutoSaveExportImportPanel!;
+    private TextBlock AutoSaveInfoText => SaveView?.AutoSaveInfoText!;
+    private ListBox AutoSaveListBox => SaveView?.AutoSaveListBox!;
     private TextBox SavePathBox => SaveView?.SavePathBox!;
     private Button SaveOpenButton => SaveView?.SaveOpenButton!;
     private TextBlock SaveInfoText => SaveView?.SaveInfoText!;
@@ -198,6 +204,12 @@ public partial class MainWindow
     private Button CnfCommunitySaveOpenButton => SaveView?.CnfCommunitySaveOpenButton!;
 
     // ---- ModsPage (ModsView)
+    private Button MfgInstallButton => ModsView?.MfgInstallButton!;
+    private Popup MfgInstallMenu => ModsView?.MfgInstallMenu!;
+    private Button MfgCheckButton => ModsView?.MfgCheckButton!;
+    private Button MfgDeleteButton => ModsView?.MfgDeleteButton!;
+    private TextBlock MfgStatusText => ModsView?.MfgStatusText!;
+    private TextBlock MfgRunnersText => ModsView?.MfgRunnersText!;
     private TextBox CnfModsPathBox => ModsView?.CnfModsPathBox!;
     private Button CnfModsOpenButton => ModsView?.CnfModsOpenButton!;
     private TextBox CnfCommunityModsPathBox => ModsView?.CnfCommunityModsPathBox!;
@@ -292,4 +304,6 @@ public partial class MainWindow
     private Button DeleteCnfCacheButton => SettingsView?.DeleteCnfCacheButton!;
     private ItemsControl RunnerStorageList => SettingsView?.RunnerStorageList!;
     private ToggleButton ReviewBeforeBuildToggle => SettingsView?.ReviewBeforeBuildToggle!;
+    private ToggleButton ShowPreLaunchTipsToggle => SettingsView?.ShowPreLaunchTipsToggle!;
+    private ToggleButton DiscordRpcToggle => SettingsView?.DiscordRpcToggle!;
 }

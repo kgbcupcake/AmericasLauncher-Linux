@@ -22,4 +22,10 @@ public partial class ModsPage : UserControl
     private void ModsRefresh_Click(object? sender, RoutedEventArgs e) => Host?.ModsRefresh_Click(sender!, e);
     private void ModsVicOpen_Click(object? sender, RoutedEventArgs e) => Host?.ModsVicOpen_Click(sender!, e);
     private void ModsVicRefresh_Click(object? sender, RoutedEventArgs e) => Host?.ModsVicRefresh_Click(sender!, e);
+    private void MfgInstallMenu_Click(object? sender, RoutedEventArgs e) => Host?.MfgInstallMenu_Click(sender!, e);
+    private void MfgInstallLatest_Click(object? sender, RoutedEventArgs e) => Host?.MfgInstallLatest_Click(sender!, e);
+    private void MfgInstallOld_Click(object? sender, RoutedEventArgs e) => Host?.MfgInstallOld_Click(sender!, e);
+    private void MfgCheck_Click(object? sender, RoutedEventArgs e) => Host?.MfgCheck_Click(sender!, e);
+    private void MfgGitHub_Click(object? sender, RoutedEventArgs e) => Host?.MfgGitHub_Click(sender!, e);
+    private void MfgDelete_Click(object? sender, RoutedEventArgs e) => Host?.MfgDelete_Click(sender!, e);
 }

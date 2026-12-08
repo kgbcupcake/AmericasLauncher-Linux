@@ -7,6 +7,37 @@
             <TextBlock Text="Save" FontSize="22" FontWeight="Bold" Foreground="#F8FAFC"/>
             <TextBlock Text="All Victory-based runners support this page."
                        FontSize="13" FontWeight="SemiBold" Foreground="#FBBF24" TextWrapping="Wrap" Margin="0,6,0,12"/>
+            <!-- Auto Save: the saves of isaac-btw/AmericasLauncher's saves folder and the saves exported or imported on this PC -->
+            <Border Background="#E0212838" BorderBrush="#2E3A52" BorderThickness="1" CornerRadius="12" Padding="20,16" Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Text="Auto Save" FontSize="14" FontWeight="Bold" Foreground="#F8FAFC"/>
+                    <TextBlock Text="Choose a save and press Install to put it into the saves folder of the runners you pick. The first Install keeps your current saves as saves.old next to the saves folder; Re-Save brings them back. Export/Import keeps saves on this PC: they show in the list too."
+                               FontSize="12" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,4,0,10"/>
+                    <WrapPanel Margin="0,0,0,8">
+                        <Button x:Name="AutoSaveInstallButton" Theme="{StaticResource PatriotBlueButton}" Content="Install" Margin="0,0,10,0" Click="AutoSaveInstall_Click"/>
+                        <Button x:Name="AutoSaveReSaveButton" Theme="{StaticResource SecondaryButton}" Content="Re-Save" IsEnabled="False" Margin="0,0,10,0" Click="AutoSaveReSave_Click"/>
+                        <Button x:Name="AutoSaveExportImportButton" Theme="{StaticResource SecondaryButton}" Content="Export/Import Save" Margin="0,0,10,0" Click="AutoSaveExportImport_Click"/>
+                        <Button Theme="{StaticResource SecondaryButton}" Content="Refresh" Click="AutoSaveRefresh_Click"/>
+                    </WrapPanel>
+                    <StackPanel x:Name="AutoSaveExportImportPanel" Orientation="Horizontal" IsVisible="False" Margin="0,0,0,8">
+                        <Button Theme="{StaticResource SecondaryButton}" Content="Export Save" Margin="0,0,10,0" Click="AutoSaveExport_Click"/>
+                        <Button Theme="{StaticResource SecondaryButton}" Content="Import Save" Click="AutoSaveImport_Click"/>
+                    </StackPanel>
+                    <TextBlock x:Name="AutoSaveInfoText" FontSize="12" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                    <ListBox x:Name="AutoSaveListBox" Height="180" Background="#0F131C" BorderBrush="#273145" BorderThickness="1" CornerRadius="10"
+                             Foreground="#E2E8F0" FontSize="12.5">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="{Binding Name}" Foreground="#E2E8F0"/>
+                                    <TextBlock Text="{Binding InstalledOn}" Foreground="#22C55E"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </StackPanel>
+            </Border>
+
             <Border Background="#E0212838" BorderBrush="#2E3A52" BorderThickness="1" CornerRadius="12" Padding="20,16" Margin="0,0,0,16">
                 <StackPanel>
                     <TextBlock Text="Darner Save folder" FontSize="14" FontWeight="Bold" Foreground="#F8FAFC"/>

@@ -880,5 +880,60 @@ Installed (manual install). ||| Kuruldu (elle kurulum).
 New commits: ||| Yeni commit'ler:
 Update available: {0} ||| Güncelleme mevcut: {0}
 Tell me when an installed runner has new commits or a new release. Runners with an update get an Update badge in the sidebar either way. ||| Kurulu bir runner'da yeni commit'ler veya yeni bir sürüm olduğunda bana haber ver. Güncellemesi olan runner'lar her durumda kenar çubuğunda Güncelle rozeti alır.
+# ---- ported from upstream v2.5.0: Auto Save, Export/Import, MFG Unlocker, Pre-launch tips, Discord RPC
+Discord RPC: OFF ||| Discord RPC: KAPALI
+Discord RPC: ON ||| Discord RPC: AÇIK
+Show Pre-launch Tips: ON ||| Oyun öncesi ipuçlarını göster: AÇIK
+Show Pre-launch Tips: OFF ||| Oyun öncesi ipuçlarını göster: KAPALI
+Don't show this again ||| Bunu bir daha gösterme
+Darner Mods Folder ||| Darner mod klasörü
+VIctory Based Runners Mods Folder ||| VIctory tabanlı runner'ların mod klasörü
+Not installed for any runner. ||| Hiçbir runner'a kurulu değil.
+Auto Save ||| Otomatik kayıt
+Re-Save ||| Yeniden kaydet
+Darner Save folder ||| Darner kayıt klasörü
+VIctory Based Runners Save folder ||| VIctory tabanlı runner'ların kayıt klasörü
+Choose at least one runner. ||| En az bir runner seçin.
+This backup stays the same from now on, however often you install. To bring your current save back, press Re-Save. ||| Bu yedek bundan sonra değişmez, kaç kez kurarsanız kurun. Mevcut kaydı geri getirmek için Re-Save'e basın.
+VIctory Based Runners ||| VIctory tabanlı runner'lar
+Installed for: {0} ||| Şunun için kuruldu: {0}
+Latest version: {0} ||| Son sürüm: {0}
+Up to date ({0}). ||| Güncel ({0}).
+Only Install "Update" if you have a full build! ||| "Update" paketini yalnızca tam bir sürümünüz varsa kurun!
+Export/Import Save ||| Kaydı dışa/içe aktar
+Export Save ||| Kaydı dışa aktar
+Import Save ||| Kaydı içe aktar
+Choose the runner whose save you want to export. ||| Dışa aktarmak istediğiniz runner'ı seçin.
+No installed runner has a saves folder yet. ||| Henüz kayıt klasörü olan kurulu bir runner yok.
+Exported {0}. ||| {0} dışa aktarıldı.
+Do not select a sub-folder or a parent folder of the saves folder. You must select the saves folder itself. ||| Kayıt klasörünün alt klasörünü ya da üst klasörünü seçmeyin. Doğrudan kayıt klasörünü seçmelisiniz.
+Name this save ||| Bu kaydı adlandır
+Give the save a name: ||| Kayda bir ad verin:
+A save with this name already exists. ||| Bu adla bir kayıt zaten var.
+Imported {0}. ||| {0} içe aktarıldı.
+Export failed: {0} ||| Dışa aktarma başarısız: {0}
+Import failed: {0} ||| İçe aktarma başarısız: {0}
+The folder must be named "saves". Choose the saves folder itself. ||| Klasörün adı "saves" olmalı. Kayıt klasörünün kendisini seçin.
+The name contains characters that are not allowed in a file name. ||| Ad, dosya adında kullanılamayan karakterler içeriyor.
+Choose folder ||| Klasör seç
+MFG Unlocker for Nvidia ||| Nvidia için MFG Unlocker
+Unlocks Multi Frame Generation for Nvidia cards. It does NOT work on AMD cards! ||| Nvidia kartlar için Multi Frame Generation kilidini açar. AMD kartlarda ÇALIŞMAZ!
+Install MFG Unlocker into: ||| MFG Unlocker şuraya kurulsun:
+Could not read the MFG Unlocker release page: {0} ||| MFG Unlocker sürüm sayfası okunamadı: {0}
+The newest release has no MFGUnlocker zip. ||| En yeni sürümde MFGUnlocker zip dosyası yok.
+Could not read the MFG Unlocker releases: {0} ||| MFG Unlocker sürümleri okunamadı: {0}
+No MFG Unlocker release with a zip was found. ||| Zip dosyası olan bir MFG Unlocker sürümü bulunamadı.
+Choose an MFG Unlocker version to download: ||| İndirmek için bir MFG Unlocker sürümü seçin:
+Install an older MFG Unlocker ||| Eski bir MFG Unlocker sürümü kur
+Delete winmm.dll from: {0}? Other mods are not touched. ||| winmm.dll şuradan silinsin mi: {0}? Diğer modlara dokunulmaz.
+Could not install MFG Unlocker: {0} ||| MFG Unlocker kurulamadı: {0}
+(newest) ||| (en yeni)
+Which runner's saves do you want to bring back? ||| Hangi runner'ın kayıtlarını geri getirmek istiyorsunuz?
+There is no saves.old backup to bring back yet. A backup is made the first time you press Install. ||| Henüz geri getirilecek bir saves.old yedeği yok. Yedek, ilk Install'a bastığınızda oluşturulur.
+Choose a save in the list first. ||| Önce listeden bir kayıt seçin.
+Loading saves... ||| Kayıtlar yükleniyor...
+No saves in the list yet. ||| Listede henüz kayıt yok.
+Install save ||| Kayıt kurulumu
+Could not delete everything: {0} ||| Her şey silinemedi: {0}
 """;
 }

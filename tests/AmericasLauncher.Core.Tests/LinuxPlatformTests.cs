@@ -137,6 +137,11 @@ public class LinuxPlatformTests
             Assert.Equal("runinprefix", psi.Environment["PROTON_VERB"]);
             Assert.StartsWith(LinuxPlatform.ProtonDllOverrides, psi.Environment["WINEDLLOVERRIDES"]);
             Assert.Contains("d3d12,d3d12core=n", psi.Environment["WINEDLLOVERRIDES"]);
+            Assert.DoesNotContain(LinuxPlatform.MfgDllOverride, psi.Environment["WINEDLLOVERRIDES"]);
+
+            // MFG Unlocker's winmm.dll in a mods folder: Wine loads the native one first.
+            var mfg = new LinuxPlatform(() => new AppConfig { WinePrefix = prefix, ProtonVersion = "GE-Proton11-16-x86_64", MfgUnlockerInstalled = { ["darner"] = "v1" } });
+            Assert.Contains(LinuxPlatform.MfgDllOverride, mfg.ExeStartInfo("/games/darner.exe", "", "/games").Environment["WINEDLLOVERRIDES"]);
             Assert.Equal("/games", psi.WorkingDirectory);
             Assert.False(psi.UseShellExecute);
             // NVIDIA's shader cache: a folder of the launcher's and a size under 4 GiB, unless the user set their own

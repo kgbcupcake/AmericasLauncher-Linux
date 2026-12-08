@@ -165,10 +165,26 @@ public sealed class CnfServiceTests : IDisposable
         """;
 
     [Fact]
-    public void Install_old_lists_the_Windows_and_Linux_builds_but_no_AMD_build_nor_update()
+    public void Install_old_lists_the_Windows_and_Linux_builds_with_their_updates_but_no_AMD_build()
     {
-        var labels = Json(CommunityReleases).EnumerateArray().SelectMany(CnfService.CommunityBuilds).Select(b => b.Label).ToList();
-        Assert.Equal(["v1.2.3 Windows", "v1.2.3-linux.1 Linux", "v1.2.1 Windows", "v1.2.1 Linux"], labels);
+        var builds = Json(CommunityReleases).EnumerateArray().SelectMany(CnfService.CommunityBuilds).ToList();
+        Assert.Equal(["v1.2.3 Windows FULL", "v1.2.3 Windows UPDATE", "v1.2.3-linux.1 Linux FULL", "v1.2.1 Windows FULL", "v1.2.1 Windows UPDATE", "v1.2.1 Linux FULL"],
+            builds.Select(b => b.Label));
+        var full = builds[0];
+        Assert.False(full.Update);
+        Assert.Equal("https://example.test/larp-v1.2.3-windows-UPDATE.zip", full.UpdateUrl);
+        Assert.True(builds[1].Update);
+        Assert.Equal(full.UpdateUrl, builds[1].Url);
+        Assert.Null(builds[2].UpdateUrl);
+    }
+
+    [Fact]
+    public void A_Linux_build_has_its_own_update_zip()
+    {
+        var release = Json($$"""{"tag_name":"v1.2.6-linux-rc.2","assets":[{{Asset("larp-v1.2.6-linux-rc.2-linux-FULL.zip", Full)}},{{Asset("larp-v1.2.6-linux-rc.2-linux-UPDATE.zip", 17_000_000)}},{{Asset("sha256.txt")}}]}""");
+        var builds = CnfService.CommunityBuilds(release);
+        Assert.Equal(["v1.2.6-linux-rc.2 Linux FULL", "v1.2.6-linux-rc.2 Linux UPDATE"], builds.Select(b => b.Label));
+        Assert.All(builds, b => Assert.Equal("Linux", b.Platform));
     }
 
     [Fact]
@@ -185,14 +201,14 @@ public sealed class CnfServiceTests : IDisposable
         Assert.Equal(("v1.2.3-linux.1", "https://example.test/larp-v1.2.3-linux.1-linux-FULL.zip"), (build.Tag, build.Url));
         var older = Json(CommunityReleases).EnumerateArray().Skip(3).Take(1).ToList();
         var inRelease = CnfService.PickCommunityLatest(Json("[" + older[0].GetRawText() + "]"), linux: true)!;
-        Assert.Equal("v1.2.1 Linux", inRelease.Label);
+        Assert.Equal("v1.2.1 Linux FULL", inRelease.Label);
     }
 
     [Fact]
     public void Install_last_on_Linux_takes_the_Windows_build_when_there_is_no_Linux_one()
     {
         var releases = Json($$"""[{"tag_name":"v9","assets":[{{Asset("larp-v9-windows-nvidia-FULL.zip", Full)}}]}]""");
-        Assert.Equal("v9 Windows", CnfService.PickCommunityLatest(releases, linux: true)!.Label);
+        Assert.Equal("v9 Windows FULL", CnfService.PickCommunityLatest(releases, linux: true)!.Label);
         Assert.Null(CnfService.PickCommunityLatest(Json("""{"message":"rate limited"}"""), linux: true));
     }
 
@@ -223,6 +239,8 @@ public sealed class CnfServiceTests : IDisposable
         Assert.Null(CnfService.WrappingFolder(["bin/larp.exe", "series-s.cmd"]));
         Assert.Null(CnfService.WrappingFolder(["docs/readme.txt", "docs/linux.md"]));
         Assert.Null(CnfService.WrappingFolder([]));
+        // An UPDATE zip has a note next to its Larp folder.
+        Assert.Equal("Larp", CnfService.WrappingFolder(["Larp/bin/larp.exe", "INSTALL-UPDATE.txt", "Larp/BUILD.txt"]));
 
         var target = Path.Combine(_dir, "CNF-Larp");
         var zip = MakeZip(("Larp/", ""), ("Larp/bin/larp.exe", "MZ"), ("Larp/series-s.cmd", "s"), ("Larp/options.ini", "frame_rate = 60"));
@@ -273,4 +291,46 @@ public sealed class CnfServiceTests : IDisposable
     [InlineData("frame_rate")]
     public void An_options_ini_the_script_refuses_is_refused(string options) =>
         Assert.Throws<InvalidDataException>(() => CnfService.PlanStart(options, Home, Game, seriesS: false));
+
+    [Fact]
+    public void An_update_zip_unpacks_into_the_folder_and_leaves_its_note_out()
+    {
+        var target = Path.Combine(_dir, "update-target");
+        var zip = MakeZip(("INSTALL-UPDATE.txt", "read me"), ("Larp/bin/larp.exe", "new"), ("Larp/BUILD.txt", "LarpCity v2 - Windows NVIDIA (UPDATE)"));
+        Assert.Equal(2, CnfService.ExtractInto(zip, target));
+        Assert.Equal("new", File.ReadAllText(Path.Combine(target, "bin", "larp.exe")));
+        Assert.False(File.Exists(Path.Combine(target, "INSTALL-UPDATE.txt")));
+        Assert.False(Directory.Exists(Path.Combine(target, "Larp")));
+        Assert.True(CnfService.HoldsRunner(zip));
+    }
+
+    private string FullInstall(string name, string buildLine, bool withDlss = true)
+    {
+        var folder = Path.Combine(_dir, name);
+        Directory.CreateDirectory(Path.Combine(folder, "bin"));
+        File.WriteAllText(Path.Combine(folder, "bin", "larp.exe"), "x");
+        File.WriteAllText(Path.Combine(folder, "BUILD.txt"), buildLine + "\nOfficial LarpCity builds ...");
+        foreach (var dir in withDlss ? new[] { "dlss", "fsr", "D3D12" } : new[] { "fsr", "D3D12" })
+        {
+            Directory.CreateDirectory(Path.Combine(folder, "bin", dir));
+            File.WriteAllText(Path.Combine(folder, "bin", dir, "a.dll"), "x");
+        }
+        return folder;
+    }
+
+    [Fact]
+    public void The_update_zip_only_goes_over_a_full_build_of_the_same_platform()
+    {
+        var windows = FullInstall("win", "LarpCity v1.2.4 - Windows NVIDIA (FULL)");
+        Assert.True(CnfService.CommunityCanUpdate(windows, "Windows"));
+        Assert.False(CnfService.CommunityCanUpdate(windows, "Linux"));
+
+        var linux = FullInstall("lin", "LarpCity v1.2.6-linux-rc.2 - Linux/Proton [Test] (FULL)");
+        Assert.True(CnfService.CommunityCanUpdate(linux, "Linux"));
+        Assert.False(CnfService.CommunityCanUpdate(linux, "Windows"));
+
+        Assert.False(CnfService.CommunityCanUpdate(FullInstall("amd", "LARP v1.2.3 (FULL - Windows AMD)"), "Windows"));
+        Assert.False(CnfService.CommunityCanUpdate(FullInstall("nodlss", "LarpCity v1.2.4 - Windows NVIDIA (FULL)", withDlss: false), "Windows"));
+        Assert.False(CnfService.CommunityCanUpdate(Path.Combine(_dir, "missing"), "Windows"));
+    }
 }

@@ -111,6 +111,7 @@ public partial class MainWindow : Window
         AutoUpdateToggle.Content = _config.AutoUpdate ? "Auto Update: ON" : "Auto Update: OFF";
         ReviewBeforeBuildToggle.IsChecked = _config.ReviewBeforeBuild;
         ApplyReviewBeforeBuild();
+        InitLauncherSwitches();
         UpdateMissingPathsBanner();
         UpdateConsoleState();
         UpdateGpuState();
@@ -219,7 +220,7 @@ public partial class MainWindow : Window
             NvQueueTick();
         };
         _logTimer.Start();
-        Closed += (_, _) => _logTimer!.Stop();
+        Closed += (_, _) => { _logTimer!.Stop(); DiscordRpcService.Shutdown(); };
     }
 
     private void FlushLog(ConcurrentQueue<string> queue, AnsiLogBox log)

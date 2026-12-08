@@ -36,6 +36,9 @@ public partial class MainWindow
     private string? _cnfNote;
     private string? _cnfLatestTag;
     private string? _cnfLatestUrl;
+    /// <summary>Larpcity: the UPDATE zip of the build Install last takes, and that build's platform ("Windows" or "Linux").</summary>
+    private string? _cnfLatestUpdateUrl;
+    private string _cnfLatestPlatform = "";
     private Action<string>? _cnfSend;
     private CancellationTokenSource? _cnfCts;
     private readonly ConcurrentQueue<string> _cnfLogQueue = new();
@@ -153,6 +156,7 @@ public partial class MainWindow
             _cnfNote = null;
             _cnfLatestTag = null;
             _cnfLatestUrl = null;
+            _cnfLatestUpdateUrl = null;
         }
         CnfActive = runner;
         // What the update watch found already is shown at once (Install last looks up the download itself).
@@ -209,6 +213,8 @@ public partial class MainWindow
                             ?? throw new InvalidOperationException("no release has a FULL build.");
                 _cnfLatestTag = build.Tag;
                 _cnfLatestUrl = build.Url;
+                _cnfLatestUpdateUrl = build.UpdateUrl;
+                _cnfLatestPlatform = build.Platform;
                 NoteLatestRelease(CnfCommunityReleaseKey, build.Tag);
                 return true;
             }
@@ -218,6 +224,7 @@ public partial class MainWindow
             if (tag.Length == 0 || url.Length == 0) throw new InvalidOperationException($"the newest release has no {CnfService.ZipName}.");
             _cnfLatestTag = tag;
             _cnfLatestUrl = url;
+            _cnfLatestUpdateUrl = null;
             NoteLatestRelease(CnfReleaseKey, tag);
             return true;
         }
@@ -225,6 +232,7 @@ public partial class MainWindow
         {
             _cnfLatestTag = null;
             _cnfLatestUrl = null;
+            _cnfLatestUpdateUrl = null;
             _cnfNote = CnfReadError("Could not read the CNF release page", ex);
             return false;
         }
@@ -277,7 +285,19 @@ public partial class MainWindow
                 return;
             }
         }
-        await CnfInstallAsync(_cnfLatestTag!, _cnfLatestUrl!);
+        // An installed Larpcity build of the same platform takes the small UPDATE zip (about 17 MB instead of 127 MB). A
+        // first install, another build, or a folder that misses the files the update does not carry, takes the FULL zip,
+        // and so does an update that failed. Install old takes the zip that was picked.
+        var tag = _cnfLatestTag!;
+        var fullUrl = _cnfLatestUrl!;
+        if (CnfIsCommunity && _cnfLatestUpdateUrl is { } updateUrl && CnfService.CommunityCanUpdate(CnfFolderPath, _cnfLatestPlatform))
+        {
+            CnfLog($"Updating to {tag} with the UPDATE zip. The files it does not carry are kept.");
+            if (await CnfInstallAsync(tag, updateUrl)) return;
+            if (_cnfBusy || _cnfRunning) return;
+            CnfLog($"The UPDATE zip could not be installed ({_cnfNote}). Installing the FULL zip instead.");
+        }
+        await CnfInstallAsync(tag, fullUrl);
     }
 
     /// <summary>Install old: lists the releases (Larpcity: each build of a release) and installs the one picked.</summary>
@@ -327,9 +347,13 @@ public partial class MainWindow
 
         var win = NewDialog("Install an older version", 520, 560);
         var stack = new StackPanel();
+        if (list.Any(b => b.Update))
+            stack.Children.Add(Txt(Localizer.T("Only Install \"Update\" if you have a full build!"), 13, "#FACC15"));
         foreach (var build in list)
         {
-            var installed = string.Equals(build.Tag, CnfActiveTag, StringComparison.OrdinalIgnoreCase);
+            // The installed mark goes on the FULL build of the installed tag only (Windows, else the only one there is).
+            var installed = string.Equals(build.Tag, CnfActiveTag, StringComparison.OrdinalIgnoreCase) && !build.Update
+                            && (build.Platform is "" or "Windows" || !list.Any(b => b.Tag == build.Tag && b.Platform == "Windows"));
             var button = new Button
             {
                 Content = build.Label + (build.Prerelease ? "  " + Localizer.T("(experimental)") : "") + (installed ? "  " + Localizer.T("(installed)") : ""),
@@ -340,6 +364,13 @@ public partial class MainWindow
             };
             button.Click += async (_, _) =>
             {
+                if (build.Update && !CnfService.CommunityCanUpdate(CnfFolderPath, build.Platform))
+                {
+                    var go = await LocBox.Show(win,
+                        $"The CNF folder does not hold a full {build.Platform} build of Larpcity, so this UPDATE zip may leave it unable to start. Install the FULL zip first.\n\nInstall the UPDATE zip anyway?",
+                        "CNF", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+                    if (go != MessageBoxResult.Yes) return;
+                }
                 win.Close();
                 await CnfInstallAsync(build.Tag, build.Url);
             };
@@ -398,11 +429,15 @@ public partial class MainWindow
         return false;
     }
 
-    /// <summary>Downloads a release of the shown runner, extracts it into its folder and writes game-dir.txt.</summary>
-    private async Task CnfInstallAsync(string tag, string url)
+    /// <summary>
+    /// Downloads a release of the shown runner, extracts it into its folder and writes game-dir.txt. Returns true once
+    /// the files and the tag are in place.
+    /// </summary>
+    private async Task<bool> CnfInstallAsync(string tag, string url)
     {
-        if (_cnfBusy || _cnfRunning) return;
-        if (!await CnfHasGameFolderAsync()) return;
+        if (_cnfBusy || _cnfRunning) return false;
+        if (!await CnfHasGameFolderAsync()) return false;
+        var installed = false;
 
         string? zipPath = null;
         string? unreachable = null;
@@ -424,6 +459,7 @@ public partial class MainWindow
             }
             await CnfUnpackAsync(zipPath, tag, mustHoldRunner: CnfIsCommunity);
             CnfLog($"Installed {CnfRunnerName} {tag} into {Win(CnfFolderPath)}. game-dir.txt: {Win(_config.GameFolder)}");
+            installed = true;
         }
         catch (Exception ex)
         {
@@ -437,9 +473,10 @@ public partial class MainWindow
             LoadCnfSettings();
         }
 
-        if (unreachable == null) return;
+        if (unreachable == null) return installed;
         CnfLog($"The download of {CnfRunnerName} {tag} failed: {unreachable} ({url})");
         if (!CnfIsCommunity) await CnfOfferCommunityAsync();
+        return false;
     }
 
     /// <summary>The original CNF's download is gone: offers Larpcity (Community), a runner that can be downloaded.</summary>
@@ -452,6 +489,7 @@ public partial class MainWindow
         _cnfNote = null;
         _cnfLatestTag = null;
         _cnfLatestUrl = null;
+        _cnfLatestUpdateUrl = null;
         _cnfExpanded = true;
         CnfActive = CnfRunner.Community;
         ShowCnfRunner();
@@ -775,6 +813,7 @@ public partial class MainWindow
         var cts = new CancellationTokenSource();
         _cnfCts = cts;
         _cnfRunning = true;
+        DiscordRpcService.SetBuild(CnfRunnerName);
         var autoStopped = false;
         _cnfNote = null;
         UpdateCnfState();
@@ -849,6 +888,7 @@ public partial class MainWindow
             cts.Dispose();
             _cnfRunning = false;
             UpdateCnfState();
+            DiscordRpcService.ClearBuild();
             LoadCnfSettings();   // the game may have changed settings.ini: show what it holds now
             RefreshCnfPaths();
         }

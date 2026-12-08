@@ -932,5 +932,60 @@ Installed (manual install). ||| 已安装（手动安装）。
 New commits: ||| 新提交：
 Update available: {0} ||| 有可用更新：{0}
 Tell me when an installed runner has new commits or a new release. Runners with an update get an Update badge in the sidebar either way. ||| 已安装的运行器有新提交或新版本时通知我。无论如何，有更新的运行器都会在侧边栏显示“更新”标记。
+# ---- ported from upstream v2.5.0: Auto Save, Export/Import, MFG Unlocker, Pre-launch tips, Discord RPC
+Discord RPC: OFF ||| Discord RPC：关闭
+Discord RPC: ON ||| Discord RPC：开启
+Show Pre-launch Tips: ON ||| 显示启动前提示：开启
+Show Pre-launch Tips: OFF ||| 显示启动前提示：关闭
+Don't show this again ||| 不再显示
+Darner Mods Folder ||| Darner 模组文件夹
+VIctory Based Runners Mods Folder ||| VIctory 系列运行器模组文件夹
+Not installed for any runner. ||| 未安装到任何运行器。
+Auto Save ||| 自动存档
+Re-Save ||| 恢复存档
+Darner Save folder ||| Darner 存档文件夹
+VIctory Based Runners Save folder ||| VIctory 系列运行器存档文件夹
+Choose at least one runner. ||| 请至少选择一个运行器。
+This backup stays the same from now on, however often you install. To bring your current save back, press Re-Save. ||| 此后无论安装多少次，此备份都保持不变。要恢复当前存档，请按 Re-Save。
+VIctory Based Runners ||| 基于 VIctory 的运行器
+Installed for: {0} ||| 已安装到：{0}
+Latest version: {0} ||| 最新版本：{0}
+Up to date ({0}). ||| 已是最新（{0}）。
+Only Install "Update" if you have a full build! ||| 只有在已安装完整版时才安装 "Update"！
+Export/Import Save ||| 导出/导入存档
+Export Save ||| 导出存档
+Import Save ||| 导入存档
+Choose the runner whose save you want to export. ||| 请选择要导出存档的运行器。
+No installed runner has a saves folder yet. ||| 已安装的运行器中尚无存档文件夹。
+Exported {0}. ||| 已导出 {0}。
+Do not select a sub-folder or a parent folder of the saves folder. You must select the saves folder itself. ||| 请勿选择存档文件夹的子文件夹或父文件夹，必须直接选择存档文件夹本身。
+Name this save ||| 为此存档命名
+Give the save a name: ||| 请为存档命名：
+A save with this name already exists. ||| 已存在同名存档。
+Imported {0}. ||| 已导入 {0}。
+Export failed: {0} ||| 导出失败：{0}
+Import failed: {0} ||| 导入失败：{0}
+The folder must be named "saves". Choose the saves folder itself. ||| 文件夹必须名为 "saves"。请选择存档文件夹本身。
+The name contains characters that are not allowed in a file name. ||| 名称包含文件名中不允许的字符。
+Choose folder ||| 选择文件夹
+MFG Unlocker for Nvidia ||| 适用于 Nvidia 的 MFG Unlocker
+Unlocks Multi Frame Generation for Nvidia cards. It does NOT work on AMD cards! ||| 为 Nvidia 显卡解锁多帧生成。AMD 显卡无法使用！
+Install MFG Unlocker into: ||| 将 MFG Unlocker 安装到：
+Could not read the MFG Unlocker release page: {0} ||| 无法读取 MFG Unlocker 发布页面：{0}
+The newest release has no MFGUnlocker zip. ||| 最新版本没有 MFGUnlocker 压缩包。
+Could not read the MFG Unlocker releases: {0} ||| 无法读取 MFG Unlocker 的发布版本：{0}
+No MFG Unlocker release with a zip was found. ||| 未找到带压缩包的 MFG Unlocker 版本。
+Choose an MFG Unlocker version to download: ||| 选择要下载的 MFG Unlocker 版本：
+Install an older MFG Unlocker ||| 安装较早的 MFG Unlocker 版本
+Delete winmm.dll from: {0}? Other mods are not touched. ||| 从 {0} 删除 winmm.dll？其他模组不会受影响。
+Could not install MFG Unlocker: {0} ||| 无法安装 MFG Unlocker：{0}
+(newest) ||| （最新）
+Which runner's saves do you want to bring back? ||| 要恢复哪个 runner 的存档？
+There is no saves.old backup to bring back yet. A backup is made the first time you press Install. ||| 尚没有可恢复的 saves.old 备份。第一次点击 Install 时会创建备份。
+Choose a save in the list first. ||| 请先在列表中选择一个存档。
+Loading saves... ||| 正在加载存档...
+No saves in the list yet. ||| 列表中暂无存档。
+Install save ||| 安装存档
+Could not delete everything: {0} ||| 无法全部删除：{0}
 """;
 }

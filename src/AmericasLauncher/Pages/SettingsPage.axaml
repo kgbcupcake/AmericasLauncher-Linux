@@ -763,6 +763,64 @@
                 </Grid>
             </Border>
 
-        </StackPanel>
+            <!-- Pre-launch tips: the Before you launch dialog, turned off from the dialog itself -->
+            <Border Background="#212838"
+                    BorderBrush="#2E3A52"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    Padding="20"
+                    Margin="0,0,0,16">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <ToggleButton x:Name="ShowPreLaunchTipsToggle"
+                                  Grid.Column="0"
+                                  Theme="{StaticResource SwitchToggleStyle}"
+                                  Content="Show Pre-launch Tips: ON"
+                                  IsChecked="True"
+                                  Checked="ShowPreLaunchTips_Changed"
+                                  Unchecked="ShowPreLaunchTips_Changed"/>
+                    <TextBlock Grid.Column="1"
+                               Margin="16,0,0,0"
+                               VerticalAlignment="Center"
+                               FontSize="12.5"
+                               Foreground="#94A3B8"
+                               TextWrapping="Wrap"
+                               Text="Shows the Before you launch tips each time the game starts. The tips have a Don't show this again box; turn this on to see them again."/>
+                </Grid>
+            </Border>
+
+            <!-- Discord RPC: last on the Settings page, on by default -->
+            <Border Background="#212838"
+                    BorderBrush="#2E3A52"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    Padding="20"
+                    Margin="0,0,0,16">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <ToggleButton x:Name="DiscordRpcToggle"
+                                  Grid.Column="0"
+                                  Theme="{StaticResource SwitchToggleStyle}"
+                                  Content="Discord RPC: ON"
+                                  IsChecked="True"
+                                  Checked="DiscordRpc_Changed"
+                                  Unchecked="DiscordRpc_Changed"/>
+                    <TextBlock Grid.Column="1"
+                               Margin="16,0,0,0"
+                               VerticalAlignment="Center"
+                               FontSize="12.5"
+                               Foreground="#94A3B8"
+                               TextWrapping="Wrap"
+                               Text="Shows Americas Launcher in your Discord status, with the runner while the game runs. Discord must be running on this PC (it is reached through its socket in $XDG_RUNTIME_DIR)."/>
+                </Grid>
+            </Border>
+
+</StackPanel>
     </ScrollViewer>
 </UserControl>

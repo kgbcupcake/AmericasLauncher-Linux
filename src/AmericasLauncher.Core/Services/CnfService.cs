@@ -8,8 +8,14 @@ namespace AmericasLauncher.Services;
 /// <summary>The CNF runners the CNF page installs and plays: the original CNF and Larpcity (Community).</summary>
 public enum CnfRunner { Original, Community }
 
-/// <summary>One downloadable full build of a runner. Label: what Install old shows (the tag, and the platform for Larpcity).</summary>
-public sealed record CnfBuild(string Tag, string Label, string Url, bool Prerelease);
+/// <summary>
+/// One downloadable build of a runner. Label: what Install old shows (the tag, and for Larpcity the platform and the zip
+/// kind). Platform: "Windows" or "Linux" for Larpcity, "" for the original CNF. Update: the small UPDATE zip, which only
+/// goes over an installed FULL build of the same platform. UpdateUrl: on a FULL build, the UPDATE zip of the same
+/// release and platform, null when there is none.
+/// </summary>
+public sealed record CnfBuild(string Tag, string Label, string Url, bool Prerelease,
+    string Platform = "", bool Update = false, string? UpdateUrl = null);
 
 /// <summary>
 /// What the CNF page does with the release lists of the original CNF (git.gtahub.st/recklessfish/CNF-Larp) and Larpcity
@@ -43,8 +49,9 @@ public static partial class CnfService
         el.ValueKind == JsonValueKind.Object && el.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.True;
 
     /// <summary>
-    /// The full builds of a Larpcity release, as its release page has them: "Windows" (-windows-nvidia-FULL.zip, else
-    /// -windows-FULL.zip) and "Linux" (a FULL zip named for Linux). The AMD builds and the UPDATE zips are left out.
+    /// The builds of a Larpcity release, as its release page has them: "Windows FULL" (-windows-nvidia-FULL.zip, else
+    /// -windows-FULL.zip) and "Linux FULL" (a FULL zip named for Linux), each followed by its "UPDATE" zip (the same name
+    /// ending in -UPDATE.zip) when the release has one. The AMD builds are left out.
     /// </summary>
     public static List<CnfBuild> CommunityBuilds(JsonElement release)
     {
@@ -53,51 +60,110 @@ public static partial class CnfService
         if (tag.Length == 0 || IsTrue(release, "draft")) return builds;
         if (!release.TryGetProperty("assets", out var assets) || assets.ValueKind != JsonValueKind.Array) return builds;
         string? nvidia = null, windows = null, linux = null;
+        var byName = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         foreach (var asset in assets.EnumerateArray())
         {
             var name = Text(asset, "name");
             var url = Text(asset, "browser_download_url");
-            if (url.Length == 0 || !name.EndsWith("FULL.zip", StringComparison.OrdinalIgnoreCase)) continue;
+            if (url.Length == 0) continue;
+            byName[name] = url;
+            if (!name.EndsWith("FULL.zip", StringComparison.OrdinalIgnoreCase)) continue;
             if (name.Contains("amd", StringComparison.OrdinalIgnoreCase)) continue;
             if (name.EndsWith("-windows-nvidia-FULL.zip", StringComparison.OrdinalIgnoreCase)) nvidia ??= url;
             else if (name.EndsWith("-windows-FULL.zip", StringComparison.OrdinalIgnoreCase)) windows ??= url;
             else if (name.Contains("linux", StringComparison.OrdinalIgnoreCase)) linux ??= url;
         }
         var pre = IsTrue(release, "prerelease");
-        if ((nvidia ?? windows) is { } win) builds.Add(new CnfBuild(tag, tag + " Windows", win, pre));
-        if (linux != null) builds.Add(new CnfBuild(tag, tag + " Linux", linux, pre));
+        void Add(string platform, string? full)
+        {
+            if (full == null) return;
+            var update = UpdateUrl(full, byName);
+            builds.Add(new CnfBuild(tag, $"{tag} {platform} FULL", full, pre, platform, UpdateUrl: update));
+            if (update != null) builds.Add(new CnfBuild(tag, $"{tag} {platform} UPDATE", update, pre, platform, Update: true));
+        }
+        Add("Windows", nvidia ?? windows);
+        Add("Linux", linux);
         return builds;
     }
 
+    /// <summary>The UPDATE zip that belongs to a FULL zip: the same file name ending in -UPDATE.zip, or null.</summary>
+    private static string? UpdateUrl(string fullUrl, Dictionary<string, string> byName)
+    {
+        const string full = "-FULL.zip";
+        var fullName = Uri.UnescapeDataString(fullUrl[(fullUrl.LastIndexOf('/') + 1)..]);
+        if (!fullName.EndsWith(full, StringComparison.OrdinalIgnoreCase)) return null;
+        return byName.GetValueOrDefault(fullName[..^full.Length] + "-UPDATE.zip");
+    }
+
     /// <summary>
-    /// What Install last takes for Larpcity: the Windows build of the newest release (prereleases left out; the list is
-    /// newest first, as GitHub gives it). <paramref name="linux"/>: the Linux build of that version comes first, the one
-    /// in the release itself or in its Linux prerelease ("v1.2.3-linux.1" for "v1.2.3"). Both are the same Windows
-    /// program started through Proton; the Linux one is the build its makers tested there.
+    /// What Install last takes for Larpcity: the Windows FULL build of the newest release (prereleases left out; the
+    /// list is newest first, as GitHub gives it). <paramref name="linux"/>: the Linux build of that version comes first,
+    /// the one in the release itself or in its Linux prerelease ("v1.2.3-linux.1" for "v1.2.3"). Both are the same
+    /// Windows program started through Proton; the Linux one is the build its makers tested there.
     /// </summary>
     public static CnfBuild? PickCommunityLatest(JsonElement releases, bool linux)
     {
         if (releases.ValueKind != JsonValueKind.Array) return null;
         var all = releases.EnumerateArray().ToList();
+        static CnfBuild? Full(JsonElement release, string platform) =>
+            CommunityBuilds(release).FirstOrDefault(b => b.Platform == platform && !b.Update);
         foreach (var release in all)
         {
             if (IsTrue(release, "prerelease")) continue;
-            var builds = CommunityBuilds(release);
-            var windows = builds.FirstOrDefault(b => b.Label.EndsWith(" Windows", StringComparison.Ordinal));
+            var windows = Full(release, "Windows");
             if (windows == null) continue;
             if (!linux) return windows;
-            var own = builds.FirstOrDefault(b => b.Label.EndsWith(" Linux", StringComparison.Ordinal));
-            if (own != null) return own;
+            if (Full(release, "Linux") is { } own) return own;
             foreach (var other in all)
             {
                 var tag = Text(other, "tag_name");
                 if (!tag.StartsWith(windows.Tag + "-linux", StringComparison.OrdinalIgnoreCase)) continue;
-                if (CommunityBuilds(other).FirstOrDefault(b => b.Label.EndsWith(" Linux", StringComparison.Ordinal)) is { } build)
-                    return build;
+                if (Full(other, "Linux") is { } build) return build;
             }
             return windows;
         }
         return null;
+    }
+
+    /// <summary>
+    /// True when the folder holds a Larpcity install that the <paramref name="platform"/> UPDATE zip can go over:
+    /// bin\larp.exe, the folders only the FULL zip carries (bin\dlss, bin\fsr and bin\D3D12, each with a .dll), and a
+    /// BUILD.txt whose first line names a build of that platform ("LarpCity v1.2.4 - Windows NVIDIA (FULL)",
+    /// "LarpCity v1.2.6-linux-rc.2 - Linux/Proton [Test] (UPDATE)"). Install old can put another build in the folder, so
+    /// the build is read from BUILD.txt, which every zip replaces, and not from the tag.
+    /// </summary>
+    public static bool CommunityCanUpdate(string folder, string platform)
+    {
+        try
+        {
+            var buildFile = FindEntry(folder, "BUILD.txt");
+            if (buildFile == null || !File.Exists(buildFile)) return false;
+            var first = File.ReadLines(buildFile).FirstOrDefault() ?? "";
+            if (first.Contains("AMD", StringComparison.OrdinalIgnoreCase)) return false;
+            var isLinux = first.Contains("Linux", StringComparison.OrdinalIgnoreCase);
+            if (platform == "Linux" ? !isLinux : isLinux || !first.Contains("Windows", StringComparison.OrdinalIgnoreCase)) return false;
+            var bin = FindEntry(folder, "bin");
+            if (bin == null || FindEntry(bin, "larp.exe") is not { } exe || !File.Exists(exe)) return false;
+            foreach (var name in new[] { "dlss", "fsr", "D3D12" })
+            {
+                var dir = FindEntry(bin, name);
+                if (dir == null || !Directory.Exists(dir) || !Directory.EnumerateFiles(dir, "*.dll").Any()) return false;
+            }
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return false;
+        }
+    }
+
+    /// <summary>The path of <paramref name="name"/> in <paramref name="folder"/> under any spelling (the zips are made for Windows), or null.</summary>
+    private static string? FindEntry(string folder, string name)
+    {
+        if (!Directory.Exists(folder)) return null;
+        var spelled = ExistingName(folder, name);
+        var path = Path.Combine(folder, spelled);
+        return File.Exists(path) || Directory.Exists(path) ? path : null;
     }
 
     /// <summary>
@@ -128,8 +194,13 @@ public static partial class CnfService
         var wrapper = WrappingFolder(zip.Entries.Select(e => e.FullName));
         foreach (var entry in zip.Entries)
         {
-            var name = entry.FullName.Replace('\\', '/');
-            if (wrapper != null) name = name.Length > wrapper.Length ? name[(wrapper.Length + 1)..] : "";
+            var name = entry.FullName.Replace('\\', '/').TrimStart('/');
+            if (wrapper != null)
+            {
+                // Loose files next to the wrapping folder (INSTALL-UPDATE.txt of an UPDATE zip) are notes, not the runner.
+                if (!name.StartsWith(wrapper + "/", StringComparison.Ordinal)) continue;
+                name = name[(wrapper.Length + 1)..];
+            }
             var isFolder = name.EndsWith('/');
             var target = root;
             foreach (var part in name.Split('/', StringSplitOptions.RemoveEmptyEntries))
@@ -161,8 +232,11 @@ public static partial class CnfService
     {
         var names = entryNames.Select(n => n.Replace('\\', '/').TrimStart('/')).Where(n => n.Length > 0).ToList();
         if (names.Count == 0) return null;
+        // Files at the top next to one folder (INSTALL-UPDATE.txt of an UPDATE zip) do not count.
+        names = names.Where(n => n.Contains('/')).ToList();
+        if (names.Count == 0) return null;
         var first = names[0].Split('/')[0];
-        if (names.Any(n => n != first + "/" && !n.StartsWith(first + "/", StringComparison.Ordinal))) return null;
+        if (names.Any(n => !n.StartsWith(first + "/", StringComparison.Ordinal))) return null;
         var inside = names.Select(n => n.Length > first.Length ? n[(first.Length + 1)..] : "").ToList();
         return inside.Any(n => n.StartsWith("bin/", StringComparison.OrdinalIgnoreCase)) ? first : null;
     }
