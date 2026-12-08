@@ -32,6 +32,13 @@ public partial class MainWindow
     }
 
     private bool _autoSaveBusy;
+
+    /// <summary>Every step of Install and Re-Save, in ~/.local/share/AmericasLauncher/auto-save.log, so a save that did not arrive can be traced.</summary>
+    private static void AutoSaveLog(string line)
+    {
+        try { File.AppendAllText(Path.Combine(Paths.Root, "auto-save.log"), $"{DateTime.Now:yyyy-MM-dd HH:mm:ss} {line}{Environment.NewLine}"); }
+        catch { /* only a note */ }
+    }
     private bool _autoSaveLoaded;
     private List<(string Name, string Url)> _autoSaveSaves = new();
 
@@ -132,6 +139,7 @@ public partial class MainWindow
             return;
         }
 
+        AutoSaveLog($"Install \"{save.Name}\" pressed ({save.Url})");
         // 1) The first Install keeps the current saves folder of each runner as saves.old. Made only when there is none yet.
         var made = new List<string>();
         try
@@ -144,10 +152,12 @@ public partial class MainWindow
                 if (Directory.Exists(backup)) continue;
                 await Task.Run(() => SaveZip.CopyBackup(saves, backup));
                 made.Add(label);
+                AutoSaveLog($"  backup made: {backup}");
             }
         }
         catch (Exception ex)
         {
+            AutoSaveLog("  backup failed: " + ex);
             await LocBox.Show("Could not make the saves.old backup: " + ex.Message, "Auto Save", MessageBoxButton.OK, MessageBoxImage.Error);
             return;
         }
@@ -188,10 +198,16 @@ public partial class MainWindow
         var title = new TextBlock { Text = "Install \"" + save.Name + "\" into:", FontSize = 14, Margin = new Thickness(0, 0, 0, 12), TextWrapping = Avalonia.Media.TextWrapping.Wrap };
         win.Content = Dialogs.Layout([title, darnerBox, victoryBox, cnfBox, communityBox], ok, cancel);
         await Dialogs.ShowAsync(win, this);
-        if (!picked) return;
+        if (!picked)
+        {
+            AutoSaveLog("  the runner window was closed without Install: nothing installed");
+            AutoSaveInfoText.Text = "Nothing was installed: the runner window was closed without pressing Install.";
+            return;
+        }
 
         var targets = boxes.Where(b => b.Item1.IsChecked == true).Select(b => b.Item2).ToList();
         var missing = targets.Where(t => AutoSaveSavesFolder(t) == null).ToList();
+        AutoSaveLog($"  runners: {string.Join(", ", targets)}" + (missing.Count > 0 ? $"; no saves folder yet: {string.Join(", ", missing)}" : ""));
         if (missing.Count > 0)
         {
             await LocBox.Show("Start " + string.Join(" and ", missing) + " once first, so its saves folder (data\\<TITLE_ID>\\saves) is created. Nothing was installed there.",
@@ -219,17 +235,23 @@ public partial class MainWindow
                 await using var file = File.Create(zipPath);
                 await resp.Content.CopyToAsync(file);
             }
+            AutoSaveLog($"  zip ready: {new FileInfo(zipPath).Length} bytes");
             foreach (var label in targets)
             {
                 var saves = AutoSaveSavesFolder(label)!;
                 await Task.Run(() => SaveZip.ReplaceSavesFolder(zipPath, saves));
                 _config.AutoSaveInstalled[label] = save.Name;
                 done.Add(label);
+                AutoSaveLog($"  installed into {saves}: {Directory.EnumerateFiles(saves, "*", SearchOption.AllDirectories).Count()} files");
             }
             AutoSaveInfoText.Text = "Installed " + save.Name + " into " + string.Join(", ", done) + ".";
+            _configService.Save(_config);
+            await LocBox.Show("Installed \"" + save.Name + "\" into " + string.Join(", ", done) + ".\n\nStart the game with that runner and load the save from the game's menu.",
+                "Auto Save", MessageBoxButton.OK, MessageBoxImage.Information);
         }
         catch (Exception ex)
         {
+            AutoSaveLog("  install failed: " + ex);
             AutoSaveInfoText.Text = "";
             await LocBox.Show("Install failed: " + ex.Message, "Auto Save", MessageBoxButton.OK, MessageBoxImage.Error);
         }
@@ -315,6 +337,7 @@ public partial class MainWindow
             foreach (var b in backups) _config.AutoSaveInstalled.Remove(b.Label);
             _configService.Save(_config);
             AutoSaveInfoText.Text = "Re-Saved: " + names + ".";
+            AutoSaveLog("Re-Save: put saves.old back for " + names);
         }
         catch (Exception ex)
         {
