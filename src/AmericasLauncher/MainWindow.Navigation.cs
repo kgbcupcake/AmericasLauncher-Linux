@@ -84,11 +84,11 @@ public partial class MainWindow
 
     private async void Nav_Checked(object? sender, RoutedEventArgs e)
     {
-        if (LaunchView == null || PortStatusView == null || RunnersView == null || SettingsView == null || NvidiaView == null || FoxHoundView == null || CnfView == null || HomeView == null || ReleaseNotesView == null || SessionsView == null || SaveBackupView == null || SaveView == null || ModsView == null) return;
+        if (LaunchView == null || PortStatusView == null || RunnersView == null || SettingsView == null || NvidiaView == null || FoxHoundView == null || CnfView == null || VodkaView == null || HomeView == null || ReleaseNotesView == null || SessionsView == null || SaveBackupView == null || SaveView == null || ModsView == null) return;
         // Avalonia raises Checked before it unchecks the group's other buttons (WPF does it the other way
         // round), so the page that was open would stay visible: uncheck the others first.
         if (sender is RadioButton clicked)
-            foreach (var other in new[] { HomeNavButton, ReleaseNotesNavButton, LaunchNavButton, NvidiaNavButton, FoxHoundNavButton, CnfNavButton, SaveNavButton,
+            foreach (var other in new[] { HomeNavButton, ReleaseNotesNavButton, LaunchNavButton, NvidiaNavButton, FoxHoundNavButton, CnfNavButton, VodkaNavButton, SaveNavButton,
                          ModsNavButton, SaveBackupNavButton, SessionsNavButton, PortStatusNavButton, RunnersNavButton, SettingsNavButton })
                 if (other != clicked) other.IsChecked = false;
         FlushLaunchOptionsSave();   // an edit made just before leaving Settings is saved
@@ -108,6 +108,8 @@ public partial class MainWindow
         FoxHoundView.IsVisible = FoxHoundNavButton.IsChecked == true;
         if (FoxHoundNavButton.IsChecked == true) { UpdateFoxHoundState(); LoadFoxSettings(); }
         CnfView.IsVisible = CnfNavButton.IsChecked == true;
+        VodkaView.IsVisible = VodkaNavButton.IsChecked == true;
+        if (VodkaNavButton.IsChecked == true) UpdateVodkaPage();
         if (CnfNavButton.IsChecked == true || SaveNavButton.IsChecked == true || ModsNavButton.IsChecked == true) MigrateCnfCommunityInstall();
         if (CnfNavButton.IsChecked == true) ShowCnfRunner();
         if (SaveNavButton.IsChecked == true || ModsNavButton.IsChecked == true) RefreshCnfPaths();

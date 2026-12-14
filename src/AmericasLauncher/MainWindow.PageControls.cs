@@ -132,6 +132,13 @@ public partial class MainWindow
     // ---- RunnersPage (RunnersView)
     private ItemsControl RunnersDirectoryList => RunnersView?.RunnersDirectoryList!;
 
+    // ---- VodkaPage (VodkaView)
+    private TextBlock VodkaStatusText => VodkaView?.VodkaStatusText!;
+    private Button VodkaFolderButton => VodkaView?.VodkaFolderButton!;
+    private ItemsControl VodkaRuntimeList => VodkaView?.VodkaRuntimeList!;
+    private Button VodkaLauncherButton => VodkaView?.VodkaLauncherButton!;
+    private TextBlock VodkaLauncherNote => VodkaView?.VodkaLauncherNote!;
+
     // ---- FoxHoundPage (FoxHoundView)
     private TextBlock FoxHoundStatusText => FoxHoundView?.FoxHoundStatusText!;
     private Button FoxHoundInstallButton => FoxHoundView?.FoxHoundInstallButton!;

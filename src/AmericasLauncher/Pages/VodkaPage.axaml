@@ -1,0 +1,61 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="AmericasLauncher.Pages.VodkaPage">
+    <!-- VODKA (github.com/skuza-oss/vodka): installed and played from the CNF page; this page opens VODKA's own
+         launcher (vodka-launcher.exe), which installs its runtimes and has its own settings. -->
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel MaxWidth="1000" HorizontalAlignment="Left">
+            <TextBlock VerticalAlignment="Center">
+                <Run Text="VODKA" FontSize="22" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}"/>
+                <Run Text="  by skuza-oss" FontSize="11.5" FontWeight="Normal" Foreground="{StaticResource TextDimBrush}"/>
+            </TextBlock>
+            <TextBlock Text="VODKA is installed and played from the CNF page. Its own launcher has VODKA's settings and, on Windows, installs the runtimes VODKA needs (Direct3D 12 Agility SDK, DLSS, Streamline, FSR). NVIDIA RTX cards only."
+                       FontSize="12.5" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" Margin="0,4,0,14"/>
+
+            <!-- 1. VODKA itself: status, and the way to the CNF page -->
+            <Border Background="{StaticResource CardBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20,14" Margin="0,0,0,10">
+                <StackPanel>
+                    <TextBlock Text="1. Get VODKA" FontSize="14" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}"/>
+                    <TextBlock x:Name="VodkaStatusText" FontSize="12" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" Margin="0,4,0,8"/>
+                    <WrapPanel>
+                        <Button x:Name="VodkaInstallButton" Theme="{StaticResource PatriotBlueButton}" Content="Install / Update on the CNF page" Margin="0,0,10,8"
+                                ToolTip.Tip="Opens the CNF page with VODKA picked: Install last, Install old and Install from a file are there." Click="VodkaToCnf_Click"/>
+                        <Button x:Name="VodkaFolderButton" Theme="{StaticResource SecondaryButton}" Content="Open folder" Margin="0,0,10,8" Click="VodkaFolder_Click"/>
+                        <Button Theme="{StaticResource SecondaryButton}" Content="GitHub" Margin="0,0,10,8" Click="VodkaGitHub_Click"/>
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- 2. VODKA Launcher: runtimes and settings -->
+            <Border Background="{StaticResource CardBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20,14" Margin="0,0,0,10">
+                <StackPanel>
+                    <TextBlock Text="2. VODKA Launcher" FontSize="14" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}"/>
+                    <TextBlock FontSize="12" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" Margin="0,4,0,10"
+                               Text="VODKA's own launcher, with its settings. On Windows it is vodka-launcher.exe, which also installs the runtimes; it needs Microsoft Edge WebView2. On Linux it is VODKA's native Linux launcher instead (Python and Tk), downloaded from the same release."/>
+                    <ItemsControl x:Name="VodkaRuntimeList" Margin="0,0,0,10">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                    </ItemsControl>
+                    <WrapPanel>
+                        <Button x:Name="VodkaLauncherButton" Theme="{StaticResource PlayButton}" Content="Open VODKA Launcher" Margin="0,0,10,8"
+                                ToolTip.Tip="Starts vodka-launcher.exe from the VODKA folder." Click="VodkaLauncher_Click"/>
+                        <Button x:Name="VodkaRefreshButton" Theme="{StaticResource SecondaryButton}" Content="Check again" Margin="0,0,10,8"
+                                ToolTip.Tip="Looks again which runtimes are in the VODKA folder." Click="VodkaRefresh_Click"/>
+                    </WrapPanel>
+                    <TextBlock x:Name="VodkaLauncherNote" FontSize="12" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap"/>
+                </StackPanel>
+            </Border>
+
+            <!-- 3. Play: on the CNF page, where its log and Stop are -->
+            <Border Background="{StaticResource CardBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20,14" Margin="0,0,0,10">
+                <StackPanel>
+                    <TextBlock Text="3. Play" FontSize="14" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}"/>
+                    <TextBlock FontSize="12" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" Margin="0,4,0,10"
+                               Text="VODKA is played from the CNF page, where its game settings, log and Stop are."/>
+                    <Button x:Name="VodkaPlayButton" Theme="{StaticResource SecondaryButton}" Content="Go to Play on the CNF page" HorizontalAlignment="Left" Click="VodkaToCnf_Click"/>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

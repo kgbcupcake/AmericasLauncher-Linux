@@ -224,6 +224,14 @@
                                     <Border x:Name="CnfUpdateBadge" Classes="Badge" IsVisible="False"><TextBlock Text="UPDATE"/></Border>
                                 </StackPanel>
                             </RadioButton>
+                            <!-- VODKA: under CNF; it is installed and played there, this page opens vodka-launcher.exe -->
+                            <RadioButton x:Name="VodkaNavButton" GroupName="Nav" Theme="{StaticResource NavRadioStyle}"
+                                         Margin="32,0,0,0" Height="32" FontSize="12.5" Checked="Nav_Checked">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Classes="Glyph" Text="↳" VerticalAlignment="Center"/>
+                                    <TextBlock Text="VODKA" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </RadioButton>
 
                             <TextBlock Classes="NavSection" Text="SAVES &amp; MODS"/>
                             <RadioButton x:Name="SaveNavButton" GroupName="Nav" Theme="{StaticResource NavRadioStyle}" Checked="Nav_Checked">
@@ -361,6 +369,7 @@
                     <pages:FoxHoundPage x:Name="FoxHoundView" IsVisible="False"/>
                     <!-- A sub-page of Launch: Get the runner, Community Fix, Play, Game settings and a log -->
                     <pages:CnfPage x:Name="CnfView" IsVisible="False"/>
+                    <pages:VodkaPage x:Name="VodkaView" IsVisible="False"/>
                     <pages:SavePage x:Name="SaveView" IsVisible="False"/>
                     <pages:ModsPage x:Name="ModsView" IsVisible="False"/>
                     <pages:SettingsPage x:Name="SettingsView" IsVisible="False"/>
