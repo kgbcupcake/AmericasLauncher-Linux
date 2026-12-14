@@ -270,6 +270,25 @@ public partial class MainWindow
     private static string ModLatestText(string? installedTag, string? latest) =>
         latest == null ? "" : string.Equals(installedTag, latest, StringComparison.OrdinalIgnoreCase) ? $"Up to date ({latest})." : $"Latest version: {latest}";
 
+    /// <summary>True when the author's PowerShell installers can run here: always on Windows, else with pwsh on PATH.</summary>
+    private static bool ModCanRunPowerShell() => OperatingSystem.IsWindows() || ModFindTool("pwsh") != null;
+
+    /// <summary>Copies a file when it is missing or when <paramref name="overwrite"/> is set; keeps the player's own files.</summary>
+    private static void ModCopyFile(string from, string to, bool overwrite)
+    {
+        if (File.Exists(to) && !overwrite) return;
+        Directory.CreateDirectory(Path.GetDirectoryName(to)!);
+        File.Copy(from, to, overwrite: true);
+    }
+
+    /// <summary>Copies a whole folder; files already there are kept unless <paramref name="overwrite"/> is set.</summary>
+    private static void ModCopyTree(string from, string to, bool overwrite)
+    {
+        if (!Directory.Exists(from)) return;
+        foreach (var file in Directory.EnumerateFiles(from, "*", SearchOption.AllDirectories))
+            ModCopyFile(file, Path.Combine(to, Path.GetRelativePath(from, file)), overwrite);
+    }
+
     // ---- Kerosene ---------------------------------------------------------------------------------------------------
 
     private bool _keroseneBusy;
@@ -415,12 +434,52 @@ public partial class MainWindow
     ];
 
     /// <summary>The runners it is installed for: its uninstaller is in the folder of the runner's exe.</summary>
-    private List<ModTarget> MenyooInstalled() => ModTargetsWithExe().Where(t => File.Exists(Path.Combine(t.ExeDir, "Uninstall-Menyoo.cmd"))).ToList();
+    private List<ModTarget> MenyooInstalled() => ModTargetsWithExe()
+        .Where(t => File.Exists(Path.Combine(t.ExeDir, "Uninstall-Menyoo.cmd")) || File.Exists(Path.Combine(t.ModsDir, MenyooDll))).ToList();
+
+    /// <summary>Menyoo's "mods folder" install: the proxy under another name than dxgi.dll, so no other dxgi.dll mod is touched.</summary>
+    private const string MenyooDll = "MenyooDX12.dll";
+
+    /// <summary>
+    /// What the installer does in "mods folder" mode (documented in Menyoo's INSTALL.md), without PowerShell: bins/MODE/dxgi.dll
+    /// goes into the runner's mods folder as MenyooDX12.dll, and menyooStuff (the release's own folder plus its config files)
+    /// beside it. The player's own files in menyooStuff are never replaced. The mode and version are written for Update.
+    /// </summary>
+    private static void MenyooCopyFiles(string package, ModTarget t, string mode, string tag)
+    {
+        var dll = Path.Combine(package, "bins", mode, "dxgi.dll");
+        if (!File.Exists(dll)) throw new FileNotFoundException($"The release has no bins/{mode}/dxgi.dll.");
+        var stuff = Path.Combine(t.ModsDir, "menyooStuff");
+        Directory.CreateDirectory(stuff);
+        ModCopyFile(dll, Path.Combine(t.ModsDir, MenyooDll), overwrite: true);
+        ModCopyTree(Path.Combine(package, "menyooStuff"), stuff, overwrite: false);
+        var config = Path.Combine(package, "config");
+        ModCopyTree(Path.Combine(config, "languages"), Path.Combine(stuff, "languages"), overwrite: true);
+        ModCopyTree(Path.Combine(config, "scripts"), Path.Combine(stuff, "scripts"), overwrite: false);
+        foreach (var name in new[] { "names.json", "rvas.json", "names.example.json", "rvas.example.json", "keybinds.example.ini" })
+            if (File.Exists(Path.Combine(config, name))) ModCopyFile(Path.Combine(config, name), Path.Combine(stuff, name), overwrite: true);
+        // The settings file starts from the release's example and is then the player's.
+        if (File.Exists(Path.Combine(config, "menyooConfig.example.ini")))
+            ModCopyFile(Path.Combine(config, "menyooConfig.example.ini"), Path.Combine(stuff, "menyooConfig.ini"), overwrite: false);
+        File.WriteAllText(Path.Combine(stuff, "version.txt"), tag);
+        File.WriteAllText(Path.Combine(stuff, "install_mode.txt"), mode);
+    }
+
+    private static string MenyooModeOf(ModTarget t)
+    {
+        try
+        {
+            var file = Path.Combine(t.ModsDir, "menyooStuff", "install_mode.txt");
+            var mode = File.Exists(file) ? File.ReadAllText(file).Trim() : "";
+            return MenyooModes.Any(m => m.Key == mode) ? mode : "both";
+        }
+        catch (IOException) { return "both"; }
+    }
 
     private void BuildMenyooCard()
     {
         _menyoo = BuildModCard("Menyoo DX12",
-            "A trainer and Online Co-Op mod menu. Install asks which runner and which mode, downloads the release, checks it and runs the author's PowerShell installer (PowerShell 7, pwsh, is needed on Linux). Update installs the newest release again; Delete runs its uninstaller.",
+            "A trainer and Online Co-Op mod menu. Install asks which runner and which mode, downloads the release, checks it and runs the author's PowerShell installer. Without PowerShell (pwsh on Linux), the launcher copies the files into the runner's mods folder instead, as the author's guide describes. Update installs the newest release again; Delete removes it (your menyooStuff folder is kept).",
             MenyooService.RepoUrl, MenyooInstallAsync, () => MenyooRunAsync("update"), () => MenyooRunAsync("uninstall"));
         _modRefreshers.Add(RefreshMenyoo);
         RefreshMenyoo();
@@ -468,13 +527,25 @@ public partial class MainWindow
             var release = await MenyooService.FetchLatestAsync();
             _menyooLatest = release.Tag;
             var pkg = await MenyooService.PrepareAsync(release);
+            var canScript = ModCanRunPowerShell();
+            if (!canScript) Log("[Menyoo] PowerShell (pwsh) was not found: copying the files into the runner's mods folder instead.");
             foreach (var t in targets)
             {
-                var args = new List<string> { "-GameDir", t.ExeDir };
-                if (action == "install") { args.Add("-Mode"); args.Add(mode); }
-                else if (action == "update") args.Add("-Update");
-                else args.Add("-Uninstall");
-                await RunModScriptAsync($"Menyoo DX12 {release.Tag}: {action} for {t.Name}", MenyooScript(pkg, args.ToArray()));
+                var code = -1;
+                if (canScript)
+                {
+                    var args = new List<string> { "-GameDir", t.ExeDir };
+                    if (action == "install") { args.Add("-Mode"); args.Add(mode); }
+                    else if (action == "update") args.Add("-Update");
+                    else args.Add("-Uninstall");
+                    code = await RunModScriptAsync($"Menyoo DX12 {release.Tag}: {action} for {t.Name}", MenyooScript(pkg, args.ToArray()));
+                    if (code == 0) continue;
+                    Log($"[Menyoo] The installer did not finish (exit {code}). Doing it without the installer.");
+                }
+                if (action == "uninstall")
+                    ModPackage.Delete(t.ModsDir, MenyooDll);   // menyooStuff (your vehicles, outfits, settings) is kept
+                else
+                    MenyooCopyFiles(pkg, t, action == "update" ? MenyooModeOf(t) : mode, release.Tag);
             }
         }
         catch (Exception ex)
@@ -508,7 +579,7 @@ public partial class MainWindow
     private void BuildRadioCard()
     {
         _radio = BuildModCard("Vice Mod + Custom Radio",
-            "Adds a Custom radio station with your own music. Install downloads the author's installer, checks it and runs it for the runner you pick (it also offers VISE, which the mod needs). Delete runs its uninstaller and keeps your music and settings.",
+            "Adds a Custom radio station with your own music. Install downloads the author's installer, checks it and runs it for the runner you pick (it also offers VISE, which the mod needs). Without PowerShell (pwsh on Linux) it copies the files itself, which needs VISE installed first. Delete keeps your music and settings.",
             RadioPage, () => RadioRunAsync("/install"), () => RadioRunAsync("/install"), () => RadioRunAsync("/uninstall"));
         _modRefreshers.Add(RefreshRadio);
         RefreshRadio();
@@ -549,6 +620,45 @@ public partial class MainWindow
         return new ModScript(ps1, [], Path.GetDirectoryName(cmdPath)!, env);
     }
 
+    /// <summary>
+    /// The author's manual install, without PowerShell: the release zip's plugins folder goes next to the runner's exe
+    /// (VISE must be there already). The mod's own files are replaced; your music, radio.ini, youtube.txt and other
+    /// personal files are not. Remove deletes only plugins/gta6-custom-radio.asi.
+    /// </summary>
+    private async Task RadioCopyAsync(System.Text.Json.JsonElement release, string work, ModTarget t, bool uninstall)
+    {
+        var plugins = Path.Combine(t.ExeDir, "plugins");
+        if (uninstall)
+        {
+            File.Delete(Path.Combine(plugins, RadioAsi));
+            _config.RadioInstalled.Remove(t.Name);
+            _configService.Save(_config);
+            return;
+        }
+        if (!File.Exists(Path.Combine(t.ExeDir, "vise_core.dll")))
+            throw new InvalidOperationException($"VISE is not installed for {t.Name} (vise_core.dll is missing next to {t.Exe}). Install VISE first (it is in the Portwatch mod browser), then install the radio.");
+        var zipUrl = CnfService.NamedAssetUrl(release, "GTA6-Custom-Radio.zip");
+        if (zipUrl.Length == 0) throw new InvalidOperationException("the newest release has no GTA6-Custom-Radio.zip.");
+        var zip = Path.Combine(work, "GTA6-Custom-Radio.zip");
+        await DownloadCheck.EnsureFileAsync(NvidiaHttp, zipUrl, zip);
+        var extracted = Path.Combine(work, "package");
+        await Task.Run(() =>
+        {
+            if (Directory.Exists(extracted)) Directory.Delete(extracted, true);
+            System.IO.Compression.ZipFile.ExtractToDirectory(zip, extracted);
+            var source = Directory.EnumerateDirectories(extracted, "plugins", SearchOption.AllDirectories).FirstOrDefault()
+                ?? throw new InvalidDataException("the zip has no plugins folder.");
+            // The old radio (gta6-fm.asi) does not load beside the new one.
+            var old = Path.Combine(plugins, "gta6-fm.asi");
+            if (File.Exists(old)) File.Delete(old);
+            var replaced = new[] { RadioAsi, "custom-index.lsix", "dj-index.lsix" };
+            foreach (var file in Directory.EnumerateFiles(source, "*", SearchOption.AllDirectories))
+                ModCopyFile(file, Path.Combine(plugins, Path.GetRelativePath(source, file)), overwrite: replaced.Contains(Path.GetFileName(file), StringComparer.OrdinalIgnoreCase));
+        });
+        _config.RadioInstalled[t.Name] = _radioLatest ?? "";
+        _configService.Save(_config);
+    }
+
     private async Task RadioRunAsync(string flag)
     {
         if (_radioBusy) return;
@@ -571,15 +681,29 @@ public partial class MainWindow
         {
             var release = await GetJsonAsync(RadioApi);
             _radioLatest = JsonText(release, "tag_name");
-            var url = CnfService.NamedAssetUrl(release, RadioInstallerName);
-            if (url.Length == 0) throw new InvalidOperationException("the newest release has no " + RadioInstallerName + ".");
             var dir = Path.Combine(Paths.Root, "radio", string.Concat(_radioLatest.Where(c => char.IsLetterOrDigit(c) || c is '.' or '-' or '_')));
             Directory.CreateDirectory(dir);
-            var cmd = Path.Combine(dir, RadioInstallerName);
-            await DownloadCheck.EnsureFileAsync(NvidiaHttp, url, cmd);
+            var canScript = ModCanRunPowerShell();
+            string? cmd = null;
+            if (canScript)
+            {
+                var url = CnfService.NamedAssetUrl(release, RadioInstallerName);
+                if (url.Length == 0) throw new InvalidOperationException("the newest release has no " + RadioInstallerName + ".");
+                cmd = Path.Combine(dir, RadioInstallerName);
+                await DownloadCheck.EnsureFileAsync(NvidiaHttp, url, cmd);
+            }
+            else Log("[Radio] PowerShell (pwsh) was not found: copying the files next to the runner's exe instead, as the author's guide describes.");
             foreach (var t in targets)
-                await RunModScriptAsync($"Vice Mod + Custom Radio {_radioLatest}: {(flag == "/install" ? "install" : "remove")} for {t.Name}",
-                    RadioScript(cmd, [flag, t.RootDir]));
+            {
+                if (cmd != null)
+                {
+                    var code = await RunModScriptAsync($"Vice Mod + Custom Radio {_radioLatest}: {(flag == "/install" ? "install" : "remove")} for {t.Name}",
+                        RadioScript(cmd, [flag, t.RootDir]));
+                    if (code == 0) continue;
+                    Log($"[Radio] The installer did not finish (exit {code}). Doing it without the installer.");
+                }
+                await RadioCopyAsync(release, dir, t, uninstall: flag == "/uninstall");
+            }
         }
         catch (Exception ex)
         {

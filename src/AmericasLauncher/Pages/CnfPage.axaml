@@ -99,7 +99,16 @@
                     <WrapPanel Margin="0,8,0,0">
                         <Button x:Name="CnfPlaySButton" Theme="{StaticResource PatriotBlueButton}" Content="Play Series S" Margin="0,0,10,0" Click="CnfPlayS_Click"/>
                         <Button x:Name="CnfPlayXButton" Theme="{StaticResource PatriotBlueButton}" Content="Play Series X" Margin="0,0,10,0" Click="CnfPlayX_Click"/>
-                        <Button x:Name="CnfStopButton" Theme="{StaticResource SecondaryButton}" Content="Stop" IsEnabled="False" Click="CnfStop_Click"/>
+                        <Button x:Name="CnfStopButton" Theme="{StaticResource SecondaryButton}" Content="Stop" IsEnabled="False" Margin="0,0,10,0" Click="CnfStop_Click"/>
+                        <Button x:Name="CnfReportButton" Theme="{StaticResource SecondaryButton}" Content="Save report" Click="CnfReport_Click"
+                                ToolTip.Tip="Writes a text file with your system, graphics card and driver, this runner's version and settings, and the end of its log. Your user name is left out. Attach it to a bug report."/>
+                    </WrapPanel>
+                    <!-- VODKA and MiniXS: the picture size they start with, and the runtime files they need -->
+                    <WrapPanel x:Name="CnfExtrasPanel" Margin="0,10,0,0" IsVisible="False">
+                        <TextBlock Text="Resolution" VerticalAlignment="Center" Margin="0,0,10,0" Foreground="{StaticResource TextDimBrush}" FontSize="12"/>
+                        <ComboBox x:Name="CnfResolutionBox" Width="210" Margin="0,0,16,0" SelectionChanged="CnfResolution_Changed"/>
+                        <Button x:Name="CnfRuntimeButton" Theme="{StaticResource SecondaryButton}" Content="Runtime" Click="CnfRuntime_Click"
+                                ToolTip.Tip="Download the files this runner needs beside its exe (Direct3D 12, DLSS, Streamline, FSR ...)."/>
                     </WrapPanel>
                     <TextBlock Foreground="{StaticResource OnlineBrush}" FontSize="12.5" TextWrapping="Wrap" Margin="0,12,0,0"
                                Text="F9 shows the performance panel (frame rate and time, memory); F10 the settings menu: the upscaler (DLSS or FSR) with its mode and sharpening, frame generation (by DLSS or FSR) and Reflex, kept for the next launch."/>

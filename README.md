@@ -26,6 +26,7 @@ It is a fork of [Americas Launcher](https://github.com/isaac-btw/AmericasLaunche
   - [Settings](#settings)
 - [Start from a shortcut or a terminal](#start-from-a-shortcut-or-a-terminal)
 - [Supported runners](#supported-runners)
+- [Will it work on my PC?](#will-it-work-on-my-pc)
 - [Where things are](#where-things-are)
 - [Troubleshooting](#troubleshooting)
 - [Status](#status)
@@ -300,11 +301,39 @@ The launcher's entry in the application menu has the first two as right-click ac
 | VIctory - SandBar | VIctory fork | [SandBar-developer/VIctory-SandBar](https://github.com/SandBar-developer/VIctory-SandBar) |
 | Leila | Independent, downloaded ready-made | [tshadofr/Leila](https://github.com/tshadofr/Leila) |
 | FoxHound | Standalone program, downloaded ready-made | Its own page under Launch |
+| Original CNF, Larpcity (Community) | Release builds, installed from the CNF page | [CNF-Larp](https://git.gtahub.st/recklessfish/CNF-Larp), [larpcity/larp](https://github.com/larpcity/larp) |
+| VODKA | Release build, installed from the CNF page, NVIDIA RTX only | [skuza-oss/vodka](https://github.com/skuza-oss/vodka) |
+| MiniXS | Single exe, installed from the CNF page | [Androtim/MiniXS](https://github.com/Androtim/MiniXS) |
 | Custom Runner 1 / 2 / 3 | Your own repository | The URL you enter in Settings |
 
 Runners are other people's projects, and most are built from source on your PC. Review a runner's code before you run it.
 
 XCL and CGBJ were removed in v2.2.6: their source repositories are no longer public, so they could not be downloaded or updated any more.
+
+## Will it work on my PC?
+
+Not every runner works on every PC. The runners are Windows programs: the launcher starts them through Proton (with `umu-launcher`), so it can install and start them the same way everywhere, but whether a runner then works depends on your PC. The launcher cannot promise that.
+
+What decides it:
+
+- **Your graphics card and driver.** The runners need a D3D12 game to run through Vulkan: a current NVIDIA driver, or a current Mesa driver for AMD and Intel, with Vulkan 1.3. A runner can be written for one vendor only (see the table).
+- **Proton.** A different Proton build can behave differently. If a runner fails, try another current GE-Proton in **Settings > Linux**.
+- **The runner's own files and settings.** For example, a runner set to an upscaler (DLSS, FSR, XeSS) or frame generation whose files are not installed can show a black screen. On the CNF page, **Runtime** installs these files, and the launcher warns before VODKA starts in that state.
+- **Memory.** The first start compiles the shaders and needs a lot of RAM and disk space.
+- **New releases.** The runners are other people's projects, updated often and written for Windows. A new release can stop working on Linux without the launcher changing.
+
+What each runner says it needs (from its own page). "Linux reports" is for you: nobody has confirmed these on other PCs yet.
+
+| Runner | GPU, by its own documentation | Linux reports |
+|---|---|---|
+| VODKA | NVIDIA GeForce RTX only; AMD and Intel are not supported | Wanted |
+| MiniXS | NVIDIA and AMD | Wanted |
+| Larpcity (Community) | NVIDIA and AMD builds (the launcher installs the NVIDIA build) | Wanted |
+| Original CNF | See its page | Wanted |
+| Darner | NVIDIA | Wanted |
+| VIctory forks (ReVIctory, SandBar), Leila | See their pages | Wanted |
+
+If it does not work for you, press **Save report** (on the CNF, Launch or Darner page) and attach the file to an issue. It lists your system with the graphics card and driver, the runner and its version, which settings are not at their defaults, which runtime files are there, and the end of the runner's log. Your user name and home folder are left out (shown as `~`), but read it before you share it.
 
 ## Where things are
 
@@ -321,6 +350,7 @@ Start with **Checks** on the Launch or Darner page: it names what is missing and
 
 - **The launcher ends at once with nothing on screen (Arch):** install `openssl-3`. See [Arch: install openssl-3](#arch-install-openssl-3).
 - **Black screen when the game starts:** the runner can't find DXC, which it needs to build the shader that shows the picture. Press **Settings > Linux > Download DXC** (the warning there shows when it is missing).
+- **Black screen with VODKA or another CNF runner:** the game's settings may ask for DLSS, FSR or XeSS (or frame generation) while its files are not installed. Open the runner's card on the CNF page, press **Runtime** and install what your card uses, or set Upscaler and Frame generation to Off under Game settings. If it stays black, press **Save report** and send it with a note of when the screen goes black.
 - **Low frame rate:** known, being worked on. The first start of a game is also slow while the runner prepares its shaders; later starts reuse that cache.
 - **"no D3D12 device: WARP: Not implemented":** D3D12 is not coming from vkd3d-proton. Check your Vulkan driver (`vulkaninfo --summary`) and use a current GE-Proton.
 - **"Unable to find the specified file":** the launcher was open while it was reinstalled. Close it and start it again.

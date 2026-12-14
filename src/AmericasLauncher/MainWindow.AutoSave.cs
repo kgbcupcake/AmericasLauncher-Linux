@@ -22,7 +22,9 @@ public partial class MainWindow
     private const string AutoSaveVictory = "VIctory";
     private const string AutoSaveCnf = "CNF";
     private const string AutoSaveCommunity = "Community CNF-Larp";
-    private static readonly string[] AutoSaveAllLabels = [AutoSaveDarner, AutoSaveVictory, AutoSaveCnf, AutoSaveCommunity];
+    private const string AutoSaveVodka = "VODKA";
+    private const string AutoSaveMiniXs = "MiniXS";
+    private static readonly string[] AutoSaveAllLabels = [AutoSaveDarner, AutoSaveVictory, AutoSaveCnf, AutoSaveCommunity, AutoSaveVodka, AutoSaveMiniXs];
     private const string AutoSaveBackupName = "saves.old";
 
     /// <summary>One row of the list: the save, and the runners it is installed in.</summary>
@@ -48,6 +50,8 @@ public partial class MainWindow
         AutoSaveDarner => FindSavesFolder(),
         AutoSaveCnf => CnfSavesIn(CnfOriginalFolder),
         AutoSaveCommunity => CnfSavesIn(CnfCommunityFolder),
+        AutoSaveVodka => CnfSavesIn(CnfVodkaFolder),
+        AutoSaveMiniXs => CnfSavesIn(CnfMiniXsFolder),
         _ => FindSavesFolderIn(Path.Combine(VictoryBasedHome(), "data"))
     };
 
@@ -176,13 +180,15 @@ public partial class MainWindow
         var victoryBox = Box("VIctory Based Runners", false);
         var cnfBox = Box("CNF", false);
         var communityBox = Box("Community CNF-Larp", false);
-        var boxes = new[] { (darnerBox, AutoSaveDarner), (victoryBox, AutoSaveVictory), (cnfBox, AutoSaveCnf), (communityBox, AutoSaveCommunity) };
+        var vodkaBox = Box("VODKA", false);
+        var miniXsBox = Box("MiniXS", false);
+        var boxes = new[] { (darnerBox, AutoSaveDarner), (victoryBox, AutoSaveVictory), (cnfBox, AutoSaveCnf), (communityBox, AutoSaveCommunity), (vodkaBox, AutoSaveVodka), (miniXsBox, AutoSaveMiniXs) };
         var ok = Dialogs.NewButton("Install", primary: true);
         ok.IsDefault = true;
         ok.Margin = new Thickness(0, 0, 8, 0);
         var cancel = Dialogs.NewButton("Cancel", primary: false);
         cancel.IsCancel = true;
-        var win = Dialogs.NewWindow("Install save", 460, 330);
+        var win = Dialogs.NewWindow("Install save", 460, 410);
         var picked = false;
         ok.Click += async (_, _) =>
         {
@@ -196,7 +202,7 @@ public partial class MainWindow
         };
         cancel.Click += (_, _) => win.Close();
         var title = new TextBlock { Text = "Install \"" + save.Name + "\" into:", FontSize = 14, Margin = new Thickness(0, 0, 0, 12), TextWrapping = Avalonia.Media.TextWrapping.Wrap };
-        win.Content = Dialogs.Layout([title, darnerBox, victoryBox, cnfBox, communityBox], ok, cancel);
+        win.Content = Dialogs.Layout([title, darnerBox, victoryBox, cnfBox, communityBox, vodkaBox, miniXsBox], ok, cancel);
         await Dialogs.ShowAsync(win, this);
         if (!picked)
         {

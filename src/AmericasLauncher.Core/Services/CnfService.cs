@@ -52,7 +52,7 @@ public static partial class CnfService
     /// How MiniXS.exe is started: "play" with the console profile, and the cache and data folders in its own folder.
     /// Its upscaler runtimes are found by itself (get-dlss, get-fsr), so only these two folders are set.
     /// </summary>
-    public static CnfStart PlanMiniXsStart(string folder, string gameExe, bool seriesS)
+    public static CnfStart PlanMiniXsStart(string folder, string gameExe, bool seriesS, string resolution = "default")
     {
         var home = folder.TrimEnd('\\', '/');
         var environment = new Dictionary<string, string?>
@@ -60,7 +60,41 @@ public static partial class CnfService
             ["LARP_CACHE_DIR"] = home + "\\cache",
             ["LARP_DATA_DIR"] = home + "\\data",
         };
+        ApplyResolution(environment, resolution);
         return new CnfStart($"play \"{gameExe}\" --series-{(seriesS ? "s" : "x")}", environment, "", "");
+    }
+
+    /// <summary>
+    /// A problem with the game's settings.ini that leaves a black screen: an upscaler (or frame generation) is chosen, but its
+    /// runtime files are not beside the exe. The game then draws at the reduced size and has nothing to scale it up with.
+    /// <paramref name="ini"/> holds the file's values, <paramref name="exists"/> tells whether a file under the runner's folder
+    /// (relative, with \ or /) is there. Null when nothing is wrong.
+    /// </summary>
+    public static string? UpscalerProblem(IReadOnlyDictionary<string, string> ini, Func<string, bool> exists)
+    {
+        static string Value(IReadOnlyDictionary<string, string> d, string key) => d.TryGetValue(key, out var v) ? v.Trim().ToLowerInvariant() : "default";
+        var upscaler = Value(ini, "upscaler");
+        var files = new Dictionary<string, (string File, string Name, string Runtime)>
+        {
+            ["dlss"] = (@"dlss\nvngx_dlss.dll", "DLSS", "DLSS"),
+            ["fsr"] = (@"fsr\amd_fidelityfx_loader_dx12.dll", "FSR", "FSR"),
+            ["xess"] = (@"xess\libxess.dll", "XeSS", "XeSS"),
+        };
+        if (files.TryGetValue(upscaler, out var f) && !exists(f.File))
+            return $"settings.ini asks for the {f.Name} upscaler, but its files are not installed, so the screen can stay black. Install {f.Runtime} under Runtime, or set Upscaler to Off in Game settings.";
+        var generation = Value(ini, "frame_generation");
+        var generator = Value(ini, "frame_generator");
+        if (generation is not ("default" or "off" or "") && generator is "default" or "dlss" && !exists(@"streamline\sl.interposer.dll"))
+            return "settings.ini turns on frame generation, but Streamline is not installed, so it cannot run. Install Streamline under Runtime, or set Frame generation to Off in Game settings.";
+        return null;
+    }
+
+    /// <summary>The picture size VODKA and MiniXS start with: "ultrawide" is the monitor's own shape, "default" leaves the game's saved setting alone.</summary>
+    public static void ApplyResolution(Dictionary<string, string?> environment, string resolution)
+    {
+        if (string.IsNullOrWhiteSpace(resolution) || resolution == "default") return;
+        if (resolution == "ultrawide") environment["LARP_ULTRAWIDE"] = "1";
+        else environment["LARP_RESOLUTION"] = resolution;
     }
 
     /// <summary>The runner exe inside a runner's zip, relative to the runner's folder.</summary>
@@ -364,7 +398,7 @@ public static partial class CnfService
     /// of "vodka.exe run". Its runtimes (dlss, streamline, mfg, fsr) sit beside the exe. The frame rate and the rest are
     /// left to its own settings.ini, so no LARP_FRAME_RATE is set here. The paths are the ones the runner sees.
     /// </summary>
-    public static CnfStart PlanVodkaStart(string folder, string gameExe, bool seriesS)
+    public static CnfStart PlanVodkaStart(string folder, string gameExe, bool seriesS, string resolution = "default")
     {
         var home = folder.TrimEnd('\\', '/');
         var environment = new Dictionary<string, string?>
@@ -376,6 +410,7 @@ public static partial class CnfService
             ["LARP_MFG_UNLOCKER"] = home + "\\mfg\\MFGUnlocker.dll",
             ["LARP_FSR_PATH"] = home + "\\fsr",
         };
+        ApplyResolution(environment, resolution);
         var args = $"run \"{gameExe}\" --execute" + (seriesS ? " --console series-s" : "");
         return new CnfStart(args, environment, "", "");
     }

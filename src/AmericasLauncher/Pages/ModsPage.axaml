@@ -4,7 +4,11 @@
              x:Class="AmericasLauncher.Pages.ModsPage">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel MaxWidth="820" HorizontalAlignment="Left" Width="820" Margin="0,0,0,16">
-            <TextBlock Text="Mods Installer" FontSize="22" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}" Margin="0,0,0,12"/>
+            <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,12">
+                <TextBlock Text="Mods Installer" FontSize="22" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}" VerticalAlignment="Center"/>
+                <Button x:Name="BrowsePortwatchButton" Grid.Column="1" Theme="{StaticResource PatriotBlueButton}" Content="Browse Portwatch mods"
+                        ToolTip.Tip="The catalog of mods Portwatch lists, with a review before anything is installed." Click="BrowsePortwatch_Click"/>
+            </Grid>
             <!-- MFG Unlocker for Nvidia: winmm.dll in the chosen runners' mods folders -->
             <Border Background="{StaticResource CardBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20,16" Margin="0,0,0,16">
                 <StackPanel>

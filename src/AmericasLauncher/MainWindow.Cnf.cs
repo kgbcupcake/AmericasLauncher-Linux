@@ -172,6 +172,7 @@ public partial class MainWindow
         CnfOriginalFolderItems.IsVisible = CnfIsOriginal;
         CnfSetDefaultFolderButton.IsVisible = CnfIsOriginal && !string.IsNullOrWhiteSpace(_config.CnfFolder);
         CnfFolderText.Text = Localizer.T("Folder:") + " " + Win(CnfFolderPath);
+        RefreshCnfExtras();
         RefreshUpdateBadges();
     }
 
@@ -966,6 +967,11 @@ public partial class MainWindow
             return;
         }
         var folder = CnfFolderPath;
+        if (CnfIsVodka && CnfUpscalerProblem(folder) is { } upscalerProblem)
+        {
+            CnfLog("[!] " + upscalerProblem);
+            if (await LocBox.Show(upscalerProblem + "\n\nStart VODKA anyway?", "VODKA", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
+        }
         var cts = new CancellationTokenSource();
         _cnfCts = cts;
         _cnfRunning = true;
@@ -991,8 +997,8 @@ public partial class MainWindow
                 }
                 var options = Path.Combine(folder, "options.ini");
                 var start = vodka
-                    ? CnfService.PlanVodkaStart(Win(folder), Win(gameExe), seriesS)
-                    : miniXs ? CnfService.PlanMiniXsStart(Win(folder), Win(gameExe), seriesS)
+                    ? CnfService.PlanVodkaStart(Win(folder), Win(gameExe), seriesS, CnfResolution)
+                    : miniXs ? CnfService.PlanMiniXsStart(Win(folder), Win(gameExe), seriesS, CnfResolution)
                     : CnfService.PlanStart(File.Exists(options) ? File.ReadAllText(options) : "", Win(folder), Win(gameExe), seriesS);
                 Directory.CreateDirectory(Path.Combine(folder, "cache"));
                 Directory.CreateDirectory(Path.Combine(folder, "data"));
@@ -1012,8 +1018,10 @@ public partial class MainWindow
                 if (!vodka && !miniXs) PlayLine($"options.ini: {start.FrameRate} frames a second, stream budget {start.StreamBudget}");
                 PlayLine($"log:  {Win(Path.Combine(logs, "play.log"))}");
                 var psi = Platforms.Current.ExeStartInfo(exe, start.Arguments, folder, game: true);
+                var startedUtc = DateTime.UtcNow;
                 var code = await ProcessRunner.RunInteractiveAsync(psi, PlayLine, send => { _cnfSend = send; }, cts.Token, start.Environment);
                 PlayLine($"{exeName} exited with code {code}.");
+                _lastRun = new RunInfo(CnfRunnerName, exe, CnfActiveTag, code, startedUtc, DateTime.UtcNow - startedUtc, StoppedByUser: false);
                 return;
             }
 

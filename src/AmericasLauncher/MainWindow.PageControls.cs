@@ -181,6 +181,9 @@ public partial class MainWindow
     private Button CnfCheckButton => CnfView?.CnfCheckButton!;
     private Button CnfPlaySButton => CnfView?.CnfPlaySButton!;
     private Button CnfPlayXButton => CnfView?.CnfPlayXButton!;
+    private WrapPanel CnfExtrasPanel => CnfView?.CnfExtrasPanel!;
+    private ComboBox CnfResolutionBox => CnfView?.CnfResolutionBox!;
+    private Button CnfRuntimeButton => CnfView?.CnfRuntimeButton!;
     private Button CnfStopButton => CnfView?.CnfStopButton!;
     private TextBlock CnfSettingsStatusText => CnfView?.CnfSettingsStatusText!;
     private WrapPanel CnfPicturePanel => CnfView?.CnfPicturePanel!;

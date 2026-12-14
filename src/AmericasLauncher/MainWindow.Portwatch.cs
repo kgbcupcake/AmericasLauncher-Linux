@@ -1,0 +1,136 @@
+// SPDX-License-Identifier: GPL-2.0-only
+using Avalonia.Controls;
+using Avalonia.Interactivity;
+using System.Diagnostics;
+using System.IO;
+using AmericasLauncher.Controls;
+using AmericasLauncher.Services;
+
+namespace AmericasLauncher;
+
+/// <summary>
+/// Mods Installer > Browse Portwatch mods: opens <see cref="PortwatchBrowser"/> in its own window. Only the runners that
+/// are really installed and whose mods or plugins folder is not a game, saves or launcher folder are offered. A mod the
+/// launcher has an installer for is started with that installer when the player picks it; the catalog cannot supply a command.
+/// </summary>
+public partial class MainWindow
+{
+    private bool _portwatchOpen;
+
+    private bool ModInstallBusy => _keroseneBusy || _achBusy || _radioBusy || _menyooBusy || _trueKeysBusy || _wsBusy || _mfgBusy || SaveBackupGameRunning;
+
+    internal async void BrowsePortwatch_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_portwatchOpen) return;
+        _portwatchOpen = true;
+        var browser = new PortwatchBrowser(PortwatchRunners, CheckPortwatchRunner);
+        var win = NewDialog("Portwatch Mods", 1100, 740);
+        win.Content = new Border { Padding = new Avalonia.Thickness(20), Child = browser };
+        bool closeAfterCleanup = false;
+        win.Closing += (_, args) =>
+        {
+            if (browser.IsBusy) { args.Cancel = closeAfterCleanup = true; }
+            browser.Close();
+        };
+        browser.InstallingChanged += installing => win.IsEnabled = !installing;
+        win.Show(this);
+        try { await browser.BrowseAsync(); }
+        finally { _portwatchOpen = false; }
+        if (closeAfterCleanup || win.IsVisible) win.Close();
+        RefreshCnfPaths();
+
+        // Only launcher-owned names can start the dedicated installers; each keeps its own runner choice and checks.
+        if (browser.BuiltIn == null) return;
+        if (ModInstallBusy)
+        {
+            await LocBox.Show("Wait for the current operation or game to finish.", "Mods", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+        switch (browser.BuiltIn)
+        {
+            case "Menyoo DX12": await MenyooInstallAsync(); break;
+            case "Kerosene": await KeroseneInstallAsync(null); break;
+            case "World Smith": WsInstallLatest_Click(sender, e); break;
+            case "SumoNoir Achievements": await AchievementsInstallLatestAsync(); break;
+            case "Custom Radio": await RadioRunAsync("/install"); break;
+            case "MFG Unlocker": MfgInstallLatest_Click(sender, e); break;
+        }
+    }
+
+    /// <summary>The runner for a Portwatch build when nothing is busy and no copy of it runs, else null.</summary>
+    private PortwatchRunner? CheckPortwatchRunner(string build)
+    {
+        if (ModInstallBusy) return null;
+        var installed = PortwatchRunners();
+        var runner = installed.FirstOrDefault(r => r.Build == build);
+        if (runner == null) return null;
+        // A runner started outside the launcher can be using the same mods folder.
+        foreach (var other in installed)
+        {
+            if (other != runner && (runner.Mods == null || !runner.Mods.Equals(other.Mods, StringComparison.OrdinalIgnoreCase))) continue;
+            try
+            {
+                if (Process.GetProcessesByName(Path.GetFileNameWithoutExtension(other.Exe)).Length > 0) return null;
+            }
+            catch (InvalidOperationException) { /* the list of processes could not be read: do not block */ }
+        }
+        return runner;
+    }
+
+    private static bool PwAtOrUnder(string path, string root)
+    {
+        try
+        {
+            var p = Path.GetFullPath(path).TrimEnd(Path.DirectorySeparatorChar);
+            var r = Path.GetFullPath(root).TrimEnd(Path.DirectorySeparatorChar);
+            var cmp = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+            return p.Equals(r, cmp) || p.StartsWith(r + Path.DirectorySeparatorChar, cmp);
+        }
+        catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException) { return true; }
+    }
+
+    private IReadOnlyList<PortwatchRunner> PortwatchRunners()
+    {
+        var runners = new List<PortwatchRunner>();
+        // A custom location must not turn a game, saves or launcher folder into a plugin destination.
+        var guarded = new List<string?>
+        {
+            _config.GameFolder, string.IsNullOrWhiteSpace(_config.GameExe) ? null : Path.GetDirectoryName(_config.GameExe),
+            Environment.GetEnvironmentVariable("LARP_DATA_DIR"), Environment.GetEnvironmentVariable("VICTORY_DATA_DIR"), Environment.GetEnvironmentVariable("DARNER_DATA_DIR"),
+        };
+        bool Protected(string target) =>
+            guarded.Any(g => !string.IsNullOrWhiteSpace(g) && (PwAtOrUnder(target, g) || PwAtOrUnder(g, target)))
+            || (PwAtOrUnder(target, AppContext.BaseDirectory) && !(Paths.IsPortable && PwAtOrUnder(target, Paths.DataHome)));
+
+        void Add(string build, string name, string exe, string? folder)
+        {
+            if (!Path.IsPathFullyQualified(exe) || !Path.GetExtension(exe).Equals(".exe", StringComparison.OrdinalIgnoreCase) || !File.Exists(exe)) return;
+            exe = Path.GetFullPath(exe);
+            var bin = Path.GetDirectoryName(exe)!;
+            // Plugins load from beside the executable; they need VISE there.
+            var plugins = !Protected(Path.Combine(bin, "plugins")) && !Protected(Path.Combine(bin, "scripts"));
+            if (folder != null && Protected(folder)) folder = null;
+            if (folder == null && (!plugins || !File.Exists(Path.Combine(bin, "vise.ini")) || !File.Exists(Path.Combine(bin, "vise_core.dll")))) return;
+            runners.Add(new(build, name, exe, folder, plugins));
+        }
+
+        // Portwatch calls LarpCity "cnf"; its "larp" entry is Smoothlarp, not Original CNF.
+        foreach (var t in ModTargets())
+        {
+            var exe = Path.Combine(t.ExeDir, t.Exe);
+            switch (t.Name)
+            {
+                case "Larpcity (Community)": Add("cnf", "LarpCity (Community)", exe, t.ModsDir); break;
+                case "VODKA": Add("vodka", t.Name, exe, t.ModsDir); break;
+                case "MiniXS": Add("minixs", t.Name, exe, t.ModsDir); break;
+                case "Darner": Add("darner", t.Name, exe, t.ModsDir); break;
+                // Original CNF does not load a generic mods folder: it needs a working plugin loader.
+                case "Original CNF": Add("cnf-original", t.Name, exe, null); break;
+            }
+        }
+        // A shared executable or plugin directory cannot be targeted independently.
+        return runners.Where(r => runners.Count(x => x.Build == r.Build || string.Equals(x.Exe, r.Exe, StringComparison.OrdinalIgnoreCase)) == 1)
+            .Select(r => runners.Any(x => x != r && string.Equals(Path.GetDirectoryName(x.Exe), Path.GetDirectoryName(r.Exe), StringComparison.OrdinalIgnoreCase)) ? r with { AllowPlugins = false } : r)
+            .Where(r => r.Mods != null || r.AllowPlugins).ToList();
+    }
+}

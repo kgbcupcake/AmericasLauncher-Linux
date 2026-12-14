@@ -1,0 +1,191 @@
+// SPDX-License-Identifier: GPL-2.0-only
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Layout;
+using System.IO;
+using AmericasLauncher.Controls;
+using AmericasLauncher.Services;
+
+namespace AmericasLauncher;
+
+/// <summary>
+/// CNF page > VODKA and MiniXS: the picture size they start with, and Runtime, the files they need beside the exe (the
+/// Direct3D 12 Agility SDK, DLSS, Streamline, FSR, XeSS, SDL3 ...). VODKA's own scripts/get-runtimes.ps1 lists the files
+/// with their addresses and SHA-256: the launcher reads that table and downloads and checks the files itself, so no
+/// PowerShell is needed. MiniXS has its own get-d3d12 / get-dlss / get-fsr / get-mfg commands, which are run for it.
+/// </summary>
+public partial class MainWindow
+{
+    private static readonly (string Tag, string Label)[] RunnerResolutions =
+    [
+        ("default", "Default"), ("ultrawide", "Ultrawide (native)"), ("3840x2160", "3840x2160"), ("2560x1440", "2560x1440"),
+        ("1920x1080", "1920x1080"), ("1664x936", "1664x936"), ("1280x720", "1280x720"), ("3840x2400", "3840x2400"),
+        ("2560x1600", "2560x1600"), ("1920x1200", "1920x1200"), ("1680x1050", "1680x1050"), ("1280x800", "1280x800"),
+    ];
+
+    private bool _resolutionLoading;
+
+    /// <summary>The key the active runner's picture size is kept under in the config.</summary>
+    private string CnfResolutionKey => CnfIsVodka ? "vodka" : "minixs";
+
+    private string CnfResolution => _config.Resolution.GetValueOrDefault(CnfResolutionKey, "default");
+
+    /// <summary>Shows the picture size and Runtime controls for VODKA and MiniXS only, with the saved size selected.</summary>
+    private void RefreshCnfExtras()
+    {
+        if (CnfExtrasPanel == null) return;
+        CnfExtrasPanel.IsVisible = CnfIsVodka || CnfIsMiniXs;
+        if (!CnfExtrasPanel.IsVisible) return;
+        if (CnfResolutionBox.Items.Count == 0)
+            foreach (var (tag, label) in RunnerResolutions) CnfResolutionBox.Items.Add(new ComboBoxItem { Tag = tag, Content = label });
+        _resolutionLoading = true;
+        try
+        {
+            CnfResolutionBox.SelectedItem = CnfResolutionBox.Items.OfType<ComboBoxItem>()
+                .FirstOrDefault(i => string.Equals(i.Tag as string, CnfResolution, StringComparison.OrdinalIgnoreCase)) ?? CnfResolutionBox.Items[0];
+        }
+        finally { _resolutionLoading = false; }
+        CnfRuntimeButton.IsEnabled = CnfInstalled && !_cnfBusy && !_cnfRunning;
+    }
+
+    internal void CnfResolution_Changed(object? sender, SelectionChangedEventArgs e)
+    {
+        if (_resolutionLoading || CnfResolutionBox.SelectedItem is not ComboBoxItem { Tag: string value }) return;
+        if (CnfResolution == value) return;
+        _config.Resolution[CnfResolutionKey] = value;
+        _configService.Save(_config);
+        CnfLog($"{CnfRunnerName} picture size: {(value == "default" ? "the game's saved setting" : value)}. It applies from the next start.");
+    }
+
+    internal async void CnfRuntime_Click(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        if (!CnfInstalled || _cnfBusy || _cnfRunning) return;
+        if (CnfIsMiniXs) await MiniXsRuntimeAsync();
+        else if (CnfIsVodka) await VodkaRuntimeAsync();
+    }
+
+    /// <summary>The black-screen check of <see cref="CnfService.UpscalerProblem"/> for the folder's own settings.ini; null when fine or not there yet.</summary>
+    private string? CnfUpscalerProblem(string folder)
+    {
+        try
+        {
+            var data = Path.Combine(folder, "data");
+            var ini = Directory.Exists(data) ? Directory.EnumerateFiles(data, "settings.ini", SearchOption.AllDirectories).FirstOrDefault() : null;
+            if (ini == null) return null;
+            return CnfService.UpscalerProblem(CnfService.ParseIniValues(File.ReadAllText(ini)),
+                relative => File.Exists(Path.Combine(folder, relative.Replace('\\', Path.DirectorySeparatorChar))));
+        }
+        catch (IOException) { return null; }
+    }
+
+    // ---- VODKA: the table of its own script -------------------------------------------------------------------------
+
+    private static readonly string[] VodkaOptionalRuntimes = ["DLSSRR", "DLSSINT8"];
+
+    private async Task VodkaRuntimeAsync()
+    {
+        var folder = CnfFolderPath;
+        var script = Directory.Exists(folder) ? Directory.EnumerateFiles(folder, "get-runtimes.ps1", SearchOption.AllDirectories).FirstOrDefault() : null;
+        if (script == null)
+        {
+            await LocBox.Show("The runtime list (scripts/get-runtimes.ps1) is not in the VODKA folder. Install VODKA again from the Install menu, then try again.",
+                "VODKA Runtime", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+        var components = RuntimeManifest.Parse(await File.ReadAllTextAsync(script));
+        if (components.Count == 0)
+        {
+            await LocBox.Show("The runtime list could not be read from " + Path.GetFileName(script) + ".", "VODKA Runtime", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+        _cnfBusy = true;
+        _cnfNote = "Checking the runtime files...";
+        UpdateCnfState();
+        var present = new Dictionary<string, bool>();
+        try { await Task.Run(() => { foreach (var c in components) present[c.Key] = RuntimeInstaller.Missing(c, folder).Count == 0; }); }
+        finally { _cnfBusy = false; _cnfNote = null; UpdateCnfState(); }
+
+        var boxes = components.Select(c => (C: c, Box: new CheckBox
+        {
+            Content = c.Label + (present[c.Key] ? "  (installed)" : "") + (VodkaOptionalRuntimes.Contains(c.Key) ? "  (optional)" : ""),
+            IsChecked = !present[c.Key] && !VodkaOptionalRuntimes.Contains(c.Key),
+            Margin = new Thickness(0, 0, 0, 8), FontSize = 13, Foreground = Hex("#E2E8F0")
+        })).ToList();
+        var ok = new Button { Content = "Install", Theme = Dialogs.Theme("PatriotBlueButton"), Padding = new Thickness(18, 8), IsDefault = true };
+        var cancel = new Button { Content = "Cancel", Theme = Dialogs.Theme("SecondaryButton"), Padding = new Thickness(18, 8), IsCancel = true };
+        var win = NewDialog("VODKA Runtime", 600, 0);
+        var picked = false;
+        ok.Click += (_, _) => { picked = boxes.Any(b => b.Box.IsChecked == true); win.Close(); };
+        var body = new List<Control>
+        {
+            Txt("Files VODKA needs beside vodka.exe. Download only the ones you use (DLSS and Streamline are for NVIDIA cards, FSR for AMD, XeSS for Intel). Every file is checked against the SHA-256 in VODKA's own list.", 12.5, "#94A3B8"),
+        };
+        body.AddRange(boxes.Select(b => (Control)b.Box));
+        win.Content = DialogLayout(body, ok, cancel);
+        await Dialogs.ShowAsync(win, this);
+        if (!picked) return;
+
+        _cnfBusy = true;
+        UpdateCnfState();
+        try
+        {
+            foreach (var (c, box) in boxes.Where(b => b.Box.IsChecked == true))
+            {
+                _cnfNote = $"Downloading {c.Label}...";
+                UpdateCnfState();
+                await RuntimeInstaller.InstallAsync(c, folder, RuntimeInstaller.HttpDownload(NvidiaHttp), CnfLog);
+            }
+            _cnfNote = "The runtime files are installed.";
+        }
+        catch (Exception ex)
+        {
+            CnfLog("Runtime: " + ex.Message);
+            _cnfNote = "Runtime failed: " + ex.Message;
+        }
+        finally
+        {
+            _cnfBusy = false;
+            UpdateCnfState();
+        }
+    }
+
+    // ---- MiniXS: its own commands -----------------------------------------------------------------------------------
+
+    private async Task MiniXsRuntimeAsync()
+    {
+        var commands = new (string Command, string Label)[]
+        {
+            ("get-d3d12", "Direct3D 12 Agility SDK (required)"),
+            ("get-dlss", "NVIDIA DLSS and Streamline (NVIDIA cards)"),
+            ("get-fsr", "AMD FidelityFX (AMD cards)"),
+            ("get-mfg", "MFG Unlocker (Frame Generation on RTX 20/30/40)"),
+        };
+        var boxes = commands.Select((c, i) => (C: c, Box: new CheckBox
+        {
+            Content = c.Label, IsChecked = i == 0, Margin = new Thickness(0, 0, 0, 8), FontSize = 13, Foreground = Hex("#E2E8F0")
+        })).ToList();
+        var ok = new Button { Content = "Install", Theme = Dialogs.Theme("PatriotBlueButton"), Padding = new Thickness(18, 8), IsDefault = true };
+        var cancel = new Button { Content = "Cancel", Theme = Dialogs.Theme("SecondaryButton"), Padding = new Thickness(18, 8), IsCancel = true };
+        var win = NewDialog("MiniXS Runtime", 560, 0);
+        var picked = false;
+        ok.Click += (_, _) => { picked = boxes.Any(b => b.Box.IsChecked == true); win.Close(); };
+        var body = new List<Control> { Txt("MiniXS downloads these itself, each with its own check. They run here in the same window as other installers.", 12.5, "#94A3B8") };
+        body.AddRange(boxes.Select(b => (Control)b.Box));
+        win.Content = DialogLayout(body, ok, cancel);
+        await Dialogs.ShowAsync(win, this);
+        if (!picked) return;
+
+        _cnfBusy = true;
+        UpdateCnfState();
+        try
+        {
+            foreach (var (c, _) in boxes.Where(b => b.Box.IsChecked == true))
+                await RunModScriptAsync($"MiniXS: {c.Command}", new ModScript(CnfExePath, [c.Command], CnfFolderPath));
+        }
+        finally
+        {
+            _cnfBusy = false;
+            UpdateCnfState();
+        }
+    }
+}
