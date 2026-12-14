@@ -146,9 +146,11 @@ public partial class MainWindow
         }
     }
 
+    // The support buttons in the sidebar: each one's Tag is its address (Ko-fi for the Linux port, Buy me a coffee for the original).
     internal async void Coffee_Click(object? sender, RoutedEventArgs e)
     {
-        try { Platforms.Current.OpenUrl("https://buymeacoffee.com/americaslauncher"); }
+        var url = (sender as Control)?.Tag as string ?? "https://buymeacoffee.com/americaslauncher";
+        try { Platforms.Current.OpenUrl(url); }
         catch (Exception ex) { await LocBox.Show("Could not open browser: " + ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error); }
     }
 

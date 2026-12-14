@@ -280,15 +280,34 @@
 
                         <!-- Links and language -->
                         <StackPanel Grid.Row="3" Margin="4,10,4,0" Spacing="8">
-                            <!-- Buy me a coffee: opens the link from the README -->
-                            <Button x:Name="CoffeeButton" Click="Coffee_Click" HorizontalAlignment="Stretch" Cursor="Hand"
-                                    ToolTip.Tip="https://buymeacoffee.com/americaslauncher">
+                            <!-- Support: the Linux port (Ko-fi) and the original launcher (Buy me a coffee). The Tag is the address. -->
+                            <Button x:Name="KofiButton" Click="Coffee_Click" Tag="https://ko-fi.com/marie25710"
+                                    HorizontalAlignment="Stretch" Cursor="Hand" ToolTip.Tip="https://ko-fi.com/marie25710">
+                                <Button.Template>
+                                    <ControlTemplate>
+                                        <Border Name="Bd" Background="#1aff3d8b" BorderBrush="#55ff3d8b" BorderThickness="1" CornerRadius="6" Padding="12,8">
+                                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                                <TextBlock Text="&#xF004;" FontSize="13" Foreground="{StaticResource AccentBrush}" VerticalAlignment="Center"/>
+                                                <TextBlock Text="Support the Linux port" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource AccentBrush}" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </ControlTemplate>
+                                </Button.Template>
+                                <Button.Styles>
+                                    <Style Selector="Button:pointerover /template/ Border#Bd">
+                                        <Setter Property="Background" Value="#33ff3d8b"/>
+                                        <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                                    </Style>
+                                </Button.Styles>
+                            </Button>
+                            <Button x:Name="CoffeeButton" Click="Coffee_Click" Tag="https://buymeacoffee.com/americaslauncher"
+                                    HorizontalAlignment="Stretch" Cursor="Hand" ToolTip.Tip="https://buymeacoffee.com/americaslauncher">
                                 <Button.Template>
                                     <ControlTemplate>
                                         <Border Name="Bd" Background="#14ffc93c" BorderBrush="#40ffc93c" BorderThickness="1" CornerRadius="6" Padding="12,8">
                                             <StackPanel Orientation="Horizontal" Spacing="10">
                                                 <TextBlock Text="&#xF0F4;" FontSize="13" Foreground="{StaticResource WarningBrush}" VerticalAlignment="Center"/>
-                                                <TextBlock Text="Buy me a coffee" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource WarningBrush}" VerticalAlignment="Center"/>
+                                                <TextBlock Text="Support the original" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource WarningBrush}" VerticalAlignment="Center"/>
                                             </StackPanel>
                                         </Border>
                                     </ControlTemplate>

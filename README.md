@@ -30,6 +30,7 @@ It is a fork of [Americas Launcher](https://github.com/isaac-btw/AmericasLaunche
 - [Where things are](#where-things-are)
 - [Troubleshooting](#troubleshooting)
 - [Status](#status)
+- [Support](#support)
 - [License](#license)
 - [Disclaimer](#disclaimer)
 
@@ -384,6 +385,13 @@ Start with **Checks** on the Launch or Darner page: it names what is missing and
 ## Status
 
 Tested on Fedora 44 (KDE Plasma), NVIDIA RTX 3080, GE-Proton 11-16: the launcher installs, builds the runners, and starts a game that loads and plays into Chapter 1. The frame rate is still low; that is being worked on. **AMD GPUs are not tested**: I don't have an AMD card, so I can't check them myself. If you have one, a report saying whether it works helps a lot. Other distributions are untested too: please report what you find in this fork's [issues](https://github.com/kgbcupcake/AmericasLauncher-Linux/issues/new/choose). The bug report form asks for your distribution, GPU, driver, Proton version and logs.
+
+## Support
+
+The launcher is free and will always remain free. If you want to say thanks, the sidebar has a button for each:
+
+- **Support the Linux port** (this fork: the Linux and Proton support, the Avalonia version and the new design): [ko-fi.com/marie25710](https://ko-fi.com/marie25710)
+- **Support the original** (Americas Launcher by isaac-btw, which this fork is built on): [buymeacoffee.com/americaslauncher](https://buymeacoffee.com/americaslauncher)
 
 ## License
 
