@@ -259,6 +259,53 @@ public sealed class CnfServiceTests : IDisposable
         Assert.False(CnfService.HoldsRunner(MakeZip(("holiday/photo.jpg", "x"))));
     }
 
+    // ---- VODKA (github.com/skuza-oss/vodka): vodka-win64.zip is flat, vodka.exe at the top
+
+    [Fact]
+    public void A_vodka_zip_holds_vodka_exe_at_the_top()
+    {
+        var zip = MakeZip(("vodka.exe", "MZ"), ("vodka-launcher.exe", "MZ"), ("shader-replace/a.dxil", "x"));
+        Assert.True(CnfService.HoldsRunner(zip, CnfService.VodkaExe));
+        Assert.False(CnfService.HoldsRunner(zip));
+        Assert.False(CnfService.HoldsRunner(MakeZip(("bin/larp.exe", "MZ")), CnfService.VodkaExe));
+        var target = Path.Combine(_dir, "CNF-Vodka");
+        Assert.Equal(3, CnfService.ExtractInto(zip, target));
+        Assert.True(File.Exists(Path.Combine(target, "vodka.exe")));
+    }
+
+    [Fact]
+    public void The_vodka_zip_is_picked_by_name()
+    {
+        var release = Release("v0.5.5", "", Asset("other.zip"), Asset("vodka-win64.zip"), Asset("SHA256SUMS.txt"));
+        Assert.Equal("https://example.test/vodka-win64.zip", CnfService.AssetUrl(release, CnfService.VodkaZipName));
+    }
+
+    [Fact]
+    public void Vodka_starts_with_its_own_folders_and_leaves_the_frame_rate_to_settings_ini()
+    {
+        var v = CnfService.PlanVodkaStart("C:\\VODKA\\", Game, seriesS: true);
+        Assert.Equal($"run \"{Game}\" --execute --console series-s", v.Arguments);
+        Assert.Equal("C:\\VODKA\\dlss", v.Environment["LARP_DLSS_PATH"]);
+        Assert.Equal("C:\\VODKA\\data", v.Environment["LARP_DATA_DIR"]);
+        Assert.False(v.Environment.ContainsKey("LARP_FRAME_RATE"));
+        Assert.Equal($"run \"{Game}\" --execute", CnfService.PlanVodkaStart("C:\\VODKA", Game, seriesS: false).Arguments);
+    }
+
+    [Fact]
+    public void MiniXs_is_a_bare_exe_with_a_sha256_file_and_starts_with_play()
+    {
+        var release = Release("v2.1.2", "", Asset("MiniXS.exe.sha256"), Asset("MiniXS.exe"));
+        Assert.Equal("https://example.test/MiniXS.exe", CnfService.NamedAssetUrl(release, CnfService.MiniXsExe));
+        Assert.Equal("", CnfService.NamedAssetUrl(Release("v1", "", Asset("other.exe")), CnfService.MiniXsExe));
+        var hash = new string('A', 64);
+        Assert.Equal(new string('a', 64), CnfService.ParseSha256(hash + "  MiniXS.exe\n"));
+        Assert.Equal("", CnfService.ParseSha256("not a hash"));
+        var m = CnfService.PlanMiniXsStart("C:\\MiniXS\\", Game, seriesS: false);
+        Assert.Equal($"play \"{Game}\" --series-x", m.Arguments);
+        Assert.Equal("C:\\MiniXS\\data", m.Environment["LARP_DATA_DIR"]);
+        Assert.Equal($"play \"{Game}\" --series-s", CnfService.PlanMiniXsStart("C:\\MiniXS", Game, seriesS: true).Arguments);
+    }
+
     // ---- starting larp.exe without the PowerShell script (Proton)
 
     private const string Home = "C:\\users\\steamuser\\AppData\\Local\\CNF-Larp";

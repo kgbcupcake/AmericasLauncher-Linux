@@ -13,29 +13,45 @@ namespace AmericasLauncher.Services;
 public static partial class Localizer
 {
     public const string English = "en";
+    public const string Thai = "th";
     public const string Russian = "ru";
+    public const string Ukrainian = "uk";
+    public const string Romanian = "ro";
     public const string Spanish = "es";
+    public const string Italian = "it";
     public const string French = "fr";
     public const string Turkish = "tr";
     public const string Polish = "pl";
     public const string Portuguese = "pt";
+    public const string Persian = "fa";
+    public const string Arabic = "ar";
     public const string SimplifiedChinese = "zh-Hans";
+    public const string TraditionalChinese = "zh-Hant";
+    public const string Catalan = "ca";
+    public const string Galician = "gl";
+    public const string German = "de";
+    public const string Dutch = "nl";
     public const string SimplifiedChineseRegion = "zh-CN";
 
     /// <summary>True while a language other than English is on.</summary>
     public static bool Translating => Language != English;
+
+    public static bool RightToLeft => Language is Persian or Arabic;
+
+    /// <summary>The language tag of the window while a right-to-left language is on (shaping, line breaking and fonts).</summary>
+    private static string RightToLeftTag => Language == Arabic ? "ar" : "fa-IR";
 
     public static string Language { get; private set; } = English;
 
     // ---------------------------------------------------------------- translation
 
     private static readonly Dictionary<string, string> Exact = new(StringComparer.OrdinalIgnoreCase);
-    private static readonly List<(Regex Pattern, string Target)> Patterns = new();
+    private static readonly List<(Regex Pattern, string Target, int Specificity)> Patterns = new();
     private static readonly ConcurrentDictionary<string, string> Cache = new();
     private static readonly Regex Placeholder = new(@"\{(n?)(\d)\}", RegexOptions.CultureInvariant);
     private static string _loadedFor = "";
 
-    // The translation table of the language on (Russian, Spanish, French, Turkish, Polish or Portuguese), read again when the language changes.
+    // The translation table of the selected language, read again when the language changes.
     private static void Load()
     {
         if (_loadedFor == Language) return;
@@ -46,11 +62,22 @@ public static partial class Localizer
         var data = Language switch
         {
             Spanish => EsData,
+            Thai => ThData,
+            Ukrainian => UkData,
+            Romanian => RoData,
+            Italian => ItData,
             French => FrData,
             Turkish => TrData,
             Polish => PlData,
             Portuguese => PtData,
+            Persian => FaData,
+            Arabic => ArData,
             SimplifiedChinese => ZhData,
+            TraditionalChinese => ZhHantData,
+            Catalan => CaData,
+            Galician => GlData,
+            German => DeData,
+            Dutch => NlData,
             _ => RuData
         };
         foreach (var raw in data.Split('\n'))
@@ -61,6 +88,10 @@ public static partial class Localizer
             if (at < 0) continue;
             Add(line[..at], line[(at + 5)..]);
         }
+        // A shorter pattern such as "Installed: {0}" must not swallow a longer
+        // message that also includes an update, a version, or a warning.
+        if (Language is Persian or Arabic or Thai or Ukrainian or Romanian or TraditionalChinese or Catalan or Galician)
+            Patterns.Sort((left, right) => right.Specificity.CompareTo(left.Specificity));
     }
 
     private static void Add(string english, string translation)
@@ -79,7 +110,8 @@ public static partial class Localizer
             pos = m.Index + m.Length;
         }
         sb.Append(Regex.Escape(english[pos..])).Append('$');
-        Patterns.Add((new Regex(sb.ToString(), RegexOptions.Singleline | RegexOptions.CultureInvariant), translation));
+        Patterns.Add((new Regex(sb.ToString(), RegexOptions.Singleline | RegexOptions.CultureInvariant), translation,
+            Placeholder.Replace(english, "").Length));
     }
 
     /// <summary>The text in the current language (the text itself when it has no translation or the language is English).</summary>
@@ -107,14 +139,18 @@ public static partial class Localizer
             }
         }
 
-        foreach (var (pattern, target) in Patterns)
+        foreach (var (pattern, target, _) in Patterns)
         {
             var m = pattern.Match(s);
             if (!m.Success) continue;
             return Placeholder.Replace(target, p =>
             {
                 var g = m.Groups["g" + p.Groups[2].Value];
-                return g.Success ? Translate(g.Value) : p.Value;
+                if (!g.Success) return p.Value;
+                var value = Translate(g.Value);
+                // Keep paths, version numbers and other inserted values in their own
+                // bidirectional context when they appear in right-to-left sentences.
+                return RightToLeft ? "\u2068" + value + "\u2069" : value;
             });
         }
 
@@ -160,12 +196,23 @@ public static partial class Localizer
         Language = language switch
         {
             Russian => Russian,
+            Ukrainian or "uk-UA" => Ukrainian,
+            Romanian or "ro-RO" => Romanian,
             Spanish => Spanish,
+            Thai => Thai,
+            Italian => Italian,
             French => French,
             Turkish => Turkish,
             Polish => Polish,
             Portuguese => Portuguese,
+            Persian => Persian,
+            Arabic => Arabic,
             SimplifiedChinese or SimplifiedChineseRegion => SimplifiedChinese,
+            TraditionalChinese or "zh-TW" or "zh-HK" or "zh-MO" => TraditionalChinese,
+            Catalan => Catalan,
+            Galician => Galician,
+            German => German,
+            Dutch => Dutch,
             _ => English
         };
         Cache.Clear();
@@ -181,7 +228,7 @@ public static partial class Localizer
         if (_toEnglish == null)
         {
             var map = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-            foreach (var data in new[] { RuData, EsData, FrData, TrData, PlData, PtData, ZhData })
+            foreach (var data in new[] { RuData, UkData, RoData, EsData, FrData, TrData, PlData, PtData, ZhData, ItData, FaData, ArData, ThData, ZhHantData, CaData, GlData, DeData, NlData })
                 foreach (var raw in data.Split('\n'))
                 {
                     var line = raw.TrimEnd('\r');

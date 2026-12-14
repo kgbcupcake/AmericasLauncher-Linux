@@ -24,6 +24,8 @@ public partial class MainWindow
 
     private readonly RunnerProfile _cnfStorageEntry = new() { Id = "cnf", Name = "Original CNF" };
     private readonly RunnerProfile _cnfCommunityStorageEntry = new() { Id = "cnf-community", Name = "Larpcity (Community)" };
+    private readonly RunnerProfile _cnfVodkaStorageEntry = new() { Id = "cnf-vodka", Name = "VODKA" };
+    private readonly RunnerProfile _cnfMiniXsStorageEntry = new() { Id = "cnf-minixs", Name = "MiniXS" };
 
     internal async void RefreshStorage_Click(object? sender, RoutedEventArgs e) => await RefreshStorageAsync();
 
@@ -32,7 +34,7 @@ public partial class MainWindow
         var cacheDir = RunnerService.PipelineCacheDir;
         PipelineCachePathText.Text = Win(cacheDir);
 
-        var cnfDirs = new[] { (_cnfStorageEntry, CnfOriginalFolder), (_cnfCommunityStorageEntry, CnfCommunityFolder) };
+        var cnfDirs = new[] { (_cnfStorageEntry, CnfOriginalFolder), (_cnfCommunityStorageEntry, CnfCommunityFolder), (_cnfVodkaStorageEntry, CnfVodkaFolder), (_cnfMiniXsStorageEntry, CnfMiniXsFolder) };
         var cnfCaches = CnfCacheDirs;
         CnfCachePathText.Text = string.Join("\n", cnfCaches.Select(Win));
 

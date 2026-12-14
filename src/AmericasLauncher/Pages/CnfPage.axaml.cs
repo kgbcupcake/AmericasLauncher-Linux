@@ -19,6 +19,8 @@ public partial class CnfPage : UserControl
     private void CnfChangeGameFolder_Click(object? sender, RoutedEventArgs e) => Host?.CnfChangeGameFolder_Click(sender!, e);
     private void CnfCardOriginal_Tapped(object? sender, TappedEventArgs e) => Host?.CnfCardOriginal_Click(sender, e);
     private void CnfCardCommunity_Tapped(object? sender, TappedEventArgs e) => Host?.CnfCardCommunity_Click(sender, e);
+    private void CnfCardVodka_Tapped(object? sender, TappedEventArgs e) => Host?.CnfCardVodka_Click(sender, e);
+    private void CnfCardMiniXs_Tapped(object? sender, TappedEventArgs e) => Host?.CnfCardMiniXs_Click(sender, e);
     private void CnfCheckFolder_Click(object? sender, RoutedEventArgs e) => Host?.CnfCheckFolder_Click(sender, e);
     private void CnfMoveFolder_Click(object? sender, RoutedEventArgs e) => Host?.CnfMoveFolder_Click(sender, e);
     private void CnfSetDefaultFolder_Click(object? sender, RoutedEventArgs e) => Host?.CnfSetDefaultFolder_Click(sender, e);

@@ -9,8 +9,8 @@
                        FontSize="12.5" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,4,0,12"/>
 
             <!-- The runners: clicking a card shows its sections below; clicking it again hides them -->
-            <Grid ColumnDefinitions="*,*" Margin="0,0,0,12">
-                <Border x:Name="CnfCardOriginal" Grid.Column="0" Margin="0,0,8,0" Padding="18,16" Cursor="Hand" Background="#E0212838"
+            <Grid ColumnDefinitions="*,*,*,*" Margin="0,0,0,12">
+                <Border x:Name="CnfCardOriginal" Grid.Column="0" Margin="0,0,5,0" Padding="18,16" Cursor="Hand" Background="#E0212838"
                         BorderBrush="#2E3A52" BorderThickness="1" CornerRadius="12" Tapped="CnfCardOriginal_Tapped">
                     <StackPanel>
                         <TextBlock Text="Original CNF" FontSize="16" FontWeight="Bold" Foreground="#F8FAFC"/>
@@ -18,12 +18,28 @@
                         <TextBlock x:Name="CnfCardOriginalUpdate" IsVisible="False" FontSize="12" FontWeight="SemiBold" Foreground="#FBBF24" TextWrapping="Wrap" Margin="0,6,0,0"/>
                     </StackPanel>
                 </Border>
-                <Border x:Name="CnfCardCommunity" Grid.Column="1" Margin="8,0,0,0" Padding="18,16" Cursor="Hand" Background="#E0212838"
+                <Border x:Name="CnfCardCommunity" Grid.Column="1" Margin="5,0,5,0" Padding="18,16" Cursor="Hand" Background="#E0212838"
                         BorderBrush="#2E3A52" BorderThickness="1" CornerRadius="12" Tapped="CnfCardCommunity_Tapped">
                     <StackPanel>
                         <TextBlock Text="Larpcity (Community)" FontSize="16" FontWeight="Bold" Foreground="#F8FAFC"/>
                         <TextBlock Text="Community CNF-Larp" FontSize="12" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,4,0,0"/>
                         <TextBlock x:Name="CnfCardCommunityUpdate" IsVisible="False" FontSize="12" FontWeight="SemiBold" Foreground="#FBBF24" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                    </StackPanel>
+                </Border>
+                <Border x:Name="CnfCardVodka" Grid.Column="2" Margin="5,0,5,0" Padding="18,16" Cursor="Hand" Background="#E0212838"
+                        BorderBrush="#2E3A52" BorderThickness="1" CornerRadius="12" Tapped="CnfCardVodka_Tapped">
+                    <StackPanel>
+                        <TextBlock Text="VODKA" FontSize="16" FontWeight="Bold" Foreground="#F8FAFC"/>
+                        <TextBlock Text="skuza's larp fork, NVIDIA RTX only" FontSize="12" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                        <TextBlock x:Name="CnfCardVodkaUpdate" IsVisible="False" FontSize="12" FontWeight="SemiBold" Foreground="#FBBF24" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                    </StackPanel>
+                </Border>
+                <Border x:Name="CnfCardMiniXs" Grid.Column="3" Margin="5,0,0,0" Padding="18,16" Cursor="Hand" Background="#E0212838"
+                        BorderBrush="#2E3A52" BorderThickness="1" CornerRadius="12" Tapped="CnfCardMiniXs_Tapped">
+                    <StackPanel>
+                        <TextBlock Text="MiniXS" FontSize="16" FontWeight="Bold" Foreground="#F8FAFC"/>
+                        <TextBlock Text="lowest VRAM and RAM, NVIDIA and AMD" FontSize="12" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                        <TextBlock x:Name="CnfCardMiniXsUpdate" IsVisible="False" FontSize="12" FontWeight="SemiBold" Foreground="#FBBF24" TextWrapping="Wrap" Margin="0,6,0,0"/>
                     </StackPanel>
                 </Border>
             </Grid>

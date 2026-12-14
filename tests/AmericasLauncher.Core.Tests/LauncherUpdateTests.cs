@@ -73,7 +73,7 @@ public sealed class LauncherUpdateTests : IDisposable
         Directory.CreateDirectory(Path.Combine(update, "Data"));
         File.WriteAllText(Path.Combine(install, "AmericasLauncher.dll"), "old");
         File.WriteAllText(Path.Combine(update, "AmericasLauncher.dll"), "new");
-        File.WriteAllText(Path.Combine(update, "Data", "runners.json"), "[]");
+        File.Copy(Path.Combine(AppContext.BaseDirectory, "Data", "runners.json"), Path.Combine(update, "Data", "runners.json"));
 
         LauncherUpdateService.Apply(update, install);
 

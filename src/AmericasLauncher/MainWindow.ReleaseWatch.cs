@@ -19,6 +19,8 @@ public partial class MainWindow
     private const string FoxHoundReleaseKey = "foxhound";
     private const string CnfReleaseKey = "cnf";
     private const string CnfCommunityReleaseKey = "cnf-community";
+    private const string CnfVodkaReleaseKey = "cnf-vodka";
+    private const string CnfMiniXsReleaseKey = "cnf-minixs";
 
     /// <summary>The newest release tag seen for each runner (key as above).</summary>
     private readonly Dictionary<string, string> _latestRelease = new();
@@ -29,6 +31,8 @@ public partial class MainWindow
         (FoxHoundReleaseKey, "FoxHound", _config.FoxHoundTag),
         (CnfReleaseKey, "Original CNF", _config.CnfTag),
         (CnfCommunityReleaseKey, "Larpcity (Community)", _config.CnfCommunityTag),
+        (CnfVodkaReleaseKey, "VODKA", _config.CnfVodkaTag),
+        (CnfMiniXsReleaseKey, "MiniXS", _config.CnfMiniXsTag),
     ];
 
     /// <summary>Notes the newest release a page found with its own "Check for updates".</summary>
@@ -44,6 +48,8 @@ public partial class MainWindow
         DarnerReleaseKey => (await GetLatestNvidiaAsync()).Tag,
         FoxHoundReleaseKey => (await GetLatestFoxHoundAsync()).Tag,
         CnfReleaseKey => JsonText(await GetCnfApiAsync("releases/latest"), "tag_name"),
+        CnfVodkaReleaseKey => JsonText(await GetJsonAsync($"{VodkaApi}/releases/latest"), "tag_name"),
+        CnfMiniXsReleaseKey => JsonText(await GetJsonAsync($"{MiniXsApi}/releases/latest"), "tag_name"),
         _ => CnfService.PickCommunityLatest(await GetJsonAsync($"{CommunityApi}/releases?per_page=30"), linux: !OperatingSystem.IsWindows())?.Tag ?? "",
     };
 
@@ -88,12 +94,16 @@ public partial class MainWindow
         var fox = NewerRelease(FoxHoundReleaseKey, _config.FoxHoundTag);
         var cnf = NewerRelease(CnfReleaseKey, _config.CnfTag);
         var community = NewerRelease(CnfCommunityReleaseKey, _config.CnfCommunityTag);
+        var vodka = NewerRelease(CnfVodkaReleaseKey, _config.CnfVodkaTag);
+        var miniXs = NewerRelease(CnfMiniXsReleaseKey, _config.CnfMiniXsTag);
 
         SetUpdateBadge(DarnerUpdateBadge, darner == null ? null : $"Darner: {_config.NvidiaTag} -> {darner}");
         SetUpdateBadge(FoxHoundUpdateBadge, fox == null ? null : $"FoxHound: {_config.FoxHoundTag} -> {fox}");
         var cnfLines = new List<string>();
         if (cnf != null) cnfLines.Add($"Original CNF: {_config.CnfTag} -> {cnf}");
         if (community != null) cnfLines.Add($"Larpcity (Community): {_config.CnfCommunityTag} -> {community}");
+        if (vodka != null) cnfLines.Add($"VODKA: {_config.CnfVodkaTag} -> {vodka}");
+        if (miniXs != null) cnfLines.Add($"MiniXS: {_config.CnfMiniXsTag} -> {miniXs}");
         SetUpdateBadge(CnfUpdateBadge, cnfLines.Count == 0 ? null : string.Join("\n", cnfLines));
 
         var victory = (_launchProfiles ?? []).Where(p => p.HealthState == RunnerHealthState.UpdateAvailable).Select(p => p.Name).ToList();
@@ -102,6 +112,8 @@ public partial class MainWindow
         if (CnfCardOriginalUpdate == null) return;
         SetCardUpdate(CnfCardOriginalUpdate, cnf);
         SetCardUpdate(CnfCardCommunityUpdate, community);
+        SetCardUpdate(CnfCardVodkaUpdate, vodka);
+        SetCardUpdate(CnfCardMiniXsUpdate, miniXs);
     }
 
     private static void SetUpdateBadge(Control badge, string? tip)

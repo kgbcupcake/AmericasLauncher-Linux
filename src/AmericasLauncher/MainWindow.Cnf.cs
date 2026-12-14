@@ -29,6 +29,10 @@ public partial class MainWindow
     private const string CnfPageUrl = CnfSite + "/" + CnfRepo + "/";
     private const string CommunityApi = "https://api.github.com/repos/larpcity/larp";
     private const string CommunityPageUrl = "https://github.com/larpcity/larp";
+    private const string VodkaApi = "https://api.github.com/repos/skuza-oss/vodka";
+    private const string VodkaPageUrl = "https://github.com/skuza-oss/vodka";
+    private const string MiniXsApi = "https://api.github.com/repos/Androtim/MiniXS";
+    private const string MiniXsPageUrl = "https://github.com/Androtim/MiniXS";
 
     private bool _cnfBusy;
     private bool _cnfRunning;
@@ -48,6 +52,12 @@ public partial class MainWindow
 
     private bool CnfIsCommunity => CnfActive == CnfRunner.Community;
 
+    private bool CnfIsVodka => CnfActive == CnfRunner.Vodka;
+
+    private bool CnfIsMiniXs => CnfActive == CnfRunner.MiniXs;
+
+    private bool CnfIsOriginal => CnfActive == CnfRunner.Original;
+
     private static string CnfDefaultFolder => Path.Combine(Platforms.Current.RunnerLocalAppData, "CNF-Larp");
 
     private static string CnfCommunityFolder => Path.Combine(Platforms.Current.RunnerLocalAppData, "CNF-Larp-Community");
@@ -55,27 +65,56 @@ public partial class MainWindow
     /// <summary>The original CNF's folder: the one the user chose or moved it to, else the default one.</summary>
     private string CnfOriginalFolder => string.IsNullOrWhiteSpace(_config.CnfFolder) ? CnfDefaultFolder : _config.CnfFolder;
 
-    private string CnfFolderFor(CnfRunner runner) => runner == CnfRunner.Community ? CnfCommunityFolder : CnfOriginalFolder;
+    private static string CnfVodkaFolder => Path.Combine(Platforms.Current.RunnerLocalAppData, "CNF-Vodka");
+
+    private string CnfFolderFor(CnfRunner runner) => runner switch
+    {
+        CnfRunner.Community => CnfCommunityFolder,
+        CnfRunner.Vodka => CnfVodkaFolder,
+        CnfRunner.MiniXs => CnfMiniXsFolder,
+        _ => CnfOriginalFolder,
+    };
+
+    private static string CnfMiniXsFolder => Path.Combine(Platforms.Current.RunnerLocalAppData, "CNF-MiniXS");
+
+    /// <summary>The GitHub API of the shown runner when it is one of the two on GitHub that are not Larpcity.</summary>
+    private string CnfGitHubApi => CnfIsMiniXs ? MiniXsApi : VodkaApi;
+
+    /// <summary>The asset a release of the shown runner is installed from: MiniXS.exe, vodka-win64.zip or larp.zip.</summary>
+    private string CnfAssetName => CnfIsMiniXs ? CnfService.MiniXsExe : CnfIsVodka ? CnfService.VodkaZipName : CnfService.ZipName;
+
+    private string CnfAssetUrl(JsonElement release) =>
+        CnfIsMiniXs ? CnfService.NamedAssetUrl(release, CnfAssetName) : CnfService.AssetUrl(release, CnfAssetName);
+
+    private string CnfPageUrlFor => CnfActive switch { CnfRunner.Community => CommunityPageUrl, CnfRunner.Vodka => VodkaPageUrl, CnfRunner.MiniXs => MiniXsPageUrl, _ => CnfPageUrl };
 
     /// <summary>The folder of the runner that is shown.</summary>
     private string CnfFolderPath => CnfFolderFor(CnfActive);
 
-    private string CnfRunnerName => CnfIsCommunity ? "Larpcity (Community)" : "Original CNF";
+    private string CnfRunnerName => CnfActive switch { CnfRunner.Community => "Larpcity (Community)", CnfRunner.Vodka => "VODKA", CnfRunner.MiniXs => "MiniXS", _ => "Original CNF" };
 
     /// <summary>The installed tag of the runner that is shown.</summary>
     private string CnfActiveTag
     {
-        get => CnfIsCommunity ? _config.CnfCommunityTag : _config.CnfTag;
+        get => CnfActive switch { CnfRunner.Community => _config.CnfCommunityTag, CnfRunner.Vodka => _config.CnfVodkaTag, CnfRunner.MiniXs => _config.CnfMiniXsTag, _ => _config.CnfTag };
         set
         {
-            if (CnfIsCommunity) _config.CnfCommunityTag = value;
-            else _config.CnfTag = value;
+            switch (CnfActive)
+            {
+                case CnfRunner.Community: _config.CnfCommunityTag = value; break;
+                case CnfRunner.Vodka: _config.CnfVodkaTag = value; break;
+                case CnfRunner.MiniXs: _config.CnfMiniXsTag = value; break;
+                default: _config.CnfTag = value; break;
+            }
         }
     }
 
     private string CnfGameDirFile => Path.Combine(CnfFolderPath, "game-dir.txt");
 
-    private string CnfExePath => Path.Combine(CnfFolderPath, "bin", "larp.exe");
+    private string CnfExePath => CnfIsMiniXs ? Path.Combine(CnfFolderPath, CnfService.MiniXsExe) : CnfIsVodka ? Path.Combine(CnfFolderPath, CnfService.VodkaExe) : Path.Combine(CnfFolderPath, "bin", "larp.exe");
+
+    /// <summary>The runner's exe inside its zip (the shown runner), as <see cref="CnfService.HoldsRunner"/> wants it.</summary>
+    private string CnfZipExe => CnfIsVodka ? CnfService.VodkaExe : "bin/larp.exe";
 
     /// <summary>Installed: the runner is in its folder (also when it was put there by hand), or the launcher installed it.</summary>
     private bool CnfInstalled => File.Exists(CnfExePath) || (!string.IsNullOrEmpty(CnfActiveTag) && Directory.Exists(CnfFolderPath));
@@ -130,8 +169,8 @@ public partial class MainWindow
         CnfPlaySButton.IsEnabled = installed && idle;
         CnfPlayXButton.IsEnabled = installed && idle;
         CnfStopButton.IsEnabled = _cnfRunning;
-        CnfOriginalFolderItems.IsVisible = !CnfIsCommunity;
-        CnfSetDefaultFolderButton.IsVisible = !CnfIsCommunity && !string.IsNullOrWhiteSpace(_config.CnfFolder);
+        CnfOriginalFolderItems.IsVisible = CnfIsOriginal;
+        CnfSetDefaultFolderButton.IsVisible = CnfIsOriginal && !string.IsNullOrWhiteSpace(_config.CnfFolder);
         CnfFolderText.Text = Localizer.T("Folder:") + " " + Win(CnfFolderPath);
         RefreshUpdateBadges();
     }
@@ -141,6 +180,12 @@ public partial class MainWindow
     internal void CnfCardOriginal_Click(object? sender, RoutedEventArgs e) => CnfSelectRunner(CnfRunner.Original);
 
     internal void CnfCardCommunity_Click(object? sender, RoutedEventArgs e) => CnfSelectRunner(CnfRunner.Community);
+
+    internal void CnfCardVodka_Click(object? sender, RoutedEventArgs e) => CnfSelectRunner(CnfRunner.Vodka);
+
+    internal void CnfCardMiniXs_Click(object? sender, RoutedEventArgs e) => CnfSelectRunner(CnfRunner.MiniXs);
+
+    private string CnfReleaseKeyActive => CnfActive switch { CnfRunner.Community => CnfCommunityReleaseKey, CnfRunner.Vodka => CnfVodkaReleaseKey, CnfRunner.MiniXs => CnfMiniXsReleaseKey, _ => CnfReleaseKey };
 
     /// <summary>Shows the runner's sections and log under the cards; clicking the shown runner again hides them.</summary>
     private async void CnfSelectRunner(CnfRunner runner)
@@ -160,7 +205,7 @@ public partial class MainWindow
         }
         CnfActive = runner;
         // What the update watch found already is shown at once (Install last looks up the download itself).
-        _cnfLatestTag ??= _latestRelease.GetValueOrDefault(CnfIsCommunity ? CnfCommunityReleaseKey : CnfReleaseKey);
+        _cnfLatestTag ??= _latestRelease.GetValueOrDefault(CnfReleaseKeyActive);
         ShowCnfRunner();
     }
 
@@ -171,10 +216,16 @@ public partial class MainWindow
         CnfDetailPanel.IsVisible = _cnfExpanded;
         CnfCardOriginal.Background = Hex(_cnfExpanded && !CnfIsCommunity ? "#2563EB" : "#E0212838");
         CnfCardCommunity.Background = Hex(_cnfExpanded && CnfIsCommunity ? "#2563EB" : "#E0212838");
-        CnfHeaderDescription.Text = Localizer.T(CnfIsCommunity
-            ? "Install downloads a FULL build from github.com/larpcity/larp, extracts it and writes game-dir.txt with your Game Folder. Play runs series-s.cmd or series-x.cmd."
-            : "Install downloads larp.zip, extracts it and writes game-dir.txt with your Game Folder. Play runs series-s.cmd or series-x.cmd.");
-        ToolTip.SetTip(CnfGitHubButton, CnfIsCommunity ? CommunityPageUrl : CnfPageUrl);
+        CnfCardVodka.Background = Hex(_cnfExpanded && CnfIsVodka ? "#2563EB" : "#E0212838");
+        CnfCardMiniXs.Background = Hex(_cnfExpanded && CnfIsMiniXs ? "#2563EB" : "#E0212838");
+        CnfHeaderDescription.Text = Localizer.T(CnfActive switch
+        {
+            CnfRunner.Community => "Install downloads a FULL build from github.com/larpcity/larp, extracts it and writes game-dir.txt with your Game Folder. Play runs series-s.cmd or series-x.cmd.",
+            CnfRunner.Vodka => "Install downloads vodka-win64.zip from github.com/skuza-oss/vodka (NVIDIA RTX only), extracts it and writes game-dir.txt with your Game Folder. Play starts vodka.exe. Its runtimes (Direct3D, DLSS...) are installed by vodka-launcher.exe or scripts\\get-runtimes.ps1.",
+            CnfRunner.MiniXs => "Install downloads MiniXS.exe from github.com/Androtim/MiniXS (NVIDIA and AMD), checks its SHA-256 and writes game-dir.txt with your Game Folder. Play starts MiniXS.exe. Run MiniXS.exe get-d3d12 once for its Direct3D 12 Agility SDK; MiniXS-Launcher also manages its runtimes.",
+            _ => "Install downloads larp.zip, extracts it and writes game-dir.txt with your Game Folder. Play runs series-s.cmd or series-x.cmd.",
+        });
+        ToolTip.SetTip(CnfGitHubButton, CnfPageUrlFor);
         UpdateCnfState();
         LoadCnfSettings();
     }
@@ -184,9 +235,57 @@ public partial class MainWindow
     private static async Task<JsonElement> GetJsonAsync(string url)
     {
         using var resp = await NvidiaHttp.GetAsync(url);
+        if (resp.StatusCode is System.Net.HttpStatusCode.Forbidden or System.Net.HttpStatusCode.TooManyRequests
+            && resp.Headers.TryGetValues("x-ratelimit-remaining", out var left) && left.FirstOrDefault() == "0")
+        {
+            var when = "later";
+            if (resp.Headers.TryGetValues("x-ratelimit-reset", out var reset) && long.TryParse(reset.FirstOrDefault(), out var epoch))
+                when = "after " + DateTimeOffset.FromUnixTimeSeconds(epoch).ToLocalTime().ToString("HH:mm");
+            throw new GitHubRateLimitException($"GitHub is limiting requests from your network (rate limit reached). Try again {when}.");
+        }
         resp.EnsureSuccessStatusCode();
         using var doc = JsonDocument.Parse(await resp.Content.ReadAsStringAsync());
         return doc.RootElement.Clone();
+    }
+
+    private sealed class GitHubRateLimitException(string message) : InvalidOperationException(message);
+
+    /// <summary>
+    /// The Larpcity releases in the shape of the API's list. When the API's hourly limit for unauthenticated requests
+    /// is used up, the same data is read from the release feed and the asset lists on github.com, which have no such limit.
+    /// </summary>
+    private static async Task<JsonElement> GetCommunityReleasesAsync()
+    {
+        try { return await GetJsonAsync($"{CommunityApi}/releases?per_page=30"); }
+        catch (GitHubRateLimitException) { }
+        const string site = "https://github.com";
+        var feed = System.Xml.Linq.XDocument.Parse(await NvidiaHttp.GetStringAsync($"{site}/larpcity/larp/releases.atom"));
+        var atom = System.Xml.Linq.XNamespace.Get("http://www.w3.org/2005/Atom");
+        var stableTag = "";
+        var entries = feed.Descendants(atom + "entry").Take(30).Select(en => new
+        {
+            Tag = Uri.UnescapeDataString((en.Element(atom + "link")?.Attribute("href")?.Value ?? "").Split("/releases/tag/").Last()),
+            Title = en.Element(atom + "title")?.Value ?? "",
+        }).Where(en => en.Tag.Length > 0).ToList();
+        // The feed holds only the newest ten releases, which can all be test builds: the newest stable one is added from the "latest" link.
+        using (var latest = await NvidiaHttp.GetAsync($"{site}/larpcity/larp/releases/latest", System.Net.Http.HttpCompletionOption.ResponseHeadersRead))
+        {
+            var stable = Uri.UnescapeDataString(latest.RequestMessage?.RequestUri?.AbsolutePath.Split("/releases/tag/").LastOrDefault() ?? "");
+            if (stable.Length > 0 && !stable.Contains('/') && entries.All(en => en.Tag != stable))
+                entries.Add(new { Tag = stable, Title = "" });
+            stableTag = stable;
+        }
+        var releases = await Task.WhenAll(entries.Select(async en =>
+        {
+            var html = await NvidiaHttp.GetStringAsync($"{site}/larpcity/larp/releases/expanded_assets/{Uri.EscapeDataString(en.Tag)}");
+            var assets = System.Text.RegularExpressions.Regex.Matches(html, "href=\"(/larpcity/larp/releases/download/[^\"]+)\"")
+                .Select(m => System.Net.WebUtility.HtmlDecode(m.Groups[1].Value)).Distinct()
+                .Select(href => new { name = Uri.UnescapeDataString(href[(href.LastIndexOf('/') + 1)..]), browser_download_url = site + href }).ToList();
+            var pre = en.Tag != stableTag && (en.Title.Contains("[Test]", StringComparison.OrdinalIgnoreCase)
+                      || System.Text.RegularExpressions.Regex.IsMatch(en.Tag, "-(rc|beta|alpha)", System.Text.RegularExpressions.RegexOptions.IgnoreCase));
+            return new { tag_name = en.Tag, prerelease = pre, draft = false, assets };
+        }));
+        return JsonSerializer.SerializeToElement(releases);
     }
 
     private static Task<JsonElement> GetCnfApiAsync(string path) => GetJsonAsync($"{CnfSite}/api/v1/repos/{CnfRepo}/{path}");
@@ -197,7 +296,7 @@ public partial class MainWindow
         var network = ex is System.Net.Http.HttpRequestException or TaskCanceledException or System.Net.Sockets.SocketException
                       || ex.InnerException is System.Net.Sockets.SocketException;
         if (!network) return what + ": " + ex.Message;
-        return CnfIsCommunity
+        return CnfIsCommunity || CnfIsVodka || CnfIsMiniXs
             ? "Could not connect to github.com. Check your internet connection, then try again."
             : "Could not connect to git.gtahub.st. The site may be blocked on your network or temporarily unavailable. Check your internet connection (or try a different network), then try again.";
     }
@@ -209,7 +308,7 @@ public partial class MainWindow
         {
             if (CnfIsCommunity)
             {
-                var build = CnfService.PickCommunityLatest(await GetJsonAsync($"{CommunityApi}/releases?per_page=30"), linux: !OperatingSystem.IsWindows())
+                var build = CnfService.PickCommunityLatest(await GetCommunityReleasesAsync(), linux: !OperatingSystem.IsWindows())
                             ?? throw new InvalidOperationException("no release has a FULL build.");
                 _cnfLatestTag = build.Tag;
                 _cnfLatestUrl = build.Url;
@@ -218,14 +317,15 @@ public partial class MainWindow
                 NoteLatestRelease(CnfCommunityReleaseKey, build.Tag);
                 return true;
             }
-            var release = await GetCnfApiAsync("releases/latest");
+            var onGitHub = CnfIsVodka || CnfIsMiniXs;
+            var release = onGitHub ? await GetJsonAsync($"{CnfGitHubApi}/releases/latest") : await GetCnfApiAsync("releases/latest");
             var tag = JsonText(release, "tag_name");
-            var url = CnfService.AssetUrl(release);
-            if (tag.Length == 0 || url.Length == 0) throw new InvalidOperationException($"the newest release has no {CnfService.ZipName}.");
+            var url = CnfAssetUrl(release);
+            if (tag.Length == 0 || url.Length == 0) throw new InvalidOperationException($"the newest release has no {CnfAssetName}.");
             _cnfLatestTag = tag;
             _cnfLatestUrl = url;
             _cnfLatestUpdateUrl = null;
-            NoteLatestRelease(CnfReleaseKey, tag);
+            NoteLatestRelease(CnfReleaseKeyActive, tag);
             return true;
         }
         catch (Exception ex)
@@ -258,7 +358,7 @@ public partial class MainWindow
         }
     }
 
-    internal void CnfGitHub_Click(object? sender, RoutedEventArgs e) => Platforms.Current.OpenUrl(CnfIsCommunity ? CommunityPageUrl : CnfPageUrl);
+    internal void CnfGitHub_Click(object? sender, RoutedEventArgs e) => Platforms.Current.OpenUrl(CnfPageUrlFor);
 
     internal void CnfInstall_Click(object? sender, RoutedEventArgs e) => CnfInstallMenu.IsOpen = true;
 
@@ -281,7 +381,7 @@ public partial class MainWindow
             if (!found)
             {
                 UpdateCnfState();
-                if (!CnfIsCommunity) await CnfOfferCommunityAsync();
+                if (CnfIsOriginal) await CnfOfferCommunityAsync();
                 return;
             }
         }
@@ -312,7 +412,8 @@ public partial class MainWindow
         try
         {
             var releases = CnfIsCommunity
-                ? await GetJsonAsync($"{CommunityApi}/releases?per_page=30")
+                ? await GetCommunityReleasesAsync()
+                : CnfIsVodka || CnfIsMiniXs ? await GetJsonAsync($"{CnfGitHubApi}/releases?per_page=30")
                 : await GetCnfApiAsync("releases?limit=30");
             if (releases.ValueKind == JsonValueKind.Array)
                 foreach (var release in releases.EnumerateArray())
@@ -323,8 +424,8 @@ public partial class MainWindow
                         continue;
                     }
                     var tag = JsonText(release, "tag_name");
-                    var url = CnfService.AssetUrl(release);
-                    if (tag.Length == 0 || url.Length == 0) continue;
+                    var url = CnfAssetUrl(release);
+                    if (tag.Length == 0 || url.Length == 0 || ((CnfIsVodka || CnfIsMiniXs) && release.TryGetProperty("draft", out var d) && d.ValueKind == JsonValueKind.True)) continue;
                     var pre = release.TryGetProperty("prerelease", out var p) && p.ValueKind == JsonValueKind.True;
                     list.Add(new CnfBuild(tag, tag, url, pre));
                 }
@@ -341,7 +442,7 @@ public partial class MainWindow
         }
         if (list.Count == 0)
         {
-            if (_cnfNote == null) await LocBox.Show("No releases with a larp.zip were found.", "CNF", MessageBoxButton.OK, MessageBoxImage.Information);
+            if (_cnfNote == null) await LocBox.Show(CnfIsVodka || CnfIsMiniXs ? $"No releases with a {CnfAssetName} were found." : "No releases with a larp.zip were found.", "CNF", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
 
@@ -441,7 +542,7 @@ public partial class MainWindow
 
         string? zipPath = null;
         string? unreachable = null;
-        var file = CnfIsCommunity ? Uri.UnescapeDataString(Path.GetFileName(new Uri(url).LocalPath)) : CnfService.ZipName;
+        var file = CnfIsCommunity || CnfIsVodka || CnfIsMiniXs ? Uri.UnescapeDataString(Path.GetFileName(new Uri(url).LocalPath)) : CnfService.ZipName;
         _cnfBusy = true;
         _cnfNote = $"Downloading {file}...";
         UpdateCnfState();
@@ -457,8 +558,11 @@ public partial class MainWindow
                 unreachable = ex.Message;
                 throw;
             }
-            await CnfUnpackAsync(zipPath, tag, mustHoldRunner: CnfIsCommunity);
+            if (CnfIsMiniXs) await CnfPlaceMiniXsAsync(zipPath, tag, url);
+            else await CnfUnpackAsync(zipPath, tag, mustHoldRunner: CnfIsCommunity || CnfIsVodka);
             CnfLog($"Installed {CnfRunnerName} {tag} into {Win(CnfFolderPath)}. game-dir.txt: {Win(_config.GameFolder)}");
+            if (CnfIsMiniXs) CnfLog("MiniXS needs the Direct3D 12 Agility SDK beside MiniXS.exe: run MiniXS.exe get-d3d12 once (get-dlss and get-fsr fetch the upscaler runtimes), or let MiniXS-Launcher do it. On NVIDIA also run MiniXS.exe nv-profile as administrator.");
+            if (CnfIsVodka) CnfLog("VODKA needs its runtimes (Direct3D 12 Agility SDK, DLSS, Streamline, FSR, SDL3) beside vodka.exe. On Windows open vodka-launcher.exe once and install them, or run scripts\\get-runtimes.ps1; on Linux run that script inside the Wine prefix or copy the folders by hand. Only NVIDIA RTX cards are supported.");
             installed = true;
         }
         catch (Exception ex)
@@ -475,7 +579,7 @@ public partial class MainWindow
 
         if (unreachable == null) return installed;
         CnfLog($"The download of {CnfRunnerName} {tag} failed: {unreachable} ({url})");
-        if (!CnfIsCommunity) await CnfOfferCommunityAsync();
+        if (CnfIsOriginal) await CnfOfferCommunityAsync();
         return false;
     }
 
@@ -502,12 +606,53 @@ public partial class MainWindow
     /// </summary>
     private async Task CnfUnpackAsync(string zipPath, string tag, bool mustHoldRunner)
     {
-        if (mustHoldRunner && !await Task.Run(() => CnfService.HoldsRunner(zipPath)))
-            throw new InvalidDataException("the zip has no bin\\larp.exe in it, so it is not the CNF runner.");
+        var zipExe = CnfZipExe;
+        if (mustHoldRunner && !await Task.Run(() => CnfService.HoldsRunner(zipPath, zipExe)))
+            throw new InvalidDataException(CnfIsVodka ? "the zip has no vodka.exe in it, so it is not VODKA." : "the zip has no bin\\larp.exe in it, so it is not the CNF runner.");
         _cnfNote = "Unpacking...";
         UpdateCnfState();
         var dir = CnfFolderPath;
         await Task.Run(() => CnfService.ExtractInto(zipPath, dir));
+        CnfWriteGameDir();
+        CnfActiveTag = tag;
+        _configService.Save(_config);
+        _cnfLatestTag ??= tag;
+        _cnfNote = null;
+        RefreshCnfPaths();
+    }
+
+    /// <summary>
+    /// MiniXS is a single exe: it is checked against the MiniXS.exe.sha256 of its release (when the download has one) and
+    /// put in the folder under the name MiniXS.exe, beside what is there (D3D12, mods, data). Called while the page is busy.
+    /// </summary>
+    private async Task CnfPlaceMiniXsAsync(string exePath, string tag, string? url)
+    {
+        if (url != null)
+        {
+            _cnfNote = "Checking the download...";
+            UpdateCnfState();
+            string expected;
+            try { expected = CnfService.ParseSha256(await NvidiaHttp.GetStringAsync(url + ".sha256")); }
+            catch (Exception ex) when (ex is System.Net.Http.HttpRequestException or TaskCanceledException) { expected = ""; CnfLog("MiniXS.exe.sha256 could not be read, so the download was not checked: " + ex.Message); }
+            if (expected.Length > 0)
+            {
+                var actual = await Task.Run(() =>
+                {
+                    using var fs = File.OpenRead(exePath);
+                    return Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(fs)).ToLowerInvariant();
+                });
+                if (actual != expected) throw new InvalidDataException("the SHA-256 of MiniXS.exe does not match the one of its release, so it was not installed.");
+                CnfLog($"MiniXS.exe SHA-256 matches its release: {expected}");
+            }
+        }
+        _cnfNote = "Installing...";
+        UpdateCnfState();
+        var dir = CnfFolderPath;
+        await Task.Run(() =>
+        {
+            Directory.CreateDirectory(dir);
+            File.Copy(exePath, Path.Combine(dir, CnfService.MiniXsExe), overwrite: true);
+        });
         CnfWriteGameDir();
         CnfActiveTag = tag;
         _configService.Save(_config);
@@ -522,7 +667,9 @@ public partial class MainWindow
         CnfInstallMenu.IsOpen = false;
         if (_cnfBusy || _cnfRunning) return;
         if (!await CnfHasGameFolderAsync()) return;
-        var file = await Dialogs.PickFileAsync(this, "Choose the zip of the CNF runner", "Zip file (*.zip)", ["*.zip", "*.ZIP", "*.Zip"]);
+        var file = CnfIsMiniXs
+            ? await Dialogs.PickFileAsync(this, "Choose MiniXS.exe", "MiniXS.exe (*.exe)", ["*.exe", "*.EXE", "*.Exe"])
+            : await Dialogs.PickFileAsync(this, "Choose the zip of the CNF runner", "Zip file (*.zip)", ["*.zip", "*.ZIP", "*.Zip"]);
         if (string.IsNullOrWhiteSpace(file) || _cnfBusy || _cnfRunning) return;
 
         _cnfBusy = true;
@@ -530,7 +677,8 @@ public partial class MainWindow
         UpdateCnfState();
         try
         {
-            await CnfUnpackAsync(file, "from " + Path.GetFileName(file), mustHoldRunner: true);
+            if (CnfIsMiniXs) await CnfPlaceMiniXsAsync(file, "from " + Path.GetFileName(file), null);
+            else await CnfUnpackAsync(file, "from " + Path.GetFileName(file), mustHoldRunner: true);
             CnfLog($"Installed {Win(file)} into {Win(CnfFolderPath)}. game-dir.txt: {Win(_config.GameFolder)}");
         }
         catch (Exception ex)
@@ -573,7 +721,7 @@ public partial class MainWindow
         SetGameFolder(folder);   // a folder above the game's own is replaced by the game's own
         try
         {
-            foreach (var runner in new[] { CnfRunner.Original, CnfRunner.Community })
+            foreach (var runner in new[] { CnfRunner.Original, CnfRunner.Community, CnfRunner.Vodka, CnfRunner.MiniXs })
             {
                 var dir = CnfFolderFor(runner);
                 if (Directory.Exists(dir)) File.WriteAllText(Path.Combine(dir, "game-dir.txt"), Win(_config.GameFolder));
@@ -790,9 +938,12 @@ public partial class MainWindow
     private async Task CnfRunAsync(bool seriesS)
     {
         if (!CnfInstalled || _cnfRunning || _cnfBusy) return;
-        var direct = !OperatingSystem.IsWindows();
+        var vodka = CnfIsVodka;
+        var miniXs = CnfIsMiniXs;
+        var direct = vodka || miniXs || !OperatingSystem.IsWindows();
+        var exeName = vodka ? CnfService.VodkaExe : miniXs ? CnfService.MiniXsExe : "larp.exe";
         var script = seriesS ? "series-s.cmd" : "series-x.cmd";
-        var name = direct ? "larp.exe" : CnfScriptName(script);
+        var name = direct ? exeName : CnfScriptName(script);
         if (name == null)
         {
             await LocBox.Show($"{script} is not in the CNF folder. Install CNF again.", "CNF", MessageBoxButton.OK, MessageBoxImage.Warning);
@@ -800,7 +951,7 @@ public partial class MainWindow
         }
         if (direct && !File.Exists(CnfExePath))
         {
-            await LocBox.Show("larp.exe is not in the CNF folder. Install CNF again.", "CNF", MessageBoxButton.OK, MessageBoxImage.Warning);
+            await LocBox.Show($"{exeName} is not in the {CnfRunnerName} folder. Install it again.", "CNF", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
         var gameExe = CnfGameExe();
@@ -834,7 +985,10 @@ public partial class MainWindow
                         CnfLog("CNF starts anyway, but the screen may stay black.");
                 }
                 var options = Path.Combine(folder, "options.ini");
-                var start = CnfService.PlanStart(File.Exists(options) ? File.ReadAllText(options) : "", Win(folder), Win(gameExe), seriesS);
+                var start = vodka
+                    ? CnfService.PlanVodkaStart(Win(folder), Win(gameExe), seriesS)
+                    : miniXs ? CnfService.PlanMiniXsStart(Win(folder), Win(gameExe), seriesS)
+                    : CnfService.PlanStart(File.Exists(options) ? File.ReadAllText(options) : "", Win(folder), Win(gameExe), seriesS);
                 Directory.CreateDirectory(Path.Combine(folder, "cache"));
                 Directory.CreateDirectory(Path.Combine(folder, "data"));
                 // What launch.ps1 does on Windows: the output is kept in logs\play.log too (written anew at each start),
@@ -847,14 +1001,14 @@ public partial class MainWindow
                     CnfLog(line);
                     lock (playLog) playLog.WriteLine(line);
                 }
-                var exe = Path.Combine(folder, "bin", "larp.exe");
+                var exe = CnfExePath;
                 PlayLine($"> {Win(exe)} {start.Arguments}");
                 PlayLine($"{CnfRunnerName}, game: {Win(gameExe)}, as an Xbox Series {(seriesS ? "S" : "X")}");
-                PlayLine($"options.ini: {start.FrameRate} frames a second, stream budget {start.StreamBudget}");
+                if (!vodka && !miniXs) PlayLine($"options.ini: {start.FrameRate} frames a second, stream budget {start.StreamBudget}");
                 PlayLine($"log:  {Win(Path.Combine(logs, "play.log"))}");
                 var psi = Platforms.Current.ExeStartInfo(exe, start.Arguments, folder, game: true);
                 var code = await ProcessRunner.RunInteractiveAsync(psi, PlayLine, send => { _cnfSend = send; }, cts.Token, start.Environment);
-                PlayLine($"larp.exe exited with code {code}.");
+                PlayLine($"{exeName} exited with code {code}.");
                 return;
             }
 
@@ -985,8 +1139,8 @@ public partial class MainWindow
 
     // ---- Settings > Storage & Cache -------------------------------------------------------------------------------
 
-    /// <summary>The cache folders of both runners (each runner's cache folder).</summary>
-    private string[] CnfCacheDirs => [Path.Combine(CnfOriginalFolder, "cache"), Path.Combine(CnfCommunityFolder, "cache")];
+    /// <summary>The cache folders of the runners (each runner's cache folder).</summary>
+    private string[] CnfCacheDirs => [Path.Combine(CnfOriginalFolder, "cache"), Path.Combine(CnfCommunityFolder, "cache"), Path.Combine(CnfVodkaFolder, "cache"), Path.Combine(CnfMiniXsFolder, "cache")];
 
     internal async void DeleteCnfCache_Click(object? sender, RoutedEventArgs e)
     {

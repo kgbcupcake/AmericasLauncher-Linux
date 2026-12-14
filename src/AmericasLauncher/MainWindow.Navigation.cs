@@ -98,7 +98,7 @@ public partial class MainWindow
         SaveView.IsVisible = SaveNavButton.IsChecked == true;
         if (SaveNavButton.IsChecked == true) { RefreshSavePage(); RefreshVictorySavePage(); RefreshAutoSavePage(); }
         ModsView.IsVisible = ModsNavButton.IsChecked == true;
-        if (ModsNavButton.IsChecked == true) { RefreshModsPage(); RefreshVictoryModsPage(); RefreshMfgPanel(); }
+        if (ModsNavButton.IsChecked == true) { RefreshModsPage(); RefreshVictoryModsPage(); RefreshMfgPanel(); RefreshWsPanel(); }
         LaunchView.IsVisible = LaunchNavButton.IsChecked == true;
         NvidiaView.IsVisible = NvidiaNavButton.IsChecked == true;
         if (NvidiaNavButton.IsChecked == true) { UpdateNvidiaState(); LoadNvidiaSettings(); }

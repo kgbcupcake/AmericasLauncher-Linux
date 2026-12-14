@@ -6,7 +6,7 @@ using System.Text.RegularExpressions;
 namespace AmericasLauncher.Services;
 
 /// <summary>The CNF runners the CNF page installs and plays: the original CNF and Larpcity (Community).</summary>
-public enum CnfRunner { Original, Community }
+public enum CnfRunner { Original, Community, Vodka, MiniXs }
 
 /// <summary>
 /// One downloadable build of a runner. Label: what Install old shows (the tag, and for Larpcity the platform and the zip
@@ -26,11 +26,54 @@ public static partial class CnfService
 {
     public const string ZipName = "larp.zip";
 
+    /// <summary>The zip of a VODKA release (github.com/skuza-oss/vodka): vodka.exe and its files at the top, no wrapping folder and no bin\.</summary>
+    public const string VodkaZipName = "vodka-win64.zip";
+
+    /// <summary>MiniXS (github.com/Androtim/MiniXS) is released as the bare exe, with MiniXS.exe.sha256 beside it; no zip.</summary>
+    public const string MiniXsExe = "MiniXS.exe";
+
+    /// <summary>The download of the asset of a release called exactly <paramref name="name"/> (any case); "" when there is none.</summary>
+    public static string NamedAssetUrl(JsonElement release, string name)
+    {
+        if (!release.TryGetProperty("assets", out var assets) || assets.ValueKind != JsonValueKind.Array) return "";
+        foreach (var asset in assets.EnumerateArray())
+            if (string.Equals(Text(asset, "name"), name, StringComparison.OrdinalIgnoreCase)) return Text(asset, "browser_download_url");
+        return "";
+    }
+
+    /// <summary>The hash a MiniXS.exe.sha256 holds ("hash  MiniXS.exe" or only the hash), lower case; "" when it holds none.</summary>
+    public static string ParseSha256(string text)
+    {
+        var first = (text ?? "").Split([' ', '\t', '\r', '\n', '*'], StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? "";
+        return first.Length == 64 && first.All(Uri.IsHexDigit) ? first.ToLowerInvariant() : "";
+    }
+
+    /// <summary>
+    /// How MiniXS.exe is started: "play" with the console profile, and the cache and data folders in its own folder.
+    /// Its upscaler runtimes are found by itself (get-dlss, get-fsr), so only these two folders are set.
+    /// </summary>
+    public static CnfStart PlanMiniXsStart(string folder, string gameExe, bool seriesS)
+    {
+        var home = folder.TrimEnd('\\', '/');
+        var environment = new Dictionary<string, string?>
+        {
+            ["LARP_CACHE_DIR"] = home + "\\cache",
+            ["LARP_DATA_DIR"] = home + "\\data",
+        };
+        return new CnfStart($"play \"{gameExe}\" --series-{(seriesS ? "s" : "x")}", environment, "", "");
+    }
+
+    /// <summary>The runner exe inside a runner's zip, relative to the runner's folder.</summary>
+    public const string VodkaExe = "vodka.exe";
+
     private static string Text(JsonElement el, string name) =>
         el.ValueKind == JsonValueKind.Object && el.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() ?? "" : "";
 
     /// <summary>The larp.zip of a release (else its first zip); "" when there is none.</summary>
-    public static string AssetUrl(JsonElement release)
+    public static string AssetUrl(JsonElement release) => AssetUrl(release, ZipName);
+
+    /// <summary>The zip of a release called <paramref name="zipName"/> (else its first zip); "" when there is none.</summary>
+    public static string AssetUrl(JsonElement release, string zipName)
     {
         if (!release.TryGetProperty("assets", out var assets) || assets.ValueKind != JsonValueKind.Array) return "";
         var fallback = "";
@@ -39,7 +82,7 @@ public static partial class CnfService
             var name = Text(asset, "name");
             var url = Text(asset, "browser_download_url");
             if (url.Length == 0 || !name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase)) continue;
-            if (string.Equals(name, ZipName, StringComparison.OrdinalIgnoreCase)) return url;
+            if (string.Equals(name, zipName, StringComparison.OrdinalIgnoreCase)) return url;
             if (fallback.Length == 0) fallback = url;
         }
         return fallback;
@@ -242,12 +285,12 @@ public static partial class CnfService
     }
 
     /// <summary>True when the zip holds the runner itself (bin/larp.exe, in its wrapping folder or not), not only parts of it.</summary>
-    public static bool HoldsRunner(string zipPath)
+    public static bool HoldsRunner(string zipPath, string exeRelative = "bin/larp.exe")
     {
         using var zip = ZipFile.OpenRead(zipPath);
         var names = zip.Entries.Select(e => e.FullName.Replace('\\', '/')).ToList();
         var wrapper = WrappingFolder(names);
-        var exe = (wrapper == null ? "" : wrapper + "/") + "bin/larp.exe";
+        var exe = (wrapper == null ? "" : wrapper + "/") + exeRelative;
         return names.Any(n => string.Equals(n, exe, StringComparison.OrdinalIgnoreCase));
     }
 
@@ -314,6 +357,27 @@ public static partial class CnfService
         args += " --";
         if (!intro) args += " -skipToIIS";
         return new CnfStart(args, environment, frameRate, budget);
+    }
+
+    /// <summary>
+    /// How vodka.exe (VODKA, a larp fork) is started, as its README does: no script, just the LARP_* folders and the arguments
+    /// of "vodka.exe run". Its runtimes (dlss, streamline, mfg, fsr) sit beside the exe. The frame rate and the rest are
+    /// left to its own settings.ini, so no LARP_FRAME_RATE is set here. The paths are the ones the runner sees.
+    /// </summary>
+    public static CnfStart PlanVodkaStart(string folder, string gameExe, bool seriesS)
+    {
+        var home = folder.TrimEnd('\\', '/');
+        var environment = new Dictionary<string, string?>
+        {
+            ["LARP_CACHE_DIR"] = home + "\\cache",
+            ["LARP_DATA_DIR"] = home + "\\data",
+            ["LARP_DLSS_PATH"] = home + "\\dlss",
+            ["LARP_STREAMLINE_DIR"] = home + "\\streamline",
+            ["LARP_MFG_UNLOCKER"] = home + "\\mfg\\MFGUnlocker.dll",
+            ["LARP_FSR_PATH"] = home + "\\fsr",
+        };
+        var args = $"run \"{gameExe}\" --execute" + (seriesS ? " --console series-s" : "");
+        return new CnfStart(args, environment, "", "");
     }
 
     [GeneratedRegex(@"^exit\s+-?\d+$", RegexOptions.IgnoreCase)]

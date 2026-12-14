@@ -30,7 +30,7 @@ public sealed class WindowsPlatform : IPlatform
         var buildEnv = await AgilityService.BuildEnvironmentAsync(log, dir, ct);
         var vcvars = await DependencyService.FindVcvars64Async(ct) ?? FindVcvars64();
         // No vcvars64.bat (a Visual Studio layout that lacks it): LIB and INCLUDE are set from the MSVC and Windows SDK folders.
-        var manualEnv = vcvars == null ? DependencyService.FindMsvcEnvironment() : null;
+        var manualEnv = vcvars == null ? DependencyService.FindMsvcEnvironment(null) : null;
         if (vcvars == null && manualEnv == null)
             log("[!!] vcvars64.bat was not found and the MSVC / Windows SDK folders could not be used: the build may fail to find link.exe or msvcrt.lib.");
         else if (manualEnv != null)

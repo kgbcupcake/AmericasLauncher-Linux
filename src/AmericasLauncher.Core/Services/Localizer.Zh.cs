@@ -219,6 +219,25 @@ Settings ||| 设置
 Language ||| 语言
 A new launcher update is available ||| 启动器有新版本可用
 Questions & Requests? ||| 有问题与建议？
+Collapse menu ||| 收起菜单
+Expand menu ||| 展开菜单
+General ||| 常规
+Library ||| 库
+More ||| 更多
+Show runner pages ||| 显示运行器页面
+Hide runner pages ||| 隐藏运行器页面
+Latest ||| 最新
+Contributors ||| 贡献者
+release ||| 个版本
+releases ||| 个版本
+Newer ||| 较新
+Older ||| 较旧
+change ||| 项更改
+changes ||| 项更改
+areas ||| 个方面
+fix ||| 项修复
+fixes ||| 项修复
+Fix ||| 修复
 Click here ||| 点击这里
 Rename this runner ||| 重命名此运行器
 Launch options for this runner ||| 此运行器的启动选项
@@ -236,6 +255,8 @@ Install / Update ||| 安装 / 更新
 ⚙  Build ||| ⚙  构建
 Build the source that is already downloaded. The source is not updated. ||| 构建已下载的源码。不会更新源码。
 ▶  Launch Game ||| ▶  启动游戏
+Ultrawide (native) ||| 超宽屏（原生）
+Start maximized ||| 启动时最大化窗口
 Emulator version: - ||| 模拟器版本：-
 Emulator version: not installed ||| 模拟器版本：未安装
 Emulator version: unknown ||| 模拟器版本：未知
@@ -280,6 +301,33 @@ Planned / Future Updates ||| 计划 / 未来更新
 •  The Kelvaroq runner will be added. It is still being built by its own developer and will be added here once it is published. ||| •  将加入 Kelvaroq 运行器。它仍由其开发者制作中，发布后会加入这里。
 •  Runner updates will be supported, and the launcher will be kept up to date with them. ||| •  将支持运行器更新，启动器也会随之保持最新。
 Release Notes ||| 更新日志
+Record run ||| 开始采集
+Frame count ||| 帧数
+Slowest {0} · FPS ||| 最慢 {0} · FPS
+Measure performance ||| 测量性能
+Use the same route and settings. FPS is based on PresentMon intervals. ||| 请使用相同的路线和设置。FPS 根据 PresentMon 时间间隔计算。
+Import CSV ||| 导入 CSV
+Copy report ||| 复制报告
+Export JSON ||| 导出 JSON
+Clear results ||| 清除结果
+Average FPS ||| 平均 FPS
+Duration (s) ||| 持续时间（秒）
+Swap chains ||| 交换链
+Start a game or import a PresentMon CSV. ||| 请启动游戏或导入 PresentMon 的 CSV 文件。
+Run this PresentMon console? Capture starts after 5 seconds. ||| 运行此 PresentMon 控制台程序？将在 5 秒后开始采集。
+Reports include measurements only. ||| 报告仅包含测量数据。
+Capture failed. Check the game and PresentMon. ||| 采集失败。请检查游戏和 PresentMon。
+Choose a CSV for one process with MsBetweenPresents. ||| 请选择包含 MsBetweenPresents 列的单进程 CSV 文件。
+Report copied. ||| 已复制报告。
+Copy or save log ||| 复制或保存日志
+Copy log ||| 复制日志
+Save log ||| 保存日志
+Log copied. ||| 已复制日志。
+Common paths are hidden. Remove any remaining personal details before sharing. ||| 已隐藏常见路径。分享前请删除其他个人信息。
+Apply ||| 应用
+Vodka in Larp Based ||| Larp Based 中的 Vodka
+Gimzzy in Larp Based ||| Larp Based 中的 Gimzzy
+Not every runtime is required to run the game. You can download only the ones you need. ||| 运行游戏不需要所有运行库。只需下载所需的运行库。
 Buy me a coffee ||| 请我喝杯咖啡
 Runner: {0}. Check Update, Build, then Play. ||| 运行器：{0}。请依次检查更新、构建，然后开始游戏。
 Set up once: pick a runner and its settings. After that it is just Check Update, Build and Play. ||| 只需配置一次：选择运行器及其设置。之后只需检查更新、构建和开始游戏。
@@ -308,11 +356,14 @@ Darner: DLSS settings ||| Darner：DLSS 设置
 {0}: Recommended settings & Launch options ||| {0}：推荐设置与启动选项
 Save and finish setup ||| 保存并完成配置
 Save and close ||| 保存并关闭
+New Custom Runner ||| 新建自定义运行器
+{0}: settings ||| {0}：设置
+Add runner ||| 添加运行器
 Enter the GitHub URL of this Custom Runner first. ||| 请先输入此自定义运行器的 GitHub 网址。
 Delete the Quick Play setup? Installed runners and their settings are kept. ||| 删除快速开始配置？已安装的运行器及其设置会保留。
 Start a new setup? It replaces the current one. ||| 开始新的配置？它将替换当前配置。
   by TrustNo1-Coder |||   作者：TrustNo1-Coder
-Formerly Nvidia - VIctory: renamed to Darner, but it still runs the same. Best with Nvidia. Install downloads the newest darner.exe from the Darner releases on Codefloe; Play with Framegen starts it and shows its log below. ||| 原为 Nvidia - VIctory：已更名为 Darner，但运行方式不变。搭配 Nvidia 效果最佳。安装会从 Codefloe 上的 Darner 发布页下载最新的 darner.exe；使用帧生成开始游戏会启动它并在下方显示日志。
+Formerly Nvidia - VIctory: renamed to Darner, but it still runs the same. Best with Nvidia. Install downloads the newest darner.exe from the Darner releases on git.gtahub.st; Play with Framegen starts it and shows its log below. ||| 原为 Nvidia - VIctory：已更名为 Darner，但运行方式不变。搭配 Nvidia 效果最佳。安装会从 git.gtahub.st 上的 Darner 发布页下载最新的 darner.exe；使用帧生成开始游戏会启动它并在下方显示日志。
 1. Get the runner ||| 1. 获取运行器
 Install ▾ ||| 安装 ▾
 Install last ||| 安装最新版
@@ -429,6 +480,10 @@ Could not open the folder: {0} ||| 无法打开文件夹：{0}
 Configure your game directory, executable path, storage, and launcher updates. ||| 配置游戏目录、可执行文件路径、存储和启动器更新。
 Auto Update: OFF ||| 自动更新：关闭
 Auto Update: ON ||| 自动更新：开启
+Discord RPC: OFF ||| Discord RPC：关闭
+Discord RPC: ON ||| Discord RPC：开启
+Show Build: OFF ||| 显示版本：关闭
+Show Build: ON ||| 显示版本：开启
 Current version ||| 当前版本
 Current version: v{0} ||| 当前版本：v{0}
 Update Now ||| 立即更新
@@ -436,8 +491,16 @@ Game Folder ||| 游戏文件夹
 Select Game Folder ||| 选择游戏文件夹
 Game Executable ||| 游戏可执行文件
 Select Game Exe ||| 选择游戏可执行文件
+In Settings, select the folder containing your game files. ||| 请在设置中选择包含游戏文件的文件夹。
+In Settings, select the game's .exe file inside the Game Folder. ||| 请在设置中选择游戏文件夹内的游戏 .exe 文件。
+Use the folder containing this .exe as your new Game Folder? ||| 要将此 .exe 所在的文件夹用作新的游戏文件夹吗？
+Open Settings ||| 打开设置
 Custom Runners ||| 自定义运行器
-Three slots for your own runners. Enter the GitHub repository URL without .git at the end. Example: https://github.com/Marvisak/VIctory ||| 三个自定义运行器槽位。输入 GitHub 仓库网址，末尾不要带 .git。示例：https://github.com/Marvisak/VIctory
+Runners you added from the Launch list. Enter the GitHub repository URL without .git at the end. Example: https://github.com/Marvisak/VIctory ||| 你从“启动”列表中添加的运行器。输入 GitHub 仓库网址，末尾不要带 .git。示例：https://github.com/Marvisak/VIctory
+Its name and URL are cleared. Installed files are kept. ||| 其名称和网址将被清除。已安装的文件会保留。
+GitHub repository URL ||| GitHub 仓库网址
+Example: https://github.com/Marvisak/VIctory (no .git at the end) ||| 示例：https://github.com/Marvisak/VIctory（末尾不带 .git）
+Progress and logs for {0} are on its page. ||| {0} 的进度和日志在其页面上。
 Recommended Settings & Launch Options ||| 推荐设置与启动选项
 What each runner's project recommends (pick your GPU on the Launch screen) and your own extra arguments and variables for it. Yours win over the recommended ones. ||| 各运行器项目推荐的设置（在启动页面选择你的 GPU），以及你自己为其添加的额外参数和变量。你的设置优先于推荐设置。
 Recommended settings ||| 推荐设置
@@ -461,9 +524,11 @@ Copy these variables as NAME=value lines ||| 将这些变量复制为 NAME=value
 Remove all ||| 全部移除
 Remove every variable for this runner ||| 移除此运行器的所有变量
 Storage & Cache ||| 存储与缓存
-Installed runners, the pipeline / shader cache and custom folders. Cool Start resets everything. ||| 已安装的运行器、管线 / 着色器缓存和自定义文件夹。酷启会重置所有内容。
+Cool Start removes default builds and caches. Saves, mods and custom folders are kept. ||| 酷启会删除默认位置的构建和缓存。存档、模组和自定义文件夹将保留。
+Remove the builds and caches listed below? ||| 要删除下列构建和缓存吗？
+This deletes files in these folders except data, saves and mods. Your local save exports, custom folders and game files are kept. ||| 将删除这些文件夹中除 data、saves 和 mods 以外的文件。已导出的本地存档、自定义文件夹和游戏文件将保留。
 Cool Start (Reset) ||| 酷启（重置）
-Delete all runners, cache, and Americas Launcher local files to start fresh ||| 删除所有运行器、缓存和 Americas Launcher 本地文件，以全新状态开始
+Review default builds and caches before deleting them ||| 删除前检查默认位置的构建和缓存
 Refresh Sizes ||| 刷新大小
 Custom Directories ||| 自定义目录
 Runners Folder ||| 运行器文件夹
@@ -480,7 +545,7 @@ Splits Install / Update into Update Source (downloads the runner with git, build
 Select Custom Runners Directory ||| 选择自定义运行器目录
 Select Custom Pipeline / Shader Cache Directory ||| 选择自定义管线 / 着色器缓存目录
 Select the game folder ||| 选择游戏文件夹
-Select the game exe (Game.exe) ||| 选择游戏可执行文件（Game.exe）
+Select the game exe (game_scarlett_master.exe) ||| 选择游戏可执行文件（game_scarlett_master.exe）
 Recommended settings are disabled for Darner (the runner manages its own settings). ||| Darner 的推荐设置已禁用（运行器自行管理设置）。
 GPU is set to Off — recommended settings are disabled. ||| GPU 已设为关闭——推荐设置已禁用。
 This runner has no recommended settings. ||| 此运行器没有推荐设置。
@@ -528,6 +593,10 @@ Failed to delete {0}: {1} ||| 删除 {0} 失败：{1}
 No GitHub URL is set for this runner yet. ||| 此运行器尚未设置 GitHub 网址。
 Could not open browser: {0} ||| 无法打开浏览器：{0}
 Before you launch ||| 启动之前
+Show Pre-launch Tips: ON ||| 显示启动前提示：开启
+Show Pre-launch Tips: OFF ||| 显示启动前提示：关闭
+Shows the tips before a game starts. Turn this off to skip that dialog; it can be turned back on here at any time. ||| 在游戏启动前显示提示。关闭后可跳过该对话框，随时可在此重新开启。
+Don't show this again ||| 不再显示
 Before the game starts: ||| 游戏开始前：
 • The Pipeline option no longer exists. The game already collects its cache while you play. By the second or third time you play, the pipelines are built. ||| • 管线选项已不存在。游戏会在游玩时自行收集缓存。到第二次或第三次游玩时，管线就已构建完成。
 • The Xbox Series S / X option does not work with some runners. If you get a black screen or a crash, try the other Xbox Series version. ||| • Xbox Series S / X 选项在某些运行器上无效。如果出现黑屏或崩溃，请尝试另一个 Xbox Series 版本。
@@ -650,7 +719,7 @@ PROFILE ||| 配置文件
 Quality ||| 质量
 RESOLUTION ||| 分辨率
 Releases page ||| 发布页面
-Runs standalone. Install downloads the FoxHound zip and unpacks it; Open FoxHound starts Foxhound.exe, which has its own settings window (press F1 in the game for its settings). ||| 独立运行。安装会下载 FoxHound 压缩包并解压；打开 FoxHound 会启动 Foxhound.exe，它有自己的设置窗口（在游戏中按 F1 打开其设置）。
+Runs standalone. Install downloads the FoxHound zip and unpacks it; Launch Game starts Foxhound.exe, which has its own settings window (press F1 in the game for its settings). ||| 独立运行。安装会下载 FoxHound 压缩包并解压；启动游戏 会启动 Foxhound.exe，它有自己的设置窗口（在游戏中按 F1 打开其设置）。
 STREAMLINE FOLDER (for DLSS; bin\x64 of NVIDIA's Streamline SDK) ||| STREAMLINE 文件夹（用于 DLSS；NVIDIA Streamline SDK 的 bin\x64）
 Series S (faster) ||| Series S（更快）
 Starts Foxhound.exe. Its settings (resolution, DLSS, folders ...) are in its own window. ||| 启动 Foxhound.exe。其设置（分辨率、DLSS、文件夹等）在其自己的窗口中。
@@ -674,7 +743,7 @@ Custom Runner ||| 自定义运行器
 Auto Update failed: ||| 自动更新失败：
 Could not check for updates: ||| 无法检查更新：
 Failed to load: ||| 加载失败：
-Install failed: ||| 安装失败：
+Install failed:  ||| 安装失败： 
 Loaded from ||| 已从以下位置加载
 Update failed: ||| 更新失败：
 Checking the download... ||| 正在校验下载文件…
@@ -848,6 +917,109 @@ lsfg-vk is installed, but Lossless Scaling was not found in a Steam library. Fra
 # ---- CNF page, its community fix and game settings (from upstream)
 GitHub ||| GitHub
 Running... ||| 运行中...
+Recommended Runners for now ||| 目前推荐的运行器
+NVIDIA ||| NVIDIA
+AMD ||| AMD
+•  Darner ||| •  Darner
+•  Foxhound ||| •  Foxhound
+•  ReVIctory ||| •  ReVIctory
+Mods Installer ||| 模组安装器
+ViceX-Darner ||| ViceX-Darner
+GitHub ||| GitHub
+Check for updates ||| 检查更新
+Delete ||| 删除
+Clear all mods ||| 清空所有模组
+Darner Mods Folder ||| Darner 模组文件夹
+VIctory Based Runners Mods Folder ||| VIctory 系列运行器模组文件夹
+Not installed for any runner. ||| 未安装到任何运行器。
+Warning: the mods listed here are the responsibility of their authors. Check the GitHub page yourself and make sure you trust a mod before you install or update it. This launcher does not check them for safety. ||| 警告：此处列出的模组由其作者负责。在安装或更新模组前，请自行查看 GitHub 页面，并确认您信任该模组。本启动器不检查模组的安全性。
+Working... ||| 处理中...
+Check manually added exe ||| 检查手动添加的 exe
+Pick a darner.exe you put in place yourself. It counts as downloaded; its version is shown as unknown. ||| 选择您自行放置的 darner.exe。它将视为已下载，版本显示为未知。
+Delete everything about darner ||| 删除与 Darner 相关的所有内容
+Deletes darner.exe and the darner folder in %LOCALAPPDATA% (settings, cache, NVIDIA files, saves). ||| 删除 darner.exe 以及 %LOCALAPPDATA% 中的 darner 文件夹（设置、缓存、NVIDIA 文件、存档）。
+Stop the game before deleting darner. ||| 删除 darner 前请先关闭游戏。
+There is nothing to delete yet. Install the runner first. ||| 暂无可删除的内容。请先安装运行器。
+Wait until darner has finished. ||| 请等待 darner 完成。
+Choose the darner.exe you added yourself ||| 选择您自行添加的 darner.exe
+The file must be darner.exe. ||| 文件必须是 darner.exe。
+Checking darner.exe against all releases... ||| 正在将 darner.exe 与所有版本进行比对...
+darner.exe is set. Note: game_scarlett_master.exe was not found in that folder; darner must be in the game's folder. ||| darner.exe 已设置。注意：该文件夹中未找到 game_scarlett_master.exe；darner 必须位于游戏文件夹中。
+NVIDIA REFLEX ||| NVIDIA REFLEX
+On ||| 开
+On + Boost ||| 开 + Boost
+UPSCALE ||| 超分辨率
+SERIES X INPUT (sets the DLSS mode) ||| SERIES X 输入（设置 DLSS 模式）
+SERIES S INPUT (sets the DLSS mode) ||| SERIES S 输入（设置 DLSS 模式）
+SERIES X OUTPUT ||| SERIES X 输出
+SERIES S OUTPUT ||| SERIES S 输出
+Off (no DLSS) ||| 关闭（无 DLSS）
+Off (no DLSS): 1280x720 ||| 关闭（无 DLSS）：1280x720
+DLAA: 1920x1080 (not supported on Series S) ||| DLAA：1920x1080（Series S 不支持）
+Quality: 1280x720 ||| 质量：1280x720
+Balanced: 1113x626 ||| 平衡：1113x626
+Performance: 960x540 ||| 性能：960x540
+Ultra Performance: 640x360 ||| 超级性能：640x360
+1920x1080 (the game's) ||| 1920x1080（游戏原生）
+2560x1440 (experimental) ||| 2560x1440（实验性）
+3840x2160 (experimental, 8 GB cards may run out of memory) ||| 3840x2160（实验性，8 GB 显卡可能内存不足）
+Needs DLSS on, or FSR 4 as the frame generation type. ||| 需要开启 DLSS，或将帧生成类型设为 FSR 4。
+Get NVIDIA DLSS files ||| 获取 NVIDIA DLSS 文件
+Get AMD FSR files ||| 获取 AMD FSR 文件
+Open darner-settings.txt ||| 打开 darner-settings.txt
+Preloads the shaders once, for this start only, then launches the game. ||| 仅本次启动时预加载一次着色器，然后启动游戏。
+Downloads: each button opens a window that runs the Darner command (darner get-dlss, or darner get-fsr) and stays open until you close it. ||| 下载：每个按钮都会打开一个窗口运行 Darner 命令（darner get-dlss 或 darner get-fsr），直到您关闭它为止。
+Pipeline / shared cache for Darner ||| Darner 的管线 / 共享缓存
+Storage & Cache ||| 存储与缓存
+Auto Save ||| 自动存档
+Re-Save ||| 恢复存档
+Darner Save folder ||| Darner 存档文件夹
+VIctory Based Runners Save folder ||| VIctory 系列运行器存档文件夹
+Saves from the saves folder of the GitHub repository. Install puts the chosen save into Darner, the Victory based runners, or both. ||| 来自 GitHub 仓库 saves 文件夹的存档。“安装”会把所选存档放入 Darner、VIctory 系列运行器，或两者。
+Controls and display ||| 控制与显示
+Performance (advanced) ||| 性能（高级）
+FPS and stats position ||| FPS 与统计信息位置
+Which corner the frame-rate line and the stats panel sit in. Pick one where they do not cover the game's own display, such as health (top left) or cash and ammo (top right). ||| 帧率行和统计面板所在的角落。请选择不会遮挡游戏自身显示的位置，例如生命值（左上）或金钱和弹药（右上）。
+Top left ||| 左上
+Top right ||| 右上
+Bottom left ||| 左下
+Bottom right ||| 右下
+Stats panel transparency ||| 统计面板透明度
+How see-through the stats panel is. ||| 统计面板的透明程度。
+HDR (turn on Windows HDR first) ||| HDR（请先开启 Windows 的 HDR）
+On: The game renders HDR for your screen's brightness. Off: SDR, as before. ||| 开：游戏根据屏幕亮度输出 HDR。关：与之前一样使用 SDR。
+Map key speed ||| 地图按键速度
+How far the keys push the stick in the map and menus, so WASD moves the selection slower. 1 is full speed, as the game has it. On foot keys are not changed. ||| 按键在地图和菜单中推动摇杆的幅度，因此 WASD 移动选择会更慢。1 为游戏原本的全速。步行时的按键不变。
+0.5 (default) ||| 0.5（默认）
+1 (full) ||| 1（全速）
+Skip intro videos ||| 跳过开场视频
+On: Skips the logos and intro videos at the start. Videos during play still play. ||| 开：跳过开始时的标志和开场视频。游戏中的视频仍会播放。
+Sharpen amount ||| 锐化强度
+Sharpens the picture DLSS makes, before the interface is drawn. Higher is sharper. Only with DLSS on. ||| 在绘制界面之前锐化 DLSS 生成的画面。数值越高越锐利。仅在开启 DLSS 时有效。
+Sharpener ||| 锐化器
+NIS follows edges. CAS sharpens fine texture too. CAS only works on a picture of 8-bit colour; else NIS. ||| NIS 沿边缘锐化。CAS 也会锐化细小纹理。CAS 仅适用于 8 位色彩画面，否则使用 NIS。
+Texture LOD bias ||| 纹理 LOD 偏移
+A texture level-of-detail bias added to the samplers the game makes. OFF is the game's own. ||| 添加到游戏采样器的纹理细节层级偏移。OFF 为游戏自身的设置。
+AUTO (DLSS) ||| 自动（DLSS）
+AUTO SOFT ||| 自动柔和
+Card reads game memory ||| 显卡读取游戏内存
+On: The card reads parts of the game memory where they are, not a copy. Less PC memory. May be slower or not work with every card. Off: copies, as before. ||| 开：显卡直接读取游戏内存的部分内容，而不是复制。占用更少的电脑内存。可能较慢，或在某些显卡上无法工作。关：与之前一样使用复制。
+Off (copies) ||| 关（复制）
+Part ||| 部分
+Part and buffers ||| 部分及缓冲区
+World Smith Trainer VI ||| World Smith Trainer VI
+Install worldsmith.dll into: ||| 将 worldsmith.dll 安装到：
+Choose at least one runner. ||| 请至少选择一个运行器。
+WARNING: This warning applies to ALL mods in this list. The mods are the responsibility of their authors. Check each mod's GitHub page yourself and make sure you trust it before you install it. ||| 警告：此警告适用于本列表中的所有模组。模组由其作者负责。安装前请自行查看每个模组的 GitHub 页面，并确认您信任它。
+1. Get ReVIctory ||| 1. 获取 ReVIctory
+Launch ReVIctory ||| 启动 ReVIctory
+Running... ||| 运行中...
+Choose a ReVIctory release to download: ||| 选择要下载的 ReVIctory 版本：
+Install downloads victory.exe into your Game Folder (set in Settings). Launch Game starts it; Stop Game ends it. ||| 安装会将 victory.exe 下载到设置中的游戏文件夹。启动游戏会运行它；停止游戏会结束它。
+Set the Game Folder in Settings first. victory.exe is downloaded into it. ||| 请先在设置中选择游戏文件夹，victory.exe 将下载到那里。
+Delete victory.exe in folder ||| 删除文件夹中的 victory.exe
+Delete everything about ReVIctory ||| 删除有关 ReVIctory 的所有内容
+ASPECT RATIO (Series X 1440p picture) ||| 宽高比（Series X 1440p 画面）
 1.5. Get Community Fix ||| 1.5. 获取社区补丁
 3. Game settings ||| 3. 游戏设置
 A community patch/fix for larp.exe, but it is not required. When you update the runner normally, you need to apply this patch again. ||| larp.exe 的社区补丁/修复，但不是必需的。正常更新 runner 后，需要重新应用此补丁。
@@ -856,6 +1028,7 @@ A community patch/fix for larp.exe, but it is not required. When you update the 
 Install V ||| 安装 V
 Delete Community fix ||| 删除社区补丁
 Change game folder ||| 更改游戏文件夹
+Change folder ||| 更改文件夹
 Pick the game folder. It is also the Game Folder in Settings, and game-dir.txt is rewritten with it. ||| 选择游戏文件夹。它同时也是设置中的 Game Folder，并会用它重写 game-dir.txt。
 Choose the game folder ||| 选择游戏文件夹
 Choose a fix release (newest first): ||| 选择一个修复版本（最新的在前）：
@@ -951,6 +1124,271 @@ VIctory Based Runners ||| 基于 VIctory 的运行器
 Installed for: {0} ||| 已安装到：{0}
 Latest version: {0} ||| 最新版本：{0}
 Up to date ({0}). ||| 已是最新（{0}）。
+GPU: AMD ||| GPU: AMD
+GPU: Nvidia ||| GPU: Nvidia
+GitHub ↗ ||| GitHub ↗
+•  CNF ||| •  CNF
+Your current save was kept in a backup folder called saves.old, next to the saves folder, for: {0}. ||| 您当前的存档已保存在存档文件夹旁的备份文件夹 saves.old 中，用于：{0}。
+This backup stays the same from now on, however often you install. To bring your current save back, press Re-Save. ||| 此后无论安装多少次，此备份都保持不变。要恢复当前存档，请按 Re-Save。
+VIctory Based Runners ||| 基于 VIctory 的运行器
+There is no victory.exe to delete yet. Install the runner first. ||| 还没有可删除的 victory.exe。请先安装运行器。
+{0} is not in the CNF folder. Install CNF again. ||| {0} 不在 CNF 文件夹中。请重新安装 CNF。
+Delete everything in the mods folder of {0}? ||| 删除 {0} 的 mods 文件夹中的所有内容？
+Some files could not be deleted: ||| 部分文件无法删除：
+Frame-rate cap ||| 帧率上限
+Upscaler ||| 超分辨率
+Upscaler mode ||| 超分辨率模式
+Upscaler sharpening ||| 超分辨率锐化
+Frame generator ||| 帧生成器
+Texture detail ||| 纹理细节
+Render scale (title's) ||| 渲染缩放（游戏自身）
+Temporal anti-aliasing ||| 时间抗锯齿
+Motion blur ||| 运动模糊
+Motion blur limit ||| 运动模糊上限
+Motion blur scale ||| 运动模糊缩放
+Gamma ||| 伽马
+Sync interval ||| 同步间隔
+Desired frame rate ||| 期望帧率
+Sun shadow quality ||| 太阳阴影质量
+Global illumination quality ||| 全局光照质量
+Graphics quality preset ||| 画质预设
+Lighting quality ||| 光照质量
+Local shadow quality ||| 局部阴影质量
+Mirror quality ||| 镜面质量
+Particle quality ||| 粒子质量
+Reflection quality ||| 反射质量
+Subsurface scattering ||| 次表面散射
+Tessellation ||| 曲面细分
+Texture quality ||| 纹理质量
+Volumetrics quality ||| 体积效果质量
+Water quality ||| 水面质量
+Asynchronous compute ||| 异步计算
+Light through thin surfaces ||| 透过薄表面的光
+Ray-tracing structure quality ||| 光线追踪结构质量
+Damage models ||| 损伤模型
+Decal quality ||| 贴花质量
+Decoration texture shift ||| 装饰纹理偏移
+Deep surface quality ||| 深层表面质量
+Sun screen-space shadows ||| 太阳屏幕空间阴影
+Fur display quality ||| 毛发显示质量
+Grass detail distance ||| 草地细节距离
+Hair memory budget ||| 头发内存预算
+Hair simulation quality ||| 头发模拟质量
+Object detail distance ||| 物体细节距离
+Texture distance, all ||| 纹理距离（全部）
+Texture distance, high mat ||| 纹理距离（高细节材质）
+Texture distance, medium mat ||| 纹理距离（中细节材质）
+Texture distance, low mat ||| 纹理距离（低细节材质）
+Texture distance, buildings ||| 纹理距离（建筑）
+Texture distance, objects ||| 纹理距离（物体）
+Texture distance, HD models ||| 纹理距离（HD 模型）
+Texture distance, lone HD ||| 纹理距离（孤立 HD）
+Texture distance, distant ||| 纹理距离（远处）
+Texture distance, far 1 ||| 纹理距离（远 1）
+Texture distance, far 2 ||| 纹理距离（远 2）
+Texture distance, far 3 ||| 纹理距离（远 3）
+Texture distance, far 4 ||| 纹理距离（远 4）
+Small object cull size ||| 小物体剔除大小
+Texture upgrades a frame ||| 每帧纹理升级数
+Texture streaming quality ||| 纹理流送质量
+Lens flare resolution shift ||| 镜头光晕分辨率偏移
+People texture limit ||| 人物纹理上限
+People props texture limit ||| 人物道具纹理上限
+Parallax occlusion quality ||| 视差遮蔽质量
+Ray-traced sun shadows ||| 光线追踪太阳阴影
+Ray-traced local shadows ||| 光线追踪局部阴影
+Ray-traced distant lights ||| 光线追踪远处光源
+Ray-traced moving shadows ||| 光线追踪移动阴影
+See-through shadow quality ||| 透视表面阴影质量
+Tinted see-through shadows ||| 有色透视表面阴影
+Grass shadows ||| 草地阴影
+Long shadows ||| 长阴影
+Particle shadows ||| 粒子阴影
+Soft shadows ||| 柔和阴影
+Sharpening strength (adv.) ||| 锐化强度（高级）
+Screen-space samples ||| 屏幕空间采样
+Transfer queues ||| 传输队列
+Tree quality ||| 树木质量
+Tree tessellation ||| 树木曲面细分
+Imposter quality ||| 替身模型质量
+Vehicle detail bias ||| 载具细节偏差
+Vehicle texture limit ||| 载具纹理上限
+High-detail vehicles ||| 高细节载具
+Volumetric lighting quality ||| 体积光照质量
+Volumetric full resolution ||| 全分辨率体积效果
+Water lighting quality ||| 水面光照质量
+Water reflection width ||| 水面反射宽度
+Water reflection height ||| 水面反射高度
+Water screen-space reflection ||| 水面屏幕空间反射
+Water simulation quality ||| 水面模拟质量
+Water wave simulation ||| 水波模拟
+Water tessellation ||| 水面曲面细分
+Weapon texture limit ||| 武器纹理上限
+Height-map shadow quality ||| 高度图阴影质量
+Map multisampling ||| 地图多重采样
+Variable-rate shading ||| 可变速率着色
+Time-of-day quality ||| 昼夜效果质量
+Texture level bias ||| 纹理级别偏移
+Output size the title renders at: its window, its back buffers and the targets sized from the output (the render size is a part of it). Takes effect at the next start (the title makes its window and back buffers at this size once, at start). ||| 游戏渲染的输出尺寸：其窗口、后备缓冲以及根据输出尺寸调整的目标（渲染尺寸是其中的一部分）。在下次启动时生效（游戏会在启动时以此尺寸创建一次窗口和后备缓冲）。
+Frames a second the title aims for: the frame interval it asks for and the least step of its game clock. Takes effect at once. ||| 游戏瞄准的每秒帧数：它请求的帧间隔以及其游戏时钟的最小步长。立即生效。
+What upscales the picture: NVIDIA DLSS, or AMD FSR (FSR 4 on the AMD cards that have it, else FSR 3.1), in place of the title's own, which renders at two thirds of the output size (off). Takes effect at once: the title makes its renderer's resources again. ||| 放大图像的方式：NVIDIA DLSS 或 AMD FSR（支持的 AMD 显卡使用 FSR 4，否则使用 FSR 3.1），取代游戏自带的放大方式（游戏以输出尺寸的三分之二渲染，关闭时）。立即生效：游戏会重新创建其渲染资源。
+Render size while DLSS or FSR upscales, each side as a part of the output's: quality 0.667, balanced 0.58, performance 0.5, ultra performance 0.333, to the nearest multiple of 16 pixels. Takes effect at once: the title makes its renderer's resources again. ||| DLSS 或 FSR 放大时的渲染尺寸，每条边占输出的比例：质量 0.667、平衡 0.58、性能 0.5、超级性能 0.333，并取最接近的 16 像素倍数。立即生效：游戏会重新创建其渲染资源。
+Sharpening of the upscaled picture: FSR's own under FSR, NVIDIA Image Scaling's under DLSS, none with the title's own upscaler. The title's own sharpening never runs with an upscaler. Takes effect at once. ||| 放大图像的锐化：使用 FSR 时为 FSR 自带锐化，使用 DLSS 时为 NVIDIA Image Scaling 锐化，使用游戏自带放大时无锐化。游戏自带的锐化在使用放大时从不运行。立即生效。
+Pictures generated between the title's frames: one, two or three to each (2x to 4x; FSR makes one). Needs DLSS or FSR upscaling. Takes effect at once. ||| 游戏帧之间生成的画面：每帧一、二或三张（2 倍至 4 倍；FSR 只生成一张）。需要 DLSS 或 FSR 放大。立即生效。
+What generates the pictures between the title's frames: NVIDIA DLSS frame generation, or AMD FSR's. Either works with either upscaler. Takes effect at once. ||| 在游戏帧之间生成画面的方式：NVIDIA DLSS 帧生成或 AMD FSR 帧生成。两者都可与任一放大方式配合使用。立即生效。
+The driver starts each frame's game tick as late as the card can take the frame, so what the pad does shows sooner. Boost also holds the card at its highest clock. NVIDIA cards. Takes effect at once. ||| 驱动程序会在显卡能承受的最晚时刻开始每帧的游戏时钟，因此手柄的操作会更快显示。Boost 还会让显卡保持在最高频率。NVIDIA 显卡。立即生效。
+Streamed textures one or two levels coarser than the title asks for, at every distance: each level down takes about three quarters off the nearest textures' memory on the card. For a card whose memory fills (the VRAM row of the panel, F9). Takes effect at once. ||| 流送纹理比游戏请求的低一到两级，适用于所有距离：每降一级，显卡上最近纹理的内存约减少四分之三。适用于显存会被占满的显卡（面板中的 VRAM 行，F9）。立即生效。
+The title's temporal anti-aliasing: 0 turns it off, above 0 on (1 is the title's default). Takes effect at once: the title makes its renderer's resources again. ||| 游戏的时间抗锯齿：0 为关闭，大于 0 为开启（1 为游戏默认值）。立即生效：游戏会重新创建其渲染资源。
+Longest blur, the limit of the motion blur's length (the title's default is 16). Takes effect at once. ||| 最长模糊，即运动模糊长度的上限（游戏默认值为 16）。立即生效。
+Strength of the motion blur, a factor on its length (the title's default is 1). Takes effect at once. ||| 运动模糊强度，作用于其长度的系数（游戏默认值为 1）。立即生效。
+Display refreshes a frame; it sets the frame rate only while the frame-rate cap is 0. Takes effect at once: the title makes its renderer's resources again. ||| 屏幕刷新率决定一帧的时长；仅当帧率上限为 0 时才设置帧率。立即生效：游戏会重新创建其渲染资源。
+Quality of the sun's shadows. Takes effect at once: the title makes its renderer's resources again. ||| 太阳阴影的质量。立即生效：游戏会重新创建其渲染资源。
+Quality of the global illumination. Takes effect at once: the title makes its renderer's resources again. ||| 全局光照的质量。立即生效：游戏会重新创建其渲染资源。
+The title's graphics preset number; no reader of it was found. Takes effect at once. ||| 游戏的画质预设编号；未找到读取它的程序。立即生效。
+Quality of the lighting. Takes effect at once. ||| 光照质量。立即生效。
+Quality of mirror reflections. Takes effect at once: the title makes its renderer's resources again. ||| 镜面反射的质量。立即生效：游戏会重新创建其渲染资源。
+Quality of particles. Takes effect at once. ||| 粒子的质量。立即生效。
+Quality of reflections. Takes effect at once: the title makes its renderer's resources again. ||| 反射的质量。立即生效：游戏会重新创建其渲染资源。
+Quality of subsurface scattering (skin and the like). Takes effect at once: the title makes its renderer's resources again. ||| 次表面散射的质量（皮肤等）。立即生效：游戏会重新创建其渲染资源。
+Tessellation level. Takes effect at once. ||| 曲面细分级别。立即生效。
+Texture quality; no reader of it was found. Takes effect at once. ||| 纹理质量；未找到读取它的程序。立即生效。
+Quality of volumetric effects (fog, light shafts). Takes effect at once. ||| 体积效果（雾、光束）的质量。立即生效。
+Quality of water. Takes effect at once. ||| 水面的质量。立即生效。
+Quality of light through thin surfaces (leaves, cloth). Takes effect at once. ||| 光线透过薄表面（树叶、布料）的质量。立即生效。
+Quality of the ray-tracing structures. Takes effect at once. ||| 光线追踪结构的质量。立即生效。
+Damage models of vehicles and objects. Takes effect at once. ||| 载具和物体的损伤模型。立即生效。
+Quality of decals. Takes effect at once. ||| 贴花的质量。立即生效。
+Quality of deep surfaces (snow, mud, sand that deforms). Takes effect at once: the title makes its renderer's resources again. ||| 深层表面（雪、泥、会变形的沙）的质量。立即生效：游戏会重新创建其渲染资源。
+Quality of the sun's screen-space shadows. Takes effect at once. ||| 太阳屏幕空间阴影的质量。立即生效。
+Quality of fur. Takes effect at once. ||| 毛发的质量。立即生效。
+Distance scale of grass detail. Takes effect at once. ||| 草地细节的距离比例。立即生效。
+Memory budget of hair on the card. Takes effect at once. ||| 显卡上头发的内存预算。立即生效。
+Quality of the hair simulation. Takes effect at once. ||| 头发模拟的质量。立即生效。
+Distance scale of object detail. Takes effect at once. ||| 物体细节的距离比例。立即生效。
+Size under which small objects are not drawn. Takes effect at once. ||| 低于此尺寸的小物体将不绘制。立即生效。
+Quality of texture streaming. Takes effect at once. ||| 纹理流送的质量。立即生效。
+Quality of parallax occlusion mapping. Takes effect at once. ||| 视差遮蔽映射的质量。立即生效。
+Ray-traced shadows of the sun. Takes effect at once. ||| 光线追踪的太阳阴影。立即生效。
+Ray-traced shadows of local lights. Takes effect at once. ||| 光线追踪的局部光源阴影。立即生效。
+Ray-traced shadows of distant lights. Takes effect at once. ||| 光线追踪的远处光源阴影。立即生效。
+Ray-traced shadows of moving objects. Takes effect at once. ||| 光线追踪的移动物体阴影。立即生效。
+Quality of shadows of see-through surfaces. Takes effect at once. ||| 透视表面阴影的质量。立即生效。
+Tinted shadows of see-through surfaces. Takes effect at once. ||| 透视表面的有色阴影。立即生效。
+Quality of grass shadows. Takes effect at once. ||| 草地阴影的质量。立即生效。
+Long shadows. Takes effect at once. ||| 长阴影。立即生效。
+Shadows of particles. Takes effect at once. ||| 粒子阴影。立即生效。
+Soft shadows. Takes effect at once: the title makes its renderer's resources again. ||| 柔和阴影。立即生效：游戏会重新创建其渲染资源。
+Samples of the screen-space reflection and occlusion. Takes effect at once. ||| 屏幕空间反射与遮蔽的采样数。立即生效。
+Quality of trees. Takes effect at once. ||| 树木的质量。立即生效。
+Tessellation of trees. Takes effect at once. ||| 树木的曲面细分。立即生效。
+Quality of imposters (flat stand-ins for distant objects). Takes effect at once. ||| 替身（远处物体的平面替代）的质量。立即生效。
+Detail bias of vehicles. Takes effect at once. ||| 载具的细节偏差。立即生效。
+Quality of the lighting of volumetric effects. Takes effect at once: the title makes its renderer's resources again. ||| 体积效果光照的质量。立即生效：游戏会重新创建其渲染资源。
+Quality of the lighting of water. Takes effect at once: the title makes its renderer's resources again. ||| 水面光照的质量。立即生效：游戏会重新创建其渲染资源。
+Width of the water reflection. Takes effect at once. ||| 水面反射的宽度。立即生效。
+Height of the water reflection. Takes effect at once. ||| 水面反射的高度。立即生效。
+Screen-space reflections on water. Takes effect at once. ||| 水面上的屏幕空间反射。立即生效。
+Quality of the water simulation. Takes effect at once: the title makes its renderer's resources again. ||| 水面模拟的质量。立即生效：游戏会重新创建其渲染资源。
+Quality of the water surface wave simulation. Takes effect at once. ||| 水面波浪模拟的质量。立即生效。
+Tessellation of water. Takes effect at once. ||| 水面的曲面细分。立即生效。
+Quality of the world height-map shadows. Takes effect at once. ||| 世界高度图阴影的质量。立即生效。
+Multisampling of the map. Takes effect at once. ||| 地图的多重采样。立即生效。
+Variable-rate shading. Takes effect at once. ||| 可变速率着色。立即生效。
+Quality of the time-of-day effects. Takes effect at once. ||| 昼夜效果的质量。立即生效。
+Texture level bias added by hand (below 0 sharper, above 0 blurrier). Takes effect at once. ||| 手动添加的纹理级别偏移（低于 0 更清晰，高于 0 更模糊）。立即生效。
+Screen effects ||| 屏幕效果
+Vignette ||| 暗角
+The picture's own vignette. Off removes it. On is the game's own. Needs a restart. ||| 画面自带的暗角。关闭即移除，开启为游戏自带效果。需要重启。
+Aim and speed vignette ||| 瞄准与速度暗角
+The darker vignette when aiming or moving fast. Off removes it; the exposure metering then stays as it is in those moments. On is the game's own. Needs a restart. ||| 瞄准或快速移动时更暗的暗角。关闭即移除，此时曝光测量保持不变。开启为游戏自带效果。需要重启。
+Dark screen edges ||| 屏幕暗边
+The darkening at the top, bottom and sides. Off removes it. On is the game's own. Needs a restart. ||| 顶部、底部和两侧的变暗效果。关闭即移除，开启为游戏自带效果。需要重启。
+Screen overlay ||| 屏幕叠加
+The full-screen texture over the picture. Off removes it. On is the game's own. Needs a restart. ||| 画面上方的全屏纹理。关闭即移除，开启为游戏自带效果。需要重启。
+Lens flare ||| 镜头光晕
+Lens flare. Off removes it. Patches the 1.0.2.1 executable; another build is left alone. On is the game's own. Needs a restart. ||| 镜头光晕。关闭即移除。会修补 1.0.2.1 可执行文件；其他版本不受影响。开启为游戏自带效果。需要重启。
+Depth of field ||| 景深
+The blur of what is nearer or farther than the focus. Off removes it. On is the game's own. Needs a restart. ||| 焦点前后物体的模糊效果。关闭即移除，开启为游戏自带效果。需要重启。
+The ray tracing of the game: Light, shadows, reflections. Off: Light estimate stands in. Software: The game's own ray tracing, slower and needs more card memory. Hardware: Its rays run on the ray tracing cores of the card. A trial. ||| 游戏的光线追踪：光照、阴影、反射。关闭：由光照估算代替。软件：游戏自带的光线追踪，较慢且需要更多显卡内存。硬件：光线在显卡的光线追踪核心上运行。试验性功能。
+Hardware ||| 硬件
+Software ||| 软件
+Installing {0}... ||| 正在安装 {0}...
+{0} = {1} written to settings.ini. ||| {0} = {1} 已写入 settings.ini。
+Installed for: {0} ||| 已安装到：{0}
+Update available: {0} ||| 有可用更新：{0}
+Latest version: {0} ||| 最新版本：{0}
+Up to date ({0}). ||| 已是最新（{0}）。
+Installed: {0}. Update available: {1}. ||| 已安装：{0}。有可用更新：{1}。
+Installed: {0} (up to date). ||| 已安装：{0}（已是最新）。
+Latest release: {0}. Click Install to download it. ||| 最新版本：{0}。点击“安装”即可下载。
+Input: {0} ||| 输入：{0}
+Output: {0} ||| 输出：{0}
+■  Stop Game ||| ■  停止游戏
+Updated ||| 已更新
+Updated: {0} ||| 已更新：{0}
+1 level down ||| 低 1 级
+2 levels down ||| 低 2 级
+boost ||| 提升
+full ||| 完整
+ultra ||| 超
+{0}  (experimental) ||| {0}  （实验性）
+Cleared. This Custom Runner's buttons are disabled until a GitHub URL is set. ||| 已清除。在设置 GitHub 网址之前，此自定义运行器的按钮处于禁用状态。
+Saved: {0} ||| 已保存：{0}
+This runner has no console selection. ||| 此运行器没有控制台选项。
+the latest release has no darner.exe. ||| 最新版本没有 darner.exe。
+the latest release has no {0}. ||| 最新版本没有 {0}。
+the latest release has no {0}. Use the Releases page. ||| 最新版本没有 {0}。请使用发布页面。
+Foxhound.exe was not found in the zip. ||| 压缩包中未找到 Foxhound.exe。
+Installed in {0} ||| 已安装到 {0}
+The installed version is unknown. Latest release: {0}. Click Install to get it. ||| 已安装版本未知。最新版本：{0}。点击“安装”获取。
+Add variable ||| 添加变量
+No GitHub URL set yet. Set it in Custom Runners above. ||| 尚未设置 GitHub 网址。请在上方的“自定义运行器”中设置。
+Exe runs ||| 程序运行
+First frame ||| 首帧
+Main menu ||| 主菜单
+In the world ||| 进入世界
+Playable ||| 可游玩
+Complete ||| 完成
+Groundwork ||| 基础工作
+RT on ||| RT 开
+RT off ||| RT 关
+{n0} testers · {n1} with evidence ||| {n0} 名测试者 · {n1} 名提供证据
+All files ||| 所有文件
+The title's own render size as a part of the output size; while DLSS or FSR upscales its size is used instead. Takes effect at once: the title makes its renderer's resources again. ||| 游戏自身的渲染尺寸作为输出尺寸的一部分；当 DLSS 或 FSR 进行放大时，则改用其尺寸。立即生效：游戏会重新创建其渲染资源。
+Quality of the shadows of local lights. Takes effect at once: the title makes its renderer's resources again. ||| 局部光源阴影的质量。立即生效：游戏会重新创建其渲染资源。
+Lets the title run work on its asynchronous compute queue. Takes effect at once. ||| 允许游戏在其异步计算队列上运行工作。立即生效。
+Resolution of decoration textures, as a power-of-two shift down. Takes effect at once: the title makes its renderer's resources again. ||| 装饰纹理的分辨率，以二的幂次向下位移表示。立即生效：游戏会重新创建其渲染资源。
+Texture detail distance scale, all textures. Takes effect at once. ||| 纹理细节距离比例，所有纹理。立即生效。
+Texture detail distance scale, high-detail materials. Takes effect at once. ||| 纹理细节距离比例，高细节材质。立即生效。
+Texture detail distance scale, medium-detail materials. Takes effect at once. ||| 纹理细节距离比例，中细节材质。立即生效。
+Texture detail distance scale, low-detail materials. Takes effect at once. ||| 纹理细节距离比例，低细节材质。立即生效。
+Texture detail distance scale, buildings. Takes effect at once. ||| 纹理细节距离比例，建筑。立即生效。
+Texture detail distance scale, objects. Takes effect at once. ||| 纹理细节距离比例，物体。立即生效。
+Texture detail distance scale, high-detail models. Takes effect at once. ||| 纹理细节距离比例，高细节模型。立即生效。
+Texture detail distance scale, high-detail models without a parent. Takes effect at once. ||| 纹理细节距离比例，无父级的高细节模型。立即生效。
+Texture detail distance scale, distant models. Takes effect at once. ||| 纹理细节距离比例，远处模型。立即生效。
+Texture detail distance scale, far models, level 1. Takes effect at once. ||| 纹理细节距离比例，远景模型，等级 1。立即生效。
+Texture detail distance scale, far models, level 2. Takes effect at once. ||| 纹理细节距离比例，远景模型，等级 2。立即生效。
+Texture detail distance scale, far models, level 3. Takes effect at once. ||| 纹理细节距离比例，远景模型，等级 3。立即生效。
+Texture detail distance scale, far models, level 4. Takes effect at once. ||| 纹理细节距离比例，远景模型，等级 4。立即生效。
+Texture detail upgrades the streamer makes a frame at most. Takes effect at once. ||| 流送器每帧最多执行的纹理细节升级。立即生效。
+Resolution of lens flares, as a power-of-two division of the screen. Takes effect at once. ||| 镜头光晕的分辨率，为屏幕的二的幂次分之一。立即生效。
+Highest texture quality of people. Takes effect at once. ||| 人物的最高纹理质量。立即生效。
+Highest texture quality of people's props. Takes effect at once. ||| 人物道具的最高纹理质量。立即生效。
+Lets the title use its transfer queues. Takes effect at once. ||| 允许游戏使用其传输队列。立即生效。
+Highest texture quality of vehicles. Takes effect at once. ||| 载具的最高纹理质量。立即生效。
+Vehicles in high detail at once. Takes effect at once. ||| 同时以高细节显示的载具。立即生效。
+Ray marching of volumetric effects at an unclamped resolution. Takes effect at once: the title makes its renderer's resources again. ||| 以不受限分辨率进行体积效果的光线步进。立即生效：游戏会重新创建其渲染资源。
+Highest texture quality of weapons. Takes effect at once. ||| 武器的最高纹理质量。立即生效。
+  by ReTerryDavis ||| 作者：ReTerryDavis
+  by readmet3xt-lab ||| 作者：readmet3xt-lab
+  by recklessfish ||| 作者：recklessfish
+Top 10 of The race, from  ||| The race 前 10，来自
+The title's motion blur. Takes effect at once: the title makes its renderer's resources again. ||| 游戏的运动模糊。立即生效：游戏会重新创建其渲染资源。
+The picture's gamma, 2.4 at the title's default of 15 (gamma x 0.0533 + 1.6). Takes effect at once. ||| 画面伽马值，在游戏默认值 15 时为 2.4（gamma x 0.0533 + 1.6）。立即生效。
+A frame rate the title keeps beside the cap; no reader of it was found. Takes effect at once. ||| 游戏在上限旁保持的帧率；未找到读取它的程序。立即生效。
+A second sharpening strength, of the advanced part; no reader of it was found. Takes effect at once. ||| 高级部分的第二个锐化强度；未找到读取它的程序。立即生效。
+Installed in {0} (release {1}) ||| 已安装于 {0}（版本 {1}）
 Only Install "Update" if you have a full build! ||| 只有在已安装完整版时才安装 "Update"！
 Export/Import Save ||| 导出/导入存档
 Export Save ||| 导出存档
@@ -987,5 +1425,559 @@ Loading saves... ||| 正在加载存档...
 No saves in the list yet. ||| 列表中暂无存档。
 Install save ||| 安装存档
 Could not delete everything: {0} ||| 无法全部删除：{0}
+Delete MFGUnlocker.dll from: {0}? Other mods are not touched. ||| 从 {0} 删除 MFGUnlocker.dll？其他模组不会受影响。
+Could not install MFG Unlocker: {0} ||| 无法安装 MFG Unlocker：{0}
+The zip has no MFGUnlocker.dll. ||| 压缩包中没有 MFGUnlocker.dll。
+(newest) ||| （最新）
+Select Version (+ Pre-Release) ||| 选择版本（全部）
+Stable Last ||| 最新稳定版
+Controller Navigation: ON ||| 手柄导航：开
+Controller Navigation: OFF ||| 手柄导航：关
+Move through the launcher with an Xbox (XInput) controller: D-pad or left stick to move, A to select, B to go back, LB/RB to switch pages. Paused while a game is running. PlayStation pads work through Steam Input or DS4Windows. ||| 使用 Xbox（XInput）手柄浏览启动器：方向键或左摇杆移动，A 选择，B 返回，LB/RB 切换页面。游戏运行时暂停。PlayStation 手柄可通过 Steam Input 或 DS4Windows 使用。
+Delete the selected local save. GitHub saves cannot be deleted. ||| 删除所选的本地存档。GitHub 存档无法删除。
+Only local saves can be deleted. Saves from GitHub are not affected. ||| 只能删除本地存档。GitHub 存档不会受影响。
+Delete this local save? This cannot be undone. ||| 删除此本地存档？此操作无法撤销。
+Could not delete the save: {0} ||| 无法删除存档：{0}
+Deleted {0}. ||| 已删除 {0}。
+Quit ||| 退出
+Quit Americas Launcher? ||| 退出 Americas Launcher？
+Game ||| 游戏
+Runners & Storage ||| 运行器与存储
+Check folders.txt and finish any pending folder move in Darner, then refresh. ||| 请检查 folders.txt，在 Darner 中完成尚未结束的文件夹移动操作，然后刷新。
+Check the Vodka data folder in Launch Options before managing saves. ||| 管理存档前，请在启动选项中检查 Vodka 数据文件夹。
+Limit startup update checks to once every 10 hours ||| 启动时每 10 小时最多检查一次更新
+Uninstall Darner… ||| 卸载 Darner…
+Uninstall ReVIctory… ||| 卸载 ReVIctory…
+Saves, data and mods are kept by default. ||| 默认保留存档、数据和模组。
+Delete only {0}? Other files are kept. ||| 仅删除 {0}？其他文件将保留。
+Remove {0} and its local files? The game folder is kept. ||| 移除 {0} 及其本地文件？游戏文件夹将保留。
+Clear this box to also delete saves, data and mods. ||| 取消勾选此项也会删除存档、数据和模组。
+Keep saves, data and mods ||| 保留存档、数据和模组
+Remove only bin\larp.exe? Other files in this custom folder are kept. ||| 仅删除 bin\larp.exe？将保留此自定义文件夹中的其他文件。
+Launcher updates ||| 启动器更新
+Yes ||| 是
+No ||| 否
+Folders ||| 文件夹
+soon ||| 即将推出
+Update Available ||| 有可用更新
+Launcher Language ||| 启动器语言
+Show Runners Name: ON ||| 显示 runner 名称：开
+Show the runner's name on Discord while a game is running. Turn this off to only show GTA VI. ||| 游戏运行时在 Discord 中显示 runner 名称。关闭则只显示 GTA VI。
+Pipeline / shared cache for CNF ||| CNF 的管线/共享缓存
+Pipeline / shared cache for Original CNF ||| Original CNF 的管线/共享缓存
+Pipeline / shared cache for Larpcity ||| Larpcity 的管线/共享缓存
+Pipeline / shared cache for Larp-AMD ||| Larp-AMD 的管线/共享缓存
+Show your Americas Launcher status on Discord while the launcher is open. ||| 启动器打开时，在 Discord 上显示 Americas Launcher 状态。
+Show the active build name on Discord while a game is running. Turn this off to only show GTA VI. ||| 游戏运行时在 Discord 上显示当前版本名称。关闭后仅显示 GTA VI。
+If Windows Security flags Original CNF, keep the file blocked. Check the download source and ask the runner’s maintainers to review the alert before running it. ||| 如果 Windows 安全中心对 Original CNF 发出警报，请保持文件处于阻止状态。请核实下载来源，并在运行前请运行器维护者检查警报。
+Mods for CNF may not work yet. This has not been tested. ||| CNF 的模组可能暂时无法使用，尚未测试。
+%LOCALAPPDATA%\CNF-Larp\mods. The launcher creates it if it is missing. The folder cannot be changed here. ||| %LOCALAPPDATA%\CNF-Larp\mods。如果缺失，启动器会创建它。此处无法更改该文件夹。
+Found automatically: %LOCALAPPDATA%\CNF-Larp\data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| 自动查找：%LOCALAPPDATA%\CNF-Larp\data\<TITLE_ID>\saves。每台电脑的标题 ID 不同，因此启动器会自动为你查找。此处无法更改该文件夹。
+Not found yet. Start CNF once so its data\TITLE_ID\saves folder is created, then press Refresh. ||| 尚未找到。请先启动一次 CNF 以创建 data\TITLE_ID\saves 文件夹，然后点击 Refresh。
+Not found yet. Start CNF once, so its data\TITLE_ID folder is made, then open this page again. ||| 尚未找到。请先启动一次 CNF 以创建 data\TITLE_ID 文件夹，然后重新打开此页面。
+Play Series S ||| 运行 Series S
+Play Series X ||| 运行 Series X
+The GitHub addresses of the runners are here. Click a runner to open its page in your browser. ||| 这里是各 runner 的 GitHub 地址。点击某个 runner 即可在浏览器中打开其页面。
+Which runner's saves do you want to bring back? ||| 要恢复哪个 runner 的存档？
+There is no saves.old backup to bring back yet. A backup is made the first time you press Install. ||| 尚没有可恢复的 saves.old 备份。第一次点击 Install 时会创建备份。
+Restore the original saves for {0}? ||| 要恢复 {0} 的原始存档吗？
+The oldest backup is from {0}. ||| 最早的备份创建于 {0}。
+Your current saves will move to saves.replaced and replace any previous copy there. ||| 当前存档将移至 saves.replaced 文件夹，并替换其中已有的副本。
+Re-Saved: {0}. ||| 已恢复：{0}
+Installed {0} into {1}. ||| 已将 {0} 安装到 {1}。
+Start {0} once first, so its saves folder (data\<TITLE_ID>\saves) is created. Nothing was installed there. ||| 请先启动一次 {0}，以创建其存档文件夹（data\<TITLE_ID>\saves）。未在那里安装任何内容。
+Choose a save in the list first. ||| 请先在列表中选择一个存档。
+Loading saves... ||| 正在加载存档...
+No saves in the list yet. ||| 列表中暂无存档。
+Wait until CNF has finished. ||| 请等待 CNF 完成。
+Set the Game Folder in Settings first. game-dir.txt is written with it. ||| 请先在设置中设置 Game Folder，game-dir.txt 将据此写入。
+Install downloads larp.zip, extracts it and writes game-dir.txt with your Game Folder. Play runs series-s.cmd or series-x.cmd. ||| Install 会下载 larp.zip 并解压，同时用你的 Game Folder 写入 game-dir.txt。Play 会运行 series-s.cmd 或 series-x.cmd。
+Downloads the newest larp.zip. ||| 下载最新的 larp.zip。
+Different build ||| 版本不同
+Installed build: {0}. Use Install to switch to {1}. ||| 已安装的版本：{0}。点击“安装”切换到 {1}。
+Install save ||| 安装存档
+(applied) ||| （已应用）
+This deletes victory.exe and the whole folder {0}, including its settings, cache and saves. Continue? ||| 这将删除 victory.exe 和整个文件夹 {0}，包括其设置、缓存和存档。继续吗？
+This deletes darner.exe and the whole folder {0}, including its settings, cache, NVIDIA files and any Darner saves. Continue? ||| 这将删除 darner.exe 和整个文件夹 {0}，包括其设置、缓存、NVIDIA 文件和所有 Darner 存档。继续吗？
+Delete ViceX-Darner (vicex.dll and the vicex folder) from: {0}? Other mods are not touched. ||| 从 {0} 中删除 ViceX-Darner（vicex.dll 和 vicex 文件夹）？其他模组不会被改动。
+Delete worldsmith.dll from: {0}? Other mods are not touched. ||| 从 {0} 中删除 worldsmith.dll？其他模组不会被改动。
+Could not check for updates (offline?). ||| 无法检查更新（是否离线？）
+Could not check the release page: {0} ||| 无法检查发布页面：{0}
+Could not delete everything about ReVIctory: {0} ||| 无法完全删除 ReVIctory：{0}
+Could not delete everything about darner: {0} ||| 无法完全删除 darner：{0}
+Could not delete everything: {0} ||| 无法全部删除：{0}
+Could not delete victory.exe: {0} ||| 无法删除 victory.exe：{0}
+Could not install ViceX-Darner: {0} ||| 无法安装 ViceX-Darner：{0}
+Could not install World Smith Trainer VI: {0} ||| 无法安装 World Smith Trainer VI：{0}
+Could not load the CNF releases: {0} ||| 无法加载 CNF 版本：{0}
+Could not load the ReVIctory releases: {0} ||| 无法加载 ReVIctory 版本：{0}
+Could not load the fix releases: {0} ||| 无法加载修复版本：{0}
+Could not load the other releases from the release page: {0} ||| 无法从发布页面加载其他版本：{0}
+Could not load the saves list: {0} ||| 无法加载存档列表：{0}
+Could not make the saves.old backup: {0} ||| 无法创建 saves.old 备份：{0}
+Could not open the file: {0} ||| 无法打开文件：{0}
+Could not read the CNF release page: {0} ||| 无法读取 CNF 发布页面：{0}
+Could not read the ViceX-Darner release page: {0} ||| 无法读取 ViceX-Darner 发布页面：{0}
+Could not read the World Smith Trainer VI release page: {0} ||| 无法读取 World Smith Trainer VI 发布页面：{0}
+Could not read the fix releases: {0} ||| 无法读取修复版本：{0}
+Could not start Foxhound.exe: {0} ||| 无法启动 Foxhound.exe：{0}
+Could not start darner.exe: {0} ||| 无法启动 darner.exe：{0}
+Re-Save failed: {0} ||| Re-Save 失败：{0}
+Failed to delete Darner cache: {0} ||| 无法删除 Darner 缓存：{0}
+Failed to delete the CNF cache: {0} ||| 无法删除 CNF 缓存：{0}
+Changes are written to {0} at once. Some take effect at the next start. ||| 更改会立即写入 {0}。部分更改将在下次启动时生效。
+Not written: {0} ||| 未写入：{0}
+Install failed (is the game still running?): {0} ||| 安装失败（游戏是否仍在运行？）：{0}
+Delete failed (is the game still running?): {0} ||| 删除失败（游戏是否仍在运行？）：{0}
+Downloading larp.zip... ||| 正在下载 larp.zip...
+Downloading victory.exe... ||| 正在下载 victory.exe...
+Downloads the newest leila.exe into the folder you choose. ||| 将最新的 leila.exe 下载到所选文件夹。
+Downloads the newest victory.exe. ||| 下载最新的 victory.exe。
+Deletes the victory.exe in the game folder. ||| 删除游戏文件夹中的 victory.exe。
+Deletes victory.exe and the revictory folder in %LOCALAPPDATA% (settings, cache, saves). ||| 删除 victory.exe 以及 %LOCALAPPDATA% 中的 revictory 文件夹（设置、缓存、存档）。
+Install darner.exe first (Install last or Install old). ||| 请先安装 darner.exe（Install last 或 Install old）。
+Install last downloads the newest victory.exe. Install old lets you pick any release. ||| Install last 会下载最新的 victory.exe。Install old 可让你选择任意版本。
+No Windows fix was found in the releases. ||| 发布中未找到适用于 Windows 的修复。
+No darner.exe is in that folder yet. Click Install to download it there. ||| 该文件夹中还没有 darner.exe。点击 Install 即可下载到此处。
+No releases with a larp.zip were found. ||| 未找到包含 larp.zip 的发布。
+No releases with a leila.exe were found. ||| 未找到包含 leila.exe 的发布。
+No releases with a victory.exe were found. ||| 未找到包含 victory.exe 的发布。
+Open Release ||| 打开发布
+Open this build's test report on portwatch-vi.xyz ||| 在 portwatch-vi.xyz 上打开此版本的测试报告
+Open this project's repository ||| 打开项目仓库
+Opens portwatch-vi.xyz in your browser to report a test. ||| 在浏览器中打开 portwatch-vi.xyz 以报告测试。
+Pick a victory.exe you put in place yourself. It counts as downloaded; its version is shown as unknown if no release matches. ||| 选择你自己放入的 victory.exe。它会被视为已下载；如果没有匹配的发布，其版本将显示为未知。
+Pick an earlier release of leila.exe. ||| 选择较早的 leila.exe 版本。
+Pick any ReVIctory release. ||| 选择任意 ReVIctory 发布。
+Pick any release. ||| 选择任意发布。
+Pick the folder where darner.exe is (the folder with the game's exe). Nothing is downloaded. ||| 选择 darner.exe 所在的文件夹（即游戏 exe 所在的文件夹）。不会下载任何内容。
+Stop the game before deleting ReVIctory. ||| 删除 ReVIctory 之前请先停止游戏。
+Stop the game before deleting victory.exe. ||| 删除 victory.exe 之前请先停止游戏。
+The file must be victory.exe. ||| 文件必须是 victory.exe。
+Wait until victory.exe has finished. ||| 请等待 victory.exe 完成。
+Choose the victory.exe you added yourself ||| 选择你自己添加的 victory.exe
+Checking victory.exe against all releases... ||| 正在将 victory.exe 与所有发布进行比对...
+Choose a release of leila.exe to download: ||| 选择要下载的 leila.exe 版本：
+Choose the folder for leila.exe (Leila sets up its game folder on first start) ||| 选择 leila.exe 的文件夹（Leila 会在首次启动时设置其游戏文件夹）
+Closest effort to playable ||| 最接近可玩的程度
+CNF Mods Folder ||| CNF 模组文件夹
+CNF Save folder ||| CNF 存档文件夹
+Install "{0}" into: ||| 将“{0}”安装到：
+Top 10 of The race, from ||| The race 前 10，来自
+The options of the game's F10 menu. Each change is written to settings.ini. ||| 游戏 F10 菜单的选项。每次更改都会写入 settings.ini。
+F9 shows the performance panel (frame rate and time, memory); F10 the settings menu: the upscaler (DLSS or FSR) with its mode and sharpening, frame generation (by DLSS or FSR) and Reflex, kept for the next launch. ||| F9 显示性能面板（帧率、时间、内存）；F10 显示设置菜单：超分辨率（DLSS 或 FSR）及其模式和锐化、帧生成（DLSS 或 FSR）和 Reflex，并保留到下次启动。
+First launch only: CNF compiles shaders — this can take tens of minutes (about 30–40 min reported on a 16 GB card); loads are slow, don't close it. If the screen stays grey/idle after compiling, press Enter in the game window once. ||| 仅首次启动时：CNF 会编译着色器——这可能需要几十分钟（16 GB 显卡上报告约 30–40 分钟）；加载缓慢，请勿关闭。若编译完成后屏幕保持灰色/空闲，请在游戏窗口中按一次回车键。
+Frame rate ||| 帧率
+Graphical fidelity ||| 画质
+Memory use ||| 内存占用
+GPU: N/A ||| GPU: 无
+Game executable (*.exe) ||| 游戏可执行文件 (*.exe)
+DLSS {0} draws the input size and upscales it to the output. ||| DLSS {0} 以输入尺寸渲染，并放大到输出尺寸。
+DLSS {0} draws this size and upscales it to 1080p. ||| DLSS {0} 以此尺寸渲染，并放大到 1080p。
+by {0} ||| 作者：{0}
+darner-settings.txt does not exist yet. Start Darner once: the game creates it. ||| darner-settings.txt 尚不存在。请先启动一次 Darner，游戏会创建它。
+Could not connect to git.gtahub.st. The site may be blocked on your network or temporarily unavailable. Check your internet connection (or try a different network), then try again. ||| 无法连接到 git.gtahub.st。该网站可能在你的网络中被屏蔽，或暂时无法访问。请检查网络连接（或尝试其他网络）后重试。
+Check manually added CNF ||| 检查手动添加的 CNF
+Pick a CNF-Larp folder you put in place yourself. Updates, the shared cache and the saves then use that folder. ||| 选择你自己放置的 CNF-Larp 文件夹。之后的更新、共享缓存和存档都将使用该文件夹。
+Move CNF folder ||| 移动 CNF 文件夹
+Larpcity (Community) ||| Larpcity (Community)
+Downloads the newest worldsmith.dll. ||| 下载最新的 worldsmith.dll。
+Original CNF Mods Folder ||| Original CNF 模组文件夹
+Mods for Original CNF do not work yet. This has not been tested. ||| Original CNF 的模组暂时无法使用，尚未经过测试。
+Larpcity (Community) Mods Folder ||| Larpcity (Community) 模组文件夹
+The mods folder inside the Community CNF-Larp folder. The launcher creates it if it is missing. The folder cannot be changed here. ||| Community CNF-Larp 文件夹内的模组文件夹。缺失时启动器会自动创建。此处无法更改该文件夹。
+Larp-AMD Mods Folder ||| Larp-AMD 模组文件夹
+The mods folder inside the Larp-AMD folder. The launcher creates it if it is missing. The folder cannot be changed here. ||| Larp-AMD 文件夹内的模组文件夹。缺失时启动器会自动创建。此处无法更改该文件夹。
+Installs worldsmith.dll into the runners you choose: Darner, VIctory Based Runners, Vodka, Community CNF-Larp and Larp-AMD. Original CNF is not included. ||| 将 worldsmith.dll 安装到您选择的运行器：Darner、VIctory Based Runners、Vodka、Community CNF-Larp 和 Larp-AMD。不包括 Original CNF。
+Choose a World Smith Trainer VI version to download: ||| 选择要下载的 World Smith Trainer VI 版本：
+Install an older World Smith Trainer VI ||| 安装旧版 World Smith Trainer VI
+Could not read the World Smith Trainer VI releases: {0} ||| 无法读取 World Smith Trainer VI 发布版本：{0}
+No World Smith Trainer VI release with a worldsmith.dll was found. ||| 未找到包含 worldsmith.dll 的 World Smith Trainer VI 发布版本。
+•  Larpcity (Community) ||| •  Larpcity (Community)
+•  Original CNF ||| •  Original CNF
+•  Larp-AMD ||| •  Larp-AMD
+Original CNF save folder ||| 原版 CNF 存档文件夹
+Larpcity (Community) save folder ||| 社区 CNF-Larp 存档文件夹
+Phone photos ||| 手机照片
+Export PNG ||| 导出 PNG
+No phone photos found. Choose the game's storage folder. ||| 未找到手机照片。请选择游戏的 storage 文件夹。
+Cannot read this folder. Choose the game's storage folder. ||| 无法读取此文件夹。请选择游戏的 storage 文件夹。
+Cannot read this photo. Try another file or refresh. ||| 无法读取此照片。请尝试其他文件或刷新。
+Could not export. Choose a new PNG file name. ||| 无法导出。请为 PNG 文件选择新名称。
+The game may ignore files in the second saves folder. Back up both folders before making changes. ||| 游戏可能会忽略第二个 saves 文件夹中的文件。更改前请先备份这两个文件夹。
+Gimzzy save folder ||| Gimzzy 存档文件夹
+Not found yet. Start Gimzzy once so its data\TITLE_ID\saves folder is created, then press Refresh. ||| 尚未找到。请先启动一次 Gimzzy 以创建 data\TITLE_ID\saves 文件夹，然后点击 Refresh。
+Achievements ||| 成就
+Only IDs and progress recorded on this PC are available. ||| 仅显示此电脑上记录的 ID 和进度。
+Recorded {0} · Completed {1} ||| 已记录 {0} 项 · 已完成 {1} 项
+No local progress yet. LarpCity v1.3.1 and earlier do not record achievements. ||| 暂无本地进度。LarpCity v1.3.1 及更早版本不记录成就。
+Some records could not be read. Check the data folder and refresh. ||| 无法读取部分记录。请检查数据文件夹并刷新。
+Choose data folder ||| 选择数据文件夹
+Larp-AMD save folder ||| Larp-AMD 存档文件夹
+Found automatically in the CNF-Larp-Community folder: data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| 自动位于 CNF-Larp-Community 文件夹中：data\<TITLE_ID>\saves。每台电脑的标题 ID 都不同，因此启动器会为您查找。此处无法更改该文件夹。
+Found automatically in the CNF-Larp-AMD folder: data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| 自动位于 CNF-Larp-AMD 文件夹中：data\<TITLE_ID>\saves。每台电脑的标题 ID 都不同，因此启动器会为您查找。此处无法更改该文件夹。
+Install downloads the zip release from github.com/iceboerg00/larp-amd, then runs configure.cmd in the log below. Play runs series-s.cmd or series-x.cmd. ||| 安装会从 github.com/iceboerg00/larp-amd 下载 zip 版本，然后在下方日志中运行 configure.cmd。Play 运行 series-s.cmd 或 series-x.cmd。
+Original CNF ||| 原版 CNF
+original CNF build ||| 原版 CNF 构建
+Community CNF-Larp ||| 社区 CNF-Larp
+Larp-AMD ||| Larp-AMD
+Community Larp for AMD Gpu ||| 适用于 AMD 显卡的社区 Larp
+Install downloads the nvidia-FULL or amd-FULL release from github.com/larpcity/larp, then runs configure.cmd in the log below. Play runs series-s.cmd or series-x.cmd. ||| 安装会从 github.com/larpcity/larp 下载 nvidia-FULL 或 amd-FULL 版本，然后在下方日志中运行 configure.cmd。Play 运行 series-s.cmd 或 series-x.cmd。
+Broken for now. It will be fixed later. ||| 目前已损坏，之后会修复。
+Please continue from the log below. ||| 请继续查看下方日志。
+Install downloads larp.zip, extracts it and then runs configure.cmd in the log below. Play runs series-s.cmd or series-x.cmd. ||| Install 会下载 larp.zip 并解压，然后在下方日志中运行 configure.cmd。Play 会运行 series-s.cmd 或 series-x.cmd。
+Set the Game Folder in Settings first. configure.cmd asks for it as its first question. ||| 请先在设置中设置 Game Folder。configure.cmd 会把它作为第一个问题询问。
+Download it manually and set it up by choosing the CNF folder with the gear icon at the top right. ||| 请手动下载，然后点击右上角的齿轮图标选择 CNF 文件夹进行设置。
+(please extract the file from the zip) ||| （请先从 zip 中解压文件）
+Set default folder ||| 设置默认文件夹
+Use the standard CNF-Larp folder in your AppData again. Files are not moved. ||| 重新使用 AppData 中的标准 CNF-Larp 文件夹。文件不会被移动。
+Move the whole CNF-Larp folder to another place. Updates, the shared cache and the saves then use the new place. ||| 将整个 CNF-Larp 文件夹移动到其他位置。之后的更新、共享缓存和存档都将使用新位置。
+Choose the CNF-Larp folder ||| 选择 CNF-Larp 文件夹
+Choose where to move CNF-Larp ||| 选择 CNF-Larp 的移动位置
+This folder does not look like CNF-Larp. Pick the folder that contains bin\larp.exe, series-s.cmd or series-x.cmd. ||| 此文件夹看起来不像 CNF-Larp。请选择包含 bin\larp.exe、series-s.cmd 或 series-x.cmd 的文件夹。
+The CNF-Larp folder will be moved to a new place. Moving it can break system settings that point to the old folder, for example shortcuts or links. Continue carefully? ||| CNF-Larp 文件夹将被移动到新位置。移动可能会破坏指向旧文件夹的系统设置，例如快捷方式或链接。请谨慎继续吗？
+CNF is not installed here, so there is nothing to move. ||| 此处未安装 CNF，因此没有可移动的内容。
+A folder named CNF-Larp already exists in {0}. Pick another place. ||| {0} 中已存在名为 CNF-Larp 的文件夹。请选择其他位置。
+Could not move CNF-Larp: {0} ||| 无法移动 CNF-Larp：{0}
+CNF-Larp was moved to: {0} ||| CNF-Larp 已移动到：{0}
+Pick a place outside the CNF-Larp folder. ||| 请选择 CNF-Larp 文件夹之外的位置。
+Preparing the move... ||| 正在准备移动...
+Moving CNF-Larp: {0}% ({1} of {2}) ||| 正在移动 CNF-Larp：{0}%（{1} / {2}）
+Found automatically in the CNF-Larp folder: data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| 自动查找于 CNF-Larp 文件夹中：data\<TITLE_ID>\saves。每台电脑的标题 ID 不同，因此启动器会自动为你查找。此处无法更改该文件夹。
+The mods folder inside the CNF-Larp folder. The launcher creates it if it is missing. The folder cannot be changed here. ||| CNF-Larp 文件夹内的模组文件夹。如果缺失，启动器会创建它。此处无法更改该文件夹。
+  by ReTerryDavis |||   作者：ReTerryDavis
+  by TrustNo1-Coder |||   作者：TrustNo1-Coder
+  by readmet3xt-lab |||   作者：readmet3xt-lab
+  by recklessfish |||   作者：recklessfish
+%LocalAppData%\darner\cache ||| %LocalAppData%\darner\cache
+Add local folder ||| 添加本地文件夹
+CNF-Larp was copied to  ||| CNF-Larp 已复制到 
+Change Console ||| 更改控制台
+Choose the Game Folder and the Game Executable in Settings first. ||| 请先在设置中选择游戏文件夹和游戏可执行文件。
+Cool Start failed:  ||| Cool Start 失败： 
+Cool Start will delete all installed runners (Victory / XCL), pipeline/shader cache, and reset Americas Launcher local files.\n\nAre you sure you want to start fresh? ||| Cool Start 将删除所有已安装的运行器（Victory / XCL）、管线/着色器缓存，并重置 Americas Launcher 本地文件。\n\n确定要重新开始吗？
+Could not check the release page:  ||| 无法检查发布页面： 
+Could not delete darner.exe:  ||| 无法删除 darner.exe： 
+Could not delete everything about ReVIctory:  ||| 无法彻底删除 ReVIctory： 
+Could not delete everything about darner:  ||| 无法彻底删除 darner： 
+Could not delete everything:  ||| 无法全部删除： 
+Could not delete victory.exe:  ||| 无法删除 victory.exe： 
+Could not install World Smith Trainer VI:  ||| 无法安装 World Smith Trainer VI： 
+Could not load the other releases from the release page:  ||| 无法从发布页面加载其他版本： 
+Could not make the saves.old backup:  ||| 无法创建 saves.old 备份： 
+Could not move CNF-Larp:  ||| 无法移动 CNF-Larp： 
+Could not move everything:  ||| 无法全部移动： 
+Could not move the file:  ||| 无法移动文件： 
+Could not open browser:  ||| 无法打开浏览器： 
+Could not open the file:  ||| 无法打开文件： 
+Could not open the folder:  ||| 无法打开文件夹： 
+Could not read the World Smith Trainer VI release page:  ||| 无法读取 World Smith Trainer VI 发布页面： 
+Could not read the World Smith Trainer VI releases:  ||| 无法读取 World Smith Trainer VI 版本： 
+Could not rename the folder to CNF-Larp:  ||| 无法将文件夹重命名为 CNF-Larp： 
+Could not start darner.exe:  ||| 无法启动 darner.exe： 
+Data is fetched live from  ||| 数据实时获取自 
+Delete everything in the mods folder of  ||| 删除以下 mods 文件夹中的所有内容： 
+Delete worldsmith.dll from:  ||| 删除 worldsmith.dll，位置： 
+Export a save from this PC into a local zip, or import one back. ||| 将本机存档导出为本地 zip，或将其导入回来。
+Export/Import ▾ ||| 导出/导入 ▾
+Failed to delete Darner cache:  ||| 无法删除 Darner 缓存： 
+Failed to delete pipeline cache:  ||| 无法删除管线缓存： 
+Found automatically in the CNF-Larp folder: data\&lt;TITLE_ID&gt;\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| 在 CNF-Larp 文件夹中自动查找：data\&lt;TITLE_ID&gt;\saves。每台电脑的标题 ID 不同，启动器会为您查找。此处无法更改该文件夹。
+Found automatically in the CNF-Larp-AMD folder: data\&lt;TITLE_ID&gt;\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| 在 CNF-Larp-AMD 文件夹中自动查找：data\&lt;TITLE_ID&gt;\saves。每台电脑的标题 ID 不同，启动器会为您查找。此处无法更改该文件夹。
+Found automatically in the CNF-Larp-Community folder: data\&lt;TITLE_ID&gt;\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| 在 CNF-Larp-Community 文件夹中自动查找：data\&lt;TITLE_ID&gt;\saves。每台电脑的标题 ID 不同，启动器会为您查找。此处无法更改该文件夹。
+Found automatically: %LOCALAPPDATA%\darner\data\&lt;TITLE_ID&gt;\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| 自动查找：%LOCALAPPDATA%\darner\data\&lt;TITLE_ID&gt;\saves。每台电脑的标题 ID 不同，启动器会为您查找。此处无法更改该文件夹。
+Found automatically: %LOCALAPPDATA%\victory\data\&lt;TITLE_ID&gt;\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| 自动查找：%LOCALAPPDATA%\victory\data\&lt;TITLE_ID&gt;\saves。每台电脑的标题 ID 不同，启动器会为您查找。此处无法更改该文件夹。
+Install failed:  ||| 安装失败： 
+Launch Options ||| 启动选项
+Move folder ||| 移动文件夹
+New ||| 新建
+Not found yet. Start CNF once so its data\\TITLE_ID\\saves folder is created, then press Refresh. ||| 尚未找到。请先启动一次 CNF，以创建 data\\TITLE_ID\\saves 文件夹，然后点击刷新。
+Open this runner's GitHub page in your browser. ||| 在浏览器中打开此运行器的 GitHub 页面。
+Please select the required information from the log. ||| 请从日志中选择所需信息。
+Re-Save brings back the saves from before Install for:  ||| Re-Save 将恢复以下内容在安装前的存档： 
+Re-Save failed:  ||| Re-Save 失败： 
+Setup completed. ||| 安装完成。
+Some files could not be deleted:\n ||| 部分文件无法删除：\n
+Start  ||| 开始 
+Streamline folder (bin\\x64) ||| Streamline 文件夹（bin\\x64）
+The console version you select here will be saved, and subsequent launches will start the selected console directly. You can change this option later from the settings in the top right of Quick Play. ||| 您在此选择的主机版本会被保存，之后启动时将直接启动所选主机。您可以稍后在 Quick Play 右上角的设置中更改此选项。
+The folder must be named \ ||| 文件夹必须命名为 \
+This deletes darner.exe and the whole folder  ||| 这将删除 darner.exe 以及整个文件夹： 
+This deletes victory.exe and the whole folder  ||| 这将删除 victory.exe 以及整个文件夹： 
+This folder does not look like CNF-Larp. Pick the folder that contains bin\\larp.exe, series-s.cmd or series-x.cmd. ||| 此文件夹看起来不是 CNF-Larp。请选择包含 bin\\larp.exe、series-s.cmd 或 series-x.cmd 的文件夹。
+Top 10 of The race, from  ||| 赛事前十名，来自 
+Wait until the CNF runner has finished, then delete it. ||| 请等待 CNF 运行器结束后再删除它。
+Your current save was kept in a backup folder called saves.old, next to the saves folder, for:  ||| 您当前的存档已保留在与 saves 文件夹相邻的 saves.old 备份文件夹中，用于： 
+Your own extra arguments and environment variables for each runner. ||| 每个运行器的额外参数和环境变量。
+darner.exe must be downloaded into the folder where your game files and the game's exe are  ||| darner.exe 必须下载到存放游戏文件和游戏 exe 的文件夹中 
+Adding OptiScaler will be available from the mod list. ||| 添加 OptiScaler 的功能将在 mod 列表中提供。
+Easier setup: a getting-started guide will be added so new users can get going faster. ||| 更简单的设置：将添加入门指南，帮助新用户更快上手。
+•  Larp-AMD in CNF ||| •  CNF 中的 Larp-AMD
+•  Larpcity in CNF ||| •  CNF 中的 Larpcity
+•  Original CNF in CNF ||| •  CNF 中的原版 CNF
+Quick Play will be more useful and better looking. ||| Quick Play 将更实用，外观也更好看。
+The Mods section will be improved and its mod list expanded. ||| Mods 板块将得到改进，mod 列表也将扩展。
+Vodka, Larp-dilih and Gimzzy runners will be added. ||| 将添加 Vodka、Larp-dilih 和 Gimzzy 运行器。
+Want a new language in the launcher? Send your language request through the questions and requests link in the bottom left. ||| 想在启动器中使用新语言？请通过左下角的问题与请求链接提交您的语言请求。
+Add Custom Runner ||| 添加自定义运行器
+Add to favourites ||| 添加到收藏
+Remove from favourites ||| 从收藏中移除
+Remove this custom runner? ||| 要移除此自定义运行器吗？
+Open page ||| 打开页面
+Installed ||| 已安装
+Has its own page: Launch > {0} ||| 有自己的页面：启动 > {0}
+Settings on its own page ||| 设置在其专属页面
+Open its page: settings, updates and the log. ||| 打开它的页面：设置、更新和日志。
+Game Settings ||| 游戏设置
+The console version you select here will be saved, and subsequent launches will start the selected console directly. You can change this option later from the settings in the top right of the Quick Play card. ||| 您在此选择的主机版本会被保存，之后启动时将直接启动所选主机。您可以稍后在 Quick Play 右上角的设置中更改此选项。
+# Launcher 3.0 (Vodka, Gimzzy, Larp Based, interface size)
+Open Vodka's GitHub page in your browser. ||| 在浏览器中打开 Vodka 的 GitHub 页面。
+Select Version ||| 选择版本
+Pick any GitHub release, pre-releases included. Its commit is downloaded and built. ||| 选择任意 GitHub 版本，包括预发布版。会下载并构建其提交。
+Checks whether a newer release or commit is available. ||| 检查是否有更新的版本或提交。
+New source is downloaded. Build it to get vodka.exe. ||| 已下载新的源码。构建它以获得 vodka.exe。
+First launch only: Vodka compiles shaders — this can take tens of minutes (about 30–40 min reported on a 16 GB card); loads are slow, don't close it. If the screen stays grey/idle after compiling, press Enter in the game window once. ||| 仅限首次启动：Vodka 会编译着色器——可能需要几十分钟（16 GB 显卡上约 30–40 分钟）；加载较慢，请勿关闭。若编译后画面一直灰屏或无响应，请在游戏窗口中按一次 Enter。
+Larpcity in Larp Based ||| Larp Based 中的 Larpcity
+Original CNF in Larp Based ||| Larp Based 中的原版 CNF
+Larp-AMD in Larp Based ||| Larp Based 中的 Larp-AMD
+Built from source (Stable or Select Version) ||| 从源码构建（稳定版或所选版本）
+Gimzzy - Based Larp-CNF Runner ||| Gimzzy - 基于 Larp 的 Larp-CNF 运行器
+Vodka Mods Folder ||| Vodka 模组文件夹
+The mods folder inside the Vodka folder (%LOCALAPPDATA%\larp\mods by default). Vodka loads every .dll and .asi in it at the next start. It also loads the mods in the mods folder beside vodka.exe, which is not shown here. The folder cannot be changed here. ||| Vodka 文件夹内的模组文件夹（默认 %LOCALAPPDATA%\larp\mods）。Vodka 会在下次启动时加载其中所有 .dll 和 .asi。它还会加载 vodka.exe 旁边 mods 文件夹中的模组，该文件夹不在此处显示。此处无法更改该文件夹。
+Gimzzy Mods Folder ||| Gimzzy 模组文件夹
+The mods folder inside the Gimzzy folder. The launcher does not create it. The folder cannot be changed here. ||| Gimzzy 文件夹内的模组文件夹。启动器不会创建它。此处无法更改该文件夹。
+Gimzzy does not load mods yet. Files in this folder have no effect. ||| Gimzzy 尚不加载模组。此文件夹中的文件不会生效。
+Pipeline / shared cache for Vodka ||| Vodka 的管线 / 共享缓存
+Interface size ||| 界面大小
+# Play time
+Play time ||| 游戏时长
+No play time yet. It is counted from Play until the game closes. ||| 还没有游戏时长。从点击开始游戏到游戏关闭期间计时。
+{n0} h {n1} min ||| {n0} 小时 {n1} 分钟
+{n0} h ||| {n0} 小时
+{n0} min ||| {n0} 分钟
+less than a minute ||| 不到一分钟
+Played: {0} ||| 已玩：{0}
+In all: {0} ||| 总计：{0}
+Running now ||| 正在运行
+Last played {0} ||| 上次游玩 {0}
+Played {0} this time, {1} in all. ||| 本次游玩 {0}，总计 {1}。
+# Start from a shortcut (--play)
+Quick Play is not set up yet. Set it up on Home first. ||| 尚未设置快速游戏。请先在主页设置。
+{0} is not installed. Install it on the Larp Based page first. ||| {0} 尚未安装。请先在 Larp Based 页面安装。
+{0} is not installed. Install it in the launcher first. ||| {0} 尚未安装。请先在启动器中安装。
+There is no runner called '{0}'. Use cnf-original, cnf-community, cnf-amd, cnf-gimzzy, quickplay or a runner's id (vodka, sandbar, ...). ||| 没有名为 '{0}' 的运行器。请使用 cnf-original, cnf-community, cnf-amd, cnf-gimzzy, quickplay 或运行器 id（vodka、sandbar、...）。
+# Discord button
+Discord ||| Discord
+Join our Discord for support ||| 加入我们的 Discord 获取支持
+# Portwatch Mods
+Browse Portwatch mods ||| 浏览 Portwatch 模组
+Portwatch Mods ||| Portwatch 模组
+Search mods or creators ||| 搜索模组或作者
+All categories ||| 所有分类
+Most liked ||| 最受欢迎
+Newest ||| 最新发布
+Mod menus ||| 模组菜单
+Script hooks ||| 脚本钩子
+Graphics ||| 画面
+Fun ||| 趣味
+Multiplayer ||| 多人游戏
+Launchers ||| 启动器
+Other ||| 其他
+Choose a runner ||| 选择运行器
+No eligible runners ||| 没有可用的运行器
+Only reported working ||| 仅显示用户反馈可用的模组
+Creator’s page ↗ ||| 作者主页 ↗
+Compatibility ||| 兼容性
+Positive reports / total reports ||| 可用报告数 / 报告总数
+No compatibility reports yet. ||| 暂无兼容性报告。
+Reported working ||| 用户反馈可用
+No reports for this runner. Check compatibility with the creator. ||| 暂无此运行器的报告，请向作者确认兼容性。
+Compatibility is uncertain. Check the creator’s instructions. ||| 兼容性尚不明确，请查看作者的说明。
+Choose a runner in the built-in installer. ||| 请在内置安装程序中选择运行器。
+Follow the creator’s setup instructions for this project. ||| 请按作者的说明设置此项目。
+Install a supported runner, then refresh. ||| 请先安装支持的运行器，然后刷新。
+Choose a runner to review the install. ||| 选择运行器以预览安装内容。
+Open installer ||| 打开安装程序
+Review install ||| 预览安装
+View project ||| 查看项目
+Review installation ||| 确认安装内容
+Only install mods from creators you trust. Mods can run code when you start the runner. ||| 请仅安装来自可信作者的模组。模组可在运行器启动时执行代码。
+Files to add ||| 将添加的文件
+Existing files will not be replaced. ||| 不会替换现有文件。
+VIctory runners share their mods folder. ||| VIctory 系列运行器共用一个模组文件夹。
+No matching mods. Try a different search or filter. ||| 没有匹配的模组，请更换关键词或筛选条件。
+See the creator’s page for details. ||| 详情请查看作者主页。
+Loading Portwatch mods… ||| 正在加载 Portwatch 模组…
+Live reports are unavailable. Showing Portwatch’s published catalog. ||| 无法获取实时报告，当前显示 Portwatch 已发布的目录。
+Could not load the Portwatch catalog. ||| 无法加载 Portwatch 目录。
+Checking the latest release… ||| 正在检查最新版本…
+Choose the release file for your runner. ||| 请选择适用于该运行器的发布文件。
+Downloading and checking files… ||| 正在下载并校验文件…
+Installing… ||| 正在安装…
+Cancelled. ||| 已取消。
+The request timed out. Try again. ||| 请求超时，请重试。
+No published release was found. Open the creator’s page. ||| 未找到已发布的版本，请打开作者主页。
+No supported release file with a SHA-256 was found. Open the creator’s page. ||| 未找到带 SHA-256 校验值的受支持文件，请打开作者主页。
+This package needs a custom setup. Open the creator’s page for installation instructions. ||| 此包需要特殊设置，请查看作者主页上的安装说明。
+The runner changed or is busy. Check the selection and try again. ||| 运行器已更改或正忙，请确认所选运行器后重试。
+This file already exists. No existing files will be replaced. ||| 文件已存在。不会替换任何现有文件。
+Install VISE with the required plugins in this runner first. ||| 请先为此运行器安装 VISE 和所需插件。
+This package needs ViceHook in the runner’s mods folder. ||| 此包需要在运行器的模组文件夹中安装 ViceHook。
+This ASI needs a single identifiable loader. Check the creator’s instructions for VISE or ViceHook. ||| 此 ASI 需要且只能识别出一个加载器。请查看作者关于 VISE 或 ViceHook 的说明。
+The download does not match GitHub’s SHA-256. No files were installed. ||| 下载文件的 SHA-256 与 GitHub 提供的值不符，未安装任何文件。
+GitHub is limiting requests. Try again later or open the creator’s page. ||| GitHub 正在限制请求，请稍后重试或打开作者主页。
+This runner has no dedicated mods folder. Check its settings or use the creator’s instructions. ||| 此运行器没有专用模组文件夹，请检查设置或查看作者的说明。
+Wait for the current operation or game to finish. ||| 请等待当前操作或游戏结束。
+Adds one shortcut to Steam that opens the launcher. Steam must be closed while it is added. ||| 向 Steam 添加一个用于打开启动器的快捷方式。添加时必须关闭 Steam。
+Adds your own station to the radio wheel: local music, YouTube, Plex or Spotify. Install runs the author's installer for each chosen runner (VISE is installed too if it is missing). Delete keeps your music and settings. VISE is removed too when no other mod uses it. ||| 将你自己的电台添加到广播轮盘：本地音乐、YouTube、Plex 或 Spotify。安装会为每个所选运行器运行作者的安装程序（如果缺少 VISE，也会一并安装）。删除会保留你的音乐和设置。如果没有其他模组使用 VISE，也会一并删除。
+Allow Co-Op ||| 允许合作模式
+Before you start the game, press Runtime and download the required files. ||| 开始游戏前，请点击运行时并下载所需文件。
+Direct3D Agility SDK is missing. Download it in Runtime to enable Play. ||| 缺少 Direct3D Agility SDK。请在运行时中下载以启用运行。
+Download a ready-made build from the repository's GitHub releases. Nothing is built. ||| 从仓库的 GitHub 发布页下载现成的构建版本。不会进行任何编译。
+Download the runtime files (DLSS, Streamline, FSR, ...) next to vodka.exe. ||| 将运行时文件（DLSS、Streamline、FSR 等）下载到 vodka.exe 旁边。
+Download the runtime files MiniXS uses, into its folder. ||| 将 MiniXS 使用的运行时文件下载到其文件夹中。
+Downloads the newest release and runs its installer. ||| 下载最新版本并运行其安装程序。
+Downloads the newest stable MiniXS.exe. ||| 下载最新的稳定版 MiniXS.exe。
+Drop a runner folder to use it ||| 拖入运行器文件夹即可使用
+For Darner, enable mods when asked during install. You can also change Load mods under Game Settings → Other settings → Tools. Restart the game, then press F8. ||| 对于 Darner，安装时被询问时请启用模组。你也可以在 游戏设置 → 其他设置 → 工具 下更改“加载模组”。重启游戏，然后按 F8。
+Found automatically: %LOCALAPPDATA%\larp\data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| 自动找到：%LOCALAPPDATA%\larp\data\<TITLE_ID>\saves。每台电脑的标题 ID 都不同，因此启动器会为你查找。此处无法更改该文件夹。
+Game settings: to change the game's settings, press F10 in the game. ||| 游戏设置：如需更改游戏设置，请在游戏中按 F10。
+Gameplay mod for VIctory, darner and the larp runners. Install asks which runner it is for. ||| 适用于 VIctory、darner 和 larp 运行器的玩法模组。安装时会询问它适用于哪个运行器。
+Install Stable ||| 安装稳定版
+Install latest release ||| 安装最新版本
+Keyboard and mouse controls for Vodka, through the release's own installer. Install downloads the newest release and checks it. ||| 适用于 Vodka 的键盘和鼠标控制，通过该版本自带的安装程序。安装会下载最新版本并进行校验。
+More runners will be added in the future. ||| 未来将添加更多运行器。
+Music folder ||| 音乐文件夹
+New Mods ||| 新模组
+Nothing is copied, moved or downloaded. ||| 不会复制、移动或下载任何内容。
+Open the LarpCity error guide ||| 打开 LarpCity 错误指南
+Pick any release, pre-releases included. ||| 选择任意版本，包括预发布版本。
+Remove truekeys from Vodka ||| 从 Vodka 中移除 truekeys
+Steam shows this name for the Americas Launcher shortcut. Click Add your runner to steam again after changing it. ||| Steam 会将此名称显示为 Americas Launcher 快捷方式的名称。更改后请再次点击“将你的运行器添加到 Steam”。
+The commit of the latest GitHub release (recommended). ||| GitHub 最新发布版本的提交（推荐）。
+The newest release with a Windows zip or exe. ||| 包含 Windows zip 或 exe 的最新版本。
+Unlock notifications, a progress list and the 100% checklist. Installs Achievements.dll into the runners you choose: Vodka, Community CNF-Larp, Larp-AMD and MiniXS. Press F11 in the game to see the list. ||| 解锁通知、进度列表和 100% 检查清单。将 Achievements.dll 安装到你选择的运行器中：Vodka、社区版 CNF-Larp、Larp-AMD 和 MiniXS。在游戏中按 F11 查看列表。
+custom3 ||| custom3
+dlaa ||| dlaa
+dlss ||| dlss
+fsr ||| fsr
+fsr4 ||| fsr4
+gimzzy ||| gimzzy
+https://buymeacoffee.com/americaslauncher ||| https://buymeacoffee.com/americaslauncher
+https://git.gtahub.st/recklessfish/CNF-Larp/ ||| https://git.gtahub.st/recklessfish/CNF-Larp/
+minixs ||| minixs
+new:game ||| new:game
+new:gimzzy ||| new:gimzzy
+new:larp ||| new:larp
+new:launch ||| new:launch
+new:mods ||| new:mods
+new:runtime ||| new:runtime
+new:savebackup ||| new:savebackup
+new:vodka ||| new:vodka
+original ||| 原版
+portwatch-vi.xyz ||| portwatch-vi.xyz
+runnerNew ||| runnerNew
+series-s ||| series-s
+series-x ||| series-x
+ultraperformance ||| ultraperformance
+vodka ||| vodka
+zh-Hans ||| zh-Hans
+zh-Hant ||| zh-Hant
+Changes are saved at once. The game reads most of them while it runs. ||| 更改会立即保存。游戏运行时会读取其中大部分内容。
+Choose a SumoNoir Achievements version to download: ||| 选择要下载的 SumoNoir Achievements 版本：
+Choose a Vice Mod + Custom Radio version to download: ||| 选择要下载的 Vice Mod + Custom Radio 版本：
+Choose the folder that has {0} ||| 选择包含 {0} 的文件夹
+Choose the parent folder of Vodka's data, cache or mods folder. ||| 选择 Vodka 数据、缓存或模组文件夹的上级文件夹。
+Close Steam first, then try again. Steam rewrites its shortcut file while it runs, so the change would be lost. ||| 请先关闭 Steam，然后重试。Steam 运行时会重写其快捷方式文件，因此更改会丢失。
+Close the game first, then install or remove truekeys. ||| 请先关闭游戏，然后安装或移除 truekeys。
+Close the game first. A save cannot be restored while a game is running. ||| 请先关闭游戏。游戏运行时无法还原存档。
+Continue? ||| 继续?
+Contributions ||| 贡献
+Cool Start ||| 冷启动
+Cool Start finished. Your save exports, data, mods and custom folders were kept. ||| 冷启动已完成。你的存档导出、数据、模组和自定义文件夹已保留。
+Could not download Kerosene:  ||| 无法下载 Kerosene: 
+Could not download Menyoo DX12:  ||| 无法下载 Menyoo DX12: 
+Could not download Vice Mod + Custom Radio:  ||| 无法下载 Vice Mod + Custom Radio: 
+Could not get the Vice Mod + Custom Radio installer to remove it:  ||| 无法获取 Vice Mod + Custom Radio 安装程序以进行移除: 
+Could not install SumoNoir Achievements:  ||| 无法安装 SumoNoir Achievements: 
+Could not move the MiniXS folder:  ||| 无法移动 MiniXS 文件夹: 
+Could not move the Vodka folder:  ||| 无法移动 Vodka 文件夹: 
+Could not open the music folder:  ||| 无法打开音乐文件夹: 
+Could not open truekeys.ini:  ||| 无法打开 truekeys.ini: 
+Could not read the SumoNoir Achievements release page:  ||| 无法读取 SumoNoir Achievements 发布页面: 
+Could not read the SumoNoir Achievements releases:  ||| 无法读取 SumoNoir Achievements 版本: 
+Could not read the Vice Mod + Custom Radio release page:  ||| 无法读取 Vice Mod + Custom Radio 发布页面: 
+Could not read the Vice Mod + Custom Radio releases:  ||| 无法读取 Vice Mod + Custom Radio 版本: 
+Could not start the Kerosene script:  ||| 无法启动 Kerosene 脚本: 
+Could not start the Menyoo installer:  ||| 无法启动 Menyoo 安装程序: 
+Could not start the Vice Mod + Custom Radio installer:  ||| 无法启动 Vice Mod + Custom Radio 安装程序: 
+Delete Achievements.dll from:  ||| 从以下位置删除 Achievements.dll: 
+Download the runtime files that Vodka uses. "Download all" puts every file next to vodka.exe. ||| 下载 Vodka 使用的运行时文件。“全部下载”会将每个文件放到 vodka.exe 旁边。
+Enable mods for Darner? Darner will load every DLL in its mods folder the next time it starts. ||| 要为 Darner 启用模组吗? Darner 下次启动时将加载其模组文件夹中的每个 DLL。
+Install Achievements.dll into: ||| 将 Achievements.dll 安装到:
+Install an older SumoNoir Achievements ||| 安装较旧的 SumoNoir Achievements
+Install an older Vice Mod + Custom Radio ||| 安装较旧的 Vice Mod + Custom Radio
+Install into the plugins folder of: ||| 安装到以下位置的 plugins 文件夹:
+Installs on this PC ||| 安装在此电脑上
+Kerosene is not installed for any runner. ||| Kerosene 未为任何运行器安装。
+Larp build (not recognised) ||| Larp 构建（无法识别）
+LarpCity ·  ||| LarpCity · 
+Move Vodka folder ||| 移动 Vodka 文件夹
+No SumoNoir Achievements release with an Achievements.dll was found. ||| 未找到包含 Achievements.dll 的 SumoNoir Achievements 版本。
+No Vice Mod + Custom Radio release with  ||| 未找到包含以下内容的 Vice Mod + Custom Radio 版本: 
+No default builds or caches to remove. Custom folders are kept. ||| 没有可删除的默认构建或缓存。自定义文件夹会保留。
+No larp or Vodka runner with its game exe was found. Set the runner's folder first (under its Play button). ||| 未找到带游戏 exe 的 larp 或 Vodka 运行器。请先设置运行器的文件夹（在其“运行”按钮下）。
+No releases with a Windows zip or exe were found. ||| 未找到包含 Windows zip 或 exe 的版本。
+No runner has a saves folder yet. Start a runner once so its saves folder (data\TITLE_ID\saves) is created. ||| 还没有运行器有存档文件夹。请先启动一次运行器，以创建其存档文件夹（data\TITLE_ID\saves）。
+No runner was found in that folder. Drop the folder that holds the runner's .exe. ||| 该文件夹中未找到运行器。请拖入包含运行器 .exe 的文件夹。
+No runner with its game exe was found. Install the runner first, then try again. ||| 未找到带游戏 exe 的运行器。请先安装运行器，然后重试。
+No runner with its game exe was found. Set the runner's folder first (under its Play button). ||| 未找到带游戏 exe 的运行器。请先设置运行器的文件夹（在其“运行”按钮下）。
+No saves were found in that folder. Choose a saves folder, the data folder that holds TITLE_ID\saves, or the runner folder that holds data. ||| 该文件夹中未找到存档。请选择存档文件夹、包含 TITLE_ID\saves 的 data 文件夹，或包含 data 的运行器文件夹。
+Nothing found. Drag the runner's folder onto the launcher instead. ||| 未找到任何内容。请改为将运行器的文件夹拖到启动器上。
+Pick a place outside the Vodka folder. ||| 请选择 Vodka 文件夹以外的位置。
+Portable mode needs a writable folder. Move the launcher to a folder you can write to. ||| 便携模式需要可写入的文件夹。请将启动器移动到可写入的文件夹中。
+Remove truekeys from the game folder? Its truekeys.ini (your key bindings) is deleted too. Copy that file first if you want to keep it. ||| 要从游戏文件夹中移除 truekeys 吗? 其 truekeys.ini（你的按键绑定）也会被删除。如果想保留，请先复制该文件。
+Restore this save into  ||| 将此存档还原到 
+Search finished. ||| 搜索完成。
+Set the game first (its folder and game.exe). truekeys goes into the game's folder. ||| 请先设置游戏（其文件夹和 game.exe）。truekeys 会放入游戏文件夹。
+Several runners use this folder. Check the folder shown under each runner's Play button before deleting it. ||| 多个运行器使用此文件夹。删除前，请查看每个运行器“运行”按钮下显示的文件夹。
+Something went wrong. The launcher stays open; restart it if it does not behave as expected. The details are also in crash.log. ||| 出现错误。启动器保持打开；如果运行异常，请重启。详细信息也保存在 crash.log 中。
+That folder is gone. ||| 该文件夹已不存在。
+The Vodka folder was moved to:  ||| Vodka 文件夹已移动到: 
+The current save there is backed up first, then replaced. The replaced folder is also kept as saves.replaced until the next restore or install. ||| 当前存档会先备份，然后被替换。被替换的文件夹会保留为 saves.replaced，直到下一次还原或安装。
+The game has not created its settings file yet. Start the game once (Launch Game), then open Game Settings again. ||| 游戏尚未创建设置文件。请先启动一次游戏（启动游戏），然后重新打开游戏设置。
+The game is in more than one folder. Choose the one to play; you can change it in Settings. ||| 游戏位于多个文件夹中。请选择要游玩的那个；你可以在设置中更改。
+The game was not found. Choose the Game Folder and Game Executable yourself. ||| 未找到游戏。请自行选择游戏文件夹和游戏可执行文件。
+The launcher does not know this build. Choose the page that should run it. Install or Update on that page would replace its files, and the launcher asks before it does. ||| 启动器无法识别此构建。请选择应运行它的页面。该页面上的安装或更新会替换其文件，启动器会先询问。
+The minixs folder in that location is not empty. Pick another folder. ||| 该位置中的 minixs 文件夹不为空。请选择其他文件夹。
+The save folder is gone. Start Vodka once, then press Refresh. ||| 存档文件夹已不存在。请先启动一次 Vodka，然后点击刷新。
+The save folder is gone. Start a Victory based runner once, then press Refresh. ||| 存档文件夹已不存在。请先启动一次基于 Victory 的运行器，然后点击刷新。
+The save folder is gone. Start the runner once, then press Refresh. ||| 存档文件夹已不存在。请先启动一次运行器，然后点击刷新。
+The setup was not completed: configure did not finish. Check the log, then choose this CNF version in Quick Play again to run configure again. ||| 设置未完成：配置未结束。请检查日志，然后在快速启动中再次选择此 CNF 版本以重新运行配置。
+This backup is locked. ||| 此备份已被锁定。
+This replaces the runner files in a folder you chose yourself: ||| 这将替换你自行选择的文件夹中的运行器文件:
+This runs the program below with nvprofile. It changes the NVIDIA driver profile for vodka.exe and any other applications sharing it. The setting stays after uninstalling Vodka. ||| 这将使用 nvprofile 运行下面的程序。它会更改 vodka.exe 以及与其共享该设置的其他应用程序的 NVIDIA 驱动配置文件。卸载 Vodka 后，该设置仍会保留。
+This truekeys release has no SHA-256 list, so its download cannot be checked. Install it anyway? ||| 此 truekeys 版本没有 SHA-256 列表，无法校验其下载内容。仍要安装吗?
+This victory.exe does not say which runner it is. Choose the runner that should use it. ||| 此 victory.exe 未说明其所属运行器。请选择应使用它的运行器。
+To add a CNF folder you downloaded yourself, click Choose folder under the Play button, or drop the folder onto the launcher. ||| 要添加你自行下载的 CNF 文件夹，请点击“运行”按钮下的“选择文件夹”，或将文件夹拖到启动器上。
+Use this folder for {0}? ||| 将此文件夹用于 {0}?
+VISE was not removed, because its installer could not be downloaded:  ||| 由于无法下载其安装程序，未移除 VISE: 
+VIctory build (not recognised) ||| VIctory 构建（无法识别）
+Vodka now uses  ||| Vodka 现在使用 
+Wait for the current operation or game to finish before changing a Custom Runner. ||| 更改自定义运行器前，请等待当前操作或游戏完成。
+Wait for the current operation or game to finish before changing the folder. ||| 更改文件夹前，请等待当前操作或游戏完成。
+Wait for the current operation or game to finish before deleting files. ||| 删除文件前，请等待当前操作或游戏完成。
+Wait for the current operation or game to finish before resetting storage. ||| 重置存储前，请等待当前操作或游戏完成。
+Which CNF version should Quick Play use? ||| 快速启动应使用哪个 CNF 版本?
+Which copy of the game? ||| 游戏的哪个副本?
+Which runner is Kerosene for? ||| Kerosene 用于哪个运行器?
+Which runner is Menyoo for? ||| Menyoo 用于哪个运行器?
+Which runner is this? ||| 这是哪个运行器?
+You can change it in Settings. ||| 你可以在设置中更改。
+You have ||| 你有
+Your game was found and selected: ||| 已找到并选择你的游戏:
+is ready to install ||| 已准备好安装
+truekeys is not installed in the game folder yet. ||| truekeys 尚未安装到游戏文件夹中。
+{0} is not in that folder. Pick the folder that holds its .exe. ||| {0} 不在该文件夹中。请选择包含其 .exe 的文件夹。
 """;
 }

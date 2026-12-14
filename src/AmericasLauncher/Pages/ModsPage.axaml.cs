@@ -28,4 +28,10 @@ public partial class ModsPage : UserControl
     private void MfgCheck_Click(object? sender, RoutedEventArgs e) => Host?.MfgCheck_Click(sender!, e);
     private void MfgGitHub_Click(object? sender, RoutedEventArgs e) => Host?.MfgGitHub_Click(sender!, e);
     private void MfgDelete_Click(object? sender, RoutedEventArgs e) => Host?.MfgDelete_Click(sender!, e);
+    private void WsInstallMenu_Click(object? sender, RoutedEventArgs e) => Host?.WsInstallMenu_Click(sender!, e);
+    private void WsInstallLatest_Click(object? sender, RoutedEventArgs e) => Host?.WsInstallLatest_Click(sender!, e);
+    private void WsInstallOld_Click(object? sender, RoutedEventArgs e) => Host?.WsInstallOld_Click(sender!, e);
+    private void WsCheck_Click(object? sender, RoutedEventArgs e) => Host?.WsCheck_Click(sender!, e);
+    private void WsGitHub_Click(object? sender, RoutedEventArgs e) => Host?.WsGitHub_Click(sender!, e);
+    private void WsDelete_Click(object? sender, RoutedEventArgs e) => Host?.WsDelete_Click(sender!, e);
 }

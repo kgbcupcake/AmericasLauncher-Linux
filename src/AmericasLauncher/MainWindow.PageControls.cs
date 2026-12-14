@@ -162,8 +162,12 @@ public partial class MainWindow
     private TextBlock CnfHeaderDescription => CnfView?.CnfHeaderDescription!;
     private Border CnfCardOriginal => CnfView?.CnfCardOriginal!;
     private Border CnfCardCommunity => CnfView?.CnfCardCommunity!;
+    private Border CnfCardVodka => CnfView?.CnfCardVodka!;
+    private Border CnfCardMiniXs => CnfView?.CnfCardMiniXs!;
     private TextBlock CnfCardOriginalUpdate => CnfView?.CnfCardOriginalUpdate!;
     private TextBlock CnfCardCommunityUpdate => CnfView?.CnfCardCommunityUpdate!;
+    private TextBlock CnfCardVodkaUpdate => CnfView?.CnfCardVodkaUpdate!;
+    private TextBlock CnfCardMiniXsUpdate => CnfView?.CnfCardMiniXsUpdate!;
     private StackPanel CnfDetailPanel => CnfView?.CnfDetailPanel!;
     private StackPanel CnfOriginalFolderItems => CnfView?.CnfOriginalFolderItems!;
     private Button CnfSetDefaultFolderButton => CnfView?.CnfSetDefaultFolderButton!;
@@ -210,6 +214,12 @@ public partial class MainWindow
     private Button MfgDeleteButton => ModsView?.MfgDeleteButton!;
     private TextBlock MfgStatusText => ModsView?.MfgStatusText!;
     private TextBlock MfgRunnersText => ModsView?.MfgRunnersText!;
+    private Button WsInstallButton => ModsView?.WsInstallButton!;
+    private Popup WsInstallMenu => ModsView?.WsInstallMenu!;
+    private Button WsCheckButton => ModsView?.WsCheckButton!;
+    private Button WsDeleteButton => ModsView?.WsDeleteButton!;
+    private TextBlock WsStatusText => ModsView?.WsStatusText!;
+    private TextBlock WsRunnersText => ModsView?.WsRunnersText!;
     private TextBox CnfModsPathBox => ModsView?.CnfModsPathBox!;
     private Button CnfModsOpenButton => ModsView?.CnfModsOpenButton!;
     private TextBox CnfCommunityModsPathBox => ModsView?.CnfCommunityModsPathBox!;
