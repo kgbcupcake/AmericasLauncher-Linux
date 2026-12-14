@@ -1043,6 +1043,7 @@ public partial class MainWindow
             _cnfRunning = false;
             UpdateCnfState();
             DiscordRpcService.ClearBuild();
+            SaveBackupAfterGame();
             LoadCnfSettings();   // the game may have changed settings.ini: show what it holds now
             RefreshCnfPaths();
         }

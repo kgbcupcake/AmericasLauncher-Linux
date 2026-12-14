@@ -18,6 +18,9 @@ public partial class MainWindow
     /// <summary>The window, for the pages to pass their events on to (there is one).</summary>
     internal static MainWindow? Current { get; private set; }
 
+    // ---- SaveBackupPage (SaveBackupView)
+    private StackPanel SaveBackupPanel => SaveBackupView?.SaveBackupPanel!;
+
     // ---- SessionsPage (SessionsView)
     private TextBlock SessionsSummaryText => SessionsView?.SessionsSummaryText!;
     private StackPanel SessionsPanel => SessionsView?.SessionsPanel!;
@@ -220,6 +223,7 @@ public partial class MainWindow
     private Button WsDeleteButton => ModsView?.WsDeleteButton!;
     private TextBlock WsStatusText => ModsView?.WsStatusText!;
     private TextBlock WsRunnersText => ModsView?.WsRunnersText!;
+    private StackPanel ModsExtraPanel => ModsView?.ModsExtraPanel!;
     private TextBox CnfModsPathBox => ModsView?.CnfModsPathBox!;
     private Button CnfModsOpenButton => ModsView?.CnfModsOpenButton!;
     private TextBox CnfCommunityModsPathBox => ModsView?.CnfCommunityModsPathBox!;

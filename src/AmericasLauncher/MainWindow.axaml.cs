@@ -144,6 +144,7 @@ public partial class MainWindow : Window
 
         Loaded += async (_, _) => await CheckAllRunnersHealthAsync();
         Loaded += (_, _) => StartWatching();
+        Loaded += (_, _) => StartSaveBackupTimers();
         UpdateRunnerLegendAndButtons(Selected);
 
         // Attached after the initial selection so it does not fire during setup.

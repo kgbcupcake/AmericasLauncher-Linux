@@ -210,10 +210,16 @@
                                 <TextBlock Text="Save" VerticalAlignment="Center"/>
                             </StackPanel>
                         </RadioButton>
+                        <RadioButton x:Name="SaveBackupNavButton" GroupName="Nav" Theme="{StaticResource NavRadioStyle}" Checked="Nav_Checked">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="🗄" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="Save Backup" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </RadioButton>
                         <RadioButton x:Name="ModsNavButton" GroupName="Nav" Theme="{StaticResource NavRadioStyle}" Checked="Nav_Checked">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="🧩" Margin="0,0,10,0" VerticalAlignment="Center"/>
-                                <TextBlock Text="Mods" VerticalAlignment="Center"/>
+                                <TextBlock Text="Mods Installer" VerticalAlignment="Center"/>
                             </StackPanel>
                         </RadioButton>
                     </StackPanel>
@@ -297,6 +303,7 @@
 
                 <!-- VIEW: SESSIONS -->
                 <pages:SessionsPage x:Name="SessionsView" IsVisible="False"/>
+                <pages:SaveBackupPage x:Name="SaveBackupView" IsVisible="False"/>
 
                 <!-- VIEW 1: LAUNCH -->
                 <pages:LaunchPage x:Name="LaunchView" IsVisible="False"/>

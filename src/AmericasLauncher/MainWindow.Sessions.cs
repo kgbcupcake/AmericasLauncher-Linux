@@ -42,6 +42,7 @@ public partial class MainWindow
                 if (_config.UseMangoHud) frames = FrameLog.ReadSince(FrameLog.Dir, run.StartedUtc.AddSeconds(-5));
                 FrameLog.Clear(FrameLog.Dir);
             }
+            SaveBackupAfterGame();   // the game has closed: its last save is backed up shortly
             if (SessionStore.From(run, buildSha, profile, preload, frames) is not { } session) return;
             Sessions.Add(session);
             var length = SessionStore.PlayedText(TimeSpan.FromSeconds(session.Seconds));
