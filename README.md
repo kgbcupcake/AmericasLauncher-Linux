@@ -135,11 +135,13 @@ The first start sets up the Wine prefix (about ten seconds). The first start of 
 
 ### Home
 
+![The Home page: Quick Play, recommended runners, planned updates and profiles](docs/images/home-view.png)
+
 The launcher opens on Home.
 
 **Quick Play** starts one runner without going through the Launch page.
 
-1. Press the gear and set the runner up once. Its settings open in a pop-up.
+1. Press **Start setup** and set the runner up once. Its settings open in a pop-up.
 2. After that, use the three buttons:
    - **Check Update** gets the newest version of the runner.
    - **Build** builds it again, for example after an update.
@@ -153,9 +155,11 @@ The gear also has **Change Settings**, **New Setup** and **Delete Setup**.
 2. Press **Save the current setup as a profile** and give it a name.
 3. **Play** on a profile puts all of it in place and starts the game. **Update**, **Rename** and **Delete** are next to it.
 
-**Release Notes** are on the right and can be collapsed. **Planned / Future Updates** is under the profiles.
+**Recommended Runners for now** lists the runners to use on NVIDIA and on AMD cards; click one to open its page. **Planned / Future Updates** is next to it. **Release Notes** have their own page in the sidebar, under Home.
 
 ### Launch
+
+![The Launch page: runner cards, Runner Status and Settings, and the log](docs/images/launch-view.png)
 
 A *runner* is the program that starts your game. Click a runner card to choose it. Every button on the page uses the chosen runner.
 
@@ -217,10 +221,13 @@ FoxHound runs on its own, as a separate program. It also has its own page under 
 
 ### Save and Mods
 
+![The Mods Installer page: a card for each mod with Install, Update, GitHub and Delete](docs/images/mods-view.png)
+
 For Darner and the VIctory based runners.
 
 - **Save** shows the game's save folder, which the launcher finds for you, with **Open save folder**.
-- **Mods** shows the mods folder with **Open mods folder**. The launcher creates it if it is missing. Darner loads every `.dll` in it at the next start.
+- **Mods Installer** has a card for each mod it can install for you (MFG Unlocker, World Smith Trainer VI, Truekeys, Menyoo DX12, Vice Mod + Custom Radio). Each card has **Install**, **Update** or **Check for updates**, **GitHub** and **Delete**, and says which runners it is installed for. **Browse Portwatch mods** opens the catalog of mods Portwatch lists, with a review before anything is installed.
+- **Mods** also shows the mods folder with **Open mods folder**. The launcher creates it if it is missing. Darner loads every `.dll` in it at the next start.
 
 Both pages only open the folder. They cannot move it.
 
@@ -241,6 +248,8 @@ Live data from [Portwatch VI](https://portwatch-vi.xyz/): the leading build, its
 A list of all runners. Click one to open its repository in your browser.
 
 ### Settings
+
+![The Settings page: the NVIDIA and Performance switches](docs/images/settings-view.png)
 
 | Section | What is in it |
 |---|---|
