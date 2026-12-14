@@ -46,7 +46,7 @@
                     <TextBlock Text="Closest effort to playable" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource TextDimBrush}"/>
                     <TextBlock x:Name="PortLeaderNameText" Text="-" FontSize="18" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}" Margin="0,4,0,8"/>
                     <ProgressBar x:Name="PortOverallProgressBar" Height="10" Minimum="0" Maximum="100" Value="0"
-                                 Background="{StaticResource SidebarGlassBrush}" Foreground="{StaticResource CyanBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1"/>
+                                 Background="{StaticResource SidebarGlassBrush}" Foreground="{StaticResource AccentBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1"/>
                 </StackPanel>
                 <StackPanel Grid.Column="1" HorizontalAlignment="Right" Margin="20,0,0,0">
                     <TextBlock x:Name="PortOverallScoreText" Text="--%" FontSize="26" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}" HorizontalAlignment="Right"/>
@@ -76,7 +76,7 @@
                                     <TextBlock Text="{Binding Rank, StringFormat='#{0}'}" FontSize="13" FontWeight="Bold" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" Margin="0,0,10,0"/>
                                     <TextBlock Text="{Binding Name}" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}" VerticalAlignment="Center"/>
                                     <Border Background="{StaticResource AccentFillBrush}" CornerRadius="4" Padding="6,2" Margin="10,0,0,0" VerticalAlignment="Center">
-                                        <TextBlock Text="{Binding Reached}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource CyanBrush}"/>
+                                        <TextBlock Text="{Binding Reached}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource AccentBrush}"/>
                                     </Border>
                                     <!-- Hidden in the WPF version too (its style collapsed it in every case). -->
                                     <Border Background="{StaticResource OfflineSubtleBrush}" CornerRadius="4" Padding="6,2" Margin="8,0,0,0" VerticalAlignment="Center" IsVisible="False">

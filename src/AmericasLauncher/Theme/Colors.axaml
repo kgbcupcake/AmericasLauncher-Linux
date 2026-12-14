@@ -1,32 +1,34 @@
-<!-- The whole palette, after Marie's HQ: near-black panels, cyan accent, violet second accent.
-     Views use these keys, never literal colours (code uses Dialogs.Hex, which maps the old slate hex to these). -->
+<!-- The whole palette: Vice City at dusk. Plum-black panels, hot pink accent, sunset orange second accent, a purple
+     haze, and the coast's teal for "good". Views use these keys, never literal colours (code uses Dialogs.Hex, which
+     maps the launcher's old slate hex to these). -->
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-    <Color x:Key="BgColor">#0d0d14</Color>
-    <Color x:Key="PanelColor">#13131c</Color>
-    <Color x:Key="SidebarColor">#0f0f18</Color>
-    <Color x:Key="InputColor">#0a0a11</Color>
-    <Color x:Key="BorderColor">#1e1e2d</Color>
-    <Color x:Key="BorderStrongColor">#2c2c40</Color>
-    <Color x:Key="HoverColor">#1a1a28</Color>
-    <Color x:Key="PressedColor">#252535</Color>
-    <Color x:Key="TextBrightColor">#f4f4f8</Color>
-    <Color x:Key="TextColor">#e0e0e0</Color>
-    <Color x:Key="TextDimColor">#9e9eae</Color>
-    <Color x:Key="MutedColor">#6b6b7b</Color>
-    <Color x:Key="CyanColor">#00e5ff</Color>
-    <Color x:Key="CyanDimColor">#00bcd4</Color>
-    <Color x:Key="VioletColor">#c4b5fd</Color>
-    <Color x:Key="OnlineColor">#00ff88</Color>
-    <Color x:Key="WarningColor">#ffcc00</Color>
-    <Color x:Key="OfflineColor">#ff4d4d</Color>
-    <Color x:Key="UnknownColor">#4a4a5c</Color>
+    <Color x:Key="BgColor">#0f0a16</Color>
+    <Color x:Key="PanelColor">#171020</Color>
+    <Color x:Key="SidebarColor">#120c1a</Color>
+    <Color x:Key="InputColor">#0c0812</Color>
+    <Color x:Key="BorderColor">#2a1d38</Color>
+    <Color x:Key="BorderStrongColor">#3b2a4d</Color>
+    <Color x:Key="HoverColor">#1f1529</Color>
+    <Color x:Key="PressedColor">#2c1f3a</Color>
+    <Color x:Key="TextBrightColor">#fff5f8</Color>
+    <Color x:Key="TextColor">#efe4ec</Color>
+    <Color x:Key="TextDimColor">#b3a3b8</Color>
+    <Color x:Key="MutedColor">#7d6c85</Color>
+    <Color x:Key="AccentColor">#ff3d8b</Color>        <!-- hot pink -->
+    <Color x:Key="AccentDimColor">#e0367c</Color>
+    <Color x:Key="Accent2Color">#ff9a3c</Color>       <!-- sunset orange -->
+    <Color x:Key="Accent3Color">#8b3dff</Color>       <!-- purple haze -->
+    <Color x:Key="OnlineColor">#2ef2c4</Color>        <!-- ocean teal -->
+    <Color x:Key="WarningColor">#ffc93c</Color>       <!-- sun -->
+    <Color x:Key="OfflineColor">#ff4d5e</Color>
+    <Color x:Key="UnknownColor">#4e4058</Color>
 
     <SolidColorBrush x:Key="BgBrush" Color="{StaticResource BgColor}" />
     <SolidColorBrush x:Key="PanelBrush" Color="{StaticResource PanelColor}" />
     <SolidColorBrush x:Key="SidebarBrush" Color="{StaticResource SidebarColor}" />
-    <SolidColorBrush x:Key="SidebarGlassBrush" Color="#e60f0f18" />
+    <SolidColorBrush x:Key="SidebarGlassBrush" Color="#e6120c1a" />
     <SolidColorBrush x:Key="InputBrush" Color="{StaticResource InputColor}" />
     <SolidColorBrush x:Key="BorderBrush" Color="{StaticResource BorderColor}" />
     <SolidColorBrush x:Key="BorderStrongBrush" Color="{StaticResource BorderStrongColor}" />
@@ -36,43 +38,53 @@
     <SolidColorBrush x:Key="TextBrush" Color="{StaticResource TextColor}" />
     <SolidColorBrush x:Key="TextDimBrush" Color="{StaticResource TextDimColor}" />
     <SolidColorBrush x:Key="MutedBrush" Color="{StaticResource MutedColor}" />
-    <SolidColorBrush x:Key="CyanBrush" Color="{StaticResource CyanColor}" />
-    <SolidColorBrush x:Key="CyanDimBrush" Color="{StaticResource CyanDimColor}" />
-    <SolidColorBrush x:Key="VioletBrush" Color="{StaticResource VioletColor}" />
+    <SolidColorBrush x:Key="AccentBrush" Color="{StaticResource AccentColor}" />
+    <SolidColorBrush x:Key="AccentDimBrush" Color="{StaticResource AccentDimColor}" />
+    <SolidColorBrush x:Key="Accent2Brush" Color="{StaticResource Accent2Color}" />
+    <SolidColorBrush x:Key="Accent3Brush" Color="{StaticResource Accent3Color}" />
     <SolidColorBrush x:Key="OnlineBrush" Color="{StaticResource OnlineColor}" />
     <SolidColorBrush x:Key="WarningBrush" Color="{StaticResource WarningColor}" />
     <SolidColorBrush x:Key="OfflineBrush" Color="{StaticResource OfflineColor}" />
     <SolidColorBrush x:Key="UnknownBrush" Color="{StaticResource UnknownColor}" />
 
     <!-- Tints: a faint fill or border in an accent, and the soft text that sits on it. -->
-    <SolidColorBrush x:Key="CyanSubtleBrush" Color="#1400e5ff" />
-    <SolidColorBrush x:Key="CyanHoverBrush" Color="#3300e5ff" />
-    <SolidColorBrush x:Key="AccentFillBrush" Color="#2200e5ff" />
-    <SolidColorBrush x:Key="CardBorderBrush" Color="#2400e5ff" />
-    <SolidColorBrush x:Key="OnlineSubtleBrush" Color="#1a00ff88" />
-    <SolidColorBrush x:Key="OnlineSoftBrush" Color="#7dffbf" />
-    <SolidColorBrush x:Key="WarningSubtleBrush" Color="#26ffcc00" />
-    <SolidColorBrush x:Key="OfflineSubtleBrush" Color="#1fff4d4d" />
-    <SolidColorBrush x:Key="OfflineSoftBrush" Color="#ff8a8a" />
-    <SolidColorBrush x:Key="OnAccentBrush" Color="{StaticResource BgColor}" />
-    <SolidColorBrush x:Key="OverlayBrush" Color="#b3050509" />
-    <SolidColorBrush x:Key="ConsoleBrush" Color="#09090f" />
+    <SolidColorBrush x:Key="AccentSubtleBrush" Color="#1aff3d8b" />
+    <SolidColorBrush x:Key="AccentHoverBrush" Color="#38ff3d8b" />
+    <SolidColorBrush x:Key="AccentFillBrush" Color="#29ff3d8b" />
+    <SolidColorBrush x:Key="CardBorderBrush" Color="#2eff3d8b" />
+    <SolidColorBrush x:Key="OnlineSubtleBrush" Color="#1a2ef2c4" />
+    <SolidColorBrush x:Key="OnlineSoftBrush" Color="#8ff8de" />
+    <SolidColorBrush x:Key="WarningSubtleBrush" Color="#26ffc93c" />
+    <SolidColorBrush x:Key="OfflineSubtleBrush" Color="#1fff4d5e" />
+    <SolidColorBrush x:Key="OfflineSoftBrush" Color="#ff8f9a" />
+    <SolidColorBrush x:Key="OnAccentBrush" Color="#fff8fb" />
+    <SolidColorBrush x:Key="OverlayBrush" Color="#b3080510" />
+    <SolidColorBrush x:Key="ConsoleBrush" Color="#0a0710" />
 
-    <!-- Cards: a faint diagonal gradient, slightly see-through so the background glow comes through. -->
+    <!-- Cards: a faint plum gradient, slightly see-through so the sunset glow comes through. -->
     <LinearGradientBrush x:Key="CardBrush" StartPoint="0%,0%" EndPoint="100%,100%">
-        <GradientStop Color="#ee111824" Offset="0" />
-        <GradientStop Color="#ee0c0f16" Offset="1" />
+        <GradientStop Color="#ee1b1226" Offset="0" />
+        <GradientStop Color="#ee110b18" Offset="1" />
     </LinearGradientBrush>
     <LinearGradientBrush x:Key="CardHoverBrush" StartPoint="0%,0%" EndPoint="100%,100%">
-        <GradientStop Color="#f0152030" Offset="0" />
-        <GradientStop Color="#f00e121b" Offset="1" />
+        <GradientStop Color="#f0261831" Offset="0" />
+        <GradientStop Color="#f0160e1f" Offset="1" />
     </LinearGradientBrush>
 
-    <!-- The thin line under the status strip: cyan into violet, fading out. -->
+    <!-- The sunset: pink into orange. The Play button and the line under the status strip. -->
+    <LinearGradientBrush x:Key="SunsetBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+        <GradientStop Color="#ff3d8b" Offset="0" />
+        <GradientStop Color="#ff9a3c" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="SunsetHoverBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+        <GradientStop Color="#ff5c9f" Offset="0" />
+        <GradientStop Color="#ffb062" Offset="1" />
+    </LinearGradientBrush>
     <LinearGradientBrush x:Key="AccentLineBrush" StartPoint="0%,0%" EndPoint="100%,0%">
-        <GradientStop Color="#9900e5ff" Offset="0" />
-        <GradientStop Color="#99c4b5fd" Offset="0.45" />
-        <GradientStop Color="#00c4b5fd" Offset="1" />
+        <GradientStop Color="#ccff3d8b" Offset="0" />
+        <GradientStop Color="#ccff9a3c" Offset="0.4" />
+        <GradientStop Color="#998b3dff" Offset="0.75" />
+        <GradientStop Color="#008b3dff" Offset="1" />
     </LinearGradientBrush>
 
     <FontFamily x:Key="MonoFont">JetBrains Mono, Cascadia Mono, Adwaita Mono, Noto Sans Mono, DejaVu Sans Mono, Consolas, monospace</FontFamily>
@@ -81,8 +93,8 @@
     <CornerRadius x:Key="CardRadius">10</CornerRadius>
     <CornerRadius x:Key="ControlRadius">4</CornerRadius>
 
-    <!-- Fluent's accent follows the cyan. -->
-    <Color x:Key="SystemAccentColor">#00bcd4</Color>
-    <Color x:Key="SystemAccentColorDark1">#0097a7</Color>
-    <Color x:Key="SystemAccentColorLight1">#00e5ff</Color>
+    <!-- Fluent's accent follows the pink. -->
+    <Color x:Key="SystemAccentColor">#e0367c</Color>
+    <Color x:Key="SystemAccentColorDark1">#c92f6e</Color>
+    <Color x:Key="SystemAccentColorLight1">#ff3d8b</Color>
 </ResourceDictionary>

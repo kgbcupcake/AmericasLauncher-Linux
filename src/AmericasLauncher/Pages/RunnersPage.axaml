@@ -23,7 +23,7 @@
                         <TextBlock Text="FoxHound" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}"/>
                         <TextBlock Text="Standalone program. Opens its GitHub repository." FontSize="12" Foreground="{StaticResource TextDimBrush}" Margin="0,2,0,0"/>
                     </StackPanel>
-                    <TextBlock Grid.Column="1" Text="Open GitHub ↗" FontSize="12.5" Foreground="{StaticResource CyanBrush}" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Column="1" Text="Open GitHub ↗" FontSize="12.5" Foreground="{StaticResource AccentBrush}" VerticalAlignment="Center"/>
                 </Grid>
             </Button>
         </StackPanel>
@@ -49,7 +49,7 @@
                                     <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}"/>
                                     <TextBlock Text="{Binding Notes}" FontSize="12" Foreground="{StaticResource TextDimBrush}" Margin="0,2,0,0"/>
                                 </StackPanel>
-                                <TextBlock Grid.Column="1" Text="Open GitHub ↗" FontSize="12.5" Foreground="{StaticResource CyanBrush}" VerticalAlignment="Center"/>
+                                <TextBlock Grid.Column="1" Text="Open GitHub ↗" FontSize="12.5" Foreground="{StaticResource AccentBrush}" VerticalAlignment="Center"/>
                             </Grid>
                         </Button>
                     </DataTemplate>

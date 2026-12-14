@@ -11,9 +11,9 @@
     <StaticResource x:Key="ComboBoxDropDownBorderBrush" ResourceKey="BorderStrongBrush"/>
     <StaticResource x:Key="ComboBoxItemBackgroundPointerOver" ResourceKey="HoverBrush"/>
     <StaticResource x:Key="ComboBoxItemBackgroundSelected" ResourceKey="AccentFillBrush"/>
-    <StaticResource x:Key="ComboBoxItemBackgroundSelectedPointerOver" ResourceKey="CyanHoverBrush"/>
+    <StaticResource x:Key="ComboBoxItemBackgroundSelectedPointerOver" ResourceKey="AccentHoverBrush"/>
     <StaticResource x:Key="ComboBoxItemForeground" ResourceKey="TextBrush"/>
-    <StaticResource x:Key="ComboBoxItemForegroundSelected" ResourceKey="CyanBrush"/>
+    <StaticResource x:Key="ComboBoxItemForegroundSelected" ResourceKey="AccentBrush"/>
     <StaticResource x:Key="ComboBoxItemForegroundPointerOver" ResourceKey="TextBrightBrush"/>
     <StaticResource x:Key="ToolTipBackground" ResourceKey="PanelBrush"/>
     <StaticResource x:Key="ToolTipForeground" ResourceKey="TextBrush"/>
@@ -40,7 +40,7 @@
             <Setter Property="Background" Value="{StaticResource HoverBrush}"/>
         </Style>
         <Style Selector="^:pointerover">
-            <Setter Property="Foreground" Value="{StaticResource CyanBrush}"/>
+            <Setter Property="Foreground" Value="{StaticResource AccentBrush}"/>
         </Style>
     </ControlTheme>
 
@@ -53,7 +53,7 @@
         </Style>
     </ControlTheme>
 
-    <!-- Sidebar navigation: a quiet row, a cyan bar and glyph on the open page (HQ's nav) -->
+    <!-- Sidebar navigation: a quiet row, a pink bar and glyph on the open page (HQ's nav) -->
     <ControlTheme x:Key="NavRadioStyle" TargetType="RadioButton">
         <Setter Property="Foreground" Value="{StaticResource TextDimBrush}"/>
         <Setter Property="FontSize" Value="13"/>
@@ -67,7 +67,7 @@
                 <Border Name="Root" Background="Transparent" CornerRadius="6">
                     <Grid ColumnDefinitions="3,11,*">
                         <Border Name="Indicator" Grid.Column="0" CornerRadius="2" Margin="0,8"
-                                Background="{StaticResource CyanBrush}" Opacity="0">
+                                Background="{StaticResource AccentBrush}" Opacity="0">
                             <Border.Transitions>
                                 <Transitions>
                                     <DoubleTransition Property="Opacity" Duration="0:0:0.18"/>
@@ -101,12 +101,12 @@
         </Style>
     </ControlTheme>
 
-    <!-- Buttons. Primary: cyan outline on a cyan tint. Play: solid cyan, the one call to action on a page.
+    <!-- Buttons. Primary: pink outline on a pink tint. Play: the pink-to-orange sunset, the one call to action on a page.
          Danger (PatriotRedButton, the old key): red outline. Secondary: a quiet panel. -->
     <ControlTheme x:Key="PatriotBlueButton" TargetType="Button">
-        <Setter Property="Background" Value="{StaticResource CyanSubtleBrush}"/>
-        <Setter Property="Foreground" Value="{StaticResource CyanBrush}"/>
-        <Setter Property="BorderBrush" Value="{StaticResource CyanDimBrush}"/>
+        <Setter Property="Background" Value="{StaticResource AccentSubtleBrush}"/>
+        <Setter Property="Foreground" Value="{StaticResource AccentBrush}"/>
+        <Setter Property="BorderBrush" Value="{StaticResource AccentDimBrush}"/>
         <Setter Property="FontSize" Value="13"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
         <Setter Property="Padding" Value="18,9"/>
@@ -132,11 +132,11 @@
         </Setter>
         <Style Selector="^:pointerover /template/ Border#Bd">
             <Setter Property="Background" Value="{StaticResource AccentFillBrush}"/>
-            <Setter Property="BorderBrush" Value="{StaticResource CyanBrush}"/>
-            <Setter Property="BoxShadow" Value="0 0 16 0 #3300e5ff"/>
+            <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+            <Setter Property="BoxShadow" Value="0 0 16 0 #33ff3d8b"/>
         </Style>
         <Style Selector="^:pressed /template/ Border#Bd">
-            <Setter Property="Background" Value="{StaticResource CyanHoverBrush}"/>
+            <Setter Property="Background" Value="{StaticResource AccentHoverBrush}"/>
         </Style>
         <Style Selector="^:disabled /template/ Border#Bd">
             <Setter Property="Opacity" Value="0.4"/>
@@ -144,30 +144,31 @@
     </ControlTheme>
 
     <ControlTheme x:Key="PlayButton" TargetType="Button" BasedOn="{StaticResource PatriotBlueButton}">
-        <Setter Property="Background" Value="{StaticResource CyanDimBrush}"/>
-        <Setter Property="BorderBrush" Value="{StaticResource CyanBrush}"/>
+        <Setter Property="Background" Value="{StaticResource SunsetBrush}"/>
+        <Setter Property="BorderBrush" Value="#55ffffff"/>
         <Setter Property="Foreground" Value="{StaticResource OnAccentBrush}"/>
         <Setter Property="FontWeight" Value="Bold"/>
         <Style Selector="^:pointerover /template/ Border#Bd">
-            <Setter Property="Background" Value="{StaticResource CyanBrush}"/>
-            <Setter Property="BoxShadow" Value="0 0 22 2 #5500e5ff"/>
+            <Setter Property="Background" Value="{StaticResource SunsetHoverBrush}"/>
+            <Setter Property="BorderBrush" Value="#88ffffff"/>
+            <Setter Property="BoxShadow" Value="0 0 24 2 #66ff6a5c"/>
         </Style>
         <Style Selector="^:pressed /template/ Border#Bd">
-            <Setter Property="Background" Value="#00a5ba"/>
+            <Setter Property="Background" Value="{StaticResource AccentDimBrush}"/>
         </Style>
     </ControlTheme>
 
     <ControlTheme x:Key="PatriotRedButton" TargetType="Button" BasedOn="{StaticResource PatriotBlueButton}">
         <Setter Property="Background" Value="{StaticResource OfflineSubtleBrush}"/>
-        <Setter Property="BorderBrush" Value="#b33a3a"/>
+        <Setter Property="BorderBrush" Value="#b33a4a"/>
         <Setter Property="Foreground" Value="{StaticResource OfflineSoftBrush}"/>
         <Style Selector="^:pointerover /template/ Border#Bd">
-            <Setter Property="Background" Value="#33ff4d4d"/>
+            <Setter Property="Background" Value="#33ff4d5e"/>
             <Setter Property="BorderBrush" Value="{StaticResource OfflineBrush}"/>
-            <Setter Property="BoxShadow" Value="0 0 16 0 #33ff4d4d"/>
+            <Setter Property="BoxShadow" Value="0 0 16 0 #33ff4d5e"/>
         </Style>
         <Style Selector="^:pressed /template/ Border#Bd">
-            <Setter Property="Background" Value="#4dff4d4d"/>
+            <Setter Property="Background" Value="#4dff4d5e"/>
         </Style>
     </ControlTheme>
 
@@ -177,7 +178,7 @@
         <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
         <Style Selector="^:pointerover /template/ Border#Bd">
             <Setter Property="Background" Value="{StaticResource HoverBrush}"/>
-            <Setter Property="BorderBrush" Value="{StaticResource CyanHoverBrush}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource AccentHoverBrush}"/>
             <Setter Property="BoxShadow" Value="none"/>
         </Style>
         <Style Selector="^:pressed /template/ Border#Bd">
@@ -206,10 +207,10 @@
         </Setter>
         <Style Selector="^:checked /template/ Border#Bd">
             <Setter Property="Background" Value="{StaticResource AccentFillBrush}"/>
-            <Setter Property="BorderBrush" Value="{StaticResource CyanBrush}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
         </Style>
         <Style Selector="^:checked">
-            <Setter Property="Foreground" Value="{StaticResource CyanBrush}"/>
+            <Setter Property="Foreground" Value="{StaticResource AccentBrush}"/>
         </Style>
         <Style Selector="^:pointerover /template/ Border#Bd">
             <Setter Property="Opacity" Value="0.9"/>
@@ -247,10 +248,10 @@
             </ControlTemplate>
         </Setter>
         <Style Selector="^:pointerover /template/ Border#ChevronBox">
-            <Setter Property="BorderBrush" Value="{StaticResource CyanHoverBrush}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource AccentHoverBrush}"/>
         </Style>
         <Style Selector="^:pointerover /template/ Path#Chevron">
-            <Setter Property="Stroke" Value="{StaticResource CyanBrush}"/>
+            <Setter Property="Stroke" Value="{StaticResource AccentBrush}"/>
         </Style>
         <Style Selector="^:checked /template/ Path#Chevron">
             <Setter Property="RenderTransform" Value="rotate(180deg)"/>
@@ -275,7 +276,7 @@
         </Setter>
     </ControlTheme>
 
-    <!-- Every CheckBox is a sliding switch: cyan when on, dark when off -->
+    <!-- Every CheckBox is a sliding switch: pink when on, dark when off -->
     <ControlTheme x:Key="{x:Type CheckBox}" TargetType="CheckBox">
         <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
         <Setter Property="Cursor" Value="Hand"/>
@@ -311,14 +312,14 @@
         </Style>
         <Style Selector="^:checked /template/ Border#Track">
             <Setter Property="Background" Value="{StaticResource AccentFillBrush}"/>
-            <Setter Property="BorderBrush" Value="{StaticResource CyanBrush}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
         </Style>
         <Style Selector="^:checked /template/ Ellipse#Knob">
             <Setter Property="RenderTransform" Value="translateX(18px)"/>
-            <Setter Property="Fill" Value="{StaticResource CyanBrush}"/>
+            <Setter Property="Fill" Value="{StaticResource AccentBrush}"/>
         </Style>
         <Style Selector="^:pointerover /template/ Border#Track">
-            <Setter Property="BorderBrush" Value="{StaticResource CyanDimBrush}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource AccentDimBrush}"/>
         </Style>
         <Style Selector="^:disabled">
             <Setter Property="Opacity" Value="0.5"/>
@@ -335,21 +336,21 @@
         <Setter Property="FontSize" Value="13"/>
         <Setter Property="CornerRadius" Value="6"/>
         <Setter Property="VerticalContentAlignment" Value="Center"/>
-        <Setter Property="CaretBrush" Value="{StaticResource CyanBrush}"/>
-        <Setter Property="SelectionBrush" Value="{StaticResource CyanHoverBrush}"/>
+        <Setter Property="CaretBrush" Value="{StaticResource AccentBrush}"/>
+        <Setter Property="SelectionBrush" Value="{StaticResource AccentHoverBrush}"/>
         <Style Selector="^:pointerover">
             <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
         </Style>
         <Style Selector="^:pointerover /template/ Border#PART_BorderElement">
             <Setter Property="Background" Value="{StaticResource InputBrush}"/>
-            <Setter Property="BorderBrush" Value="{StaticResource CyanHoverBrush}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource AccentHoverBrush}"/>
         </Style>
         <Style Selector="^:focus">
             <Setter Property="Foreground" Value="{StaticResource TextBrightBrush}"/>
         </Style>
         <Style Selector="^:focus /template/ Border#PART_BorderElement">
             <Setter Property="Background" Value="{StaticResource InputBrush}"/>
-            <Setter Property="BorderBrush" Value="{StaticResource CyanBrush}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
         </Style>
         <Style Selector="^.error /template/ Border#PART_BorderElement">
@@ -386,7 +387,7 @@
             <Setter Property="Background" Value="{StaticResource AccentFillBrush}"/>
         </Style>
         <Style Selector="^:pointerover">
-            <Setter Property="Foreground" Value="{StaticResource CyanBrush}"/>
+            <Setter Property="Foreground" Value="{StaticResource AccentBrush}"/>
         </Style>
     </ControlTheme>
 
@@ -421,7 +422,7 @@
         <Setter Property="HorizontalAlignment" Value="Stretch"/>
         <Style Selector="^:pointerover /template/ Border#Background">
             <Setter Property="Background" Value="{StaticResource InputBrush}"/>
-            <Setter Property="BorderBrush" Value="{StaticResource CyanDimBrush}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource AccentDimBrush}"/>
         </Style>
         <Style Selector="^:pointerover /template/ ContentControl#ContentPresenter">
             <Setter Property="Foreground" Value="{StaticResource TextBrightBrush}"/>
@@ -440,7 +441,7 @@
         </Style>
     </ControlTheme>
 
-    <!-- A runner card in the runner list: HQ's card, with a cyan glow on hover and when picked -->
+    <!-- A runner card in the runner list: HQ's card, with a pink glow on hover and when picked -->
     <ControlTheme x:Key="RunnerCardStyle" TargetType="ListBoxItem">
         <Setter Property="Margin" Value="4"/>
         <Setter Property="Padding" Value="0"/>
@@ -464,19 +465,19 @@
             </ControlTemplate>
         </Setter>
         <Style Selector="^:pointerover /template/ Border#CardBorder">
-            <Setter Property="BorderBrush" Value="{StaticResource CyanHoverBrush}"/>
-            <Setter Property="BoxShadow" Value="0 4 22 0 #1a00e5ff"/>
+            <Setter Property="BorderBrush" Value="{StaticResource AccentHoverBrush}"/>
+            <Setter Property="BoxShadow" Value="0 4 22 0 #1aff3d8b"/>
         </Style>
         <Style Selector="^:selected /template/ Border#CardBorder">
             <Setter Property="Background" Value="{StaticResource CardHoverBrush}"/>
-            <Setter Property="BorderBrush" Value="{StaticResource CyanBrush}"/>
-            <Setter Property="BoxShadow" Value="0 0 18 0 #2600e5ff"/>
+            <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+            <Setter Property="BoxShadow" Value="0 0 18 0 #26ff3d8b"/>
         </Style>
     </ControlTheme>
 
     <!-- An inline web link (WPF Hyperlink) -->
     <ControlTheme x:Key="LinkButton" TargetType="Button">
-        <Setter Property="Foreground" Value="{StaticResource CyanDimBrush}"/>
+        <Setter Property="Foreground" Value="{StaticResource AccentDimBrush}"/>
         <Setter Property="Background" Value="Transparent"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="Padding" Value="0"/>
@@ -486,7 +487,7 @@
             </ControlTemplate>
         </Setter>
         <Style Selector="^:pointerover">
-            <Setter Property="Foreground" Value="{StaticResource CyanBrush}"/>
+            <Setter Property="Foreground" Value="{StaticResource AccentBrush}"/>
         </Style>
     </ControlTheme>
 </ResourceDictionary>

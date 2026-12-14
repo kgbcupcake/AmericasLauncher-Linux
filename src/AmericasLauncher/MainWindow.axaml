@@ -35,7 +35,7 @@
             <Setter Property="Foreground" Value="{StaticResource MutedBrush}"/>
             <Setter Property="Margin" Value="14,14,0,6"/>
         </Style>
-        <!-- Sidebar glyphs: muted, cyan on the open page -->
+        <!-- Sidebar glyphs: muted, pink on the open page -->
         <Style Selector="RadioButton TextBlock.Glyph">
             <Setter Property="FontSize" Value="13"/>
             <Setter Property="Width" Value="20"/>
@@ -44,7 +44,7 @@
             <Setter Property="Foreground" Value="{StaticResource MutedBrush}"/>
         </Style>
         <Style Selector="RadioButton:checked TextBlock.Glyph">
-            <Setter Property="Foreground" Value="{StaticResource CyanBrush}"/>
+            <Setter Property="Foreground" Value="{StaticResource AccentBrush}"/>
         </Style>
         <Style Selector="Border.Dot">
             <Setter Property="Width" Value="8"/>
@@ -59,7 +59,7 @@
         </Style>
         <Style Selector="Border.Dot.online">
             <Setter Property="Background" Value="{StaticResource OnlineBrush}"/>
-            <Setter Property="BoxShadow" Value="0 0 8 2 #4400ff88"/>
+            <Setter Property="BoxShadow" Value="0 0 8 2 #442ef2c4"/>
             <Style.Animations>
                 <Animation Duration="0:0:2.4" IterationCount="INFINITE">
                     <KeyFrame Cue="0%"><Setter Property="Opacity" Value="1"/></KeyFrame>
@@ -70,11 +70,11 @@
         </Style>
         <Style Selector="Border.Dot.warning">
             <Setter Property="Background" Value="{StaticResource WarningBrush}"/>
-            <Setter Property="BoxShadow" Value="0 0 8 2 #44ffcc00"/>
+            <Setter Property="BoxShadow" Value="0 0 8 2 #44ffc93c"/>
         </Style>
         <Style Selector="Border.Dot.offline">
             <Setter Property="Background" Value="{StaticResource OfflineBrush}"/>
-            <Setter Property="BoxShadow" Value="0 0 8 2 #44ff4d4d"/>
+            <Setter Property="BoxShadow" Value="0 0 8 2 #44ff4d5e"/>
         </Style>
         <Style Selector="Border.Badge">
             <Setter Property="Background" Value="{StaticResource WarningSubtleBrush}"/>
@@ -95,7 +95,7 @@
     </Window.Styles>
 
     <Panel>
-        <!-- Behind everything: the old background picture, very faint, under HQ's drifting cyan/violet glow -->
+        <!-- Behind everything: the old background picture, very faint, under a drifting Vice City sunset glow -->
         <Image Source="avares://AmericasLauncher/assets/background.jpg" Stretch="UniformToFill" Opacity="0.07" IsHitTestVisible="False"/>
         <controls:AmbientBackground/>
 
@@ -115,7 +115,7 @@
                                RenderOptions.BitmapInterpolationMode="HighQuality" VerticalAlignment="Center"/>
                         <StackPanel VerticalAlignment="Center" Spacing="1">
                             <TextBlock x:Name="TitleBarText" Text="AMERICAS LAUNCHER" FontFamily="{StaticResource MonoFont}"
-                                       FontSize="13.5" FontWeight="Bold" LetterSpacing="4" Foreground="{StaticResource CyanBrush}"/>
+                                       FontSize="13.5" FontWeight="Bold" LetterSpacing="4" Foreground="{StaticResource SunsetBrush}"/>
                             <TextBlock x:Name="SidebarVersionText" Classes="Label" Text=""/>
                         </StackPanel>
                     </StackPanel>
@@ -161,7 +161,7 @@
                 </Grid>
             </Border>
 
-            <!-- Accent line: cyan into violet, fading out -->
+            <!-- Accent line: pink into orange into purple, fading out -->
             <Border Grid.Row="1" Background="{StaticResource AccentLineBrush}"/>
 
             <Grid Grid.Row="2">
@@ -285,7 +285,7 @@
                                     ToolTip.Tip="https://buymeacoffee.com/americaslauncher">
                                 <Button.Template>
                                     <ControlTemplate>
-                                        <Border Name="Bd" Background="#14ffcc00" BorderBrush="#40ffcc00" BorderThickness="1" CornerRadius="6" Padding="12,8">
+                                        <Border Name="Bd" Background="#14ffc93c" BorderBrush="#40ffc93c" BorderThickness="1" CornerRadius="6" Padding="12,8">
                                             <StackPanel Orientation="Horizontal" Spacing="10">
                                                 <TextBlock Text="&#xF0F4;" FontSize="13" Foreground="{StaticResource WarningBrush}" VerticalAlignment="Center"/>
                                                 <TextBlock Text="Buy me a coffee" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource WarningBrush}" VerticalAlignment="Center"/>
@@ -295,7 +295,7 @@
                                 </Button.Template>
                                 <Button.Styles>
                                     <Style Selector="Button:pointerover /template/ Border#Bd">
-                                        <Setter Property="Background" Value="#26ffcc00"/>
+                                        <Setter Property="Background" Value="#26ffc93c"/>
                                         <Setter Property="BorderBrush" Value="{StaticResource WarningBrush}"/>
                                     </Style>
                                 </Button.Styles>
@@ -350,8 +350,8 @@
 
             <!-- Shown while Auto Update downloads a new version at startup -->
             <Border x:Name="AutoUpdateBanner" Grid.Row="2" IsVisible="False" ZIndex="99"
-                    Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource CyanBrush}" BorderThickness="1" CornerRadius="10" Padding="18,12"
-                    BoxShadow="0 0 24 0 #3300e5ff"
+                    Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource AccentBrush}" BorderThickness="1" CornerRadius="10" Padding="18,12"
+                    BoxShadow="0 0 24 0 #33ff3d8b"
                     Margin="0,0,16,16" VerticalAlignment="Bottom" HorizontalAlignment="Right" MaxWidth="420">
                 <TextBlock x:Name="AutoUpdateBannerText" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextBrightBrush}" TextWrapping="Wrap"/>
             </Border>

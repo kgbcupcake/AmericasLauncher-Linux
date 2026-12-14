@@ -216,7 +216,7 @@ public partial class MainWindow
         CnfDetailPanel.IsVisible = _cnfExpanded;
         static void Mark(Border card, bool open)
         {
-            card.Background = Hex(open ? "#1E3A8A" : "#E0212838");     // cyan tint when open, the card gradient when not
+            card.Background = Hex(open ? "#1E3A8A" : "#E0212838");     // pink tint when open, the card gradient when not
             card.BorderBrush = Hex(open ? "#2563EB" : "#2E3A52");
         }
         Mark(CnfCardOriginal, _cnfExpanded && CnfIsOriginal);

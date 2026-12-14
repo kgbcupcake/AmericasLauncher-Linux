@@ -44,7 +44,7 @@
         </Style>
         <Style Selector="Border.PlanIcon > TextBlock">
             <Setter Property="FontSize" Value="13"/>
-            <Setter Property="Foreground" Value="{StaticResource CyanBrush}"/>
+            <Setter Property="Foreground" Value="{StaticResource AccentBrush}"/>
             <Setter Property="HorizontalAlignment" Value="Center"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
         </Style>
@@ -73,17 +73,17 @@
                     <Border>
                         <Border.Background>
                             <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
-                                <GradientStop Color="#330d0d14" Offset="0"/>
-                                <GradientStop Color="#660d0d14" Offset="0.45"/>
-                                <GradientStop Color="#f20d0d14" Offset="1"/>
+                                <GradientStop Color="#330f0a16" Offset="0"/>
+                                <GradientStop Color="#660f0a16" Offset="0.45"/>
+                                <GradientStop Color="#f20f0a16" Offset="1"/>
                             </LinearGradientBrush>
                         </Border.Background>
                     </Border>
                     <Border>
                         <Border.Background>
                             <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%">
-                                <GradientStop Color="#990d0d14" Offset="0"/>
-                                <GradientStop Color="#000d0d14" Offset="0.6"/>
+                                <GradientStop Color="#990f0a16" Offset="0"/>
+                                <GradientStop Color="#000f0a16" Offset="0.6"/>
                             </LinearGradientBrush>
                         </Border.Background>
                     </Border>
@@ -108,7 +108,7 @@
                     <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Bottom" Margin="30,0,26,28">
                         <StackPanel Grid.Column="0" VerticalAlignment="Bottom" Margin="0,0,24,0">
                             <TextBlock Text="QUICK PLAY" FontFamily="{StaticResource MonoFont}" FontSize="11" LetterSpacing="3"
-                                       FontWeight="SemiBold" Foreground="{StaticResource CyanBrush}" Margin="0,0,0,6"/>
+                                       FontWeight="SemiBold" Foreground="{StaticResource SunsetBrush}" Margin="0,0,0,6"/>
                             <TextBlock Text="Quick Play" FontSize="30" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}"/>
                             <TextBlock x:Name="OneClickInfoText" FontSize="13.5" Foreground="{StaticResource TextBrush}" TextWrapping="Wrap" Margin="0,6,0,0"/>
                             <TextBlock x:Name="OneClickStatusText" FontSize="12.5" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" Margin="0,6,0,0"/>
