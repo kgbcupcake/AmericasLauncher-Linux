@@ -62,9 +62,7 @@ public partial class MainWindow
     private StackPanel ProfilesPanel => HomeView?.ProfilesPanel!;
     private TextBlock ProfilesEmptyText => HomeView?.ProfilesEmptyText!;
     private Button ProfileSaveButton => HomeView?.ProfileSaveButton!;
-    private Expander ReleaseNotesExpander => HomeView?.ReleaseNotesExpander!;
-    private StackPanel ReleaseNotesPanel => HomeView?.ReleaseNotesPanel!;
-    private Button CoffeeButton => HomeView?.CoffeeButton!;
+    private StackPanel ReleaseNotesPanel => ReleaseNotesView?.ReleaseNotesPanel!;
 
     // ---- DarnerPage (NvidiaView)
     private Button NvidiaGearButton => NvidiaView?.NvidiaGearButton!;

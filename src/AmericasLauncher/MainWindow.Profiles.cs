@@ -69,7 +69,7 @@ public partial class MainWindow
             return button;
         }
         var buttons = new StackPanel { Orientation = Orientation.Horizontal };
-        buttons.Children.Add(Small("Play", "PatriotRedButton", "Puts this profile's runner, build, Game Settings and start tools in place and starts the game.",
+        buttons.Children.Add(Small("Play", "PlayButton", "Puts this profile's runner, build, Game Settings and start tools in place and starts the game.",
             () => PlayProfileAsync(profile)));
         buttons.Children.Add(Small("Update", "SecondaryButton", "Saves what is set up right now into this profile.", () => UpdateProfileAsync(profile)));
         buttons.Children.Add(Small("Rename", "SecondaryButton", "Gives this profile another name.", () => RenameProfileAsync(profile)));

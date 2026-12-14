@@ -17,10 +17,10 @@ using AmericasLauncher.Services;
 
 namespace AmericasLauncher;
 
-/// <summary>The release notes on the Home page, and what happens when a page is chosen in the sidebar.</summary>
+/// <summary>The Release Notes page, and what happens when a page is chosen in the sidebar.</summary>
 public partial class MainWindow
 {
-    // ---- Home: every release note ---------------------------------------------------------------------------------
+    // ---- Release Notes: every release note ---------------------------------------------------------------------------------
 
     private bool _releaseNotesLoaded;
 
@@ -67,7 +67,7 @@ public partial class MainWindow
                     Text = note.Tag,
                     FontSize = 15,
                     FontWeight = FontWeight.Bold,
-                    Foreground = (IBrush)new BrushConverter().ConvertFromString("#F8FAFC")!,
+                    Foreground = Dialogs.Hex("#F8FAFC"),
                     Margin = new Thickness(0, 10, 0, 4)
                 });
                 ReleaseNotesPanel.Children.Add(new TextBlock
@@ -75,7 +75,7 @@ public partial class MainWindow
                     Text = body,
                     FontSize = 12.5,
                     TextWrapping = TextWrapping.Wrap,
-                    Foreground = (IBrush)new BrushConverter().ConvertFromString("#CBD5E1")!
+                    Foreground = Dialogs.Hex("#CBD5E1")
                 });
             }
         }
@@ -84,17 +84,19 @@ public partial class MainWindow
 
     private async void Nav_Checked(object? sender, RoutedEventArgs e)
     {
-        if (LaunchView == null || PortStatusView == null || RunnersView == null || SettingsView == null || NvidiaView == null || FoxHoundView == null || CnfView == null || HomeView == null || SessionsView == null || SaveBackupView == null || SaveView == null || ModsView == null) return;
+        if (LaunchView == null || PortStatusView == null || RunnersView == null || SettingsView == null || NvidiaView == null || FoxHoundView == null || CnfView == null || HomeView == null || ReleaseNotesView == null || SessionsView == null || SaveBackupView == null || SaveView == null || ModsView == null) return;
         // Avalonia raises Checked before it unchecks the group's other buttons (WPF does it the other way
         // round), so the page that was open would stay visible: uncheck the others first.
         if (sender is RadioButton clicked)
-            foreach (var other in new[] { HomeNavButton, LaunchNavButton, NvidiaNavButton, FoxHoundNavButton, CnfNavButton, SaveNavButton,
+            foreach (var other in new[] { HomeNavButton, ReleaseNotesNavButton, LaunchNavButton, NvidiaNavButton, FoxHoundNavButton, CnfNavButton, SaveNavButton,
                          ModsNavButton, SaveBackupNavButton, SessionsNavButton, PortStatusNavButton, RunnersNavButton, SettingsNavButton })
                 if (other != clicked) other.IsChecked = false;
         FlushLaunchOptionsSave();   // an edit made just before leaving Settings is saved
         RefreshUpdateBadges();      // a runner installed or updated on the page that was open
         HomeView.IsVisible = HomeNavButton.IsChecked == true;
-        if (HomeNavButton.IsChecked == true) { LoadReleaseNotes(); UpdateOneClickState(); }
+        if (HomeNavButton.IsChecked == true) UpdateOneClickState();
+        ReleaseNotesView.IsVisible = ReleaseNotesNavButton.IsChecked == true;
+        if (ReleaseNotesNavButton.IsChecked == true) LoadReleaseNotes();
         SaveView.IsVisible = SaveNavButton.IsChecked == true;
         if (SaveNavButton.IsChecked == true) { RefreshSavePage(); RefreshVictorySavePage(); RefreshAutoSavePage(); }
         ModsView.IsVisible = ModsNavButton.IsChecked == true;

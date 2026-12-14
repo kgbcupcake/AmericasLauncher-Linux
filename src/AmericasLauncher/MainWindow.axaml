@@ -10,339 +10,351 @@
         MinWidth="1024"
         MinHeight="620"
         WindowStartupLocation="CenterScreen"
-        Background="#191E29"
-        Foreground="#F8FAFC">
+        Background="{StaticResource BgBrush}"
+        Foreground="{StaticResource TextBrightBrush}"
+        FontFamily="{StaticResource UiFont}">
 
-    <Grid x:Name="RootGrid">
-        <Grid.RowDefinitions>
-            <!-- Custom Dark Title Bar matching the UI -->
-            <RowDefinition Height="36"/>
-            <!-- Subtle American Flag Top Accent Line -->
-            <RowDefinition Height="3"/>
-            <RowDefinition Height="*"/>
-        </Grid.RowDefinitions>
+    <Window.Styles>
+        <!-- HQ's status strip: brand on the left, status dots in the middle, window buttons on the right -->
+        <Style Selector="Border.Strip">
+            <Setter Property="Background" Value="{StaticResource SidebarGlassBrush}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}"/>
+            <Setter Property="BorderThickness" Value="0,0,0,1"/>
+        </Style>
+        <Style Selector="TextBlock.Label">
+            <Setter Property="FontFamily" Value="{StaticResource MonoFont}"/>
+            <Setter Property="FontSize" Value="10"/>
+            <Setter Property="LetterSpacing" Value="1.5"/>
+            <Setter Property="Foreground" Value="{StaticResource MutedBrush}"/>
+        </Style>
+        <Style Selector="TextBlock.NavSection">
+            <Setter Property="FontFamily" Value="{StaticResource MonoFont}"/>
+            <Setter Property="FontSize" Value="10"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="LetterSpacing" Value="2"/>
+            <Setter Property="Foreground" Value="{StaticResource MutedBrush}"/>
+            <Setter Property="Margin" Value="14,14,0,6"/>
+        </Style>
+        <!-- Sidebar glyphs: muted, cyan on the open page -->
+        <Style Selector="RadioButton TextBlock.Glyph">
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Width" Value="20"/>
+            <Setter Property="Margin" Value="0,0,8,0"/>
+            <Setter Property="TextAlignment" Value="Center"/>
+            <Setter Property="Foreground" Value="{StaticResource MutedBrush}"/>
+        </Style>
+        <Style Selector="RadioButton:checked TextBlock.Glyph">
+            <Setter Property="Foreground" Value="{StaticResource CyanBrush}"/>
+        </Style>
+        <Style Selector="Border.Dot">
+            <Setter Property="Width" Value="8"/>
+            <Setter Property="Height" Value="8"/>
+            <Setter Property="CornerRadius" Value="4"/>
+            <Setter Property="Background" Value="{StaticResource UnknownBrush}"/>
+            <Setter Property="Transitions">
+                <Transitions>
+                    <BrushTransition Property="Background" Duration="0:0:0.25" Easing="CubicEaseOut"/>
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Border.Dot.online">
+            <Setter Property="Background" Value="{StaticResource OnlineBrush}"/>
+            <Setter Property="BoxShadow" Value="0 0 8 2 #4400ff88"/>
+            <Style.Animations>
+                <Animation Duration="0:0:2.4" IterationCount="INFINITE">
+                    <KeyFrame Cue="0%"><Setter Property="Opacity" Value="1"/></KeyFrame>
+                    <KeyFrame Cue="50%"><Setter Property="Opacity" Value="0.55"/></KeyFrame>
+                    <KeyFrame Cue="100%"><Setter Property="Opacity" Value="1"/></KeyFrame>
+                </Animation>
+            </Style.Animations>
+        </Style>
+        <Style Selector="Border.Dot.warning">
+            <Setter Property="Background" Value="{StaticResource WarningBrush}"/>
+            <Setter Property="BoxShadow" Value="0 0 8 2 #44ffcc00"/>
+        </Style>
+        <Style Selector="Border.Dot.offline">
+            <Setter Property="Background" Value="{StaticResource OfflineBrush}"/>
+            <Setter Property="BoxShadow" Value="0 0 8 2 #44ff4d4d"/>
+        </Style>
+        <Style Selector="Border.Badge">
+            <Setter Property="Background" Value="{StaticResource WarningSubtleBrush}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource WarningBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="3"/>
+            <Setter Property="Padding" Value="6,1"/>
+            <Setter Property="Margin" Value="8,0,0,0"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style Selector="Border.Badge > TextBlock">
+            <Setter Property="FontFamily" Value="{StaticResource MonoFont}"/>
+            <Setter Property="FontSize" Value="9.5"/>
+            <Setter Property="LetterSpacing" Value="1"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{StaticResource WarningBrush}"/>
+        </Style>
+    </Window.Styles>
 
-        <!-- CUSTOM DARK TITLE BAR -->
-        <Border Grid.Row="0" Background="#141822" BorderBrush="#252E42" BorderThickness="0,0,0,1"
-                PointerPressed="TitleBar_PointerPressed" DoubleTapped="TitleBar_DoubleTapped">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
-                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
-                    <Image Source="avares://AmericasLauncher/assets/logo.png" Width="18" Height="18" Stretch="Uniform" Margin="0,0,10,0"/>
-                    <TextBlock x:Name="TitleBarText"
-                               Text="Americas Launcher"
-                               FontSize="12.5"
-                               FontWeight="SemiBold"
-                               Foreground="#E2E8F0"
-                               VerticalAlignment="Center"/>
-                    <TextBlock x:Name="TitleUpdateText"
-                               Text="- New Update available"
-                               IsVisible="False"
-                               Margin="8,0,0,0"
-                               FontSize="12.5"
-                               FontWeight="SemiBold"
-                               Foreground="#EAB308"
-                               VerticalAlignment="Center"/>
-                </StackPanel>
-                <StackPanel x:Name="CaptionButtons" Grid.Column="1" Orientation="Horizontal">
-                    <Button Theme="{StaticResource CaptionButtonStyle}" Click="Minimize_Click" ToolTip.Tip="Minimize">
-                        <Path Stroke="{Binding $parent[Button].Foreground}"
-                              StrokeThickness="1.3"
-                              Data="M0,5 L10,5"
-                              Width="10" Height="10"
-                              VerticalAlignment="Center" HorizontalAlignment="Center"/>
-                    </Button>
-                    <Button Theme="{StaticResource CaptionButtonStyle}" Click="Maximize_Click" ToolTip.Tip="Maximize / Restore">
-                        <Path x:Name="MaxRestoreIcon"
-                              Stroke="{Binding $parent[Button].Foreground}"
-                              StrokeThickness="1.3"
-                              Data="M0,0 H9 V9 H0 Z"
-                              Width="10" Height="10"
-                              VerticalAlignment="Center" HorizontalAlignment="Center"/>
-                    </Button>
-                    <Button Theme="{StaticResource CloseCaptionButtonStyle}" Click="Close_Click" ToolTip.Tip="Close">
-                        <Path Stroke="{Binding $parent[Button].Foreground}"
-                              StrokeThickness="1.3"
-                              Data="M0,0 L9,9 M9,0 L0,9"
-                              Width="10" Height="10"
-                              VerticalAlignment="Center" HorizontalAlignment="Center"/>
-                    </Button>
-                </StackPanel>
-            </Grid>
-        </Border>
+    <Panel>
+        <!-- Behind everything: the old background picture, very faint, under HQ's drifting cyan/violet glow -->
+        <Image Source="avares://AmericasLauncher/assets/background.jpg" Stretch="UniformToFill" Opacity="0.07" IsHitTestVisible="False"/>
+        <controls:AmbientBackground/>
 
-        <Border Grid.Row="1">
-            <Border.Background>
-                <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%">
-                    <GradientStop Color="#B91C1C" Offset="0.0"/>
-                    <GradientStop Color="#F8FAFC" Offset="0.5"/>
-                    <GradientStop Color="#1D4ED8" Offset="1.0"/>
-                </LinearGradientBrush>
-            </Border.Background>
-        </Border>
+        <Grid x:Name="RootGrid">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="52"/>
+                <RowDefinition Height="1"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
 
-        <Grid Grid.Row="2">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="240"/>
-                <ColumnDefinition Width="*"/>
-            </Grid.ColumnDefinitions>
-
-            <!-- Background picture: slightly transparent, behind everything -->
-            <Image Grid.ColumnSpan="2" Source="avares://AmericasLauncher/assets/background.jpg" Stretch="UniformToFill" Opacity="0.30" IsHitTestVisible="False"/>
-
-            <!-- LEFT SIDEBAR -->
-            <Border Grid.Column="0"
-                    Background="#EB141822"
-                    BorderBrush="#252E42"
-                    BorderThickness="0,0,1,0"
-                    Padding="18,20">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="28"/>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="*"/>
-                        <RowDefinition Height="Auto"/>
-                    </Grid.RowDefinitions>
-
-                    <!-- Top-Left Transparent Logo -->
-                    <StackPanel Grid.Row="0" HorizontalAlignment="Center">
-                        <Image Source="avares://AmericasLauncher/assets/logo.png"
-                               Width="96"
-                               Height="96"
-                               Stretch="Uniform"
-                               RenderOptions.BitmapInterpolationMode="HighQuality"/>
-                        <TextBlock Text="AMERICAS LAUNCHER"
-                                   Margin="0,12,0,2"
-                                   FontSize="14"
-                                   FontWeight="Bold"
-                                   Foreground="#F8FAFC"
-                                   HorizontalAlignment="Center"/>
-                        <!-- Its address is this build's own repository: set in MainWindow.Updates.cs -->
-                        <Button x:Name="RepositoryLink" Theme="{StaticResource LinkButton}" FontSize="11.5" HorizontalAlignment="Center"
-                                Click="Link_Click">
-                            <TextBlock Text="Github Page" TextDecorations="Underline"/>
-                        </Button>
+            <!-- ═════════════ STATUS STRIP (the title bar; drag to move on Windows) ═════════════ -->
+            <Border Grid.Row="0" Classes="Strip"
+                    PointerPressed="TitleBar_PointerPressed" DoubleTapped="TitleBar_DoubleTapped">
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="11" VerticalAlignment="Center" Margin="18,0,0,0">
+                        <Image Source="avares://AmericasLauncher/assets/logo.png" Width="28" Height="28" Stretch="Uniform"
+                               RenderOptions.BitmapInterpolationMode="HighQuality" VerticalAlignment="Center"/>
+                        <StackPanel VerticalAlignment="Center" Spacing="1">
+                            <TextBlock x:Name="TitleBarText" Text="AMERICAS LAUNCHER" FontFamily="{StaticResource MonoFont}"
+                                       FontSize="13.5" FontWeight="Bold" LetterSpacing="4" Foreground="{StaticResource CyanBrush}"/>
+                            <TextBlock x:Name="SidebarVersionText" Classes="Label" Text=""/>
+                        </StackPanel>
                     </StackPanel>
 
-                    <Border Grid.Row="1" Height="1" Background="#252E42" VerticalAlignment="Center"/>
-
-                    <!-- Navigation Items -->
-                    <StackPanel Grid.Row="2">
-                        <!-- Home -->
-                        <RadioButton x:Name="HomeNavButton" GroupName="Nav"
-                                     Theme="{StaticResource NavRadioStyle}"
-                                     IsChecked="True"
-                                     Checked="Nav_Checked">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="🏠" Margin="0,0,10,0" VerticalAlignment="Center"/>
-                                <TextBlock Text="Home" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </RadioButton>
-
-                        <RadioButton x:Name="LaunchNavButton" GroupName="Nav"
-                                     Theme="{StaticResource NavRadioStyle}"
-                                     Checked="Nav_Checked">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="&#xF135;" Margin="0,0,10,0" VerticalAlignment="Center"/>
-                                <TextBlock Text="Launch" VerticalAlignment="Center"/>
-                                <Border x:Name="LaunchUpdateBadge" IsVisible="False" Background="#F59E0B" CornerRadius="6" Padding="6,1" Margin="8,0,0,0" VerticalAlignment="Center">
-                                    <TextBlock Text="Update" FontSize="10" FontWeight="Bold" Foreground="#0F131C"/>
-                                </Border>
-                            </StackPanel>
-                        </RadioButton>
-
-                        <!-- Darner: a sub-page of Launch -->
-                        <RadioButton x:Name="NvidiaNavButton" GroupName="Nav"
-                                     Theme="{StaticResource NavRadioStyle}"
-                                     Margin="22,-2,0,4"
-                                     Height="38"
-                                     FontSize="13"
-                                     Checked="Nav_Checked">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="↳" Margin="0,0,8,0" VerticalAlignment="Center" Foreground="#64748B"/>
-                                <TextBlock Text="Darner" VerticalAlignment="Center"/>
-                                <Border x:Name="DarnerUpdateBadge" IsVisible="False" Background="#F59E0B" CornerRadius="6" Padding="6,1" Margin="8,0,0,0" VerticalAlignment="Center">
-                                    <TextBlock Text="Update" FontSize="10" FontWeight="Bold" Foreground="#0F131C"/>
-                                </Border>
-                            </StackPanel>
-                        </RadioButton>
-
-                        <!-- FoxHound: a sub-page of Launch (standalone program) -->
-                        <RadioButton x:Name="FoxHoundNavButton" GroupName="Nav"
-                                     Theme="{StaticResource NavRadioStyle}"
-                                     Margin="22,-2,0,4"
-                                     Height="38"
-                                     FontSize="13"
-                                     Checked="Nav_Checked">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="↳" Margin="0,0,8,0" VerticalAlignment="Center" Foreground="#64748B"/>
-                                <TextBlock Text="FoxHound" VerticalAlignment="Center"/>
-                                <Border x:Name="FoxHoundUpdateBadge" IsVisible="False" Background="#F59E0B" CornerRadius="6" Padding="6,1" Margin="8,0,0,0" VerticalAlignment="Center">
-                                    <TextBlock Text="Update" FontSize="10" FontWeight="Bold" Foreground="#0F131C"/>
-                                </Border>
-                            </StackPanel>
-                        </RadioButton>
-
-                        <!-- CNF: a sub-page of Launch (larp.zip in %LOCALAPPDATA%\CNF-Larp, started by its .cmd files) -->
-                        <RadioButton x:Name="CnfNavButton" GroupName="Nav"
-                                     Theme="{StaticResource NavRadioStyle}"
-                                     Margin="22,-2,0,4"
-                                     Height="38"
-                                     FontSize="13"
-                                     Checked="Nav_Checked">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="↳" Margin="0,0,8,0" VerticalAlignment="Center" Foreground="#64748B"/>
-                                <TextBlock Text="CNF" VerticalAlignment="Center"/>
-                                <Border x:Name="CnfUpdateBadge" IsVisible="False" Background="#F59E0B" CornerRadius="6" Padding="6,1" Margin="8,0,0,0" VerticalAlignment="Center">
-                                    <TextBlock Text="Update" FontSize="10" FontWeight="Bold" Foreground="#0F131C"/>
-                                </Border>
-                            </StackPanel>
-                        </RadioButton>
-
-                        <!-- Save and Mods -->
-                        <RadioButton x:Name="SaveNavButton" GroupName="Nav" Theme="{StaticResource NavRadioStyle}" Checked="Nav_Checked">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="💾" Margin="0,0,10,0" VerticalAlignment="Center"/>
-                                <TextBlock Text="Save" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </RadioButton>
-                        <RadioButton x:Name="SaveBackupNavButton" GroupName="Nav" Theme="{StaticResource NavRadioStyle}" Checked="Nav_Checked">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="🗄" Margin="0,0,10,0" VerticalAlignment="Center"/>
-                                <TextBlock Text="Save Backup" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </RadioButton>
-                        <RadioButton x:Name="ModsNavButton" GroupName="Nav" Theme="{StaticResource NavRadioStyle}" Checked="Nav_Checked">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="🧩" Margin="0,0,10,0" VerticalAlignment="Center"/>
-                                <TextBlock Text="Mods Installer" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </RadioButton>
+                    <!-- Status: is the game set up, what the picked runner is doing, is the launcher current -->
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="22" HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <StackPanel x:Name="GameIndicator" Orientation="Horizontal" Spacing="7" Background="Transparent">
+                            <Border x:Name="GameDot" Classes="Dot" VerticalAlignment="Center"/>
+                            <TextBlock Classes="Label" Text="GAME" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <StackPanel x:Name="RunnerIndicator" Orientation="Horizontal" Spacing="7" Background="Transparent">
+                            <Border x:Name="RunnerDot" Classes="Dot" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="RunnerIndicatorText" Classes="Label" Text="RUNNER" VerticalAlignment="Center" MaxWidth="220" TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+                        <StackPanel x:Name="LauncherIndicator" Orientation="Horizontal" Spacing="7" Background="Transparent">
+                            <Border x:Name="LauncherDot" Classes="Dot online" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="LauncherIndicatorText" Classes="Label" Text="LAUNCHER" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <Rectangle Width="1" Height="22" Fill="{StaticResource PressedBrush}" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="PlatformIndicatorText" Classes="Label" VerticalAlignment="Center"/>
                     </StackPanel>
 
-                    <!-- Port Status, Runners and Settings: at the bottom, just above the links (Settings lowest) -->
-                    <StackPanel Grid.Row="3" VerticalAlignment="Bottom" Margin="0,0,0,10">
-                        <!-- Sessions: every run that was written down -->
-                        <RadioButton x:Name="SessionsNavButton" GroupName="Nav"
-                                     Theme="{StaticResource NavRadioStyle}"
-                                     Checked="Nav_Checked">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="&#xF1DA;" Margin="0,0,10,0" VerticalAlignment="Center"/>
-                                <TextBlock Text="Sessions" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </RadioButton>
-
-                        <!-- Port Status -->
-                        <RadioButton x:Name="PortStatusNavButton" GroupName="Nav"
-                                     Theme="{StaticResource NavRadioStyle}"
-                                     Checked="Nav_Checked">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="📡" Margin="0,0,10,0" VerticalAlignment="Center"/>
-                                <TextBlock Text="Port Status" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </RadioButton>
-
-                        <!-- Runners -->
-                        <RadioButton x:Name="RunnersNavButton" GroupName="Nav"
-                                     Theme="{StaticResource NavRadioStyle}"
-                                     Checked="Nav_Checked">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="📦" Margin="0,0,10,0" VerticalAlignment="Center"/>
-                                <TextBlock Text="Runners" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </RadioButton>
-
-                        <RadioButton x:Name="SettingsNavButton" GroupName="Nav"
-                                     Theme="{StaticResource NavRadioStyle}"
-                                     Checked="Nav_Checked">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="⚙" Margin="0,0,10,0" VerticalAlignment="Center"/>
-                                <TextBlock Text="Settings" VerticalAlignment="Center"/>
-                                <Ellipse x:Name="SettingsUpdateDot" Width="9" Height="9" Fill="#EAB308"
-                                         Margin="8,1,0,0" VerticalAlignment="Center" IsVisible="False"
-                                         ToolTip.Tip="A new launcher update is available"/>
-                            </StackPanel>
-                        </RadioButton>
-                    </StackPanel>
-
-                    <!-- Simple Launcher Version & Discussions Link -->
-                    <StackPanel Grid.Row="4" HorizontalAlignment="Center">
-                        <Button x:Name="QuestionsLink" Theme="{StaticResource LinkButton}" FontSize="11" HorizontalAlignment="Center" Margin="0,0,0,6"
-                                Click="Link_Click">
-                            <TextBlock TextAlignment="Center"><Run Text="Questions &amp; Requests?"/>
-                                <LineBreak/>
-                                <Run Text="Click here"/></TextBlock>
-                        </Button>
-                        <TextBlock x:Name="SidebarVersionText"
-                                   Text=""
-                                   FontSize="12"
-                                   Foreground="#64748B"
-                                   HorizontalAlignment="Center"/>
-                        <!-- Launcher language -->
-                        <ComboBox x:Name="LanguageBox" Theme="{StaticResource ModernComboBox}" Width="130" Margin="0,8,0,0"
-                                  HorizontalAlignment="Center" SelectedIndex="0" ToolTip.Tip="Language" SelectionChanged="Language_Changed">
-                            <ComboBoxItem Tag="en" Content="English"/>
-                            <ComboBoxItem Tag="ru" Content="Русский"/>
-                            <ComboBoxItem Tag="es" Content="Español"/>
-                            <ComboBoxItem Tag="fr" Content="Français"/>
-                            <ComboBoxItem Tag="tr" Content="Türkçe"/>
-                            <ComboBoxItem Tag="pl" Content="Polski"/>
-                            <ComboBoxItem Tag="pt" Content="Português (BR)"/>
-                            <ComboBoxItem Tag="zh-Hans" Content="简体中文"/>
-                        </ComboBox>
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Stretch">
+                        <Border x:Name="TitleUpdateText" Classes="Badge" IsVisible="False" Margin="0,0,14,0"
+                                ToolTip.Tip="A new launcher update is available: Settings > Update Now">
+                            <TextBlock Text="UPDATE AVAILABLE"/>
+                        </Border>
+                        <StackPanel x:Name="CaptionButtons" Orientation="Horizontal">
+                            <Button Theme="{StaticResource CaptionButtonStyle}" Click="Minimize_Click" ToolTip.Tip="Minimize">
+                                <Path Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="1.3" Data="M0,5 L10,5"
+                                      Width="10" Height="10" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                            </Button>
+                            <Button Theme="{StaticResource CaptionButtonStyle}" Click="Maximize_Click" ToolTip.Tip="Maximize / Restore">
+                                <Path x:Name="MaxRestoreIcon" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="1.3"
+                                      Data="M0,0 H9 V9 H0 Z" Width="10" Height="10" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                            </Button>
+                            <Button Theme="{StaticResource CloseCaptionButtonStyle}" Click="Close_Click" ToolTip.Tip="Close">
+                                <Path Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="1.3" Data="M0,0 L9,9 M9,0 L0,9"
+                                      Width="10" Height="10" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                            </Button>
+                        </StackPanel>
                     </StackPanel>
                 </Grid>
             </Border>
 
-            <!-- RIGHT CONTENT AREA -->
-            <Grid Grid.Column="1" Margin="24,20">
+            <!-- Accent line: cyan into violet, fading out -->
+            <Border Grid.Row="1" Background="{StaticResource AccentLineBrush}"/>
 
-                <!-- VIEW: SESSIONS -->
-                <pages:SessionsPage x:Name="SessionsView" IsVisible="False"/>
-                <pages:SaveBackupPage x:Name="SaveBackupView" IsVisible="False"/>
+            <Grid Grid.Row="2">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="220"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
 
-                <!-- VIEW 1: LAUNCH -->
-                <pages:LaunchPage x:Name="LaunchView" IsVisible="False"/>
+                <!-- ═════════════ SIDEBAR ═════════════ -->
+                <Border Grid.Column="0" Background="{StaticResource SidebarGlassBrush}" BorderBrush="{StaticResource BorderBrush}"
+                        BorderThickness="0,0,1,0" Padding="10,4,10,14">
+                    <Grid RowDefinitions="Auto,*,Auto,Auto">
 
-                <!-- VIEW: HOME -->
-                <pages:HomePage x:Name="HomeView" IsVisible="True"/>
+                        <StackPanel Grid.Row="0">
+                            <TextBlock Classes="NavSection" Text="PLAY"/>
+                            <RadioButton x:Name="HomeNavButton" GroupName="Nav" Theme="{StaticResource NavRadioStyle}"
+                                         IsChecked="True" Checked="Nav_Checked">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Classes="Glyph" Text="&#xF015;" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Home" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </RadioButton>
+                            <RadioButton x:Name="ReleaseNotesNavButton" GroupName="Nav" Theme="{StaticResource NavRadioStyle}" Checked="Nav_Checked">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Classes="Glyph" Text="&#xF15C;" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Release Notes" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </RadioButton>
+                            <RadioButton x:Name="LaunchNavButton" GroupName="Nav" Theme="{StaticResource NavRadioStyle}" Checked="Nav_Checked">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Classes="Glyph" Text="&#xF135;" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Launch" VerticalAlignment="Center"/>
+                                    <Border x:Name="LaunchUpdateBadge" Classes="Badge" IsVisible="False"><TextBlock Text="UPDATE"/></Border>
+                                </StackPanel>
+                            </RadioButton>
 
-                <!-- VIEW: NVIDIA - VICTORY BASED (a sub-page of Launch; darner.exe runs here and logs to its own log) -->
-                <pages:DarnerPage x:Name="NvidiaView" IsVisible="False"/>
+                            <!-- Darner, FoxHound and CNF: sub-pages of Launch -->
+                            <RadioButton x:Name="NvidiaNavButton" GroupName="Nav" Theme="{StaticResource NavRadioStyle}"
+                                         Margin="16,0,0,0" Height="32" FontSize="12.5" Checked="Nav_Checked">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Classes="Glyph" Text="↳" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Darner" VerticalAlignment="Center"/>
+                                    <Border x:Name="DarnerUpdateBadge" Classes="Badge" IsVisible="False"><TextBlock Text="UPDATE"/></Border>
+                                </StackPanel>
+                            </RadioButton>
+                            <RadioButton x:Name="FoxHoundNavButton" GroupName="Nav" Theme="{StaticResource NavRadioStyle}"
+                                         Margin="16,0,0,0" Height="32" FontSize="12.5" Checked="Nav_Checked">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Classes="Glyph" Text="↳" VerticalAlignment="Center"/>
+                                    <TextBlock Text="FoxHound" VerticalAlignment="Center"/>
+                                    <Border x:Name="FoxHoundUpdateBadge" Classes="Badge" IsVisible="False"><TextBlock Text="UPDATE"/></Border>
+                                </StackPanel>
+                            </RadioButton>
+                            <!-- CNF: larp.zip in %LOCALAPPDATA%\CNF-Larp, started by its .cmd files -->
+                            <RadioButton x:Name="CnfNavButton" GroupName="Nav" Theme="{StaticResource NavRadioStyle}"
+                                         Margin="16,0,0,0" Height="32" FontSize="12.5" Checked="Nav_Checked">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Classes="Glyph" Text="↳" VerticalAlignment="Center"/>
+                                    <TextBlock Text="CNF" VerticalAlignment="Center"/>
+                                    <Border x:Name="CnfUpdateBadge" Classes="Badge" IsVisible="False"><TextBlock Text="UPDATE"/></Border>
+                                </StackPanel>
+                            </RadioButton>
 
-                <!-- VIEW 2: PORT STATUS (the top 10 of "The race" on portwatch-vi.xyz) -->
-                <pages:PortStatusPage x:Name="PortStatusView" IsVisible="False"/>
+                            <TextBlock Classes="NavSection" Text="SAVES &amp; MODS"/>
+                            <RadioButton x:Name="SaveNavButton" GroupName="Nav" Theme="{StaticResource NavRadioStyle}" Checked="Nav_Checked">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Classes="Glyph" Text="&#xF0C7;" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Save" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </RadioButton>
+                            <RadioButton x:Name="SaveBackupNavButton" GroupName="Nav" Theme="{StaticResource NavRadioStyle}" Checked="Nav_Checked">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Classes="Glyph" Text="&#xF187;" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Save Backup" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </RadioButton>
+                            <RadioButton x:Name="ModsNavButton" GroupName="Nav" Theme="{StaticResource NavRadioStyle}" Checked="Nav_Checked">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Classes="Glyph" Text="&#xF12E;" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Mods Installer" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </RadioButton>
+                        </StackPanel>
 
-                <!-- VIEW 2.5: RUNNERS -->
-                <pages:RunnersPage x:Name="RunnersView" IsVisible="False"/>
+                        <!-- Sessions, Port Status, Runners and Settings: at the bottom (Settings lowest) -->
+                        <StackPanel Grid.Row="2">
+                            <TextBlock Classes="NavSection" Text="SYSTEM"/>
+                            <RadioButton x:Name="SessionsNavButton" GroupName="Nav" Theme="{StaticResource NavRadioStyle}" Checked="Nav_Checked">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Classes="Glyph" Text="&#xF1DA;" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Sessions" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </RadioButton>
+                            <RadioButton x:Name="PortStatusNavButton" GroupName="Nav" Theme="{StaticResource NavRadioStyle}" Checked="Nav_Checked">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Classes="Glyph" Text="&#xF519;" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Port Status" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </RadioButton>
+                            <RadioButton x:Name="RunnersNavButton" GroupName="Nav" Theme="{StaticResource NavRadioStyle}" Checked="Nav_Checked">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Classes="Glyph" Text="&#xF466;" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Runners" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </RadioButton>
+                            <RadioButton x:Name="SettingsNavButton" GroupName="Nav" Theme="{StaticResource NavRadioStyle}" Checked="Nav_Checked">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Classes="Glyph" Text="&#xF013;" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Settings" VerticalAlignment="Center"/>
+                                    <Ellipse x:Name="SettingsUpdateDot" Width="8" Height="8" Fill="{StaticResource WarningBrush}"
+                                             Margin="8,1,0,0" VerticalAlignment="Center" IsVisible="False"
+                                             ToolTip.Tip="A new launcher update is available"/>
+                                </StackPanel>
+                            </RadioButton>
+                        </StackPanel>
 
-                <!-- VIEW: FOXHOUND (a sub-page of Launch; a standalone program with its own settings window) -->
-                <pages:FoxHoundPage x:Name="FoxHoundView" IsVisible="False"/>
+                        <!-- Links and language -->
+                        <StackPanel Grid.Row="3" Margin="4,10,4,0" Spacing="8">
+                            <!-- Buy me a coffee: opens the link from the README -->
+                            <Button x:Name="CoffeeButton" Click="Coffee_Click" HorizontalAlignment="Stretch" Cursor="Hand"
+                                    ToolTip.Tip="https://buymeacoffee.com/americaslauncher">
+                                <Button.Template>
+                                    <ControlTemplate>
+                                        <Border Name="Bd" Background="#14ffcc00" BorderBrush="#40ffcc00" BorderThickness="1" CornerRadius="6" Padding="12,8">
+                                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                                <TextBlock Text="&#xF0F4;" FontSize="13" Foreground="{StaticResource WarningBrush}" VerticalAlignment="Center"/>
+                                                <TextBlock Text="Buy me a coffee" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource WarningBrush}" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </ControlTemplate>
+                                </Button.Template>
+                                <Button.Styles>
+                                    <Style Selector="Button:pointerover /template/ Border#Bd">
+                                        <Setter Property="Background" Value="#26ffcc00"/>
+                                        <Setter Property="BorderBrush" Value="{StaticResource WarningBrush}"/>
+                                    </Style>
+                                </Button.Styles>
+                            </Button>
+                            <Border Height="1" Background="{StaticResource BorderBrush}" Margin="0,2,0,2"/>
+                            <Grid ColumnDefinitions="*,Auto">
+                                <!-- Its address is this build's own repository: set in MainWindow.Updates.cs -->
+                                <Button x:Name="RepositoryLink" Theme="{StaticResource LinkButton}" FontSize="11.5" Click="Link_Click">
+                                    <TextBlock Text="GitHub"/>
+                                </Button>
+                                <Button x:Name="QuestionsLink" Grid.Column="1" Theme="{StaticResource LinkButton}" FontSize="11.5" Click="Link_Click"
+                                        ToolTip.Tip="Questions &amp; requests">
+                                    <TextBlock Text="Questions?"/>
+                                </Button>
+                            </Grid>
+                            <ComboBox x:Name="LanguageBox" Theme="{StaticResource ModernComboBox}" Padding="12,6,8,6" FontSize="12"
+                                      SelectedIndex="0" ToolTip.Tip="Language" SelectionChanged="Language_Changed">
+                                <ComboBoxItem Tag="en" Content="English"/>
+                                <ComboBoxItem Tag="ru" Content="Русский"/>
+                                <ComboBoxItem Tag="es" Content="Español"/>
+                                <ComboBoxItem Tag="fr" Content="Français"/>
+                                <ComboBoxItem Tag="tr" Content="Türkçe"/>
+                                <ComboBoxItem Tag="pl" Content="Polski"/>
+                                <ComboBoxItem Tag="pt" Content="Português (BR)"/>
+                                <ComboBoxItem Tag="zh-Hans" Content="简体中文"/>
+                            </ComboBox>
+                        </StackPanel>
+                    </Grid>
+                </Border>
 
-                <!-- VIEW: CNF (a sub-page of Launch: Get the runner, Community Fix, Play, Game settings and a log) -->
-                <pages:CnfPage x:Name="CnfView" IsVisible="False"/>
-
-                <!-- VIEW: SAVE (Darner & Victory Based Runners in one page) -->
-                <pages:SavePage x:Name="SaveView" IsVisible="False"/>
-
-                <!-- VIEW: MODS (Darner & Victory Based Runners in one page) -->
-                <pages:ModsPage x:Name="ModsView" IsVisible="False"/>
-
-                <!-- VIEW 3: SETTINGS -->
-                <pages:SettingsPage x:Name="SettingsView" IsVisible="False"/>
-
+                <!-- ═════════════ PAGES ═════════════ -->
+                <Grid Grid.Column="1" Margin="28,22">
+                    <pages:SessionsPage x:Name="SessionsView" IsVisible="False"/>
+                    <pages:SaveBackupPage x:Name="SaveBackupView" IsVisible="False"/>
+                    <pages:LaunchPage x:Name="LaunchView" IsVisible="False"/>
+                    <pages:HomePage x:Name="HomeView" IsVisible="True"/>
+                    <pages:ReleaseNotesPage x:Name="ReleaseNotesView" IsVisible="False"/>
+                    <!-- NVIDIA - Victory Based (a sub-page of Launch; darner.exe runs here and logs to its own log) -->
+                    <pages:DarnerPage x:Name="NvidiaView" IsVisible="False"/>
+                    <!-- The top 10 of "The race" on portwatch-vi.xyz -->
+                    <pages:PortStatusPage x:Name="PortStatusView" IsVisible="False"/>
+                    <pages:RunnersPage x:Name="RunnersView" IsVisible="False"/>
+                    <!-- A sub-page of Launch; a standalone program with its own settings window -->
+                    <pages:FoxHoundPage x:Name="FoxHoundView" IsVisible="False"/>
+                    <!-- A sub-page of Launch: Get the runner, Community Fix, Play, Game settings and a log -->
+                    <pages:CnfPage x:Name="CnfView" IsVisible="False"/>
+                    <pages:SavePage x:Name="SaveView" IsVisible="False"/>
+                    <pages:ModsPage x:Name="ModsView" IsVisible="False"/>
+                    <pages:SettingsPage x:Name="SettingsView" IsVisible="False"/>
+                </Grid>
             </Grid>
-        </Grid>
 
-        <!-- Shown while Auto Update downloads a new version at startup -->
-        <Border x:Name="AutoUpdateBanner" Grid.Row="2" IsVisible="False" ZIndex="99"
-                Background="#1E293B" BorderBrush="#3B82F6" BorderThickness="1" CornerRadius="12" Padding="18,12"
-                Margin="0,0,16,16" VerticalAlignment="Bottom" HorizontalAlignment="Right" MaxWidth="420">
-            <TextBlock x:Name="AutoUpdateBannerText" FontSize="13" FontWeight="SemiBold" Foreground="#F8FAFC" TextWrapping="Wrap"/>
-        </Border>
-    </Grid>
+            <!-- Shown while Auto Update downloads a new version at startup -->
+            <Border x:Name="AutoUpdateBanner" Grid.Row="2" IsVisible="False" ZIndex="99"
+                    Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource CyanBrush}" BorderThickness="1" CornerRadius="10" Padding="18,12"
+                    BoxShadow="0 0 24 0 #3300e5ff"
+                    Margin="0,0,16,16" VerticalAlignment="Bottom" HorizontalAlignment="Right" MaxWidth="420">
+                <TextBlock x:Name="AutoUpdateBannerText" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextBrightBrush}" TextWrapping="Wrap"/>
+            </Border>
+        </Grid>
+    </Panel>
 </Window>

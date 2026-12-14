@@ -56,7 +56,7 @@ public partial class MainWindow : Window
         {
             ExtendClientAreaToDecorationsHint = true;
             ExtendClientAreaChromeHints = Avalonia.Platform.ExtendClientAreaChromeHints.NoChrome;
-            ExtendClientAreaTitleBarHeightHint = 36;
+            ExtendClientAreaTitleBarHeightHint = 52;
         }
         else
         {
@@ -67,7 +67,8 @@ public partial class MainWindow : Window
         // The version always comes from the assembly (csproj / release tag), never from hard-coded text.
         var version = LauncherUpdateService.CurrentVersionString;
         Title = "Americas Launcher";
-        TitleBarText.Text = Title;
+        TitleBarText.Text = Title.ToUpperInvariant();
+        InitStatusStrip();
         SidebarVersionText.Text = $"v{version}";
         LauncherUpdateStatusText.Text = $"Current version: v{version}";
 
@@ -139,7 +140,7 @@ public partial class MainWindow : Window
         EnsureLogTimer();
 
 
-        Loaded += (_, _) => { SetRepositoryLinks(); LoadReleaseNotes(); UpdateOneClickState(); RefreshProfiles(); RefreshProfileMenu(); NvPreloadNewCheck.IsChecked = _config.PreloadNewBuilds; LocalizerScreen.ApplyAll(); };   // the launcher opens on Home
+        Loaded += (_, _) => { SetRepositoryLinks(); UpdateOneClickState(); RefreshProfiles(); RefreshProfileMenu(); NvPreloadNewCheck.IsChecked = _config.PreloadNewBuilds; LocalizerScreen.ApplyAll(); };   // the launcher opens on Home
         Loaded += async (_, _) => await AutoCheckUpdateAsync();
 
         Loaded += async (_, _) => await CheckAllRunnersHealthAsync();
@@ -241,6 +242,7 @@ public partial class MainWindow : Window
     {
         StatusText.Text = text;
         StatusText.Foreground = color;
+        UpdateStripRunner(text, color);
     }
 
     private void UpdateMissingPathsBanner()
@@ -248,5 +250,6 @@ public partial class MainWindow : Window
         if (MissingPathsBanner == null) return;
         var missing = string.IsNullOrWhiteSpace(_config.GameFolder) || string.IsNullOrWhiteSpace(_config.GameExe);
         MissingPathsBanner.IsVisible = missing;
+        UpdateStripGame();
     }
 }

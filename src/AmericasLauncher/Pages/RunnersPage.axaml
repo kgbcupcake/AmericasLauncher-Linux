@@ -8,11 +8,11 @@
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
         <StackPanel Grid.Row="0" Margin="0,0,0,16">
-            <TextBlock Text="Runners" FontSize="22" FontWeight="Bold" Foreground="#F8FAFC"/>
+            <TextBlock Text="Runners" FontSize="22" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}"/>
             <TextBlock Text="Click any runner to open its GitHub repository in your browser."
-                       FontSize="13" Foreground="#94A3B8" Margin="0,4,0,0"/>
+                       FontSize="13" Foreground="{StaticResource TextDimBrush}" Margin="0,4,0,0"/>
             <Button Tag="https://github.com/readmet3xt-lab/foxhound" Click="PortRepo_Click"
-                    HorizontalContentAlignment="Stretch" Background="#212838" BorderBrush="#2E3A52"
+                    HorizontalContentAlignment="Stretch" Background="{StaticResource CardBrush}" BorderBrush="{StaticResource CardBorderBrush}"
                     BorderThickness="1" Padding="16,12" Margin="0,12,0,0" Cursor="Hand">
                 <Grid>
                     <Grid.ColumnDefinitions>
@@ -20,10 +20,10 @@
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
                     <StackPanel Grid.Column="0">
-                        <TextBlock Text="FoxHound" FontSize="15" FontWeight="Bold" Foreground="#F8FAFC"/>
-                        <TextBlock Text="Standalone program. Opens its GitHub repository." FontSize="12" Foreground="#94A3B8" Margin="0,2,0,0"/>
+                        <TextBlock Text="FoxHound" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}"/>
+                        <TextBlock Text="Standalone program. Opens its GitHub repository." FontSize="12" Foreground="{StaticResource TextDimBrush}" Margin="0,2,0,0"/>
                     </StackPanel>
-                    <TextBlock Grid.Column="1" Text="Open GitHub ↗" FontSize="12.5" Foreground="#60A5FA" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Column="1" Text="Open GitHub ↗" FontSize="12.5" Foreground="{StaticResource CyanBrush}" VerticalAlignment="Center"/>
                 </Grid>
             </Button>
         </StackPanel>
@@ -34,8 +34,8 @@
                         <Button Tag="{Binding}"
                                 Click="OpenRunnerGithub_Click"
                                 HorizontalContentAlignment="Stretch"
-                                Background="#212838"
-                                BorderBrush="#2E3A52"
+                                Background="{StaticResource CardBrush}"
+                                BorderBrush="{StaticResource CardBorderBrush}"
                                 BorderThickness="1"
                                 Padding="16,12"
                                 Margin="0,0,0,10"
@@ -46,10 +46,10 @@
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
                                 <StackPanel Grid.Column="0">
-                                    <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="Bold" Foreground="#F8FAFC"/>
-                                    <TextBlock Text="{Binding Notes}" FontSize="12" Foreground="#94A3B8" Margin="0,2,0,0"/>
+                                    <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}"/>
+                                    <TextBlock Text="{Binding Notes}" FontSize="12" Foreground="{StaticResource TextDimBrush}" Margin="0,2,0,0"/>
                                 </StackPanel>
-                                <TextBlock Grid.Column="1" Text="Open GitHub ↗" FontSize="12.5" Foreground="#60A5FA" VerticalAlignment="Center"/>
+                                <TextBlock Grid.Column="1" Text="Open GitHub ↗" FontSize="12.5" Foreground="{StaticResource CyanBrush}" VerticalAlignment="Center"/>
                             </Grid>
                         </Button>
                     </DataTemplate>

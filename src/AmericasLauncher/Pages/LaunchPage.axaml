@@ -41,11 +41,11 @@
                                 <TextBlock Text="{Binding Name}"
                                            FontSize="12.5"
                                            FontWeight="Bold"
-                                           Foreground="#F8FAFC"
+                                           Foreground="{StaticResource TextBrightBrush}"
                                            TextTrimming="CharacterEllipsis"/>
                                 <TextBlock Text="{Binding Notes}"
                                            FontSize="10.5"
-                                           Foreground="#94A3B8"
+                                           Foreground="{StaticResource TextDimBrush}"
                                            TextTrimming="CharacterEllipsis"
                                            Margin="0,3,0,0"/>
                             </StackPanel>
@@ -89,8 +89,8 @@
 
                 <!-- Runner Status (top half) -->
                 <Border Grid.Row="0"
-                        Background="#131823"
-                        BorderBrush="#2E3A52"
+                        Background="{StaticResource InputBrush}"
+                        BorderBrush="{StaticResource CardBorderBrush}"
                         BorderThickness="1"
                         CornerRadius="10"
                         Padding="12,10">
@@ -99,20 +99,20 @@
                                    Text="Runner Status"
                                    FontSize="12"
                                    FontWeight="Bold"
-                                   Foreground="#F8FAFC"
+                                   Foreground="{StaticResource TextBrightBrush}"
                                    Margin="0,0,0,4"/>
                         <TextBlock x:Name="RunnerColorLegendText"
                                    Text="Please select a runner"
                                    FontSize="11.5"
-                                   Foreground="#94A3B8"
+                                   Foreground="{StaticResource TextDimBrush}"
                                    TextWrapping="Wrap"/>
                     </StackPanel>
                 </Border>
 
                 <!-- Runner Settings (bottom half) -->
                 <Border Grid.Row="2"
-                        Background="#131823"
-                        BorderBrush="#2E3A52"
+                        Background="{StaticResource InputBrush}"
+                        BorderBrush="{StaticResource CardBorderBrush}"
                         BorderThickness="1"
                         CornerRadius="10"
                         Padding="12,10">
@@ -120,7 +120,7 @@
                         <TextBlock Text="Runner Settings"
                                    FontSize="12"
                                    FontWeight="Bold"
-                                   Foreground="#F8FAFC"
+                                   Foreground="{StaticResource TextBrightBrush}"
                                    Margin="0,0,0,8"/>
                         <Grid Margin="0,0,0,6">
                             <Grid.ColumnDefinitions>
@@ -178,7 +178,7 @@
                         Margin="10,0,0,0" IsVisible="False" ToolTip.Tip="Pick an earlier release of leila.exe."
                         Click="LeilaInstallOld_Click"/>
                 <Button x:Name="LaunchButton"
-                        Theme="{StaticResource PatriotRedButton}"
+                        Theme="{StaticResource PlayButton}"
                         Content="▶  Launch Game"
                         Margin="10,0,0,0"
                         Click="Launch_Click"/>
@@ -195,13 +195,13 @@
                        Margin="18,0,12,0"
                        VerticalAlignment="Center"
                        FontSize="13"
-                       Foreground="#CBD5E1"
+                       Foreground="{StaticResource TextBrush}"
                        Text="Emulator version: -"
                        TextTrimming="CharacterEllipsis"/>
 
             <Border Grid.Column="2"
-                    Background="#212838"
-                    BorderBrush="#2E3A52"
+                    Background="{StaticResource CardBrush}"
+                    BorderBrush="{StaticResource CardBorderBrush}"
                     BorderThickness="1"
                     CornerRadius="8"
                     Padding="12,6"
@@ -216,19 +216,19 @@
         <!-- Red Warning Banner when Game Folder / Exe is missing -->
         <StackPanel Grid.Row="2" Margin="0,0,0,12">
             <Border x:Name="MissingPathsBanner"
-                    Background="#450A0A"
-                    BorderBrush="#DC2626"
+                    Background="{StaticResource OfflineSubtleBrush}"
+                    BorderBrush="{StaticResource OfflineBrush}"
                     BorderThickness="1"
                     CornerRadius="8"
                     Padding="14,10"
                     Margin="0,0,0,8"
                     IsVisible="False">
                 <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="⚠" FontSize="14" Foreground="#FCA5A5" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                    <TextBlock Text="⚠" FontSize="14" Foreground="{StaticResource OfflineSoftBrush}" Margin="0,0,10,0" VerticalAlignment="Center"/>
                     <TextBlock Text="Game Folder and Game Exe are not selected. Please select them in Settings."
                                FontSize="13"
                                FontWeight="SemiBold"
-                               Foreground="#FCA5A5"
+                               Foreground="{StaticResource OfflineSoftBrush}"
                                VerticalAlignment="Center"/>
                 </StackPanel>
             </Border>
@@ -240,15 +240,15 @@
                      Grid.Row="3"
                      Height="10"
                      Margin="0,0,0,12"
-                     Background="#141822"
-                     Foreground="#2563EB"
-                     BorderBrush="#252E42"
+                     Background="{StaticResource SidebarGlassBrush}"
+                     Foreground="{StaticResource CyanBrush}"
+                     BorderBrush="{StaticResource BorderBrush}"
                      BorderThickness="1"/>
 
         <!-- Console / Log Box (Paint large black box) -->
         <Border Grid.Row="4"
-                Background="#0F131C"
-                BorderBrush="#273145"
+                Background="{StaticResource InputBrush}"
+                BorderBrush="{StaticResource BorderBrush}"
                 BorderThickness="1"
                 CornerRadius="10"
                 Padding="4">
@@ -260,7 +260,7 @@
                 <controls:AnsiLogBox x:Name="LogBox"
                          Grid.Row="0"
                          Background="Transparent"
-                         Foreground="#E2E8F0"
+                         Foreground="{StaticResource TextBrush}"
                          BorderThickness="0"
                          FontFamily="Cascadia Mono,Consolas,DejaVu Sans Mono,monospace"
                          FontSize="12.5"
@@ -274,10 +274,10 @@
                     </Grid.ColumnDefinitions>
                     <TextBox x:Name="LogInputBox"
                              Grid.Column="0"
-                             Background="#141822"
-                             Foreground="#F8FAFC"
-                             CaretBrush="#F8FAFC"
-                             BorderBrush="#2E3A52"
+                             Background="{StaticResource SidebarGlassBrush}"
+                             Foreground="{StaticResource TextBrightBrush}"
+                             CaretBrush="{StaticResource TextBrightBrush}"
+                             BorderBrush="{StaticResource CardBorderBrush}"
                              BorderThickness="1"
                              FontFamily="Cascadia Mono,Consolas,DejaVu Sans Mono,monospace"
                              FontSize="12.5"

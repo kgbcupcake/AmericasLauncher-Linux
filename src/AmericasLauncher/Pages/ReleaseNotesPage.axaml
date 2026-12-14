@@ -1,0 +1,15 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="AmericasLauncher.Pages.ReleaseNotesPage">
+    <!-- Every release note, newest first (filled by MainWindow.LoadReleaseNotes from the embedded release-notes/v*.md) -->
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel MaxWidth="980" HorizontalAlignment="Left">
+            <TextBlock Text="Release Notes" FontSize="26" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}" Margin="0,4,0,4"/>
+            <TextBlock Text="What changed in each version of the launcher." FontSize="13" Foreground="{StaticResource TextDimBrush}" Margin="0,0,0,18"/>
+            <Border Background="{StaticResource CardBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1"
+                    CornerRadius="{StaticResource CardRadius}" Padding="22,10,22,18">
+                <StackPanel x:Name="ReleaseNotesPanel"/>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

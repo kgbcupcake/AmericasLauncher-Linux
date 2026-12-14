@@ -94,7 +94,47 @@ public static class LocBox
 /// <summary>Small windows and pickers shared by the pages.</summary>
 public static class Dialogs
 {
-    public static IBrush Hex(string hex) => SolidColorBrush.Parse(hex);
+    /// <summary>
+    /// A brush for <paramref name="hex"/>. The launcher's old slate/blue colours are mapped onto the HQ palette
+    /// (Theme/Colors.axaml), so code that still names them draws in the new look; other colours pass through.
+    /// </summary>
+    public static IBrush Hex(string hex)
+    {
+        var key = hex.ToUpperInvariant();
+        if (key == "#E0212838" && Application.Current?.FindResource("CardBrush") is IBrush card) return card;
+        return SolidColorBrush.Parse(Palette.TryGetValue(key, out var mapped) ? mapped : hex);
+    }
+
+    private static readonly Dictionary<string, string> Palette = Build(
+        ("#F8FAFC #FFFFFF #F1F5F9", "#f4f4f8"),
+        ("#E2E8F0 #CBD5E1", "#e0e0e0"),
+        ("#94A3B8", "#9e9eae"),
+        ("#64748B #475569", "#6b6b7b"),
+        ("#191E29", "#0d0d14"),
+        ("#141822", "#0f0f18"), ("#EB141822", "#e60f0f18"),
+        ("#0F131C #131823 #141923 #161C28 #101B33", "#0a0a11"),
+        ("#212838 #273044 #24304A", "#111824"),
+        ("#1A2030 #182030", "#13131c"),
+        ("#1E293B #232B3B #2A3448 #2A3550", "#1a1a28"),
+        ("#2D374D #33405A", "#252535"),
+        ("#2E3A52", "#2400e5ff"),
+        ("#252E42 #273145 #2B364D #2F3B52", "#1e1e2d"),
+        ("#3B4963 #475B80", "#2c2c40"),
+        ("#2563EB #3B82F6 #1D4ED8 #1E40AF #60A5FA #93C5FD #DBEAFE", "#00bcd4"),
+        ("#1E3A8A", "#2200e5ff"),
+        ("#FBBF24 #F59E0B #EAB308 #FACC15", "#ffcc00"),
+        ("#B91C1C #DC2626 #EF4444", "#ff4d4d"), ("#FCA5A5", "#ff8a8a"),
+        ("#450A0A #3B1D1D", "#1fff4d4d"),
+        ("#16A34A #22C55E #4ADE80", "#00ff88"), ("#166534", "#6600ff88"), ("#86EFAC", "#7dffbf"),
+        ("#0F2A1D #14251C", "#1a00ff88"));
+
+    private static Dictionary<string, string> Build(params (string From, string To)[] rows)
+    {
+        var map = new Dictionary<string, string>();
+        foreach (var (from, to) in rows)
+            foreach (var h in from.Split(' ')) map[h] = to;
+        return map;
+    }
 
     public static Window NewWindow(string title, double width, double height)
     {

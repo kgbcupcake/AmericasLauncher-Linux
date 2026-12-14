@@ -1,0 +1,79 @@
+// SPDX-License-Identifier: GPL-2.0-only
+using System.Diagnostics;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Media;
+using Avalonia.Threading;
+
+namespace AmericasLauncher.Controls;
+
+/// <summary>
+/// The slow cyan and violet aurora behind every page (Marie's HQ's ambient background). Never takes a click, and
+/// stops drawing while the window is minimized.
+/// </summary>
+public sealed class AmbientBackground : Control
+{
+    private static readonly Color Cyan = Color.Parse("#00e5ff");
+    private static readonly Color Violet = Color.Parse("#c4b5fd");
+    private static readonly Color Middle = Color.Parse("#62cdfe");
+
+    private const double Strength = 0.55;   // 0..1: how strong the lights are
+    private const double Speed = 0.35;      // how fast they drift
+
+    private readonly Stopwatch _clock = Stopwatch.StartNew();
+    private readonly DispatcherTimer _timer;
+    private Window? _window;
+
+    public AmbientBackground()
+    {
+        IsHitTestVisible = false;
+        _timer = new DispatcherTimer(TimeSpan.FromMilliseconds(60), DispatcherPriority.Background, (_, _) => InvalidateVisual());
+        AttachedToVisualTree += (_, _) =>
+        {
+            _window = TopLevel.GetTopLevel(this) as Window;
+            if (_window != null) _window.PropertyChanged += OnWindowChanged;
+            UpdateTimer();
+        };
+        DetachedFromVisualTree += (_, _) =>
+        {
+            if (_window != null) _window.PropertyChanged -= OnWindowChanged;
+            _window = null;
+            _timer.Stop();
+        };
+    }
+
+    private void OnWindowChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
+    {
+        if (e.Property == Window.WindowStateProperty) UpdateTimer();
+    }
+
+    private void UpdateTimer()
+    {
+        if (_window is { WindowState: not WindowState.Minimized }) _timer.Start();
+        else _timer.Stop();
+    }
+
+    public override void Render(DrawingContext context)
+    {
+        var rect = new Rect(Bounds.Size);
+        var t = _clock.Elapsed.TotalSeconds * Speed;
+        Radial(context, rect, Cyan, 0.22 + 0.18 * Math.Sin(t * 0.31), 0.18 + 0.14 * Math.Cos(t * 0.23), 0.70, 0.30);
+        Radial(context, rect, Violet, 0.80 + 0.15 * Math.Cos(t * 0.27), 0.78 + 0.15 * Math.Sin(t * 0.19), 0.75, 0.26);
+        Radial(context, rect, Middle, 0.5 + 0.28 * Math.Sin(t * 0.17 + 2), 0.5 + 0.22 * Math.Cos(t * 0.21 + 1), 0.55, 0.12);
+    }
+
+    private static void Radial(DrawingContext context, Rect rect, Color color, double x, double y, double radius, double alpha)
+    {
+        var center = new RelativePoint(x, y, RelativeUnit.Relative);
+        context.DrawRectangle(new RadialGradientBrush
+        {
+            Center = center,
+            GradientOrigin = center,
+            Radius = radius,
+            GradientStops = { new GradientStop(Faded(color, alpha), 0), new GradientStop(Faded(color, 0), 1) },
+        }, null, rect);
+    }
+
+    private static Color Faded(Color color, double alpha) =>
+        Color.FromArgb((byte)Math.Clamp(alpha * Strength * 255, 0, 255), color.R, color.G, color.B);
+}

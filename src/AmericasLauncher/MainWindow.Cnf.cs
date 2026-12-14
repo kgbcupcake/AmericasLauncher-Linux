@@ -214,10 +214,15 @@ public partial class MainWindow
     {
         if (CnfDetailPanel == null) return;
         CnfDetailPanel.IsVisible = _cnfExpanded;
-        CnfCardOriginal.Background = Hex(_cnfExpanded && !CnfIsCommunity ? "#2563EB" : "#E0212838");
-        CnfCardCommunity.Background = Hex(_cnfExpanded && CnfIsCommunity ? "#2563EB" : "#E0212838");
-        CnfCardVodka.Background = Hex(_cnfExpanded && CnfIsVodka ? "#2563EB" : "#E0212838");
-        CnfCardMiniXs.Background = Hex(_cnfExpanded && CnfIsMiniXs ? "#2563EB" : "#E0212838");
+        static void Mark(Border card, bool open)
+        {
+            card.Background = Hex(open ? "#1E3A8A" : "#E0212838");     // cyan tint when open, the card gradient when not
+            card.BorderBrush = Hex(open ? "#2563EB" : "#2E3A52");
+        }
+        Mark(CnfCardOriginal, _cnfExpanded && CnfIsOriginal);
+        Mark(CnfCardCommunity, _cnfExpanded && CnfIsCommunity);
+        Mark(CnfCardVodka, _cnfExpanded && CnfIsVodka);
+        Mark(CnfCardMiniXs, _cnfExpanded && CnfIsMiniXs);
         CnfHeaderDescription.Text = Localizer.T(CnfActive switch
         {
             CnfRunner.Community => "Install downloads a FULL build from github.com/larpcity/larp, extracts it and writes game-dir.txt with your Game Folder. Play runs series-s.cmd or series-x.cmd.",

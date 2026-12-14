@@ -244,6 +244,8 @@ public static partial class Localizer
         }
         var core = text.Trim();
         if (core.Length == 0 || !_toEnglish.TryGetValue(core, out var original)) return text;
+        // A word some language leaves as it is ("Game") is no translation: "GAME" keeps its own capitals.
+        if (string.Equals(core, original, StringComparison.OrdinalIgnoreCase)) return text;
         var lead = text.Length - text.TrimStart().Length;
         var trail = text.Length - text.TrimEnd().Length;
         return text[..lead] + original + text[(text.Length - trail)..];

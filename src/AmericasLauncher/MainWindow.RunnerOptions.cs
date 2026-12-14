@@ -329,5 +329,6 @@ public partial class MainWindow
     {
         TitleUpdateText.IsVisible = available;
         SettingsUpdateDot.IsVisible = available;
+        UpdateStripLauncher(available);
     }
 }

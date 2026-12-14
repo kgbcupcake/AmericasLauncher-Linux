@@ -3,8 +3,8 @@
              x:Class="AmericasLauncher.Pages.SaveBackupPage">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel>
-            <TextBlock Text="Save Backup" FontSize="26" FontWeight="Bold" Foreground="#F8FAFC" Margin="0,0,0,4"/>
-            <TextBlock FontSize="13" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,0,0,14"
+            <TextBlock Text="Save Backup" FontSize="26" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}" Margin="0,0,0,4"/>
+            <TextBlock FontSize="13" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" Margin="0,0,0,14"
                        Text="Finds your best save across every runner and keeps it in 10 backup slots. Restore puts a backup into any runner's saves folder."/>
             <!-- The cards (Automatic backup, Saves found, Backups) are built in MainWindow.SaveBackup.cs -->
             <StackPanel x:Name="SaveBackupPanel"/>
