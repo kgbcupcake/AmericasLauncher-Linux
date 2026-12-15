@@ -193,4 +193,22 @@ public sealed class LocalizerNewTextTests : IDisposable
         Assert.Contains("LARP_TITLE_WATCHDOG=0", Localizer.T(ShownCnfExtras[1]));
         Assert.Contains("+0x23cf683", Localizer.T(ShownCnfExtras[1]));
     }
+
+    [Theory, MemberData(nameof(AllLanguages))]
+    public void Runner_uninstall_and_the_update_note_are_translated_with_their_values(string language)
+    {
+        Localizer.SetLanguage(language);
+        var ask = "Uninstall VODKA? These are removed from Z:\\VODKA:\n\n  bin/\n  vodka.exe\n\n" +
+            "Your saves and settings (data), mods, options.ini, controls.ini and game-dir.txt stay, so installing it again finds them.";
+        var shown = Localizer.T(ask);
+        Assert.NotEqual(ask, shown);
+        Assert.Contains("VODKA", shown);
+        Assert.Contains("Z:\\VODKA", shown);
+        Assert.Contains("  bin/\n  vodka.exe", shown);
+        foreach (var text in new[] { "Uninstall this runner", "MiniXS is not installed.",
+                     "VODKA could not be uninstalled completely: 0x80070020",
+                     "The update is already downloading; the launcher restarts when it is done." })
+            Assert.NotEqual(text, Localizer.T(text));
+        Assert.Contains("0x80070020", Localizer.T("VODKA could not be uninstalled completely: 0x80070020"));
+    }
 }

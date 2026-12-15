@@ -1603,5 +1603,13 @@ Download the files this runner needs beside its exe (Direct3D 12, DLSS, Streamli
 Writes a text file with your system, graphics card and driver, this runner's version and settings, and the end of its log. Your user name is left out. Attach it to a bug report. ||| 寫入一個文字檔，包含你的系統、顯示卡和驅動程式、此執行器的版本和設定，以及其記錄的結尾。不包含你的使用者名稱。請將其附加到錯誤回報中。
 skuza's larp fork, NVIDIA RTX only ||| skuza 的 larp 分支，僅限 NVIDIA RTX
 lowest VRAM and RAM, NVIDIA and AMD ||| 顯示記憶體和記憶體用量最低，NVIDIA 和 AMD
+# ---- runner uninstall, one launcher update at a time
+Uninstall this runner ||| 解除安裝此執行器
+Removes this runner's program files, cache and logs. Your saves and settings (data), mods, options.ini, controls.ini and game-dir.txt stay, so installing it again finds them. ||| 刪除此執行器的程式檔案、快取和記錄。你的存檔和設定（data）、模組、options.ini、controls.ini 和 game-dir.txt 會保留，重新安裝時會找到它們。
+{0} is not installed. ||| {0} 未安裝。
+Uninstall {0}? These are removed from {1}: ||| 解除安裝 {0}？將從 {1} 刪除以下內容：
+Your saves and settings (data), mods, options.ini, controls.ini and game-dir.txt stay, so installing it again finds them. ||| 你的存檔和設定（data）、模組、options.ini、controls.ini 和 game-dir.txt 會保留，重新安裝時會找到它們。
+{0} could not be uninstalled completely: {1} ||| 無法完全解除安裝 {0}：{1}
+The update is already downloading; the launcher restarts when it is done. ||| 更新已在下載中；完成後啟動器會自動重新啟動。
 """;
 }

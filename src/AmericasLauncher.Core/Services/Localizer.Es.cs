@@ -1997,5 +1997,13 @@ Download the files this runner needs beside its exe (Direct3D 12, DLSS, Streamli
 Writes a text file with your system, graphics card and driver, this runner's version and settings, and the end of its log. Your user name is left out. Attach it to a bug report. ||| Escribe un archivo de texto con tu sistema, tarjeta gráfica y controlador, la versión y los ajustes de este runner y el final de su registro. Tu nombre de usuario no se incluye. Adjúntalo a un informe de errores.
 skuza's larp fork, NVIDIA RTX only ||| fork de larp de skuza, solo NVIDIA RTX
 lowest VRAM and RAM, NVIDIA and AMD ||| la menor VRAM y RAM, NVIDIA y AMD
+# ---- runner uninstall, one launcher update at a time
+Uninstall this runner ||| Desinstalar este runner
+Removes this runner's program files, cache and logs. Your saves and settings (data), mods, options.ini, controls.ini and game-dir.txt stay, so installing it again finds them. ||| Elimina los archivos de programa, la caché y los registros de este runner. Tus partidas guardadas y ajustes (data), los mods, options.ini, controls.ini y game-dir.txt se conservan, así que al instalarlo de nuevo los encuentra.
+{0} is not installed. ||| {0} no está instalado.
+Uninstall {0}? These are removed from {1}: ||| ¿Desinstalar {0}? Se eliminan de {1}:
+Your saves and settings (data), mods, options.ini, controls.ini and game-dir.txt stay, so installing it again finds them. ||| Tus partidas guardadas y ajustes (data), los mods, options.ini, controls.ini y game-dir.txt se conservan, así que al instalarlo de nuevo los encuentra.
+{0} could not be uninstalled completely: {1} ||| No se pudo desinstalar {0} por completo: {1}
+The update is already downloading; the launcher restarts when it is done. ||| La actualización ya se está descargando; el launcher se reinicia cuando termine.
 """;
 }

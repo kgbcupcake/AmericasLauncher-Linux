@@ -1598,5 +1598,13 @@ Download the files this runner needs beside its exe (Direct3D 12, DLSS, Streamli
 Writes a text file with your system, graphics card and driver, this runner's version and settings, and the end of its log. Your user name is left out. Attach it to a bug report. ||| เขียนไฟล์ข้อความที่มีข้อมูลระบบ การ์ดจอและไดรเวอร์ เวอร์ชันและการตั้งค่าของรันเนอร์นี้ และส่วนท้ายของล็อก ไม่รวมชื่อผู้ใช้ของคุณ แนบไฟล์นี้ไปกับรายงานบั๊ก
 skuza's larp fork, NVIDIA RTX only ||| larp ฟอร์กของ skuza เฉพาะ NVIDIA RTX
 lowest VRAM and RAM, NVIDIA and AMD ||| ใช้ VRAM และ RAM น้อยที่สุด NVIDIA และ AMD
+# ---- runner uninstall, one launcher update at a time
+Uninstall this runner ||| ถอนการติดตั้งรันเนอร์นี้
+Removes this runner's program files, cache and logs. Your saves and settings (data), mods, options.ini, controls.ini and game-dir.txt stay, so installing it again finds them. ||| ลบไฟล์โปรแกรม แคช และล็อกของรันเนอร์นี้ เซฟและการตั้งค่าของคุณ (data), ม็อด, options.ini, controls.ini และ game-dir.txt จะยังอยู่ เมื่อติดตั้งใหม่จะพบไฟล์เหล่านี้
+{0} is not installed. ||| {0} ยังไม่ได้ติดตั้ง
+Uninstall {0}? These are removed from {1}: ||| ถอนการติดตั้ง {0} หรือไม่ สิ่งเหล่านี้จะถูกลบออกจาก {1}:
+Your saves and settings (data), mods, options.ini, controls.ini and game-dir.txt stay, so installing it again finds them. ||| เซฟและการตั้งค่าของคุณ (data), ม็อด, options.ini, controls.ini และ game-dir.txt จะยังอยู่ เมื่อติดตั้งใหม่จะพบไฟล์เหล่านี้
+{0} could not be uninstalled completely: {1} ||| ไม่สามารถถอนการติดตั้ง {0} ได้ทั้งหมด: {1}
+The update is already downloading; the launcher restarts when it is done. ||| การอัปเดตกำลังดาวน์โหลดอยู่แล้ว ตัวเปิดเกมจะรีสตาร์ทเมื่อเสร็จ
 """;
 }

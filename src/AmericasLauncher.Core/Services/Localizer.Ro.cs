@@ -1836,5 +1836,13 @@ Download the files this runner needs beside its exe (Direct3D 12, DLSS, Streamli
 Writes a text file with your system, graphics card and driver, this runner's version and settings, and the end of its log. Your user name is left out. Attach it to a bug report. ||| Scrie un fișier text cu sistemul tău, placa video și driverul, versiunea și setările acestui runner și sfârșitul jurnalului său. Numele tău de utilizator este omis. Atașează-l la un raport de eroare.
 skuza's larp fork, NVIDIA RTX only ||| fork-ul larp al lui skuza, doar NVIDIA RTX
 lowest VRAM and RAM, NVIDIA and AMD ||| cea mai puțină VRAM și RAM, NVIDIA și AMD
+# ---- runner uninstall, one launcher update at a time
+Uninstall this runner ||| Dezinstalează acest runner
+Removes this runner's program files, cache and logs. Your saves and settings (data), mods, options.ini, controls.ini and game-dir.txt stay, so installing it again finds them. ||| Elimină fișierele programului, cache-ul și jurnalele acestui runner. Salvările și setările tale (data), modurile, options.ini, controls.ini și game-dir.txt rămân, așa că o nouă instalare le găsește.
+{0} is not installed. ||| {0} nu este instalat.
+Uninstall {0}? These are removed from {1}: ||| Dezinstalezi {0}? Din {1} se elimină:
+Your saves and settings (data), mods, options.ini, controls.ini and game-dir.txt stay, so installing it again finds them. ||| Salvările și setările tale (data), modurile, options.ini, controls.ini și game-dir.txt rămân, așa că o nouă instalare le găsește.
+{0} could not be uninstalled completely: {1} ||| {0} nu a putut fi dezinstalat complet: {1}
+The update is already downloading; the launcher restarts when it is done. ||| Actualizarea se descarcă deja; launcherul repornește când e gata.
 """;
 }

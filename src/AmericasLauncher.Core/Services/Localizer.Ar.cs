@@ -2031,5 +2031,13 @@ Download the files this runner needs beside its exe (Direct3D 12, DLSS, Streamli
 Writes a text file with your system, graphics card and driver, this runner's version and settings, and the end of its log. Your user name is left out. Attach it to a bug report. ||| يكتب ملفًا نصيًا يحتوي على نظامك وبطاقة الرسوميات وبرنامج تشغيلها وإصدار هذا المشغّل وإعداداته ونهاية سجله. لا يُضمَّن اسم المستخدم. أرفقه ببلاغ عن خطأ.
 skuza's larp fork, NVIDIA RTX only ||| نسخة skuza المعدّلة من larp، NVIDIA RTX فقط
 lowest VRAM and RAM, NVIDIA and AMD ||| أقل استهلاك لذاكرة الرسوميات والذاكرة، NVIDIA وAMD
+# ---- runner uninstall, one launcher update at a time
+Uninstall this runner ||| إلغاء تثبيت هذا المشغّل
+Removes this runner's program files, cache and logs. Your saves and settings (data), mods, options.ini, controls.ini and game-dir.txt stay, so installing it again finds them. ||| يزيل ملفات برنامج هذا المشغّل وذاكرته المؤقتة وسجلاته. تبقى حفظاتك وإعداداتك (data) والتعديلات وoptions.ini وcontrols.ini وgame-dir.txt، فيجدها التثبيت من جديد.
+{0} is not installed. ||| {0} غير مثبّت.
+Uninstall {0}? These are removed from {1}: ||| إلغاء تثبيت {0}؟ ستُزال هذه من {1}:
+Your saves and settings (data), mods, options.ini, controls.ini and game-dir.txt stay, so installing it again finds them. ||| تبقى حفظاتك وإعداداتك (data) والتعديلات وoptions.ini وcontrols.ini وgame-dir.txt، فيجدها التثبيت من جديد.
+{0} could not be uninstalled completely: {1} ||| تعذّر إلغاء تثبيت {0} بالكامل: {1}
+The update is already downloading; the launcher restarts when it is done. ||| التحديث قيد التنزيل بالفعل؛ سيُعاد تشغيل المشغّل عند انتهائه.
 """;
 }

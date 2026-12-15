@@ -1987,5 +1987,13 @@ Download the files this runner needs beside its exe (Direct3D 12, DLSS, Streamli
 Writes a text file with your system, graphics card and driver, this runner's version and settings, and the end of its log. Your user name is left out. Attach it to a bug report. ||| Sisteminiz, ekran kartınız ve sürücüsü, bu runner'ın sürümü ve ayarları ile günlüğünün sonunu içeren bir metin dosyası yazar. Kullanıcı adınız dahil edilmez. Bir hata raporuna ekleyin.
 skuza's larp fork, NVIDIA RTX only ||| skuza'nın larp fork'u, yalnızca NVIDIA RTX
 lowest VRAM and RAM, NVIDIA and AMD ||| en düşük VRAM ve RAM, NVIDIA ve AMD
+# ---- runner uninstall, one launcher update at a time
+Uninstall this runner ||| Bu runner'ı kaldır
+Removes this runner's program files, cache and logs. Your saves and settings (data), mods, options.ini, controls.ini and game-dir.txt stay, so installing it again finds them. ||| Bu runner'ın program dosyalarını, önbelleğini ve günlüklerini kaldırır. Kayıtlarınız ve ayarlarınız (data), modlar, options.ini, controls.ini ve game-dir.txt kalır; yeniden kurulduğunda bulunurlar.
+{0} is not installed. ||| {0} kurulu değil.
+Uninstall {0}? These are removed from {1}: ||| {0} kaldırılsın mı? {1} içinden şunlar silinir:
+Your saves and settings (data), mods, options.ini, controls.ini and game-dir.txt stay, so installing it again finds them. ||| Kayıtlarınız ve ayarlarınız (data), modlar, options.ini, controls.ini ve game-dir.txt kalır; yeniden kurulduğunda bulunurlar.
+{0} could not be uninstalled completely: {1} ||| {0} tamamen kaldırılamadı: {1}
+The update is already downloading; the launcher restarts when it is done. ||| Güncelleme zaten indiriliyor; bittiğinde launcher yeniden başlar.
 """;
 }

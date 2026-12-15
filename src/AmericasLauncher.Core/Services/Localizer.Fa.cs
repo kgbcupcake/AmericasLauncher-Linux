@@ -1797,5 +1797,13 @@ Download the files this runner needs beside its exe (Direct3D 12, DLSS, Streamli
 Writes a text file with your system, graphics card and driver, this runner's version and settings, and the end of its log. Your user name is left out. Attach it to a bug report. ||| یک فایل متنی با سیستم شما، کارت گرافیک و درایور آن، نسخه و تنظیمات این رانر و انتهای لاگ آن می‌نویسد. نام کاربری شما در آن نیست. آن را به گزارش خطا پیوست کنید.
 skuza's larp fork, NVIDIA RTX only ||| فورک larp از skuza، فقط NVIDIA RTX
 lowest VRAM and RAM, NVIDIA and AMD ||| کمترین VRAM و RAM، NVIDIA و AMD
+# ---- runner uninstall, one launcher update at a time
+Uninstall this runner ||| حذف این رانر
+Removes this runner's program files, cache and logs. Your saves and settings (data), mods, options.ini, controls.ini and game-dir.txt stay, so installing it again finds them. ||| فایل‌های برنامه، کش و لاگ‌های این رانر را حذف می‌کند. ذخیره‌ها و تنظیمات شما (data)، مادها، options.ini، controls.ini و game-dir.txt می‌مانند، پس نصب دوباره آن‌ها را پیدا می‌کند.
+{0} is not installed. ||| {0} نصب نیست.
+Uninstall {0}? These are removed from {1}: ||| {0} حذف شود؟ این موارد از {1} حذف می‌شوند:
+Your saves and settings (data), mods, options.ini, controls.ini and game-dir.txt stay, so installing it again finds them. ||| ذخیره‌ها و تنظیمات شما (data)، مادها، options.ini، controls.ini و game-dir.txt می‌مانند، پس نصب دوباره آن‌ها را پیدا می‌کند.
+{0} could not be uninstalled completely: {1} ||| {0} به‌طور کامل حذف نشد: {1}
+The update is already downloading; the launcher restarts when it is done. ||| به‌روزرسانی در حال دانلود است؛ وقتی تمام شود لانچر دوباره اجرا می‌شود.
 """;
 }

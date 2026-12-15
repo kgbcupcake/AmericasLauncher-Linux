@@ -2032,5 +2032,13 @@ Download the files this runner needs beside its exe (Direct3D 12, DLSS, Streamli
 Writes a text file with your system, graphics card and driver, this runner's version and settings, and the end of its log. Your user name is left out. Attach it to a bug report. ||| Записує текстовий файл із вашою системою, відеокартою та драйвером, версією й налаштуваннями цього раннера та кінцем його журналу. Ім'я користувача не включається. Додайте його до звіту про помилку.
 skuza's larp fork, NVIDIA RTX only ||| форк larp від skuza, лише NVIDIA RTX
 lowest VRAM and RAM, NVIDIA and AMD ||| найменше VRAM і RAM, NVIDIA та AMD
+# ---- runner uninstall, one launcher update at a time
+Uninstall this runner ||| Видалити цей раннер
+Removes this runner's program files, cache and logs. Your saves and settings (data), mods, options.ini, controls.ini and game-dir.txt stay, so installing it again finds them. ||| Видаляє файли програми, кеш і журнали цього раннера. Ваші збереження й налаштування (data), моди, options.ini, controls.ini і game-dir.txt залишаються, тож повторне встановлення їх знайде.
+{0} is not installed. ||| {0} не встановлено.
+Uninstall {0}? These are removed from {1}: ||| Видалити {0}? З {1} буде видалено:
+Your saves and settings (data), mods, options.ini, controls.ini and game-dir.txt stay, so installing it again finds them. ||| Ваші збереження й налаштування (data), моди, options.ini, controls.ini і game-dir.txt залишаються, тож повторне встановлення їх знайде.
+{0} could not be uninstalled completely: {1} ||| Не вдалося повністю видалити {0}: {1}
+The update is already downloading; the launcher restarts when it is done. ||| Оновлення вже завантажується; лаунчер перезапуститься, коли воно завершиться.
 """;
 }

@@ -1590,5 +1590,13 @@ Download the files this runner needs beside its exe (Direct3D 12, DLSS, Streamli
 Writes a text file with your system, graphics card and driver, this runner's version and settings, and the end of its log. Your user name is left out. Attach it to a bug report. ||| Schrijft een tekstbestand met je systeem, videokaart en driver, de versie en instellingen van deze runner en het einde van zijn log. Je gebruikersnaam wordt weggelaten. Voeg het toe aan een bugmelding.
 skuza's larp fork, NVIDIA RTX only ||| skuza's larp-fork, alleen NVIDIA RTX
 lowest VRAM and RAM, NVIDIA and AMD ||| minste VRAM en RAM, NVIDIA en AMD
+# ---- runner uninstall, one launcher update at a time
+Uninstall this runner ||| Deze runner verwijderen
+Removes this runner's program files, cache and logs. Your saves and settings (data), mods, options.ini, controls.ini and game-dir.txt stay, so installing it again finds them. ||| Verwijdert de programmabestanden, cache en logs van deze runner. Je saves en instellingen (data), mods, options.ini, controls.ini en game-dir.txt blijven, zodat een nieuwe installatie ze terugvindt.
+{0} is not installed. ||| {0} is niet geïnstalleerd.
+Uninstall {0}? These are removed from {1}: ||| {0} verwijderen? Dit wordt uit {1} verwijderd:
+Your saves and settings (data), mods, options.ini, controls.ini and game-dir.txt stay, so installing it again finds them. ||| Je saves en instellingen (data), mods, options.ini, controls.ini en game-dir.txt blijven, zodat een nieuwe installatie ze terugvindt.
+{0} could not be uninstalled completely: {1} ||| {0} kon niet volledig worden verwijderd: {1}
+The update is already downloading; the launcher restarts when it is done. ||| De update wordt al gedownload; de launcher start opnieuw als die klaar is.
 """;
 }
