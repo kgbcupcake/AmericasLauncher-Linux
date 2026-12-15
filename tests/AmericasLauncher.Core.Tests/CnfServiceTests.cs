@@ -305,6 +305,30 @@ public sealed class CnfServiceTests : IDisposable
     }
 
     [Fact]
+    public void Uninstall_removes_the_runner_and_keeps_saves_mods_and_the_players_ini_files()
+    {
+        var root = Directory.CreateTempSubdirectory("cnf-uninstall-").FullName;
+        try
+        {
+            foreach (var dir in new[] { "bin", "cache", "logs", "dlss", "data/7952987A/saves", "mods/a" })
+                Directory.CreateDirectory(Path.Combine(root, dir));
+            foreach (var file in new[] { "vodka.exe", "bin/larp.exe", "cache/p.bin", "data/7952987A/saves/s0", "mods/a/m.txt",
+                         "options.ini", "controls.ini", "game-dir.txt", "README.md" })
+                File.WriteAllText(Path.Combine(root, file), "x");
+
+            var names = CnfService.UninstallEntries(root).Select(Path.GetFileName).ToArray();
+            Assert.Equal(new[] { "README.md", "bin", "cache", "dlss", "logs", "vodka.exe" }, names);
+
+            CnfService.Uninstall(root);
+            Assert.Equal(new[] { "controls.ini", "data", "game-dir.txt", "mods", "options.ini" },
+                Directory.EnumerateFileSystemEntries(root).Select(Path.GetFileName).Order(StringComparer.Ordinal).ToArray());
+            Assert.True(File.Exists(Path.Combine(root, "data/7952987A/saves/s0")));
+            Assert.Empty(CnfService.UninstallEntries(Path.Combine(root, "not-there")));
+        }
+        finally { Directory.Delete(root, recursive: true); }
+    }
+
+    [Fact]
     public void Title_watchdog_is_left_on_unless_the_player_turns_it_off()
     {
         const string key = "LARP_TITLE_WATCHDOG";

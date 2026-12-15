@@ -66,6 +66,8 @@
                                     <Button x:Name="CnfSetDefaultFolderButton" Theme="{StaticResource SecondaryButton}" Content="Set default folder" Margin="0,6,0,0" IsVisible="False"
                                             ToolTip.Tip="Use the standard CNF-Larp folder in your AppData again. Files are not moved." Click="CnfSetDefaultFolder_Click"/>
                                 </StackPanel>
+                                <Button Theme="{StaticResource PatriotRedButton}" Content="Uninstall this runner" Margin="0,10,0,0"
+                                        ToolTip.Tip="Removes this runner's program files, cache and logs. Your saves and settings (data), mods, options.ini, controls.ini and game-dir.txt stay, so installing it again finds them." Click="CnfUninstall_Click"/>
                             </StackPanel>
                         </Border>
                     </Popup>

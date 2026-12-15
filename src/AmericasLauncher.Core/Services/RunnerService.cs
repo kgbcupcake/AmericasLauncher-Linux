@@ -148,6 +148,46 @@ public sealed class RunnerService
         Directory.Delete(path, recursive: true);
     }
 
+    private const string TrashPrefix = ".al-removed-";
+
+    /// <summary>
+    /// Removes a runner's folder all at once, as far as its place goes: the folder is first moved aside (one rename, which
+    /// fails as a whole while a file in it is in use, and then nothing is changed) and only then deleted. A delete that
+    /// stops halfway used to leave the folder without its .git, and Update Source then refused that place ("already in
+    /// use and has no Git checkout"), so the runner could not be installed again. What could not be deleted stays under
+    /// a hidden name beside it and is taken away at the next removal in that folder.
+    /// </summary>
+    public static void RemoveRunnerFolder(string path)
+    {
+        var parent = Path.GetDirectoryName(Path.TrimEndingDirectorySeparator(path));
+        if (parent != null) RemoveLeftovers(parent);
+        if (!Directory.Exists(path)) return;
+        if ((File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0)
+            throw new IOException("Refusing to remove a linked folder: " + path);
+        var aside = Path.Combine(parent ?? "", TrashPrefix + Path.GetFileName(Path.TrimEndingDirectorySeparator(path)) + "-" + Guid.NewGuid().ToString("N")[..8]);
+        try { Directory.Move(path, aside); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            throw new IOException("A file in it is still in use (is the game or a build still running?). Nothing was removed. " +
+                "Close it and try again: " + path, e);
+        }
+        try { DeleteDirectorySafe(aside); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { /* its place is free; removed next time */ }
+    }
+
+    /// <summary>The folders <see cref="RemoveRunnerFolder"/> moved aside and could not delete yet. Never throws.</summary>
+    public static void RemoveLeftovers(string parent)
+    {
+        try
+        {
+            if (!Directory.Exists(parent)) return;
+            foreach (var dir in Directory.EnumerateDirectories(parent, TrashPrefix + "*"))
+                try { DeleteDirectorySafe(dir); }
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException) { /* still in use */ }
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+    }
+
     public bool IsInstalled(RunnerProfile p) => File.Exists(ExePath(p));
 
     // ---- Installed from a GitHub release (Custom Runners) ----------------------------------------------------------
@@ -709,7 +749,7 @@ public sealed class RunnerService
             || !Directory.EnumerateFileSystemEntries(dir).Any()))
             return true;
         log("[!!] The source location is already in use and has no Git checkout. Your files are unchanged. " +
-            "Move or rename it before trying again: " + dir);
+            "If it is left over from an uninstall, delete it under Settings > Storage, or move or rename it, then try again: " + dir);
         return false;
     }
 

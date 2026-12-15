@@ -276,6 +276,38 @@ public static partial class CnfService
     }
 
     /// <summary>
+    /// Uninstall of a runner: what goes in its folder are the entries at the top that are not the user's (the exe, bin,
+    /// cache, logs, the runtimes ...). Saves and settings (data), mods and the user's .ini files stay, as an install keeps
+    /// them (<see cref="IsKeptFile"/>), so installing the runner again finds them. Full paths; none when the folder is not there.
+    /// </summary>
+    public static IReadOnlyList<string> UninstallEntries(string folder)
+    {
+        if (!Directory.Exists(folder)) return [];
+        return Directory.EnumerateFileSystemEntries(folder)
+            .Where(path =>
+            {
+                var name = Path.GetFileName(path);
+                return !IsKeptFile(Directory.Exists(path) ? name + "/" : name);
+            })
+            .OrderBy(path => path, StringComparer.Ordinal)
+            .ToList();
+    }
+
+    /// <summary>Deletes <see cref="UninstallEntries"/>. A linked folder is refused, not followed.</summary>
+    public static void Uninstall(string folder)
+    {
+        foreach (var path in UninstallEntries(folder))
+        {
+            if (Directory.Exists(path)) RunnerService.DeleteDirectorySafe(path);
+            else
+            {
+                File.SetAttributes(path, FileAttributes.Normal);
+                File.Delete(path);
+            }
+        }
+    }
+
+    /// <summary>
     /// Extracts every entry of a zip into the folder, overwriting, except the user's files (<see cref="IsKeptFile"/>)
     /// that are there already; the paths must stay inside it. Returns the number of files written. The zips are made for Windows, where "Bin\larp.exe" and "bin\larp.exe" are one file: a folder or
     /// file that is already there under another spelling is the one written to, so Linux does not end up with both.

@@ -85,7 +85,8 @@ public partial class MainWindow
         if (sender is not Button { Tag: RunnerProfile profile }) return;
         try
         {
-            await Task.Run(() => RunnerService.DeleteDirectorySafe(RunnerService.SourceDir(profile)));
+            // All or nothing, so a half-deleted source cannot block the next install (see RemoveRunnerFolder).
+            await Task.Run(() => RunnerService.RemoveRunnerFolder(RunnerService.SourceDir(profile)));
             _config.InstalledVersions.Remove(profile.Id);
             _configService.Save(_config);
 

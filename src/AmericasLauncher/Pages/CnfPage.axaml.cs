@@ -28,6 +28,7 @@ public partial class CnfPage : UserControl
     private void CnfCheckFolder_Click(object? sender, RoutedEventArgs e) => Host?.CnfCheckFolder_Click(sender, e);
     private void CnfMoveFolder_Click(object? sender, RoutedEventArgs e) => Host?.CnfMoveFolder_Click(sender, e);
     private void CnfSetDefaultFolder_Click(object? sender, RoutedEventArgs e) => Host?.CnfSetDefaultFolder_Click(sender, e);
+    private void CnfUninstall_Click(object? sender, RoutedEventArgs e) => Host?.CnfUninstall_Click(sender, e);
     private void CnfCheck_Click(object? sender, RoutedEventArgs e) => Host?.CnfCheck_Click(sender!, e);
     private void CnfGear_Click(object? sender, RoutedEventArgs e) => Host?.CnfGear_Click(sender!, e);
     private void CnfGitHub_Click(object? sender, RoutedEventArgs e) => Host?.CnfGitHub_Click(sender!, e);

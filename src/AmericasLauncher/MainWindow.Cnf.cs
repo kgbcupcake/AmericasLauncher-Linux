@@ -740,6 +740,48 @@ public partial class MainWindow
         }
     }
 
+    /// <summary>
+    /// Gear > Uninstall this runner: the shown runner's program files go (<see cref="CnfService.Uninstall"/>), its saves,
+    /// mods and .ini files stay, and it is no longer noted as installed. Asks first, with what goes and what stays.
+    /// </summary>
+    internal async void CnfUninstall_Click(object? sender, RoutedEventArgs e)
+    {
+        if (!await CnfIdleAsync()) return;
+        var folder = CnfFolderPath;
+        var name = CnfRunnerName;
+        var entries = CnfService.UninstallEntries(folder);
+        if (entries.Count == 0 && string.IsNullOrEmpty(CnfActiveTag))
+        {
+            await LocBox.Show($"{name} is not installed.", "CNF", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+        var shown = string.Join("\n", entries.Take(12).Select(p => "  " + Path.GetFileName(p) + (Directory.Exists(p) ? "/" : "")));
+        if (entries.Count > 12) shown += "\n  ...";
+        var answer = await LocBox.Show(
+            $"Uninstall {name}? These are removed from {Win(folder)}:\n\n{shown}\n\n" +
+            "Your saves and settings (data), mods, options.ini, controls.ini and game-dir.txt stay, so installing it again finds them.",
+            "Uninstall this runner", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+        if (answer != MessageBoxResult.Yes) return;
+        try
+        {
+            await Task.Run(() => CnfService.Uninstall(folder));
+            CnfActiveTag = "";
+            _configService.Save(_config);
+            CnfLog($"{name} uninstalled. Your saves, settings and mods are still in {Win(folder)}.");
+        }
+        catch (Exception ex)
+        {
+            CnfLog($"{name} could not be uninstalled completely (is the game still running?): {ex.Message}");
+            await LocBox.Show($"{name} could not be uninstalled completely: {ex.Message}", "CNF", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+        finally
+        {
+            UpdateCnfState();
+            RefreshCnfExtras();
+            _ = RefreshStorageAsync();
+        }
+    }
+
     /// <summary>Remembers the original CNF's folder (the default one is stored as empty) and refreshes what uses it.</summary>
     private void CnfSetFolder(string folder)
     {
