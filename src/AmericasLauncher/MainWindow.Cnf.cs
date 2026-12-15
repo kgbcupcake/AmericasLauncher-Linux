@@ -40,6 +40,12 @@ public partial class MainWindow
 
     private bool _cnfBusy;
     private bool _cnfRunning;
+
+    /// <summary>The runner whose game is running (the one open can be another).</summary>
+    private CnfRunner? _cnfRunningRunner;
+
+    /// <summary>The open runner is the one whose game runs.</summary>
+    private bool CnfOpenIsRunning => _cnfRunning && _cnfRunningRunner == CnfActive;
     private bool _cnfExpanded = true;   // Larp Based always shows the chosen runner
     private string? _cnfNote;
     private string? _cnfLatestTag;
@@ -175,14 +181,14 @@ public partial class MainWindow
 
         if (_cnfNote != null) CnfStatusText.Text = _cnfNote;
         else if (_cnfBusy) CnfStatusText.Text = "Working...";
-        else if (_cnfRunning) CnfStatusText.Text = "Running...";
+        else if (CnfOpenIsRunning) CnfStatusText.Text = "Running...";
         else if (!installed) CnfStatusText.Text = "Not installed yet. Click Install.";
         else if (tag.Length == 0) CnfStatusText.Text = "Installed (manual install).";
         else if (hasUpdate) CnfStatusText.Text = $"Installed: {tag}. Update available: {_cnfLatestTag}.";
         else CnfStatusText.Text = $"Installed: {tag}" + (_cnfLatestTag == null || !release ? "" : " (up to date).");
 
         // The banner's pill and each row's dot: green installed, amber update or working, pink running, grey not installed.
-        var (state, stateBrush) = _cnfRunning ? ("Running", "AccentBrush")
+        var (state, stateBrush) = CnfOpenIsRunning ? ("Running", "AccentBrush")
             : _cnfBusy ? ("Working", "WarningBrush")
             : !installed ? ("Not installed", "MutedBrush")
             : hasUpdate ? ("Update available", "WarningBrush")
@@ -202,7 +208,7 @@ public partial class MainWindow
         CnfCheckButton.IsEnabled = idle;
         CnfPlaySButton.IsEnabled = installed && idle;
         CnfPlayXButton.IsEnabled = installed && idle;
-        CnfStopButton.IsEnabled = _cnfRunning;
+        CnfStopButton.IsEnabled = CnfOpenIsRunning;
         CnfOriginalFolderItems.IsVisible = CnfIsOriginal;
         CnfSetDefaultFolderButton.IsVisible = CnfIsOriginal && !string.IsNullOrWhiteSpace(_config.CnfFolder);
         CnfFolderText.Text = Localizer.T("Folder:") + " " + Win(CnfFolderPath);
@@ -229,7 +235,8 @@ public partial class MainWindow
     /// <summary>Shows the runner picked in Larp Based's list beside it.</summary>
     private async void CnfSelectRunner(CnfRunner runner)
     {
-        if (_cnfBusy || _cnfRunning)
+        // While a game runs the other runners can be looked at (only Play stays locked); not while an install works.
+        if (_cnfBusy)
         {
             await LocBox.Show("Wait until CNF has finished.", "CNF", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
@@ -1034,7 +1041,10 @@ public partial class MainWindow
         var cts = new CancellationTokenSource();
         _cnfCts = cts;
         _cnfRunning = true;
-        DiscordRpcService.SetBuild(CnfRunnerName);
+        _cnfRunningRunner = CnfActive;
+        var runnerName = CnfRunnerName;
+        var runnerTag = CnfActiveTag;
+        DiscordRpcService.SetBuild(runnerName);
         var autoStopped = false;
         _cnfNote = null;
         UpdateCnfState();
@@ -1081,7 +1091,7 @@ public partial class MainWindow
                 }
                 var exe = CnfExePath;
                 PlayLine($"> {Win(exe)} {start.Arguments}");
-                PlayLine($"{CnfRunnerName}, game: {Win(gameExe)}, as an Xbox Series {(seriesS ? "S" : "X")}");
+                PlayLine($"{runnerName}, game: {Win(gameExe)}, as an Xbox Series {(seriesS ? "S" : "X")}");
                 if (!vodka && !miniXs) PlayLine($"options.ini: {start.FrameRate} frames a second, stream budget {start.StreamBudget}");
                 PlayLine($"log:  {Win(Path.Combine(logs, "play.log"))}");
                 if (CnfWatchdogOff) PlayLine("watchdog: off (LARP_TITLE_WATCHDOG=0, chosen on the Larp Based page): a long stall no longer closes the game");
@@ -1092,7 +1102,7 @@ public partial class MainWindow
                 var startedUtc = DateTime.UtcNow;
                 var code = await ProcessRunner.RunInteractiveAsync(psi, PlayLine, send => { _cnfSend = send; }, cts.Token, start.Environment);
                 PlayLine($"{exeName} exited with code {code}.");
-                _lastRun = new RunInfo(CnfRunnerName, exe, CnfActiveTag, code, startedUtc, DateTime.UtcNow - startedUtc, StoppedByUser: false);
+                _lastRun = new RunInfo(runnerName, exe, runnerTag, code, startedUtc, DateTime.UtcNow - startedUtc, StoppedByUser: false);
                 return;
             }
 
@@ -1128,6 +1138,7 @@ public partial class MainWindow
             _cnfCts = null;
             cts.Dispose();
             _cnfRunning = false;
+            _cnfRunningRunner = null;
             UpdateCnfState();
             DiscordRpcService.ClearBuild();
             SaveBackupAfterGame();
