@@ -2040,5 +2040,16 @@ Uninstall {0}? These are removed from {1}: ||| Видалити {0}? З {1} бу
 Your saves and settings (data), mods, options.ini, controls.ini and game-dir.txt stay, so installing it again finds them. ||| Ваші збереження й налаштування (data), моди, options.ini, controls.ini і game-dir.txt залишаються, тож повторне встановлення їх знайде.
 {0} could not be uninstalled completely: {1} ||| Не вдалося повністю видалити {0}: {1}
 The update is already downloading; the launcher restarts when it is done. ||| Оновлення вже завантажується; лаунчер перезапуститься, коли воно завершиться.
+# ---- Larp Based page and the regrouped sidebar
+Backups ||| Резервні копії
+Runners built on larp. Pick one. ||| Раннери на основі larp. Виберіть один.
+Already have it? ||| Уже маєте?
+Use the copy on your PC instead of downloading it again. ||| Використайте копію на вашому ПК замість повторного завантаження.
+VODKA Launcher › ||| Лаунчер VODKA ›
+VODKA's own launcher and which runtimes are in its folder. ||| Власний лаунчер VODKA і середовища виконання в його теці.
+Game settings ||| Налаштування гри
+Running ||| Запущено
+Working ||| Виконується
+Update available ||| Доступне оновлення
 """;
 }

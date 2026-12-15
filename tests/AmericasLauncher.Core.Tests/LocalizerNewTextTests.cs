@@ -211,4 +211,15 @@ public sealed class LocalizerNewTextTests : IDisposable
             Assert.NotEqual(text, Localizer.T(text));
         Assert.Contains("0x80070020", Localizer.T("VODKA could not be uninstalled completely: 0x80070020"));
     }
+
+    [Theory, MemberData(nameof(AllLanguages))]
+    public void Larp_based_page_and_sidebar_are_translated(string language)
+    {
+        Localizer.SetLanguage(language);
+        foreach (var text in new[] { "Backups", "Runners built on larp. Pick one.", "Already have it?",
+                     "Use the copy on your PC instead of downloading it again.", "VODKA Launcher ›", "Game settings",
+                     "Running", "Working", "Update available", "LIBRARY", "MORE", "PLAY", "Installed", "Not installed" })
+            Assert.NotEqual(text, Localizer.T(text));
+        Assert.Equal("Larp Based", Localizer.T("Larp Based"));   // a name, as upstream keeps it
+    }
 }

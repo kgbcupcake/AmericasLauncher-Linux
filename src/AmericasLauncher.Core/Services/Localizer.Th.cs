@@ -1606,5 +1606,16 @@ Uninstall {0}? These are removed from {1}: ||| ถอนการติดตั
 Your saves and settings (data), mods, options.ini, controls.ini and game-dir.txt stay, so installing it again finds them. ||| เซฟและการตั้งค่าของคุณ (data), ม็อด, options.ini, controls.ini และ game-dir.txt จะยังอยู่ เมื่อติดตั้งใหม่จะพบไฟล์เหล่านี้
 {0} could not be uninstalled completely: {1} ||| ไม่สามารถถอนการติดตั้ง {0} ได้ทั้งหมด: {1}
 The update is already downloading; the launcher restarts when it is done. ||| การอัปเดตกำลังดาวน์โหลดอยู่แล้ว ตัวเปิดเกมจะรีสตาร์ทเมื่อเสร็จ
+# ---- Larp Based page and the regrouped sidebar
+Backups ||| การสำรองข้อมูล
+Runners built on larp. Pick one. ||| รันเนอร์ที่สร้างบน larp เลือกหนึ่งตัว
+Already have it? ||| มีอยู่แล้ว?
+Use the copy on your PC instead of downloading it again. ||| ใช้สำเนาในเครื่องของคุณแทนการดาวน์โหลดใหม่
+VODKA Launcher › ||| ตัวเปิด VODKA ›
+VODKA's own launcher and which runtimes are in its folder. ||| ตัวเปิดของ VODKA เอง และรันไทม์ที่อยู่ในโฟลเดอร์
+Game settings ||| การตั้งค่าเกม
+Running ||| กำลังทำงาน
+Working ||| กำลังดำเนินการ
+Update available ||| มีอัปเดต
 """;
 }

@@ -1805,5 +1805,16 @@ Uninstall {0}? These are removed from {1}: ||| {0} حذف شود؟ این موا
 Your saves and settings (data), mods, options.ini, controls.ini and game-dir.txt stay, so installing it again finds them. ||| ذخیره‌ها و تنظیمات شما (data)، مادها، options.ini، controls.ini و game-dir.txt می‌مانند، پس نصب دوباره آن‌ها را پیدا می‌کند.
 {0} could not be uninstalled completely: {1} ||| {0} به‌طور کامل حذف نشد: {1}
 The update is already downloading; the launcher restarts when it is done. ||| به‌روزرسانی در حال دانلود است؛ وقتی تمام شود لانچر دوباره اجرا می‌شود.
+# ---- Larp Based page and the regrouped sidebar
+Backups ||| پشتیبان‌ها
+Runners built on larp. Pick one. ||| رانرهای مبتنی بر larp. یکی را انتخاب کنید.
+Already have it? ||| قبلاً دارید؟
+Use the copy on your PC instead of downloading it again. ||| به‌جای دانلود دوباره، از نسخه‌ی روی رایانه‌تان استفاده کنید.
+VODKA Launcher › ||| لانچر VODKA ›
+VODKA's own launcher and which runtimes are in its folder. ||| لانچر خود VODKA و فایل‌های اجرایی موجود در پوشه‌ی آن.
+Game settings ||| تنظیمات بازی
+Running ||| در حال اجرا
+Working ||| در حال کار
+Update available ||| به‌روزرسانی موجود است
 """;
 }

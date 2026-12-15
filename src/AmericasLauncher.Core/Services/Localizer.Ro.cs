@@ -1844,5 +1844,16 @@ Uninstall {0}? These are removed from {1}: ||| Dezinstalezi {0}? Din {1} se elim
 Your saves and settings (data), mods, options.ini, controls.ini and game-dir.txt stay, so installing it again finds them. ||| Salvările și setările tale (data), modurile, options.ini, controls.ini și game-dir.txt rămân, așa că o nouă instalare le găsește.
 {0} could not be uninstalled completely: {1} ||| {0} nu a putut fi dezinstalat complet: {1}
 The update is already downloading; the launcher restarts when it is done. ||| Actualizarea se descarcă deja; launcherul repornește când e gata.
+# ---- Larp Based page and the regrouped sidebar
+Backups ||| Copii de rezervă
+Runners built on larp. Pick one. ||| Runnere bazate pe larp. Alege unul.
+Already have it? ||| Îl ai deja?
+Use the copy on your PC instead of downloading it again. ||| Folosește copia de pe PC în loc să o descarci din nou.
+VODKA Launcher › ||| Launcherul VODKA ›
+VODKA's own launcher and which runtimes are in its folder. ||| Launcherul propriu al VODKA și ce runtime-uri sunt în folderul lui.
+Game settings ||| Setările jocului
+Running ||| Rulează
+Working ||| Lucrează
+Update available ||| Actualizare disponibilă
 """;
 }

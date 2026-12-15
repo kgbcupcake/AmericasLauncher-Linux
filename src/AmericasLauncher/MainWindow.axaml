@@ -176,7 +176,6 @@
                     <Grid RowDefinitions="Auto,*,Auto,Auto">
 
                         <StackPanel Grid.Row="0">
-                            <TextBlock Classes="NavSection" Text="PLAY"/>
                             <RadioButton x:Name="HomeNavButton" GroupName="Nav" Theme="{StaticResource NavRadioStyle}"
                                          IsChecked="True" Checked="Nav_Checked">
                                 <StackPanel Orientation="Horizontal">
@@ -184,12 +183,7 @@
                                     <TextBlock Text="Home" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </RadioButton>
-                            <RadioButton x:Name="ReleaseNotesNavButton" GroupName="Nav" Theme="{StaticResource NavRadioStyle}" Checked="Nav_Checked">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Classes="Glyph" Text="&#xF15C;" VerticalAlignment="Center"/>
-                                    <TextBlock Text="Release Notes" VerticalAlignment="Center"/>
-                                </StackPanel>
-                            </RadioButton>
+                            <TextBlock Classes="NavSection" Text="PLAY"/>
                             <RadioButton x:Name="LaunchNavButton" GroupName="Nav" Theme="{StaticResource NavRadioStyle}" Checked="Nav_Checked">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Classes="Glyph" Text="&#xF135;" VerticalAlignment="Center"/>
@@ -198,7 +192,16 @@
                                 </StackPanel>
                             </RadioButton>
 
-                            <!-- Darner, FoxHound and CNF: sub-pages of Launch -->
+                            <!-- Larp Based, Darner and FoxHound: sub-pages of Launch -->
+                            <!-- Larp Based (the CNF page): the runners built on larp, as upstream names it -->
+                            <RadioButton x:Name="CnfNavButton" GroupName="Nav" Theme="{StaticResource NavRadioStyle}"
+                                         Margin="16,0,0,0" Height="32" FontSize="12.5" Checked="Nav_Checked">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Classes="Glyph" Text="↳" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Larp Based" VerticalAlignment="Center"/>
+                                    <Border x:Name="CnfUpdateBadge" Classes="Badge" IsVisible="False"><TextBlock Text="UPDATE"/></Border>
+                                </StackPanel>
+                            </RadioButton>
                             <RadioButton x:Name="NvidiaNavButton" GroupName="Nav" Theme="{StaticResource NavRadioStyle}"
                                          Margin="16,0,0,0" Height="32" FontSize="12.5" Checked="Nav_Checked">
                                 <StackPanel Orientation="Horizontal">
@@ -215,17 +218,8 @@
                                     <Border x:Name="FoxHoundUpdateBadge" Classes="Badge" IsVisible="False"><TextBlock Text="UPDATE"/></Border>
                                 </StackPanel>
                             </RadioButton>
-                            <!-- CNF: larp.zip in %LOCALAPPDATA%\CNF-Larp, started by its .cmd files -->
-                            <RadioButton x:Name="CnfNavButton" GroupName="Nav" Theme="{StaticResource NavRadioStyle}"
-                                         Margin="16,0,0,0" Height="32" FontSize="12.5" Checked="Nav_Checked">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Classes="Glyph" Text="↳" VerticalAlignment="Center"/>
-                                    <TextBlock Text="CNF" VerticalAlignment="Center"/>
-                                    <Border x:Name="CnfUpdateBadge" Classes="Badge" IsVisible="False"><TextBlock Text="UPDATE"/></Border>
-                                </StackPanel>
-                            </RadioButton>
-                            <!-- VODKA: under CNF; it is installed and played there, this page opens vodka-launcher.exe -->
-                            <RadioButton x:Name="VodkaNavButton" GroupName="Nav" Theme="{StaticResource NavRadioStyle}"
+                            <!-- VODKA: no entry of its own; Larp Based > VODKA > VODKA Launcher opens it (it opens vodka-launcher.exe) -->
+                            <RadioButton x:Name="VodkaNavButton" GroupName="Nav" Theme="{StaticResource NavRadioStyle}" IsVisible="False"
                                          Margin="32,0,0,0" Height="32" FontSize="12.5" Checked="Nav_Checked">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Classes="Glyph" Text="↳" VerticalAlignment="Center"/>
@@ -233,30 +227,38 @@
                                 </StackPanel>
                             </RadioButton>
 
-                            <TextBlock Classes="NavSection" Text="SAVES &amp; MODS"/>
+                            <TextBlock Classes="NavSection" Text="LIBRARY"/>
                             <RadioButton x:Name="SaveNavButton" GroupName="Nav" Theme="{StaticResource NavRadioStyle}" Checked="Nav_Checked">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Classes="Glyph" Text="&#xF0C7;" VerticalAlignment="Center"/>
                                     <TextBlock Text="Save" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </RadioButton>
-                            <RadioButton x:Name="SaveBackupNavButton" GroupName="Nav" Theme="{StaticResource NavRadioStyle}" Checked="Nav_Checked">
+                            <!-- Save Backup: a sub-page of Save -->
+                            <RadioButton x:Name="SaveBackupNavButton" GroupName="Nav" Theme="{StaticResource NavRadioStyle}"
+                                         Margin="16,0,0,0" Height="32" FontSize="12.5" Checked="Nav_Checked">
                                 <StackPanel Orientation="Horizontal">
-                                    <TextBlock Classes="Glyph" Text="&#xF187;" VerticalAlignment="Center"/>
-                                    <TextBlock Text="Save Backup" VerticalAlignment="Center"/>
+                                    <TextBlock Classes="Glyph" Text="↳" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Backups" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </RadioButton>
                             <RadioButton x:Name="ModsNavButton" GroupName="Nav" Theme="{StaticResource NavRadioStyle}" Checked="Nav_Checked">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Classes="Glyph" Text="&#xF12E;" VerticalAlignment="Center"/>
-                                    <TextBlock Text="Mods Installer" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Mods" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </RadioButton>
                         </StackPanel>
 
-                        <!-- Sessions, Port Status, Runners and Settings: at the bottom (Settings lowest) -->
+                        <!-- More: Release Notes, Sessions, Port Status, Runners and Settings, at the bottom (Settings lowest) -->
                         <StackPanel Grid.Row="2">
-                            <TextBlock Classes="NavSection" Text="SYSTEM"/>
+                            <TextBlock Classes="NavSection" Text="MORE"/>
+                            <RadioButton x:Name="ReleaseNotesNavButton" GroupName="Nav" Theme="{StaticResource NavRadioStyle}" Checked="Nav_Checked">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Classes="Glyph" Text="&#xF15C;" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Release Notes" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </RadioButton>
                             <RadioButton x:Name="SessionsNavButton" GroupName="Nav" Theme="{StaticResource NavRadioStyle}" Checked="Nav_Checked">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Classes="Glyph" Text="&#xF1DA;" VerticalAlignment="Center"/>

@@ -65,6 +65,7 @@ public partial class MainWindow
         }
         if (CnfExtrasPanel == null) return;
         CnfExtrasPanel.IsVisible = CnfIsVodka || CnfIsMiniXs;
+        CnfRuntimeButton.IsVisible = CnfExtrasPanel.IsVisible;
         if (!CnfExtrasPanel.IsVisible) return;
         if (CnfResolutionBox.Items.Count == 0)
             foreach (var (tag, label) in RunnerResolutions) CnfResolutionBox.Items.Add(new ComboBoxItem { Tag = tag, Content = label });

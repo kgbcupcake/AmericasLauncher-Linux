@@ -2039,5 +2039,16 @@ Uninstall {0}? These are removed from {1}: ||| إلغاء تثبيت {0}؟ ست�
 Your saves and settings (data), mods, options.ini, controls.ini and game-dir.txt stay, so installing it again finds them. ||| تبقى حفظاتك وإعداداتك (data) والتعديلات وoptions.ini وcontrols.ini وgame-dir.txt، فيجدها التثبيت من جديد.
 {0} could not be uninstalled completely: {1} ||| تعذّر إلغاء تثبيت {0} بالكامل: {1}
 The update is already downloading; the launcher restarts when it is done. ||| التحديث قيد التنزيل بالفعل؛ سيُعاد تشغيل المشغّل عند انتهائه.
+# ---- Larp Based page and the regrouped sidebar
+Backups ||| النسخ الاحتياطية
+Runners built on larp. Pick one. ||| مشغّلات مبنية على larp. اختر واحدًا.
+Already have it? ||| لديك نسخة بالفعل؟
+Use the copy on your PC instead of downloading it again. ||| استخدم النسخة الموجودة على جهازك بدلًا من تنزيلها مجددًا.
+VODKA Launcher › ||| مشغّل VODKA ›
+VODKA's own launcher and which runtimes are in its folder. ||| مشغّل VODKA الخاص وملفات التشغيل الموجودة في مجلده.
+Game settings ||| إعدادات اللعبة
+Running ||| قيد التشغيل
+Working ||| جارٍ العمل
+Update available ||| يتوفر تحديث
 """;
 }

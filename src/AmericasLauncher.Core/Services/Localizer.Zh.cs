@@ -1996,5 +1996,16 @@ Uninstall {0}? These are removed from {1}: ||| 卸载 {0}？将从 {1} 删除以
 Your saves and settings (data), mods, options.ini, controls.ini and game-dir.txt stay, so installing it again finds them. ||| 你的存档和设置（data）、模组、options.ini、controls.ini 和 game-dir.txt 会保留，重新安装时会找到它们。
 {0} could not be uninstalled completely: {1} ||| 无法完全卸载 {0}：{1}
 The update is already downloading; the launcher restarts when it is done. ||| 更新已在下载中；完成后启动器会自动重启。
+# ---- Larp Based page and the regrouped sidebar
+Backups ||| 备份
+Runners built on larp. Pick one. ||| 基于 larp 的运行器。选择一个。
+Already have it? ||| 已经有了？
+Use the copy on your PC instead of downloading it again. ||| 使用你电脑上的副本，而不是重新下载。
+VODKA Launcher › ||| VODKA 启动器 ›
+VODKA's own launcher and which runtimes are in its folder. ||| VODKA 自带的启动器，以及其文件夹中的运行时。
+Game settings ||| 游戏设置
+Running ||| 运行中
+Working ||| 处理中
+Update available ||| 有可用更新
 """;
 }

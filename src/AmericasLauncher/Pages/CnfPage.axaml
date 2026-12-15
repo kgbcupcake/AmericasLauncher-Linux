@@ -2,169 +2,269 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:controls="clr-namespace:AmericasLauncher.Controls"
              x:Class="AmericasLauncher.Pages.CnfPage">
-    <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <StackPanel>
-            <TextBlock Text="CNF" FontSize="22" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}"/>
-            <TextBlock x:Name="CnfHeaderDescription" Text="Pick a runner. Its install, Play, game settings and log show under the cards."
-                       FontSize="12.5" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" Margin="0,4,0,12"/>
+    <!-- Larp Based, laid out as upstream's v3.3 page: the runners in a list on the left, the chosen one on the right
+         (a banner with its state, name, Play and install buttons beside the cover art, then its options, game settings
+         and log). Drawn in this port's colours. MainWindow.LarpBased.cs puts the cover art and the portraits in. -->
+    <Grid ColumnDefinitions="260,*">
 
-            <!-- The runners: clicking a card shows its sections below; clicking it again hides them -->
-            <Grid ColumnDefinitions="*,*,*,*" Margin="0,0,0,12">
-                <Border x:Name="CnfCardOriginal" Grid.Column="0" Margin="0,0,5,0" Padding="18,16" Cursor="Hand" Background="{StaticResource CardBrush}"
-                        BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="12" Tapped="CnfCardOriginal_Tapped">
-                    <StackPanel>
-                        <TextBlock Text="Original CNF" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}"/>
-                        <TextBlock Text="original CNF build" FontSize="12" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" Margin="0,4,0,0"/>
-                        <TextBlock x:Name="CnfCardOriginalUpdate" IsVisible="False" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource WarningBrush}" TextWrapping="Wrap" Margin="0,6,0,0"/>
-                    </StackPanel>
-                </Border>
-                <Border x:Name="CnfCardCommunity" Grid.Column="1" Margin="5,0,5,0" Padding="18,16" Cursor="Hand" Background="{StaticResource CardBrush}"
-                        BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="12" Tapped="CnfCardCommunity_Tapped">
-                    <StackPanel>
-                        <TextBlock Text="Larpcity (Community)" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}"/>
-                        <TextBlock Text="Community CNF-Larp" FontSize="12" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" Margin="0,4,0,0"/>
-                        <TextBlock x:Name="CnfCardCommunityUpdate" IsVisible="False" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource WarningBrush}" TextWrapping="Wrap" Margin="0,6,0,0"/>
-                    </StackPanel>
-                </Border>
-                <Border x:Name="CnfCardVodka" Grid.Column="2" Margin="5,0,5,0" Padding="18,16" Cursor="Hand" Background="{StaticResource CardBrush}"
-                        BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="12" Tapped="CnfCardVodka_Tapped">
-                    <StackPanel>
-                        <TextBlock Text="VODKA" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}"/>
-                        <TextBlock Text="skuza's larp fork, NVIDIA RTX only" FontSize="12" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" Margin="0,4,0,0"/>
-                        <TextBlock x:Name="CnfCardVodkaUpdate" IsVisible="False" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource WarningBrush}" TextWrapping="Wrap" Margin="0,6,0,0"/>
-                    </StackPanel>
-                </Border>
-                <Border x:Name="CnfCardMiniXs" Grid.Column="3" Margin="5,0,0,0" Padding="18,16" Cursor="Hand" Background="{StaticResource CardBrush}"
-                        BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="12" Tapped="CnfCardMiniXs_Tapped">
-                    <StackPanel>
-                        <TextBlock Text="MiniXS" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}"/>
-                        <TextBlock Text="lowest VRAM and RAM, NVIDIA and AMD" FontSize="12" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" Margin="0,4,0,0"/>
-                        <TextBlock x:Name="CnfCardMiniXsUpdate" IsVisible="False" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource WarningBrush}" TextWrapping="Wrap" Margin="0,6,0,0"/>
-                    </StackPanel>
-                </Border>
-            </Grid>
+        <!-- ═════════════ The runners ═════════════ -->
+        <Border Grid.Column="0" Background="{StaticResource CardBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1"
+                CornerRadius="14" Padding="8" Margin="0,0,14,0" VerticalAlignment="Top">
+            <StackPanel Spacing="4">
+                <TextBlock Text="Larp Based" FontSize="18" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}" Margin="8,6,8,0"/>
+                <TextBlock Text="Runners built on larp. Pick one." FontSize="12" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" Margin="8,2,8,8"/>
 
-            <StackPanel x:Name="CnfDetailPanel" IsVisible="False">
-            <!-- 1. Get the runner -->
-            <Border Background="{StaticResource CardBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20,14" Margin="0,0,0,10">
-                <Grid>
-                    <Button x:Name="CnfGearButton" HorizontalAlignment="Right" VerticalAlignment="Top" Theme="{StaticResource SecondaryButton}"
-                            Padding="10,4" ToolTip.Tip="More options" Click="CnfGear_Click" ZIndex="5">
-                        <TextBlock Text="⚙" FontSize="16"/>
-                    </Button>
-                    <Popup x:Name="CnfGearMenu" PlacementTarget="{Binding #CnfGearButton}" Placement="Left"
-                           HorizontalOffset="-6" IsLightDismissEnabled="True">
-                        <Border Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="8">
-                            <StackPanel MinWidth="200">
-                                <Button Theme="{StaticResource SecondaryButton}" Content="Change game folder"
-                                        ToolTip.Tip="Pick the game folder. It is also the Game Folder in Settings, and game-dir.txt is rewritten with it." Click="CnfChangeGameFolder_Click"/>
-                                <StackPanel x:Name="CnfOriginalFolderItems">
-                                    <Button Theme="{StaticResource SecondaryButton}" Content="Check manually added CNF" Margin="0,6,0,0"
-                                            ToolTip.Tip="Pick a CNF-Larp folder you put in place yourself. Updates, the shared cache and the saves then use that folder." Click="CnfCheckFolder_Click"/>
-                                    <Button Theme="{StaticResource SecondaryButton}" Content="Move CNF folder" Margin="0,6,0,0"
-                                            ToolTip.Tip="Move the whole CNF-Larp folder to another place. Updates, the shared cache and the saves then use the new place." Click="CnfMoveFolder_Click"/>
-                                    <Button x:Name="CnfSetDefaultFolderButton" Theme="{StaticResource SecondaryButton}" Content="Set default folder" Margin="0,6,0,0" IsVisible="False"
-                                            ToolTip.Tip="Use the standard CNF-Larp folder in your AppData again. Files are not moved." Click="CnfSetDefaultFolder_Click"/>
-                                </StackPanel>
-                                <Button Theme="{StaticResource PatriotRedButton}" Content="Uninstall this runner" Margin="0,10,0,0"
-                                        ToolTip.Tip="Removes this runner's program files, cache and logs. Your saves and settings (data), mods, options.ini, controls.ini and game-dir.txt stay, so installing it again finds them." Click="CnfUninstall_Click"/>
-                            </StackPanel>
-                        </Border>
-                    </Popup>
-                    <StackPanel>
-                        <TextBlock Text="1. Get the runner" FontSize="14" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}"/>
-                        <TextBlock x:Name="CnfStatusText" Text="" FontSize="12" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" Margin="0,4,0,2"/>
-                        <TextBlock x:Name="CnfFolderText" Text="" FontSize="11.5" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,0,0,8"/>
-                        <WrapPanel>
-                            <Button x:Name="CnfInstallButton" Theme="{StaticResource PatriotBlueButton}" Content="Install ▾" Margin="0,0,10,0" Click="CnfInstall_Click"/>
-                            <Popup x:Name="CnfInstallMenu" PlacementTarget="{Binding #CnfInstallButton}" Placement="Bottom" IsLightDismissEnabled="True">
-                                <Border Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="8" Margin="0,4,0,0">
-                                    <StackPanel MinWidth="170">
-                                        <Button Theme="{StaticResource SecondaryButton}" Content="Install last" Margin="0,0,0,6" ToolTip.Tip="Downloads the newest release." Click="CnfInstallLast_Click"/>
-                                        <Button Theme="{StaticResource SecondaryButton}" Content="Install old" Margin="0,0,0,6" ToolTip.Tip="Pick any release." Click="CnfInstallOld_Click"/>
-                                        <Button Theme="{StaticResource SecondaryButton}" Content="Install from a zip file"
-                                                ToolTip.Tip="Pick a zip of the runner that is on this PC already." Click="CnfInstallFile_Click"/>
-                                    </StackPanel>
-                                </Border>
-                            </Popup>
-                            <Button x:Name="CnfCheckButton" Theme="{StaticResource SecondaryButton}" Content="Check for updates" Margin="0,0,10,0" Click="CnfCheck_Click"/>
-                            <Button x:Name="CnfGitHubButton" Theme="{StaticResource SecondaryButton}" Content="GitHub" Margin="0,0,10,0" Click="CnfGitHub_Click"/>
-                        </WrapPanel>
-                    </StackPanel>
-                </Grid>
-            </Border>
-
-            <!-- 2. Play -->
-            <Border Background="{StaticResource CardBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20,14" Margin="0,0,0,10">
-                <StackPanel>
-                    <TextBlock Text="2. Play" FontSize="14" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}"/>
-                    <WrapPanel Margin="0,8,0,0">
-                        <Button x:Name="CnfPlaySButton" Theme="{StaticResource PatriotBlueButton}" Content="Play Series S" Margin="0,0,10,0" Click="CnfPlayS_Click"/>
-                        <Button x:Name="CnfPlayXButton" Theme="{StaticResource PatriotBlueButton}" Content="Play Series X" Margin="0,0,10,0" Click="CnfPlayX_Click"/>
-                        <Button x:Name="CnfStopButton" Theme="{StaticResource SecondaryButton}" Content="Stop" IsEnabled="False" Margin="0,0,10,0" Click="CnfStop_Click"/>
-                        <Button x:Name="CnfReportButton" Theme="{StaticResource SecondaryButton}" Content="Save report" Click="CnfReport_Click"
-                                ToolTip.Tip="Writes a text file with your system, graphics card and driver, this runner's version and settings, and the end of its log. Your user name is left out. Attach it to a bug report."/>
-                    </WrapPanel>
-                    <!-- VODKA and MiniXS: the picture size they start with, and the runtime files they need -->
-                    <WrapPanel x:Name="CnfExtrasPanel" Margin="0,10,0,0" IsVisible="False">
-                        <TextBlock Text="Resolution" VerticalAlignment="Center" Margin="0,0,10,0" Foreground="{StaticResource TextDimBrush}" FontSize="12"/>
-                        <ComboBox x:Name="CnfResolutionBox" Width="210" Margin="0,0,16,0" SelectionChanged="CnfResolution_Changed"/>
-                        <Button x:Name="CnfRuntimeButton" Theme="{StaticResource SecondaryButton}" Content="Runtime" Click="CnfRuntime_Click"
-                                ToolTip.Tip="Download the files this runner needs beside its exe (Direct3D 12, DLSS, Streamline, FSR ...)."/>
-                    </WrapPanel>
-                    <CheckBox x:Name="CnfWatchdogOffBox" Margin="0,10,0,0" FontSize="12.5" IsCheckedChanged="CnfWatchdogOff_Changed"
-                              Content="Keep the game running through long stalls (turn off the 30-second watchdog)"
-                              ToolTip.Tip="The game closes itself when no frame comes for 30 seconds, as a crash at +0x23cf683. Turned off (LARP_TITLE_WATCHDOG=0), a long hitch can pass, but a graphics card that has really hung leaves the game frozen until you press Stop. Kept for this runner, from the next start."/>
-                    <TextBlock Foreground="{StaticResource OnlineBrush}" FontSize="12.5" TextWrapping="Wrap" Margin="0,12,0,0"
-                               Text="F9 shows the performance panel (frame rate and time, memory); F10 the settings menu: the upscaler (DLSS or FSR) with its mode and sharpening, frame generation (by DLSS or FSR) and Reflex, kept for the next launch."/>
-                </StackPanel>
-            </Border>
-
-            <!-- 3. Game settings: the options of the game's F10 menu, written to settings.ini -->
-            <Border Background="{StaticResource CardBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20,14" Margin="0,0,0,10">
-                <Expander Theme="{StaticResource CardExpanderStyle}" IsExpanded="False">
-                    <Expander.Header>
-                        <StackPanel>
-                            <TextBlock Text="3. Game settings" FontSize="14" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}"/>
-                            <TextBlock Text="The options of the game's F10 menu. Each change is written to settings.ini." FontSize="12" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                <Border x:Name="CnfCardVodka" Classes="LarpRow" Tapped="CnfCardVodka_Tapped">
+                    <Grid ColumnDefinitions="Auto,*">
+                        <Grid Width="44" Height="44">
+                            <Border x:Name="CnfCardVodkaArt" CornerRadius="10" Background="{StaticResource AccentSubtleBrush}">
+                                <TextBlock Text="V" FontWeight="Bold" FontSize="18" Foreground="{StaticResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <Ellipse x:Name="CnfCardVodkaDot" Classes="LarpDot"/>
+                        </Grid>
+                        <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="VODKA" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource TextBrightBrush}"/>
+                            <TextBlock Text="skuza's larp fork, NVIDIA RTX only" FontSize="11.5" Foreground="{StaticResource TextDimBrush}" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock x:Name="CnfCardVodkaUpdate" IsVisible="False" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource WarningBrush}" TextWrapping="Wrap"/>
                         </StackPanel>
-                    </Expander.Header>
-                    <StackPanel Margin="0,12,0,0">
-                        <TextBlock x:Name="CnfSettingsStatusText" Text="" FontSize="12" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" Margin="0,4,0,12"/>
-                        <WrapPanel x:Name="CnfPicturePanel"/>
-                        <Expander x:Name="CnfOtherExpander" Theme="{StaticResource CardExpanderStyle}" IsExpanded="False" Margin="0,4,0,0">
-                            <Expander.Header>
-                                <TextBlock Text="Other settings" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextBrightBrush}"/>
-                            </Expander.Header>
-                            <WrapPanel x:Name="CnfOtherPanel" Margin="0,10,0,0"/>
-                        </Expander>
-                    </StackPanel>
-                </Expander>
-            </Border>
-
-            <!-- Log and input line: they scroll with the page -->
-            <Border Height="260" Background="{StaticResource InputBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="4" Margin="0,8,0,0">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="*"/>
-                        <RowDefinition Height="Auto"/>
-                    </Grid.RowDefinitions>
-                    <controls:AnsiLogBox x:Name="CnfLogBox" Grid.Row="0" Background="Transparent" Foreground="{StaticResource TextBrush}" BorderThickness="0"
-                                         FontFamily="Cascadia Mono,Consolas,DejaVu Sans Mono,monospace" FontSize="12.5" Padding="10"/>
-                    <Grid Grid.Row="1" Margin="6,4,6,6">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-                        <TextBox x:Name="CnfInputBox" Grid.Column="0" Background="{StaticResource SidebarGlassBrush}" Foreground="{StaticResource TextBrightBrush}" CaretBrush="{StaticResource TextBrightBrush}"
-                                 BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" FontFamily="Cascadia Mono,Consolas,DejaVu Sans Mono,monospace" FontSize="12.5" Padding="8,5"
-                                 KeyDown="CnfInputBox_KeyDown"/>
-                        <Button Grid.Column="1" Content="Send" Theme="{StaticResource PatriotBlueButton}" Padding="14,5"
-                                Margin="8,0,0,0" Click="CnfSend_Click"/>
                     </Grid>
-                </Grid>
-            </Border>
+                </Border>
+
+                <Border x:Name="CnfCardCommunity" Classes="LarpRow" Tapped="CnfCardCommunity_Tapped">
+                    <Grid ColumnDefinitions="Auto,*">
+                        <Grid Width="44" Height="44">
+                            <Border x:Name="CnfCardCommunityArt" CornerRadius="10" Background="{StaticResource AccentSubtleBrush}">
+                                <TextBlock Text="L" FontWeight="Bold" FontSize="18" Foreground="{StaticResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <Ellipse x:Name="CnfCardCommunityDot" Classes="LarpDot"/>
+                        </Grid>
+                        <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="Larpcity (Community)" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource TextBrightBrush}" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock Text="Community CNF-Larp" FontSize="11.5" Foreground="{StaticResource TextDimBrush}" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock x:Name="CnfCardCommunityUpdate" IsVisible="False" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource WarningBrush}" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <Border x:Name="CnfCardMiniXs" Classes="LarpRow" Tapped="CnfCardMiniXs_Tapped">
+                    <Grid ColumnDefinitions="Auto,*">
+                        <Grid Width="44" Height="44">
+                            <Border x:Name="CnfCardMiniXsArt" CornerRadius="10" Background="{StaticResource AccentSubtleBrush}">
+                                <TextBlock Text="M" FontWeight="Bold" FontSize="18" Foreground="{StaticResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <Ellipse x:Name="CnfCardMiniXsDot" Classes="LarpDot"/>
+                        </Grid>
+                        <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="MiniXS" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource TextBrightBrush}"/>
+                            <TextBlock Text="lowest VRAM and RAM, NVIDIA and AMD" FontSize="11.5" Foreground="{StaticResource TextDimBrush}" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock x:Name="CnfCardMiniXsUpdate" IsVisible="False" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource WarningBrush}" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <Border x:Name="CnfCardOriginal" Classes="LarpRow" Tapped="CnfCardOriginal_Tapped">
+                    <Grid ColumnDefinitions="Auto,*">
+                        <Grid Width="44" Height="44">
+                            <Border x:Name="CnfCardOriginalArt" CornerRadius="10" Background="{StaticResource AccentSubtleBrush}">
+                                <TextBlock Text="O" FontWeight="Bold" FontSize="18" Foreground="{StaticResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <Ellipse x:Name="CnfCardOriginalDot" Classes="LarpDot"/>
+                        </Grid>
+                        <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="Original CNF" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource TextBrightBrush}"/>
+                            <TextBlock Text="original CNF build" FontSize="11.5" Foreground="{StaticResource TextDimBrush}" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock x:Name="CnfCardOriginalUpdate" IsVisible="False" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource WarningBrush}" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
             </StackPanel>
-        </StackPanel>
-    </ScrollViewer>
+        </Border>
+
+        <!-- ═════════════ The chosen runner ═════════════ -->
+        <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel x:Name="CnfDetailPanel" Spacing="10">
+
+                <!-- Banner: text on a solid ground at the left, the cover art at the right fading into it -->
+                <Border x:Name="CnfHero" Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1"
+                        CornerRadius="16" MinHeight="300" ClipToBounds="True">
+                    <Grid>
+                        <Border x:Name="CnfHeroArt" HorizontalAlignment="Right" CornerRadius="0,16,16,0" IsHitTestVisible="False" IsVisible="False"/>
+                        <Button x:Name="CnfGearButton" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,12,12,0" Theme="{StaticResource SecondaryButton}"
+                                Padding="10,4" ToolTip.Tip="More options" Click="CnfGear_Click" ZIndex="5">
+                            <TextBlock Text="⚙" FontSize="16"/>
+                        </Button>
+                        <Popup x:Name="CnfGearMenu" PlacementTarget="{Binding #CnfGearButton}" Placement="Left"
+                               HorizontalOffset="-6" IsLightDismissEnabled="True">
+                            <Border Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="8">
+                                <StackPanel MinWidth="200">
+                                    <Button Theme="{StaticResource SecondaryButton}" Content="Change game folder"
+                                            ToolTip.Tip="Pick the game folder. It is also the Game Folder in Settings, and game-dir.txt is rewritten with it." Click="CnfChangeGameFolder_Click"/>
+                                    <StackPanel x:Name="CnfOriginalFolderItems">
+                                        <Button Theme="{StaticResource SecondaryButton}" Content="Move CNF folder" Margin="0,6,0,0"
+                                                ToolTip.Tip="Move the whole CNF-Larp folder to another place. Updates, the shared cache and the saves then use the new place." Click="CnfMoveFolder_Click"/>
+                                        <Button x:Name="CnfSetDefaultFolderButton" Theme="{StaticResource SecondaryButton}" Content="Set default folder" Margin="0,6,0,0" IsVisible="False"
+                                                ToolTip.Tip="Use the standard CNF-Larp folder in your AppData again. Files are not moved." Click="CnfSetDefaultFolder_Click"/>
+                                    </StackPanel>
+                                    <Button Theme="{StaticResource PatriotRedButton}" Content="Uninstall this runner" Margin="0,10,0,0"
+                                            ToolTip.Tip="Removes this runner's program files, cache and logs. Your saves and settings (data), mods, options.ini, controls.ini and game-dir.txt stay, so installing it again finds them." Click="CnfUninstall_Click"/>
+                                </StackPanel>
+                            </Border>
+                        </Popup>
+
+                        <StackPanel x:Name="CnfHeroText" HorizontalAlignment="Left" Margin="24,20,24,20" MaxWidth="560">
+                            <Border x:Name="CnfStatePill" HorizontalAlignment="Left" CornerRadius="10" Padding="10,3" Background="{StaticResource HoverBrush}">
+                                <StackPanel Orientation="Horizontal" Spacing="7">
+                                    <Ellipse x:Name="CnfStateDot" Width="7" Height="7" Fill="{StaticResource MutedBrush}" VerticalAlignment="Center"/>
+                                    <TextBlock x:Name="CnfStateText" Text="Not installed" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource TextBrightBrush}"/>
+                                </StackPanel>
+                            </Border>
+                            <TextBlock x:Name="CnfTitleText" Text="VODKA" FontSize="34" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}" Margin="0,10,0,2"/>
+                            <TextBlock x:Name="CnfStatusText" Text="" FontSize="12.5" Foreground="{StaticResource TextBrush}" TextWrapping="Wrap"/>
+                            <TextBlock x:Name="CnfHeaderDescription" Text="" FontSize="12" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+
+                            <TextBlock Text="CONSOLE" FontSize="10.5" FontWeight="Bold" Foreground="{StaticResource MutedBrush}" Margin="0,16,0,6"/>
+                            <WrapPanel>
+                                <Button x:Name="CnfPlaySButton" Theme="{StaticResource PlayButton}" Content="Play Series S" Margin="0,0,8,8" Click="CnfPlayS_Click"/>
+                                <Button x:Name="CnfPlayXButton" Theme="{StaticResource PlayButton}" Content="Play Series X" Margin="0,0,8,8" Click="CnfPlayX_Click"/>
+                                <Button x:Name="CnfStopButton" Theme="{StaticResource SecondaryButton}" Content="Stop" IsEnabled="False" Margin="0,0,8,8" Click="CnfStop_Click"/>
+                                <Button x:Name="CnfRuntimeButton" Theme="{StaticResource SecondaryButton}" Content="Runtime" Margin="0,0,8,8" Click="CnfRuntime_Click" IsVisible="False"
+                                        ToolTip.Tip="Download the files this runner needs beside its exe (Direct3D 12, DLSS, Streamline, FSR ...)."/>
+                            </WrapPanel>
+
+                            <Border Background="{StaticResource OverlayBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="10"
+                                    Padding="6" HorizontalAlignment="Left" Margin="0,4,0,0">
+                                <WrapPanel>
+                                    <Button x:Name="CnfInstallButton" Theme="{StaticResource PatriotBlueButton}" Content="Install ▾" Margin="0,0,6,0" Click="CnfInstall_Click"/>
+                                    <Popup x:Name="CnfInstallMenu" PlacementTarget="{Binding #CnfInstallButton}" Placement="Bottom" IsLightDismissEnabled="True">
+                                        <Border Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="8" Margin="0,4,0,0">
+                                            <StackPanel MinWidth="170">
+                                                <Button Theme="{StaticResource SecondaryButton}" Content="Install last" Margin="0,0,0,6" ToolTip.Tip="Downloads the newest release." Click="CnfInstallLast_Click"/>
+                                                <Button Theme="{StaticResource SecondaryButton}" Content="Install old" Margin="0,0,0,6" ToolTip.Tip="Pick any release." Click="CnfInstallOld_Click"/>
+                                                <Button Theme="{StaticResource SecondaryButton}" Content="Install from a zip file"
+                                                        ToolTip.Tip="Pick a zip of the runner that is on this PC already." Click="CnfInstallFile_Click"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </Popup>
+                                    <Button x:Name="CnfCheckButton" Theme="{StaticResource SecondaryButton}" Content="Check for updates" Margin="0,0,6,0" Click="CnfCheck_Click"/>
+                                    <Button x:Name="CnfVodkaToolsButton" Theme="{StaticResource SecondaryButton}" Content="VODKA Launcher ›" Margin="0,0,6,0" IsVisible="False"
+                                            Click="CnfVodkaTools_Click" ToolTip.Tip="VODKA's own launcher and which runtimes are in its folder."/>
+                                </WrapPanel>
+                            </Border>
+
+                            <StackPanel Orientation="Horizontal" Spacing="14" Margin="2,10,0,0">
+                                <TextBlock x:Name="CnfFolderText" Text="" FontSize="11" Foreground="{StaticResource MutedBrush}" TextTrimming="CharacterEllipsis" MaxWidth="380" VerticalAlignment="Center"/>
+                                <Button x:Name="CnfGitHubButton" Theme="{StaticResource LinkButton}" FontSize="11.5" Click="CnfGitHub_Click">
+                                    <TextBlock Text="GitHub ↗"/>
+                                </Button>
+                            </StackPanel>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- Already have it? A zip on this PC, or for the original CNF a folder set up by hand -->
+                <Border Background="{StaticResource CardBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="16,10">
+                    <Grid ColumnDefinitions="Auto,*,Auto">
+                        <Border Width="32" Height="32" CornerRadius="8" Background="{StaticResource AccentSubtleBrush}" VerticalAlignment="Center">
+                            <TextBlock Classes="Glyph" Text="&#xF002;" FontSize="13" Foreground="{StaticResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <StackPanel Grid.Column="1" Margin="12,0" VerticalAlignment="Center">
+                            <TextBlock Text="Already have it?" FontSize="11" Foreground="{StaticResource TextDimBrush}"/>
+                            <TextBlock Text="Use the copy on your PC instead of downloading it again." FontSize="12.5" Foreground="{StaticResource TextBrightBrush}" TextWrapping="Wrap"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                            <Button Theme="{StaticResource SecondaryButton}" Content="Install from a zip file" Click="CnfInstallFile_Click"
+                                    ToolTip.Tip="Pick a zip of the runner that is on this PC already."/>
+                            <Button x:Name="CnfChooseFolderButton" Theme="{StaticResource SecondaryButton}" Content="Choose folder" Click="CnfCheckFolder_Click"
+                                    ToolTip.Tip="Pick a CNF-Larp folder you put in place yourself. Updates, the shared cache and the saves then use that folder."/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- Start options, the report and the in-game keys -->
+                <Border Background="{StaticResource CardBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="16,12">
+                    <StackPanel>
+                        <WrapPanel x:Name="CnfExtrasPanel" IsVisible="False" Margin="0,0,0,10">
+                            <TextBlock Text="Resolution" VerticalAlignment="Center" Margin="0,0,10,0" Foreground="{StaticResource TextDimBrush}" FontSize="12"/>
+                            <ComboBox x:Name="CnfResolutionBox" Width="210" Margin="0,0,16,0" SelectionChanged="CnfResolution_Changed"/>
+                        </WrapPanel>
+                        <CheckBox x:Name="CnfWatchdogOffBox" FontSize="12.5" IsCheckedChanged="CnfWatchdogOff_Changed"
+                                  Content="Keep the game running through long stalls (turn off the 30-second watchdog)"
+                                  ToolTip.Tip="The game closes itself when no frame comes for 30 seconds, as a crash at +0x23cf683. Turned off (LARP_TITLE_WATCHDOG=0), a long hitch can pass, but a graphics card that has really hung leaves the game frozen until you press Stop. Kept for this runner, from the next start."/>
+                        <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,10,0,0">
+                            <TextBlock Classes="Glyph" Text="&#xF05A;" FontSize="12" Foreground="{StaticResource TextDimBrush}" VerticalAlignment="Top" Margin="0,2,10,0"/>
+                            <TextBlock Grid.Column="1" Foreground="{StaticResource TextDimBrush}" FontSize="12" TextWrapping="Wrap" VerticalAlignment="Center"
+                                       Text="F9 shows the performance panel (frame rate and time, memory); F10 the settings menu: the upscaler (DLSS or FSR) with its mode and sharpening, frame generation (by DLSS or FSR) and Reflex, kept for the next launch."/>
+                            <Button x:Name="CnfReportButton" Grid.Column="2" Theme="{StaticResource SecondaryButton}" Content="Save report" Margin="12,0,0,0" VerticalAlignment="Center" Click="CnfReport_Click"
+                                    ToolTip.Tip="Writes a text file with your system, graphics card and driver, this runner's version and settings, and the end of its log. Your user name is left out. Attach it to a bug report."/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Game settings: the options of the game's F10 menu, written to settings.ini -->
+                <Border Background="{StaticResource CardBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="16,12">
+                    <Expander Theme="{StaticResource CardExpanderStyle}" IsExpanded="False">
+                        <Expander.Header>
+                            <StackPanel>
+                                <TextBlock Text="Game settings" FontSize="14" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}"/>
+                                <TextBlock Text="The options of the game's F10 menu. Each change is written to settings.ini." FontSize="12" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                            </StackPanel>
+                        </Expander.Header>
+                        <StackPanel Margin="0,12,0,0">
+                            <TextBlock x:Name="CnfSettingsStatusText" Text="" FontSize="12" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" Margin="0,4,0,12"/>
+                            <WrapPanel x:Name="CnfPicturePanel"/>
+                            <Expander x:Name="CnfOtherExpander" Theme="{StaticResource CardExpanderStyle}" IsExpanded="False" Margin="0,4,0,0">
+                                <Expander.Header>
+                                    <TextBlock Text="Other settings" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextBrightBrush}"/>
+                                </Expander.Header>
+                                <WrapPanel x:Name="CnfOtherPanel" Margin="0,10,0,0"/>
+                            </Expander>
+                        </StackPanel>
+                    </Expander>
+                </Border>
+
+                <!-- Log and input line -->
+                <Border Height="260" Background="{StaticResource InputBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="12" Padding="4">
+                    <Grid RowDefinitions="*,Auto">
+                        <controls:AnsiLogBox x:Name="CnfLogBox" Grid.Row="0" Background="Transparent" Foreground="{StaticResource TextBrush}" BorderThickness="0"
+                                             FontFamily="Cascadia Mono,Consolas,DejaVu Sans Mono,monospace" FontSize="12.5" Padding="10"/>
+                        <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="6,4,6,6">
+                            <TextBox x:Name="CnfInputBox" Grid.Column="0" Background="{StaticResource SidebarGlassBrush}" Foreground="{StaticResource TextBrightBrush}" CaretBrush="{StaticResource TextBrightBrush}"
+                                     BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" FontFamily="Cascadia Mono,Consolas,DejaVu Sans Mono,monospace" FontSize="12.5" Padding="8,5"
+                                     KeyDown="CnfInputBox_KeyDown"/>
+                            <Button Grid.Column="1" Content="Send" Theme="{StaticResource PatriotBlueButton}" Padding="14,5"
+                                    Margin="8,0,0,0" Click="CnfSend_Click"/>
+                        </Grid>
+                    </Grid>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+
+    <UserControl.Styles>
+        <Style Selector="Border.LarpRow">
+            <Setter Property="Padding" Value="10,9"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="1"/>
+        </Style>
+        <Style Selector="Border.LarpRow:pointerover">
+            <Setter Property="Background" Value="{StaticResource HoverBrush}"/>
+        </Style>
+        <Style Selector="Border.LarpRow.Open">
+            <Setter Property="Background" Value="{StaticResource AccentSubtleBrush}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+        </Style>
+        <Style Selector="Ellipse.LarpDot">
+            <Setter Property="Width" Value="12"/>
+            <Setter Property="Height" Value="12"/>
+            <Setter Property="HorizontalAlignment" Value="Right"/>
+            <Setter Property="VerticalAlignment" Value="Bottom"/>
+            <Setter Property="Margin" Value="0,0,-3,-3"/>
+            <Setter Property="Stroke" Value="{StaticResource CardBrush}"/>
+            <Setter Property="StrokeThickness" Value="2"/>
+            <Setter Property="Fill" Value="{StaticResource MutedBrush}"/>
+        </Style>
+    </UserControl.Styles>
 </UserControl>

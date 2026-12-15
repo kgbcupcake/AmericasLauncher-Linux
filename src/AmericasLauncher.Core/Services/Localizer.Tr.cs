@@ -1995,5 +1995,16 @@ Uninstall {0}? These are removed from {1}: ||| {0} kaldırılsın mı? {1} için
 Your saves and settings (data), mods, options.ini, controls.ini and game-dir.txt stay, so installing it again finds them. ||| Kayıtlarınız ve ayarlarınız (data), modlar, options.ini, controls.ini ve game-dir.txt kalır; yeniden kurulduğunda bulunurlar.
 {0} could not be uninstalled completely: {1} ||| {0} tamamen kaldırılamadı: {1}
 The update is already downloading; the launcher restarts when it is done. ||| Güncelleme zaten indiriliyor; bittiğinde launcher yeniden başlar.
+# ---- Larp Based page and the regrouped sidebar
+Backups ||| Yedekler
+Runners built on larp. Pick one. ||| larp tabanlı runner'lar. Birini seçin.
+Already have it? ||| Zaten var mı?
+Use the copy on your PC instead of downloading it again. ||| Yeniden indirmek yerine bilgisayarınızdaki kopyayı kullanın.
+VODKA Launcher › ||| VODKA başlatıcısı ›
+VODKA's own launcher and which runtimes are in its folder. ||| VODKA'nın kendi launcher'ı ve klasöründeki çalışma zamanları.
+Game settings ||| Oyun ayarları
+Running ||| Çalışıyor
+Working ||| İşleniyor
+Update available ||| Güncelleme var
 """;
 }

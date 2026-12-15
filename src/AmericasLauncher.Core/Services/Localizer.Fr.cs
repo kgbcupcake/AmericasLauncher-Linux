@@ -2005,5 +2005,16 @@ Uninstall {0}? These are removed from {1}: ||| Désinstaller {0} ? Ceci est supp
 Your saves and settings (data), mods, options.ini, controls.ini and game-dir.txt stay, so installing it again finds them. ||| Vos sauvegardes et réglages (data), les mods, options.ini, controls.ini et game-dir.txt restent, donc une nouvelle installation les retrouve.
 {0} could not be uninstalled completely: {1} ||| {0} n'a pas pu être entièrement désinstallé : {1}
 The update is already downloading; the launcher restarts when it is done. ||| La mise à jour est déjà en cours de téléchargement ; le launcher redémarre quand elle est terminée.
+# ---- Larp Based page and the regrouped sidebar
+Backups ||| Sauvegardes
+Runners built on larp. Pick one. ||| Runners basés sur larp. Choisissez-en un.
+Already have it? ||| Vous l'avez déjà ?
+Use the copy on your PC instead of downloading it again. ||| Utilisez la copie de votre PC au lieu de la télécharger à nouveau.
+VODKA Launcher › ||| Launcher VODKA ›
+VODKA's own launcher and which runtimes are in its folder. ||| Le launcher de VODKA et les runtimes présents dans son dossier.
+Game settings ||| Réglages du jeu
+Running ||| En cours d'exécution
+Working ||| En cours
+Update available ||| Mise à jour disponible
 """;
 }

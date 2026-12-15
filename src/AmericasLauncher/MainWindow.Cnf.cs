@@ -36,7 +36,7 @@ public partial class MainWindow
 
     private bool _cnfBusy;
     private bool _cnfRunning;
-    private bool _cnfExpanded;
+    private bool _cnfExpanded = true;   // Larp Based always shows the chosen runner
     private string? _cnfNote;
     private string? _cnfLatestTag;
     private string? _cnfLatestUrl;
@@ -48,7 +48,7 @@ public partial class MainWindow
     private readonly ConcurrentQueue<string> _cnfLogQueue = new();
 
     /// <summary>The runner the CNF page shows.</summary>
-    private CnfRunner CnfActive { get; set; } = CnfRunner.Original;
+    private CnfRunner CnfActive { get; set; } = CnfRunner.Vodka;   // the first row of Larp Based
 
     private bool CnfIsCommunity => CnfActive == CnfRunner.Community;
 
@@ -163,6 +163,22 @@ public partial class MainWindow
         else if (hasUpdate) CnfStatusText.Text = $"Installed: {tag}. Update available: {_cnfLatestTag}.";
         else CnfStatusText.Text = $"Installed: {tag}" + (_cnfLatestTag == null || !release ? "" : " (up to date).");
 
+        // The banner's pill and each row's dot: green installed, amber update or working, pink running, grey not installed.
+        var (state, stateBrush) = _cnfRunning ? ("Running", "AccentBrush")
+            : _cnfBusy ? ("Working", "WarningBrush")
+            : !installed ? ("Not installed", "MutedBrush")
+            : hasUpdate ? ("Update available", "WarningBrush")
+            : ("Installed", "OnlineBrush");
+        CnfStateText.Text = Localizer.T(state);
+        CnfStateDot.Fill = ThemeBrush(stateBrush);
+        foreach (var (runner, dot) in new[] { (CnfRunner.Original, CnfCardOriginalDot), (CnfRunner.Community, CnfCardCommunityDot),
+                     (CnfRunner.Vodka, CnfCardVodkaDot), (CnfRunner.MiniXs, CnfCardMiniXsDot) })
+        {
+            var on = CnfInstalledFor(runner);
+            dot.Fill = ThemeBrush(on ? "OnlineBrush" : "MutedBrush");
+            ToolTip.SetTip(dot, Localizer.T(on ? "Installed" : "Not installed"));
+        }
+
         var idle = !_cnfBusy && !_cnfRunning;
         CnfInstallButton.IsEnabled = idle;
         CnfCheckButton.IsEnabled = idle;
@@ -188,7 +204,7 @@ public partial class MainWindow
 
     private string CnfReleaseKeyActive => CnfActive switch { CnfRunner.Community => CnfCommunityReleaseKey, CnfRunner.Vodka => CnfVodkaReleaseKey, CnfRunner.MiniXs => CnfMiniXsReleaseKey, _ => CnfReleaseKey };
 
-    /// <summary>Shows the runner's sections and log under the cards; clicking the shown runner again hides them.</summary>
+    /// <summary>Shows the runner picked in Larp Based's list beside it.</summary>
     private async void CnfSelectRunner(CnfRunner runner)
     {
         if (_cnfBusy || _cnfRunning)
@@ -196,7 +212,7 @@ public partial class MainWindow
             await LocBox.Show("Wait until CNF has finished.", "CNF", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
-        _cnfExpanded = !(_cnfExpanded && CnfActive == runner);
+        _cnfExpanded = true;
         if (CnfActive != runner)
         {
             _cnfNote = null;
@@ -210,20 +226,19 @@ public partial class MainWindow
         ShowCnfRunner();
     }
 
-    /// <summary>Shows the open runner: the cards' colors, the detail panel and the text that belongs to the runner.</summary>
+    /// <summary>Shows the open runner: its row marked in the list, its banner, and the text that belongs to it.</summary>
     private void ShowCnfRunner()
     {
         if (CnfDetailPanel == null) return;
-        CnfDetailPanel.IsVisible = _cnfExpanded;
-        static void Mark(Border card, bool open)
-        {
-            card.Background = Hex(open ? "#1E3A8A" : "#E0212838");     // pink tint when open, the card gradient when not
-            card.BorderBrush = Hex(open ? "#2563EB" : "#2E3A52");
-        }
-        Mark(CnfCardOriginal, _cnfExpanded && CnfIsOriginal);
-        Mark(CnfCardCommunity, _cnfExpanded && CnfIsCommunity);
-        Mark(CnfCardVodka, _cnfExpanded && CnfIsVodka);
-        Mark(CnfCardMiniXs, _cnfExpanded && CnfIsMiniXs);
+        CnfDetailPanel.IsVisible = true;
+        ApplyLarpBasedArt();
+        CnfCardOriginal.Classes.Set("Open", CnfIsOriginal);
+        CnfCardCommunity.Classes.Set("Open", CnfIsCommunity);
+        CnfCardVodka.Classes.Set("Open", CnfIsVodka);
+        CnfCardMiniXs.Classes.Set("Open", CnfIsMiniXs);
+        CnfTitleText.Text = CnfRunnerName;
+        CnfVodkaToolsButton.IsVisible = CnfIsVodka;
+        CnfChooseFolderButton.IsVisible = CnfIsOriginal;
         CnfHeaderDescription.Text = Localizer.T(CnfActive switch
         {
             CnfRunner.Community => "Install downloads a FULL build from github.com/larpcity/larp, extracts it and writes game-dir.txt with your Game Folder. Play runs series-s.cmd or series-x.cmd.",

@@ -166,6 +166,18 @@ public partial class MainWindow : Window
         Closing += (_, _) => FlushLaunchOptionsSave();   // a launch-options edit made just before closing is saved
         Closing += ClosingDuringPreload;
         Loaded += (_, _) => NvPutBackAfterInterruptedPreload();
+#if DEBUG
+        // Development only: AL_DEBUG_PAGE=larp (or launch, save, mods, settings) opens that page at start, for screenshots.
+        Loaded += (_, _) =>
+        {
+            var page = Environment.GetEnvironmentVariable("AL_DEBUG_PAGE") switch
+            {
+                "larp" => CnfNavButton, "launch" => LaunchNavButton, "save" => SaveNavButton, "mods" => ModsNavButton,
+                "settings" => SettingsNavButton, _ => null,
+            };
+            if (page != null) page.IsChecked = true;
+        };
+#endif
         PropertyChanged += (_, e) =>
         {
             if (e.Property != WindowStateProperty) return;
