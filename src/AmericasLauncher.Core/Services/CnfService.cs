@@ -6,7 +6,7 @@ using System.Text.RegularExpressions;
 namespace AmericasLauncher.Services;
 
 /// <summary>The runners the Larp Based page installs and plays.</summary>
-public enum CnfRunner { Original, Community, Vodka, MiniXs, VodkaRdna }
+public enum CnfRunner { Original, Community, Vodka, MiniXs, VodkaRdna, Gimzzy }
 
 /// <summary>
 /// One downloadable build of a runner. Label: what Install old shows (the tag, and for Larpcity the platform and the zip
@@ -478,6 +478,83 @@ public static partial class CnfService
         var args = $"run \"{gameExe}\" --execute" + (seriesS ? " --console series-s" : "") + (skipIntro ? " -- " + VodkaSkipIntroArg : "");
         return new CnfStart(args, environment, "", "");
     }
+
+    /// <summary>
+    /// How Gimzzy (git.gtahub.st/gimzzy/GimzzyLarp) is started, as its bin\launch.ps1 does, for where there is no
+    /// PowerShell (Proton): options.ini (frame_rate, stream_budget, recording_threads, keyboard, shader_wait,
+    /// ray_tracing, graphics, detailed_log), then bin\extra-env.txt (or, without one, the release's
+    /// extra-env.defaults.txt), the cache and data folders in the runner's folder (upstream answers Gimzzy's cache
+    /// question with "this folder" too), bin\dlss, bin\fsr, the keyboard bindings and the MFG Unlocker when they are
+    /// there, and -skipToIIS after "--". Left out: the NVIDIA profile check and the larp-launcher component manager,
+    /// which are Windows tools. <paramref name="coreUltra"/>: an Intel Core Ultra CPU, which gets 5 recording threads
+    /// when options.ini leaves them at default (the script's fix for seconds-long freezes).
+    /// </summary>
+    public static CnfStart PlanGimzzyStart(string optionsIni, string? extraEnv, string folder, string gameExe, bool seriesS,
+        string resolution = "default", bool watchdogOff = false, bool coreUltra = false, bool hasBindings = true, bool hasMfg = false, bool intro = false)
+    {
+        var opt = new Dictionary<string, string>
+        {
+            ["frame_rate"] = "60", ["stream_budget"] = "default", ["recording_threads"] = "default", ["keyboard"] = "on",
+            ["shader_wait"] = "full", ["ray_tracing"] = "full", ["graphics"] = "default", ["detailed_log"] = "off",
+        };
+        foreach (var raw in optionsIni.Split('\n'))
+        {
+            var t = raw.Split(';', '#')[0].Trim();
+            if (t.Length == 0) continue;
+            var eq = t.IndexOf('=');
+            if (eq < 0) continue;
+            var key = t[..eq].Trim().ToLowerInvariant();
+            if (opt.ContainsKey(key)) opt[key] = t[(eq + 1)..].Trim().ToLowerInvariant();   // keys it does not know are left alone
+        }
+        void Check(string key, bool ok, string allowed)
+        {
+            if (!ok) throw new InvalidDataException($"options.ini: {key} is {allowed}, not {opt[key]}");
+        }
+        Check("frame_rate", opt["frame_rate"] is "30" or "40" or "60", "30, 40 or 60");
+        Check("stream_budget", StreamBudget().IsMatch(opt["stream_budget"]), "default or a number of MB (as 2000)");
+        Check("recording_threads", opt["recording_threads"] is "default" or "5" or "6" or "7" or "8", "default or 5 to 8");
+        Check("keyboard", opt["keyboard"] is "on" or "off", "on or off");
+        Check("graphics", opt["graphics"] is "default" or "ultra", "default or ultra");
+        Check("ray_tracing", opt["ray_tracing"] is "full" or "reduced" or "off", "full, reduced or off");
+        Check("shader_wait", opt["shader_wait"] is "full" or "skip", "full or skip");
+
+        var home = folder.TrimEnd('\\', '/');
+        var bin = home + "\\bin";
+        var environment = new Dictionary<string, string?>();
+        foreach (var raw in (extraEnv ?? "").Split('\n'))
+        {
+            var m = ExtraEnvLine().Match(raw);
+            if (m.Success) environment[m.Groups[1].Value] = m.Groups[2].Value;
+        }
+        environment["LARP_CACHE_DIR"] = home + "\\cache";
+        environment["LARP_DATA_DIR"] = home + "\\data";
+        if (opt["recording_threads"] != "default") environment["LARP_SUBRENDER_WORKERS"] = opt["recording_threads"];
+        else if (coreUltra && !environment.ContainsKey("LARP_SUBRENDER_WORKERS")) environment["LARP_SUBRENDER_WORKERS"] = "5";
+        if (opt["keyboard"] == "on" && hasBindings) environment["LARP_MNK_BINDINGS"] = bin + "\\bindings.ini";
+        if (opt["shader_wait"] == "skip") environment["LARP_PIPELINE_STARTUP_WAIT"] = "0";
+        if (opt["ray_tracing"] is "reduced" or "off") environment["LARP_RAY_TRACING"] = opt["ray_tracing"];
+        if (opt["graphics"] == "ultra") environment["LARP_GRAPHICS"] = "ultra";
+        if (opt["detailed_log"] == "on")
+        {
+            environment["LARP_LOG"] = "info,larp=trace";
+            environment["LARP_CARD_TIMES"] = "1";
+        }
+        environment["LARP_DLSS_PATH"] = bin + "\\dlss";
+        environment["LARP_FSR_PATH"] = bin + "\\fsr";
+        if (hasMfg) environment["LARP_MFG_UNLOCKER_DLL"] = bin + "\\mfg\\MFGUnlocker.dll";
+        ApplyResolution(environment, resolution);
+        ApplyTitleWatchdog(environment, watchdogOff);
+
+        var args = $"run \"{gameExe}\" --execute";
+        if (seriesS) args += " --console series-s";
+        if (opt["stream_budget"] != "default") args += " --stream-budget " + opt["stream_budget"];
+        args += " --";
+        if (!intro) args += " " + VodkaSkipIntroArg;
+        return new CnfStart(args, environment, opt["frame_rate"], opt["stream_budget"]);
+    }
+
+    [GeneratedRegex(@"^\s*(LARP_\w+)\s*=\s*(.*?)\s*$")]
+    private static partial Regex ExtraEnvLine();
 
     /// <summary>One of VODKA's game options (upstream's Game Settings checkboxes): the variable, what it is set to when
     /// on and when off ("" = left out), and what VODKA does when it is not set.</summary>

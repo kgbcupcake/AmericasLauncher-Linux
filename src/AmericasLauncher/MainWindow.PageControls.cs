@@ -187,6 +187,10 @@ public partial class MainWindow
     private Border CnfCardCommunityArt => CnfView?.CnfCardCommunityArt!;
     private Border CnfCardVodkaArt => CnfView?.CnfCardVodkaArt!;
     private Border CnfCardVodkaRdna => CnfView?.CnfCardVodkaRdna!;
+    private Border CnfCardGimzzy => CnfView?.CnfCardGimzzy!;
+    private Border CnfCardGimzzyArt => CnfView?.CnfCardGimzzyArt!;
+    private Avalonia.Controls.Shapes.Ellipse CnfCardGimzzyDot => CnfView?.CnfCardGimzzyDot!;
+    private TextBlock CnfCardGimzzyUpdate => CnfView?.CnfCardGimzzyUpdate!;
     private Border CnfCardVodkaRdnaArt => CnfView?.CnfCardVodkaRdnaArt!;
     private Avalonia.Controls.Shapes.Ellipse CnfCardVodkaRdnaDot => CnfView?.CnfCardVodkaRdnaDot!;
     private TextBlock CnfCardVodkaRdnaUpdate => CnfView?.CnfCardVodkaRdnaUpdate!;

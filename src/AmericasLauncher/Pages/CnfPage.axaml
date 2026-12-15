@@ -78,6 +78,22 @@
                     </Grid>
                 </Border>
 
+                <Border x:Name="CnfCardGimzzy" Classes="LarpRow" Tapped="CnfCardGimzzy_Tapped">
+                    <Grid ColumnDefinitions="Auto,*">
+                        <Grid Width="44" Height="44">
+                            <Border x:Name="CnfCardGimzzyArt" CornerRadius="10" Background="{StaticResource AccentSubtleBrush}">
+                                <TextBlock Text="G" FontWeight="Bold" FontSize="18" Foreground="{StaticResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <Ellipse x:Name="CnfCardGimzzyDot" Classes="LarpDot"/>
+                        </Grid>
+                        <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="Gimzzy" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource TextBrightBrush}"/>
+                            <TextBlock Text="Gimzzy - Based from Larp" FontSize="11.5" Foreground="{StaticResource TextDimBrush}" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock x:Name="CnfCardGimzzyUpdate" IsVisible="False" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource WarningBrush}" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
                 <Border x:Name="CnfCardOriginal" Classes="LarpRow" Tapped="CnfCardOriginal_Tapped">
                     <Grid ColumnDefinitions="Auto,*">
                         <Grid Width="44" Height="44">

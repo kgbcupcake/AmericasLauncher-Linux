@@ -41,6 +41,7 @@ public partial class MainWindow
         [CnfRunner.Community] = (505, 725, 300),
         [CnfRunner.VodkaRdna] = (1505, 625, 300),   // upstream's vodka-rdna portrait
         [CnfRunner.MiniXs] = (1185, 485, 250),
+        [CnfRunner.Gimzzy] = (795, 490, 440),   // upstream's cnf-gimzzy portrait
         [CnfRunner.Original] = (455, 245, 230),
     };
 
@@ -60,10 +61,36 @@ public partial class MainWindow
         };
         var tag = runner switch
         {
-            CnfRunner.Community => _config.CnfCommunityTag, CnfRunner.Vodka => _config.CnfVodkaTag, CnfRunner.VodkaRdna => _config.CnfVodkaRdnaTag,
+            CnfRunner.Community => _config.CnfCommunityTag, CnfRunner.Vodka => _config.CnfVodkaTag, CnfRunner.VodkaRdna => _config.CnfVodkaRdnaTag, CnfRunner.Gimzzy => _config.CnfGimzzyTag,
             CnfRunner.MiniXs => _config.CnfMiniXsTag, _ => _config.CnfTag,
         };
         return File.Exists(exe) || (!string.IsNullOrEmpty(tag) && Directory.Exists(folder));
+    }
+
+    /// <summary>
+    /// Gimzzy's start: its options.ini, its bin\extra-env.txt (the player's) or else the release's
+    /// extra-env.defaults.txt, and whether its keyboard bindings and MFG Unlocker are there (CnfService.PlanGimzzyStart).
+    /// </summary>
+    private CnfService.CnfStart GimzzyStart(string folder, string gameExe, bool seriesS)
+    {
+        static string? Read(string path) => File.Exists(path) ? File.ReadAllText(path) : null;
+        var bin = Path.Combine(folder, "bin");
+        var extra = Read(Path.Combine(bin, "extra-env.txt")) ?? Read(Path.Combine(bin, "extra-env.defaults.txt"));
+        return CnfService.PlanGimzzyStart(Read(Path.Combine(folder, "options.ini")) ?? "", extra, Win(folder), Win(gameExe), seriesS,
+            CnfResolution, CnfWatchdogOff, coreUltra: CpuIsCoreUltra(),
+            hasBindings: File.Exists(Path.Combine(bin, "bindings.ini")), hasMfg: File.Exists(Path.Combine(bin, "mfg", "MFGUnlocker.dll")));
+    }
+
+    /// <summary>An Intel Core Ultra (Arrow Lake / Meteor Lake) CPU, from /proc/cpuinfo on Linux. Never throws.</summary>
+    private static bool CpuIsCoreUltra()
+    {
+        try
+        {
+            if (OperatingSystem.IsLinux())
+                return File.ReadLines("/proc/cpuinfo").Any(l => l.StartsWith("model name", StringComparison.Ordinal) && l.Contains("Core(TM) Ultra"));
+            return (Environment.GetEnvironmentVariable("PROCESSOR_IDENTIFIER") ?? "").Contains("Ultra");
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return false; }
     }
 
     /// <summary>Larp Based > VODKA > VODKA Launcher: the VODKA page (its own launcher and its runtimes).</summary>
@@ -75,7 +102,7 @@ public partial class MainWindow
         _larpArtApplied = true;
 
         foreach (var (runner, art) in new[] { (CnfRunner.Vodka, CnfCardVodkaArt), (CnfRunner.VodkaRdna, CnfCardVodkaRdnaArt), (CnfRunner.Community, CnfCardCommunityArt),
-                     (CnfRunner.MiniXs, CnfCardMiniXsArt), (CnfRunner.Original, CnfCardOriginalArt) })
+                     (CnfRunner.MiniXs, CnfCardMiniXsArt), (CnfRunner.Gimzzy, CnfCardGimzzyArt), (CnfRunner.Original, CnfCardOriginalArt) })
         {
             var (x, y, side) = Portraits[runner];
             var w = cover.Size.Width;

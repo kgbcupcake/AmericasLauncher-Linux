@@ -43,6 +43,7 @@ public partial class MainWindow
             new("Vodka-RDNA", CnfVodkaRdnaFolder, CnfVodkaRdnaFolder, CnfService.VodkaExe, Path.Combine(CnfVodkaRdnaFolder, "mods"), true, false),
             Larp("Larpcity (Community)", CnfCommunityFolder),
             Larp("Original CNF", CnfOriginalFolder),
+            Larp("Gimzzy", CnfGimzzyFolder),
             new("MiniXS", CnfMiniXsFolder, CnfMiniXsFolder, CnfService.MiniXsExe, Path.Combine(CnfMiniXsFolder, "mods"), true, true),
         };
         if (!string.IsNullOrWhiteSpace(_config.NvidiaFolder))

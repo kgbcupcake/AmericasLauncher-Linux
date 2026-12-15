@@ -366,6 +366,39 @@ public sealed class CnfServiceTests : IDisposable
     }
 
     [Fact]
+    public void Gimzzy_starts_as_its_launch_script_does()
+    {
+        const string defaults = "# comment\nLARP_SLFG_MATRICES=1\nLARP_AUDIO_BUFFER_MS = 250\nNOT_LARP=1\n";
+        var g = CnfService.PlanGimzzyStart("frame_rate = 40\nstream_budget = 2000\nray_tracing = reduced ; less\nunknown = x\n", defaults,
+            "C:\\CNF-Gimzzy\\", Game, seriesS: true, hasMfg: true);
+        Assert.Equal($"run \"{Game}\" --execute --console series-s --stream-budget 2000 -- -skipToIIS", g.Arguments);
+        Assert.Equal("40", g.FrameRate);
+        Assert.Equal("1", g.Environment["LARP_SLFG_MATRICES"]);
+        Assert.Equal("250", g.Environment["LARP_AUDIO_BUFFER_MS"]);
+        Assert.False(g.Environment.ContainsKey("NOT_LARP"));
+        Assert.Equal("reduced", g.Environment["LARP_RAY_TRACING"]);
+        Assert.Equal("C:\\CNF-Gimzzy\\cache", g.Environment["LARP_CACHE_DIR"]);
+        Assert.Equal("C:\\CNF-Gimzzy\\data", g.Environment["LARP_DATA_DIR"]);
+        Assert.Equal("C:\\CNF-Gimzzy\\bin\\bindings.ini", g.Environment["LARP_MNK_BINDINGS"]);
+        Assert.Equal("C:\\CNF-Gimzzy\\bin\\dlss", g.Environment["LARP_DLSS_PATH"]);
+        Assert.Equal("C:\\CNF-Gimzzy\\bin\\mfg\\MFGUnlocker.dll", g.Environment["LARP_MFG_UNLOCKER_DLL"]);
+        Assert.False(g.Environment.ContainsKey("LARP_SUBRENDER_WORKERS"));
+    }
+
+    [Fact]
+    public void Gimzzy_core_ultra_gets_five_recording_threads_unless_options_ini_says_otherwise()
+    {
+        Assert.Equal("5", CnfService.PlanGimzzyStart("", null, "C:\\G", Game, false, coreUltra: true).Environment["LARP_SUBRENDER_WORKERS"]);
+        Assert.Equal("7", CnfService.PlanGimzzyStart("recording_threads = 7", null, "C:\\G", Game, false, coreUltra: true).Environment["LARP_SUBRENDER_WORKERS"]);
+        var plain = CnfService.PlanGimzzyStart("keyboard = off\ngraphics = ultra\nshader_wait = skip", null, "C:\\G", Game, false, intro: true);
+        Assert.False(plain.Environment.ContainsKey("LARP_MNK_BINDINGS"));
+        Assert.Equal("ultra", plain.Environment["LARP_GRAPHICS"]);
+        Assert.Equal("0", plain.Environment["LARP_PIPELINE_STARTUP_WAIT"]);
+        Assert.EndsWith(" --", plain.Arguments);
+        Assert.Throws<InvalidDataException>(() => CnfService.PlanGimzzyStart("ray_tracing = maybe", null, "C:\\G", Game, false));
+    }
+
+    [Fact]
     public void Title_watchdog_is_left_on_unless_the_player_turns_it_off()
     {
         const string key = "LARP_TITLE_WATCHDOG";

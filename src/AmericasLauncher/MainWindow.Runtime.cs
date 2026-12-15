@@ -26,14 +26,14 @@ public partial class MainWindow
     private bool _resolutionLoading;
 
     /// <summary>The key the active runner's picture size is kept under in the config.</summary>
-    private string CnfResolutionKey => CnfIsVodkaRdna ? "vodka-rdna" : CnfIsVodka ? "vodka" : "minixs";
+    private string CnfResolutionKey => CnfIsGimzzy ? "gimzzy" : CnfIsVodkaRdna ? "vodka-rdna" : CnfIsVodka ? "vodka" : "minixs";
 
     private string CnfResolution => _config.Resolution.GetValueOrDefault(CnfResolutionKey, "default");
 
     /// <summary>The key the active runner's watchdog choice is kept under in the config.</summary>
     private string CnfRunnerKey => CnfActive switch
     {
-        CnfRunner.Community => "community", CnfRunner.Vodka => "vodka", CnfRunner.VodkaRdna => "vodka-rdna", CnfRunner.MiniXs => "minixs", _ => "original",
+        CnfRunner.Community => "community", CnfRunner.Vodka => "vodka", CnfRunner.VodkaRdna => "vodka-rdna", CnfRunner.Gimzzy => "gimzzy", CnfRunner.MiniXs => "minixs", _ => "original",
     };
 
     /// <summary>Whether the player turned the title's 30-second watchdog off for the active runner (default: left on).</summary>
@@ -64,8 +64,8 @@ public partial class MainWindow
             finally { _watchdogLoading = false; }
         }
         if (CnfExtrasPanel == null) return;
-        CnfExtrasPanel.IsVisible = CnfIsVodka || CnfIsMiniXs;
-        CnfRuntimeButton.IsVisible = CnfExtrasPanel.IsVisible;
+        CnfExtrasPanel.IsVisible = CnfIsVodka || CnfIsMiniXs || CnfIsGimzzy;
+        CnfRuntimeButton.IsVisible = CnfIsVodka || CnfIsMiniXs;   // Gimzzy brings its DLSS and FSR files in its zip
         ShowVodkaOptions();
         if (!CnfExtrasPanel.IsVisible) return;
         if (CnfResolutionBox.Items.Count == 0)

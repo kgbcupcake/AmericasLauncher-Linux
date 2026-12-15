@@ -65,6 +65,7 @@ public partial class MainWindow
             new("Larpcity (Community)", CnfSavesIn(CnfCommunityFolder), Path.Combine(CnfCommunityFolder, "data"), false, AutoSaveCommunity),
             new("VODKA", CnfSavesIn(CnfVodkaFolder), Path.Combine(CnfVodkaFolder, "data"), false, AutoSaveVodka),
             new("Vodka-RDNA", CnfSavesIn(CnfVodkaRdnaFolder), Path.Combine(CnfVodkaRdnaFolder, "data"), false, AutoSaveVodkaRdna),
+            new("Gimzzy", CnfSavesIn(CnfGimzzyFolder), Path.Combine(CnfGimzzyFolder, "data"), false, AutoSaveGimzzy),
             new("MiniXS", CnfSavesIn(CnfMiniXsFolder), Path.Combine(CnfMiniXsFolder, "data"), false, AutoSaveMiniXs),
         };
         foreach (var folder in _config.SaveBackupFolders)

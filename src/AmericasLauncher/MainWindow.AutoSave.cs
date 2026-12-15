@@ -24,8 +24,9 @@ public partial class MainWindow
     private const string AutoSaveCommunity = "Community CNF-Larp";
     private const string AutoSaveVodka = "VODKA";
     private const string AutoSaveVodkaRdna = "Vodka-RDNA";
+    private const string AutoSaveGimzzy = "Gimzzy";
     private const string AutoSaveMiniXs = "MiniXS";
-    private static readonly string[] AutoSaveAllLabels = [AutoSaveDarner, AutoSaveVictory, AutoSaveCnf, AutoSaveCommunity, AutoSaveVodka, AutoSaveVodkaRdna, AutoSaveMiniXs];
+    private static readonly string[] AutoSaveAllLabels = [AutoSaveDarner, AutoSaveVictory, AutoSaveCnf, AutoSaveCommunity, AutoSaveVodka, AutoSaveVodkaRdna, AutoSaveMiniXs, AutoSaveGimzzy];
     private const string AutoSaveBackupName = "saves.old";
 
     /// <summary>One row of the list: the save, and the runners it is installed in.</summary>
@@ -53,6 +54,7 @@ public partial class MainWindow
         AutoSaveCommunity => CnfSavesIn(CnfCommunityFolder),
         AutoSaveVodka => CnfSavesIn(CnfVodkaFolder),
         AutoSaveVodkaRdna => CnfSavesIn(CnfVodkaRdnaFolder),
+        AutoSaveGimzzy => CnfSavesIn(CnfGimzzyFolder),
         AutoSaveMiniXs => CnfSavesIn(CnfMiniXsFolder),
         _ => FindSavesFolderIn(Path.Combine(VictoryBasedHome(), "data"))
     };
@@ -185,13 +187,14 @@ public partial class MainWindow
         var vodkaBox = Box("VODKA", false);
         var vodkaRdnaBox = Box("Vodka-RDNA", false);
         var miniXsBox = Box("MiniXS", false);
-        var boxes = new[] { (darnerBox, AutoSaveDarner), (victoryBox, AutoSaveVictory), (cnfBox, AutoSaveCnf), (communityBox, AutoSaveCommunity), (vodkaBox, AutoSaveVodka), (vodkaRdnaBox, AutoSaveVodkaRdna), (miniXsBox, AutoSaveMiniXs) };
+        var gimzzyBox = Box("Gimzzy", false);
+        var boxes = new[] { (darnerBox, AutoSaveDarner), (victoryBox, AutoSaveVictory), (cnfBox, AutoSaveCnf), (communityBox, AutoSaveCommunity), (vodkaBox, AutoSaveVodka), (vodkaRdnaBox, AutoSaveVodkaRdna), (miniXsBox, AutoSaveMiniXs), (gimzzyBox, AutoSaveGimzzy) };
         var ok = Dialogs.NewButton("Install", primary: true);
         ok.IsDefault = true;
         ok.Margin = new Thickness(0, 0, 8, 0);
         var cancel = Dialogs.NewButton("Cancel", primary: false);
         cancel.IsCancel = true;
-        var win = Dialogs.NewWindow("Install save", 460, 445);
+        var win = Dialogs.NewWindow("Install save", 460, 480);
         var picked = false;
         ok.Click += async (_, _) =>
         {
