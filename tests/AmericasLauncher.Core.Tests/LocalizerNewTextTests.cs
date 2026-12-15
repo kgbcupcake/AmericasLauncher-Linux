@@ -222,4 +222,17 @@ public sealed class LocalizerNewTextTests : IDisposable
             Assert.NotEqual(text, Localizer.T(text));
         Assert.Equal("Larp Based", Localizer.T("Larp Based"));   // a name, as upstream keeps it
     }
+
+    [Theory, MemberData(nameof(AllLanguages))]
+    public void The_welcome_setup_dlss_5_and_auto_save_are_translated(string language)
+    {
+        Localizer.SetLanguage(language);
+        foreach (var text in new[] { "Welcome to", "Let's begin", "Setup your Runner", "How to use", "Select your language", "Find game",
+                     "Choose the game folder.", "Choose the game exe.", "Other runners", "Recommended Runners for now", "Back", "Skip", "Finish",
+                     "We recommend selecting the game folder and exe.", "You can choose them on the first page of this setup.",
+                     "Install, update and build the other runners.", "Back up your saves and move them between runners.",
+                     "NVIDIA DLSS 5 Neural Rendering 310.9.16 (experimental, about 745 MB)",
+                     "Close the game first: its saves folder cannot be changed while it runs.", "Install cancelled.", "No saves were installed." })
+            Assert.NotEqual(text, Localizer.T(text));
+    }
 }

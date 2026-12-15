@@ -2020,5 +2020,37 @@ VODKA options ||| VODKA seçenekleri
 Weather settings ||| Hava ayarları
 Hosting guide ||| Sunucu barındırma rehberi
 Turned off while VarIable Weather Everywhere is installed for this runner (Mods page). ||| VarIable Weather Everywhere bu runner için kuruluyken kapalı (Mods sayfası).
+# ---- Welcome setup, DLSS 5, Auto Save
+Welcome to ||| Hoş geldiniz:
+Let's begin ||| Başlayalım
+Setup your Runner ||| Runner'ınızı kurun
+How to use ||| Nasıl kullanılır
+Select your language ||| Dilinizi seçin
+The game exe must be directly inside the game folder. If it is not, first move the game exe into the game folder. ||| Oyunun exe'si doğrudan oyun klasörünün içinde olmalıdır. Değilse, önce oyunun exe'sini oyun klasörünün içine taşıyın.
+You can choose them on the first page of this setup. ||| Bunları bu kurulumun ilk sayfasında seçebilirsiniz.
+Other runners ||| Diğer runner'lar
+Press Play to start the game with your runner. If you skipped the runner, press Start setup here first. ||| Oyunu runner'ınızla başlatmak için Oyna'ya basın. Runner adımını atladıysanız önce buradan Kurulumu başlat'a basın.
+Add mods to your runners and open their mod folders. ||| Runner'larınıza mod ekleyin ve mod klasörlerini açın.
+We recommend selecting the game folder and exe. ||| Oyun klasörünü ve exe'yi seçmenizi öneririz.
+Back ||| Geri
+Skip ||| Atla
+Finish ||| Bitir
+NVIDIA DLSS 5 Neural Rendering 310.9.16 (experimental, about 745 MB) ||| NVIDIA DLSS 5 Neural Rendering 310.9.16 (deneysel, yaklaşık 745 MB)
+Downloading DLSS 5 Neural Rendering (about 745 MB)... ||| DLSS 5 Neural Rendering indiriliyor (yaklaşık 745 MB)...
+Welcome to Americas Launcher. This launcher sets up, updates, builds and starts compatibility layers for Xbox Series X|S (GDK) games on Linux. It is meant only for games you legally own, unpacked on your own PC. Americas Launcher does not include, download or share games, keys or console SDK files. ||| Americas Launcher'a hoş geldin. Bu başlatıcı, Linux'ta Xbox Series X|S (GDK) oyunları için uyumluluk katmanlarını kurar, günceller, derler ve başlatır. Yalnızca yasal olarak sahip olduğun ve kendi bilgisayarına açtığın oyunlar içindir. Americas Launcher oyun, anahtar ya da konsol SDK dosyası içermez, indirmez ve paylaşmaz.
+Find game ||| Oyunu bul
+Searching your drives for Xbox Series games... ||| Sürücülerinde Xbox Series oyunları aranıyor...
+No game found. Choose the game folder and exe yourself. ||| Oyun bulunamadı. Oyun klasörünü ve exe dosyasını kendin seç.
+Choose the game folder. ||| Oyun klasörünü seç.
+Choose the game exe. ||| Oyunun exe dosyasını seç.
+Click one of the runners below: Larp Based opens on it and installs it. Other runners opens the Launch page, where the runners built from source are. ||| Aşağıdaki runner'lardan birine tıkla: Larp Based onunla açılır ve onu kurar. Diğer runner'lar, kaynak koddan derlenen runner'ların bulunduğu Launch sayfasını açar.
+Install, update and start VODKA, Vodka-RDNA, Larpcity, Gimzzy, MiniXS and the original CNF. ||| VODKA, Vodka-RDNA, Larpcity, Gimzzy, MiniXS ve orijinal CNF'yi kur, güncelle ve başlat.
+Install, update and build the other runners. ||| Diğer runner'ları kur, güncelle ve derle.
+Back up your saves and move them between runners. ||| Kayıtlarını yedekle ve runner'lar arasında taşı.
+Change the game folder, the exe, Proton, the language and more. ||| Oyun klasörünü, exe'yi, Proton'u, dili ve daha fazlasını değiştir.
+Close the game first: its saves folder cannot be changed while it runs. ||| Önce oyunu kapat: oyun çalışırken kayıt klasörü değiştirilemez.
+Install cancelled: a game was started while the save was downloading. ||| Kurulum iptal edildi: kayıt indirilirken bir oyun başlatıldı.
+Install cancelled. ||| Kurulum iptal edildi.
+No saves were installed. ||| Hiç kayıt kurulmadı.
 """;
 }

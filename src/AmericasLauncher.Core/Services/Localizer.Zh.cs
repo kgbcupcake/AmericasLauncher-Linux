@@ -2021,5 +2021,37 @@ VODKA options ||| VODKA 选项
 Weather settings ||| 天气设置
 Hosting guide ||| 架设服务器指南
 Turned off while VarIable Weather Everywhere is installed for this runner (Mods page). ||| 为此运行器安装了 VarIable Weather Everywhere 时关闭（模组页面）。
+# ---- Welcome setup, DLSS 5, Auto Save
+Welcome to ||| 欢迎使用
+Let's begin ||| 开始吧
+Setup your Runner ||| 设置您的 Runner
+How to use ||| 使用方法
+Select your language ||| 选择您的语言
+The game exe must be directly inside the game folder. If it is not, first move the game exe into the game folder. ||| 游戏 exe 必须直接位于游戏文件夹中。如果不在，请先把游戏 exe 移动到游戏文件夹中。
+You can choose them on the first page of this setup. ||| 你可以在本设置的第一页选择它们。
+Other runners ||| 其他 runner
+Press Play to start the game with your runner. If you skipped the runner, press Start setup here first. ||| 按“开始游戏”即可用你的运行器启动游戏。如果你跳过了运行器，请先在此处按“开始配置”。
+Add mods to your runners and open their mod folders. ||| 为运行器添加模组并打开模组文件夹。
+We recommend selecting the game folder and exe. ||| 建议选择游戏文件夹和 exe。
+Back ||| 返回
+Skip ||| 跳过
+Finish ||| 完成
+NVIDIA DLSS 5 Neural Rendering 310.9.16 (experimental, about 745 MB) ||| NVIDIA DLSS 5 神经渲染 310.9.16（实验性，约 745 MB）
+Downloading DLSS 5 Neural Rendering (about 745 MB)... ||| 正在下载 DLSS 5 神经渲染（约 745 MB）...
+Welcome to Americas Launcher. This launcher sets up, updates, builds and starts compatibility layers for Xbox Series X|S (GDK) games on Linux. It is meant only for games you legally own, unpacked on your own PC. Americas Launcher does not include, download or share games, keys or console SDK files. ||| 欢迎使用 Americas Launcher。此启动器在 Linux 上为 Xbox Series X|S (GDK) 游戏设置、更新、构建并启动兼容层。它仅适用于你合法拥有并在自己电脑上解包的游戏。Americas Launcher 不包含、不下载也不分发游戏、密钥或主机 SDK 文件。
+Find game ||| 查找游戏
+Searching your drives for Xbox Series games... ||| 正在你的磁盘中搜索 Xbox Series 游戏...
+No game found. Choose the game folder and exe yourself. ||| 未找到游戏。请自行选择游戏文件夹和 exe。
+Choose the game folder. ||| 请选择游戏文件夹。
+Choose the game exe. ||| 请选择游戏 exe。
+Click one of the runners below: Larp Based opens on it and installs it. Other runners opens the Launch page, where the runners built from source are. ||| 点击下面的一个运行器：Larp Based 会打开它并进行安装。“其他运行器”会打开 Launch 页面，那里是从源码构建的运行器。
+Install, update and start VODKA, Vodka-RDNA, Larpcity, Gimzzy, MiniXS and the original CNF. ||| 安装、更新并启动 VODKA、Vodka-RDNA、Larpcity、Gimzzy、MiniXS 和原版 CNF。
+Install, update and build the other runners. ||| 安装、更新并构建其他运行器。
+Back up your saves and move them between runners. ||| 备份你的存档并在运行器之间移动它们。
+Change the game folder, the exe, Proton, the language and more. ||| 更改游戏文件夹、exe、Proton、语言等。
+Close the game first: its saves folder cannot be changed while it runs. ||| 请先关闭游戏：游戏运行时无法更改其存档文件夹。
+Install cancelled: a game was started while the save was downloading. ||| 安装已取消：下载存档时启动了游戏。
+Install cancelled. ||| 安装已取消。
+No saves were installed. ||| 未安装任何存档。
 """;
 }

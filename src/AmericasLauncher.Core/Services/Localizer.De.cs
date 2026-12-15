@@ -1622,5 +1622,37 @@ VODKA options ||| VODKA-Optionen
 Weather settings ||| Wettereinstellungen
 Hosting guide ||| Anleitung zum Hosten
 Turned off while VarIable Weather Everywhere is installed for this runner (Mods page). ||| Aus, solange VarIable Weather Everywhere für diesen Runner installiert ist (Seite Mods).
+# ---- Welcome setup, DLSS 5, Auto Save
+Welcome to ||| Willkommen bei
+Let's begin ||| Los geht's
+Setup your Runner ||| Runner einrichten
+How to use ||| So wird's benutzt
+Select your language ||| Wähle deine Sprache
+The game exe must be directly inside the game folder. If it is not, first move the game exe into the game folder. ||| Die Spiel-exe muss direkt im Spielordner liegen. Falls nicht, verschiebe die Spiel-exe zuerst in den Spielordner.
+You can choose them on the first page of this setup. ||| Du kannst sie auf der ersten Seite dieser Einrichtung auswählen.
+Other runners ||| Weitere Runner
+Press Play to start the game with your runner. If you skipped the runner, press Start setup here first. ||| Drücke Spielen, um das Spiel mit deinem Runner zu starten. Wenn du den Runner übersprungen hast, drücke hier zuerst Einrichtung starten.
+Add mods to your runners and open their mod folders. ||| Mods zu deinen Runnern hinzufügen und ihre Mod-Ordner öffnen.
+We recommend selecting the game folder and exe. ||| Wir empfehlen, den Spielordner und die exe auszuwählen.
+Back ||| Zurück
+Skip ||| Überspringen
+Finish ||| Fertig
+NVIDIA DLSS 5 Neural Rendering 310.9.16 (experimental, about 745 MB) ||| NVIDIA DLSS 5 Neural Rendering 310.9.16 (experimentell, etwa 745 MB)
+Downloading DLSS 5 Neural Rendering (about 745 MB)... ||| DLSS 5 Neural Rendering wird heruntergeladen (etwa 745 MB)...
+Welcome to Americas Launcher. This launcher sets up, updates, builds and starts compatibility layers for Xbox Series X|S (GDK) games on Linux. It is meant only for games you legally own, unpacked on your own PC. Americas Launcher does not include, download or share games, keys or console SDK files. ||| Willkommen beim Americas Launcher. Dieser Launcher richtet Kompatibilitätsschichten für Xbox Series X|S (GDK)-Spiele unter Linux ein, aktualisiert, baut und startet sie. Er ist nur für Spiele gedacht, die du rechtmäßig besitzt und auf deinem eigenen PC entpackt hast. Americas Launcher enthält, lädt oder verbreitet keine Spiele, Schlüssel oder Konsolen-SDK-Dateien.
+Find game ||| Spiel suchen
+Searching your drives for Xbox Series games... ||| Deine Laufwerke werden nach Xbox-Series-Spielen durchsucht...
+No game found. Choose the game folder and exe yourself. ||| Kein Spiel gefunden. Wähle den Spielordner und die EXE selbst aus.
+Choose the game folder. ||| Wähle den Spielordner.
+Choose the game exe. ||| Wähle die Spiel-EXE.
+Click one of the runners below: Larp Based opens on it and installs it. Other runners opens the Launch page, where the runners built from source are. ||| Klicke unten auf einen Runner: Larp Based öffnet sich damit und installiert ihn. Weitere Runner öffnet die Seite Launch mit den Runnern, die aus dem Quellcode gebaut werden.
+Install, update and start VODKA, Vodka-RDNA, Larpcity, Gimzzy, MiniXS and the original CNF. ||| Installiere, aktualisiere und starte VODKA, Vodka-RDNA, Larpcity, Gimzzy, MiniXS und das originale CNF.
+Install, update and build the other runners. ||| Installiere, aktualisiere und baue die anderen Runner.
+Back up your saves and move them between runners. ||| Sichere deine Spielstände und verschiebe sie zwischen Runnern.
+Change the game folder, the exe, Proton, the language and more. ||| Ändere den Spielordner, die EXE, Proton, die Sprache und mehr.
+Close the game first: its saves folder cannot be changed while it runs. ||| Schließe zuerst das Spiel: Sein Spielstandordner kann nicht geändert werden, solange es läuft.
+Install cancelled: a game was started while the save was downloading. ||| Installation abgebrochen: Während des Downloads des Spielstands wurde ein Spiel gestartet.
+Install cancelled. ||| Installation abgebrochen.
+No saves were installed. ||| Es wurden keine Spielstände installiert.
 """;
 }

@@ -2030,5 +2030,37 @@ VODKA options ||| Options de VODKA
 Weather settings ||| Réglages météo
 Hosting guide ||| Guide d'hébergement
 Turned off while VarIable Weather Everywhere is installed for this runner (Mods page). ||| Désactivé tant que VarIable Weather Everywhere est installé pour ce runner (page Mods).
+# ---- Welcome setup, DLSS 5, Auto Save
+Welcome to ||| Bienvenue sur
+Let's begin ||| Commençons
+Setup your Runner ||| Configurez votre runner
+How to use ||| Mode d'emploi
+Select your language ||| Choisissez votre langue
+The game exe must be directly inside the game folder. If it is not, first move the game exe into the game folder. ||| L'exe du jeu doit se trouver directement dans le dossier du jeu. Sinon, déplacez d'abord l'exe du jeu dans le dossier du jeu.
+You can choose them on the first page of this setup. ||| Vous pouvez les choisir sur la première page de cette configuration.
+Other runners ||| Autres runners
+Press Play to start the game with your runner. If you skipped the runner, press Start setup here first. ||| Appuyez sur Jouer pour lancer le jeu avec votre runner. Si vous avez passé le runner, appuyez d'abord ici sur Démarrer la configuration.
+Add mods to your runners and open their mod folders. ||| Ajoutez des mods à vos runners et ouvrez leurs dossiers de mods.
+We recommend selecting the game folder and exe. ||| Nous vous recommandons de choisir le dossier et l'exe du jeu.
+Back ||| Retour
+Skip ||| Passer
+Finish ||| Terminer
+NVIDIA DLSS 5 Neural Rendering 310.9.16 (experimental, about 745 MB) ||| NVIDIA DLSS 5 Neural Rendering 310.9.16 (expérimental, environ 745 Mo)
+Downloading DLSS 5 Neural Rendering (about 745 MB)... ||| Téléchargement de DLSS 5 Neural Rendering (environ 745 Mo)...
+Welcome to Americas Launcher. This launcher sets up, updates, builds and starts compatibility layers for Xbox Series X|S (GDK) games on Linux. It is meant only for games you legally own, unpacked on your own PC. Americas Launcher does not include, download or share games, keys or console SDK files. ||| Bienvenue dans Americas Launcher. Ce launcher installe, met à jour, compile et lance des couches de compatibilité pour les jeux Xbox Series X|S (GDK) sous Linux. Il est destiné uniquement aux jeux que vous possédez légalement, décompressés sur votre propre PC. Americas Launcher n'inclut, ne télécharge et ne partage aucun jeu, aucune clé ni aucun fichier du SDK console.
+Find game ||| Trouver le jeu
+Searching your drives for Xbox Series games... ||| Recherche de jeux Xbox Series sur vos disques...
+No game found. Choose the game folder and exe yourself. ||| Aucun jeu trouvé. Choisissez vous-même le dossier du jeu et l'exe.
+Choose the game folder. ||| Choisissez le dossier du jeu.
+Choose the game exe. ||| Choisissez l'exe du jeu.
+Click one of the runners below: Larp Based opens on it and installs it. Other runners opens the Launch page, where the runners built from source are. ||| Cliquez sur un des runners ci-dessous : Larp Based s'ouvre dessus et l'installe. Autres runners ouvre la page Launch, où se trouvent les runners compilés depuis les sources.
+Install, update and start VODKA, Vodka-RDNA, Larpcity, Gimzzy, MiniXS and the original CNF. ||| Installez, mettez à jour et lancez VODKA, Vodka-RDNA, Larpcity, Gimzzy, MiniXS et le CNF d'origine.
+Install, update and build the other runners. ||| Installez, mettez à jour et compilez les autres runners.
+Back up your saves and move them between runners. ||| Sauvegardez vos parties et déplacez-les entre les runners.
+Change the game folder, the exe, Proton, the language and more. ||| Changez le dossier du jeu, l'exe, Proton, la langue et plus encore.
+Close the game first: its saves folder cannot be changed while it runs. ||| Fermez d'abord le jeu : son dossier de sauvegardes ne peut pas être modifié pendant qu'il tourne.
+Install cancelled: a game was started while the save was downloading. ||| Installation annulée : un jeu a été lancé pendant le téléchargement de la sauvegarde.
+Install cancelled. ||| Installation annulée.
+No saves were installed. ||| Aucune sauvegarde n'a été installée.
 """;
 }

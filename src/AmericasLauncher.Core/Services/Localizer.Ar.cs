@@ -2064,5 +2064,37 @@ VODKA options ||| خيارات VODKA
 Weather settings ||| إعدادات الطقس
 Hosting guide ||| دليل الاستضافة
 Turned off while VarIable Weather Everywhere is installed for this runner (Mods page). ||| معطّل ما دام VarIable Weather Everywhere مثبّتًا لهذا المشغّل (صفحة Mods).
+# ---- Welcome setup, DLSS 5, Auto Save
+Welcome to ||| مرحبًا بك في
+Let's begin ||| لنبدأ
+Setup your Runner ||| إعداد المشغّل الخاص بك
+How to use ||| طريقة الاستخدام
+Select your language ||| اختر لغتك
+The game exe must be directly inside the game folder. If it is not, first move the game exe into the game folder. ||| يجب أن يكون ملف exe للعبة موجوداً مباشرةً داخل مجلد اللعبة. إذا لم يكن كذلك، فانقل ملف exe إلى مجلد اللعبة أولاً.
+You can choose them on the first page of this setup. ||| يمكنك اختيارها في الصفحة الأولى من هذا الإعداد.
+Other runners ||| مشغّلات أخرى
+Press Play to start the game with your runner. If you skipped the runner, press Start setup here first. ||| اضغط لعب لبدء اللعبة باستخدام المشغّل. إذا تخطيت المشغّل، فاضغط بدء الإعداد هنا أولًا.
+Add mods to your runners and open their mod folders. ||| أضف المودات إلى مشغّلاتك وافتح مجلدات المودات.
+We recommend selecting the game folder and exe. ||| نوصي باختيار مجلد اللعبة وملف exe.
+Back ||| رجوع
+Skip ||| تخطي
+Finish ||| إنهاء
+NVIDIA DLSS 5 Neural Rendering 310.9.16 (experimental, about 745 MB) ||| NVIDIA DLSS 5 Neural Rendering 310.9.16 (تجريبي، حوالي 745 ميغابايت)
+Downloading DLSS 5 Neural Rendering (about 745 MB)... ||| جارٍ تنزيل DLSS 5 Neural Rendering (حوالي 745 ميغابايت)...
+Welcome to Americas Launcher. This launcher sets up, updates, builds and starts compatibility layers for Xbox Series X|S (GDK) games on Linux. It is meant only for games you legally own, unpacked on your own PC. Americas Launcher does not include, download or share games, keys or console SDK files. ||| مرحبًا بك في Americas Launcher. يقوم هذا المشغّل بإعداد طبقات التوافق لألعاب Xbox Series X|S (GDK) على Linux وتحديثها وبنائها وتشغيلها. وهو مخصص فقط للألعاب التي تملكها بشكل قانوني والمفكوكة على حاسوبك. لا يتضمن Americas Launcher أي ألعاب أو مفاتيح أو ملفات SDK للمنصات ولا ينزّلها ولا يشاركها.
+Find game ||| البحث عن اللعبة
+Searching your drives for Xbox Series games... ||| جارٍ البحث عن ألعاب Xbox Series في أقراصك...
+No game found. Choose the game folder and exe yourself. ||| لم يتم العثور على لعبة. اختر مجلد اللعبة وملف exe بنفسك.
+Choose the game folder. ||| اختر مجلد اللعبة.
+Choose the game exe. ||| اختر ملف exe الخاص باللعبة.
+Click one of the runners below: Larp Based opens on it and installs it. Other runners opens the Launch page, where the runners built from source are. ||| انقر على أحد المشغّلات أدناه: تُفتح صفحة Larp Based عليه وتثبّته. يفتح «مشغّلات أخرى» صفحة Launch حيث توجد المشغّلات المبنية من الشيفرة المصدرية.
+Install, update and start VODKA, Vodka-RDNA, Larpcity, Gimzzy, MiniXS and the original CNF. ||| ثبّت وحدّث وشغّل VODKA وVodka-RDNA وLarpcity وGimzzy وMiniXS وCNF الأصلي.
+Install, update and build the other runners. ||| ثبّت المشغّلات الأخرى وحدّثها وابنِها.
+Back up your saves and move them between runners. ||| انسخ حفظاتك احتياطيًا وانقلها بين المشغّلات.
+Change the game folder, the exe, Proton, the language and more. ||| غيّر مجلد اللعبة وملف exe وProton واللغة والمزيد.
+Close the game first: its saves folder cannot be changed while it runs. ||| أغلق اللعبة أولًا: لا يمكن تغيير مجلد حفظاتها أثناء تشغيلها.
+Install cancelled: a game was started while the save was downloading. ||| أُلغي التثبيت: بدأت لعبة أثناء تنزيل الحفظ.
+Install cancelled. ||| أُلغي التثبيت.
+No saves were installed. ||| لم يتم تثبيت أي حفظ.
 """;
 }
