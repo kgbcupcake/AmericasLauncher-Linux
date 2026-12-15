@@ -73,9 +73,7 @@ public partial class MainWindow
             OpenReleaseButton.IsEnabled = false;
             try
             {
-                await _launcherUpdates.DownloadAndApplyUpdateAsync(
-                    update,
-                    msg => Dispatcher.UIThread.Invoke(() => LauncherUpdateStatusText.Text = msg));
+                await RunLauncherUpdateAsync(update, msg => LauncherUpdateStatusText.Text = msg);
                 ShutdownApp();
             }
             catch (Exception ex)
@@ -91,6 +89,24 @@ public partial class MainWindow
 
         if (!string.IsNullOrWhiteSpace(_latestReleaseUrl))
             Platforms.Current.OpenUrl(_latestReleaseUrl);
+    }
+
+    private Task? _launcherUpdateTask;
+
+    /// <summary>
+    /// The one launcher update that runs. Auto Update and Update Now both come here: a second ask while the first is
+    /// still downloading or installing waits for that one instead of starting another download, which would race it
+    /// to swap the launcher's files. A finished one (failed or cancelled; a good one shuts the launcher down) no longer
+    /// counts, so the next click tries again.
+    /// </summary>
+    private Task RunLauncherUpdateAsync(LauncherUpdateResult release, Action<string> onStatus)
+    {
+        if (_launcherUpdateTask is { IsCompleted: false } running)
+        {
+            onStatus("The update is already downloading; the launcher restarts when it is done.");
+            return running;
+        }
+        return _launcherUpdateTask = _launcherUpdates.DownloadAndApplyUpdateAsync(release, msg => Dispatcher.UIThread.Invoke(() => onStatus(msg)));
     }
 
     /// <summary>"Update Now" installs in place; a release without its zip yet, or a development build, opens the page.</summary>
@@ -119,17 +135,19 @@ public partial class MainWindow
                     }
                     AutoUpdateBannerText.Text = $"Updating to {res.LatestVersion}... the launcher restarts by itself.";
                     AutoUpdateBanner.IsVisible = true;
+                    OpenReleaseButton.IsEnabled = false;
                     try
                     {
-                        await _launcherUpdates.DownloadAndApplyUpdateAsync(res, msg => Dispatcher.UIThread.Invoke(() =>
+                        await RunLauncherUpdateAsync(res, msg =>
                         {
                             AutoUpdateBannerText.Text = $"Updating to {res.LatestVersion}: {msg}";
                             LauncherUpdateStatusText.Text = msg;
-                        }));
+                        });
                     }
                     catch
                     {
                         AutoUpdateBanner.IsVisible = false;
+                        OpenReleaseButton.IsEnabled = true;
                         throw;
                     }
                     ShutdownApp();
