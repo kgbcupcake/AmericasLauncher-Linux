@@ -138,9 +138,18 @@ public partial class MainWindow
         AutoSaveListBox.SelectedItem = items.FirstOrDefault(i => i.Url == selected);
     }
 
+    /// <summary>Saves folders are not changed while a game runs (it writes them) or another Auto Save is under way.</summary>
+    private async Task<bool> CanModifyAutoSavesAsync(string title)
+    {
+        if (_autoSaveBusy) return false;
+        if (!SaveBackupGameRunning) return true;
+        await LocBox.Show("Close the game first: its saves folder cannot be changed while it runs.", title, MessageBoxButton.OK, MessageBoxImage.Information);
+        return false;
+    }
+
     internal async void AutoSaveInstall_Click(object? sender, RoutedEventArgs e)
     {
-        if (_autoSaveBusy) return;
+        if (!await CanModifyAutoSavesAsync("Auto Save")) return;
         if (AutoSaveListBox.SelectedItem is not AutoSaveItem save)
         {
             await LocBox.Show("Choose a save in the list first.", "Auto Save", MessageBoxButton.OK, MessageBoxImage.Information);
@@ -229,6 +238,7 @@ public partial class MainWindow
         }
 
         // 3) Download the zip (or take the local one) and put its saves folder in place of the current one.
+        if (!await CanModifyAutoSavesAsync("Auto Save")) return;
         _autoSaveBusy = true;
         UpdateAutoSaveButtons();
         var zipPath = Path.Combine(Path.GetTempPath(), "AmericasLauncher-save-" + Guid.NewGuid().ToString("N") + ".zip");
@@ -248,13 +258,32 @@ public partial class MainWindow
                 await resp.Content.CopyToAsync(file);
             }
             AutoSaveLog($"  zip ready: {new FileInfo(zipPath).Length} bytes");
+            if (SaveBackupGameRunning)
+            {
+                AutoSaveInfoText.Text = "Install cancelled.";
+                await LocBox.Show("Install cancelled: a game was started while the save was downloading.", "Auto Save", MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+            var disappeared = new List<string>();
             foreach (var label in targets)
             {
-                var saves = AutoSaveSavesFolder(label)!;
+                var saves = AutoSaveSavesFolder(label);
+                if (saves == null || !Directory.Exists(saves))
+                {
+                    disappeared.Add(label);
+                    continue;
+                }
                 await Task.Run(() => SaveZip.ReplaceSavesFolder(zipPath, saves));
                 _config.AutoSaveInstalled[label] = save.Name;
                 done.Add(label);
                 AutoSaveLog($"  installed into {saves}: {Directory.EnumerateFiles(saves, "*", SearchOption.AllDirectories).Count()} files");
+            }
+            if (disappeared.Count > 0)
+                await LocBox.Show("Skipped " + string.Join(", ", disappeared) + ": its saves folder is not there any more.", "Auto Save", MessageBoxButton.OK, MessageBoxImage.Warning);
+            if (done.Count == 0)
+            {
+                AutoSaveInfoText.Text = "No saves were installed.";
+                return;
             }
             AutoSaveInfoText.Text = "Installed " + save.Name + " into " + string.Join(", ", done) + ".";
             _configService.Save(_config);
@@ -307,7 +336,7 @@ public partial class MainWindow
 
     internal async void AutoSaveReSave_Click(object? sender, RoutedEventArgs e)
     {
-        if (_autoSaveBusy) return;
+        if (!await CanModifyAutoSavesAsync("Re-Save")) return;
         var backups = new List<(string Label, string Saves, string Backup)>();
         foreach (var label in AutoSaveAllLabels)
         {
@@ -331,25 +360,28 @@ public partial class MainWindow
         }
         var names = string.Join(", ", backups.Select(b => b.Label));
         if (await LocBox.Show("Re-Save brings back the saves from before Install for: " + names + ". The current saves folder is deleted. Continue?",
-                "Re-Save", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
+                "Re-Save", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes
+            || !await CanModifyAutoSavesAsync("Re-Save"))
             return;
 
         _autoSaveBusy = true;
         UpdateAutoSaveButtons();
+        // Each runner is recorded as soon as its saves are back, so a failure part way leaves the config right.
+        var done = new List<string>();
         try
         {
-            await Task.Run(() =>
+            foreach (var b in backups)
             {
-                foreach (var b in backups)
+                await Task.Run(() =>
                 {
                     if (Directory.Exists(b.Saves)) Directory.Delete(b.Saves, true);
                     Directory.Move(b.Backup, b.Saves);
-                }
-            });
-            foreach (var b in backups) _config.AutoSaveInstalled.Remove(b.Label);
-            _configService.Save(_config);
-            AutoSaveInfoText.Text = "Re-Saved: " + names + ".";
-            AutoSaveLog("Re-Save: put saves.old back for " + names);
+                });
+                _config.AutoSaveInstalled.Remove(b.Label);
+                done.Add(b.Label);
+            }
+            AutoSaveInfoText.Text = "Re-Saved: " + string.Join(", ", done) + ".";
+            AutoSaveLog("Re-Save: put saves.old back for " + string.Join(", ", done));
         }
         catch (Exception ex)
         {
@@ -357,6 +389,7 @@ public partial class MainWindow
         }
         finally
         {
+            if (done.Count > 0) _configService.Save(_config);
             _autoSaveBusy = false;
             RebuildAutoSaveList();
         }

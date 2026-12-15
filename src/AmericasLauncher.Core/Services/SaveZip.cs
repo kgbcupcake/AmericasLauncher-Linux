@@ -84,14 +84,23 @@ public static class SaveZip
     /// <summary>Copies the saves folder to <paramref name="backup"/> (saves.old). Written under a temporary name first, so a half copy is never taken for a backup.</summary>
     public static void CopyBackup(string saves, string backup)
     {
-        var temp = backup + ".tmp";
-        if (Directory.Exists(temp)) Directory.Delete(temp, true);
-        Directory.CreateDirectory(temp);
-        foreach (var dir in Directory.EnumerateDirectories(saves, "*", SearchOption.AllDirectories))
-            Directory.CreateDirectory(Path.Combine(temp, Path.GetRelativePath(saves, dir)));
-        foreach (var file in Directory.EnumerateFiles(saves, "*", SearchOption.AllDirectories))
-            File.Copy(file, Path.Combine(temp, Path.GetRelativePath(saves, file)), true);
-        Directory.Move(temp, backup);
+        // A temp folder of its own, removed when the copy fails, so a half copy is never taken for the backup.
+        var temp = backup + "." + Guid.NewGuid().ToString("N") + ".tmp";
+        try
+        {
+            Directory.CreateDirectory(temp);
+            foreach (var dir in Directory.EnumerateDirectories(saves, "*", SearchOption.AllDirectories))
+                Directory.CreateDirectory(Path.Combine(temp, Path.GetRelativePath(saves, dir)));
+            foreach (var file in Directory.EnumerateFiles(saves, "*", SearchOption.AllDirectories))
+                File.Copy(file, Path.Combine(temp, Path.GetRelativePath(saves, file)), true);
+            Directory.Move(temp, backup);
+        }
+        catch
+        {
+            try { if (Directory.Exists(temp)) Directory.Delete(temp, true); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+            throw;
+        }
     }
 
     /// <summary>
