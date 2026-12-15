@@ -378,6 +378,21 @@
                 </Grid>
             </Grid>
 
+            <!-- Red: the launcher is two or more releases behind (MainWindow.Updates.cs, ShowOutdatedWarning) -->
+            <Border x:Name="OutdatedBanner" Grid.Row="2" IsVisible="False" ZIndex="98"
+                    Background="#3a0f18" BorderBrush="{StaticResource OfflineBrush}" BorderThickness="1" CornerRadius="10" Padding="16,10"
+                    Margin="0,12,0,0" VerticalAlignment="Top" HorizontalAlignment="Center" MaxWidth="760">
+                <Grid ColumnDefinitions="*,Auto,Auto">
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock x:Name="OutdatedTitleText" FontSize="13.5" FontWeight="Bold" Foreground="{StaticResource OfflineBrush}" TextWrapping="Wrap"/>
+                        <TextBlock Text="Several releases came out since this one. Update to get their fixes for the runners." FontSize="12" Foreground="{StaticResource TextBrush}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                    </StackPanel>
+                    <Button Grid.Column="1" Theme="{StaticResource PatriotRedButton}" Content="Update now" Margin="14,0,0,0" VerticalAlignment="Center" Click="OutdatedUpdate_Click"/>
+                    <Button Grid.Column="2" Theme="{StaticResource SecondaryButton}" Content="✕" Padding="10,4" Margin="8,0,0,0" VerticalAlignment="Center"
+                            ToolTip.Tip="Hide until the next start" Click="OutdatedClose_Click"/>
+                </Grid>
+            </Border>
+
             <!-- Shown while Auto Update downloads a new version at startup -->
             <Border x:Name="AutoUpdateBanner" Grid.Row="2" IsVisible="False" ZIndex="99"
                     Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource AccentBrush}" BorderThickness="1" CornerRadius="10" Padding="18,12"

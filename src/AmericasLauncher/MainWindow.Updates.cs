@@ -113,6 +113,23 @@ public partial class MainWindow
     private static bool CanInstall(LauncherUpdateResult res) =>
         res.IsUpdateAvailable && !string.IsNullOrWhiteSpace(res.DownloadUrl) && LauncherUpdateService.CanSelfUpdate;
 
+    /// <summary>The red warning across the top, for a launcher two or more releases behind (upstream v3.4.0).</summary>
+    private void ShowOutdatedWarning(string? latest)
+    {
+        var current = LauncherUpdateService.CurrentVersionString;
+        var old = LauncherAge.IsVeryOld(current, latest);
+        OutdatedBanner.IsVisible = old;
+        if (old) OutdatedTitleText.Text = Localizer.T("Your launcher is very out of date") + $"  (v{current} → {latest})";
+    }
+
+    internal void OutdatedUpdate_Click(object? sender, RoutedEventArgs e)
+    {
+        OutdatedBanner.IsVisible = false;
+        OpenRelease_Click(sender, e);
+    }
+
+    internal void OutdatedClose_Click(object? sender, RoutedEventArgs e) => OutdatedBanner.IsVisible = false;
+
     private async Task AutoCheckUpdateAsync()
     {
         // Auto Update ON: the new version is downloaded and installed right away, no click needed.
@@ -124,6 +141,7 @@ public partial class MainWindow
                 var res = await _launcherUpdates.CheckForUpdateAsync();
                 SetUpdateIndicator(res.IsUpdateAvailable);
                 if (res.IsUpdateAvailable) { _latestReleaseUrl = res.ReleaseUrl; _latestUpdate = res; }
+                ShowOutdatedWarning(res.LatestVersion);
                 // A development build (run from the source tree) never installs over its own build output.
                 if (_config.AutoUpdate && res.IsUpdateAvailable && LauncherUpdateService.CanSelfUpdate)
                 {
