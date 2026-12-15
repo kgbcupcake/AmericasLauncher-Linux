@@ -40,8 +40,8 @@ public partial class MainWindow
             if (page.FindControl<Border>("StandaloneDarnerArt") is { } darner) PortraitInto(darner, cover, DarnerPortrait);
             if (page.FindControl<Border>("StandaloneFoxHoundArt") is { } fox) PortraitInto(fox, cover, FoxHoundPortrait);
         }
-        HeroArt(NvidiaView.DarnerHero, NvidiaView.DarnerHeroArt, NvidiaView.DarnerHeroText, cover);
-        HeroArt(FoxHoundView.FoxHoundHero, FoxHoundView.FoxHoundHeroArt, FoxHoundView.FoxHoundHeroText, cover);
+        HeroArt(NvidiaView.DarnerHero, NvidiaView.DarnerHeroArt, NvidiaView.DarnerHeroText, cover, DarnerPortrait);
+        HeroArt(FoxHoundView.FoxHoundHero, FoxHoundView.FoxHoundHeroArt, FoxHoundView.FoxHoundHeroText, cover, FoxHoundPortrait);
     }
 
     private static void PortraitInto(Border art, Bitmap cover, (double X, double Y, double Side) at)
@@ -56,8 +56,8 @@ public partial class MainWindow
         };
     }
 
-    /// <summary>The cover art beside a banner's text, fading into it, as on Larp Based (PlaceLarpArt).</summary>
-    private static void HeroArt(Border hero, Border art, Control text, Bitmap cover)
+    /// <summary>The runner's picture beside a banner's text, fading into it, as on Larp Based (PlaceLarpArt).</summary>
+    private static void HeroArt(Border hero, Border art, Control text, Bitmap cover, (double X, double Y, double Side) portrait)
     {
         var feather = new LinearGradientBrush
         {
@@ -70,7 +70,7 @@ public partial class MainWindow
                 new GradientStop(Colors.Black, ArtFeather),
             },
         };
-        art.Background = new ImageBrush(cover) { Stretch = Stretch.UniformToFill };
+        art.Background = HeroPortrait(cover, portrait);   // the runner's own picture, as in its icon
         art.IsVisible = true;
         void Place()
         {

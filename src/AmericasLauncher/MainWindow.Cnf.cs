@@ -254,6 +254,7 @@ public partial class MainWindow
         if (CnfDetailPanel == null) return;
         CnfDetailPanel.IsVisible = true;
         ApplyLarpBasedArt();
+        ShowLarpHeroPortrait();
         CnfCardOriginal.Classes.Set("Open", CnfIsOriginal);
         CnfCardCommunity.Classes.Set("Open", CnfIsCommunity);
         CnfCardVodka.Classes.Set("Open", CnfActive == CnfRunner.Vodka);

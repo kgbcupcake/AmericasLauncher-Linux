@@ -115,7 +115,7 @@ public partial class MainWindow
             };
         }
 
-        CnfHeroArt.Background = new ImageBrush(cover) { Stretch = Stretch.UniformToFill };
+        CnfHeroArt.Background = HeroPortrait(cover, Portraits[CnfActive]);
         CnfHeroArt.OpacityMask = _larpFeather = new LinearGradientBrush
         {
             StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
@@ -130,6 +130,31 @@ public partial class MainWindow
         CnfHeroArt.IsVisible = true;
         CnfHero.SizeChanged += (_, _) => PlaceLarpArt(cover);
         PlaceLarpArt(cover);
+    }
+
+    /// <summary>The banner shows the open runner's own picture: the part of the cover art its small icon shows, larger.</summary>
+    private void ShowLarpHeroPortrait()
+    {
+        if (!_larpArtApplied || CoverArt.Value is not { } cover || !Portraits.TryGetValue(CnfActive, out var at)) return;
+        CnfHeroArt.Background = HeroPortrait(cover, at);
+    }
+
+    /// <summary>
+    /// A wide crop of the cover around a subject, for a banner (about 16:9, the shape the banner gives the art). The crop
+    /// is 1.15 times the icon's square in height, kept inside the picture.
+    /// </summary>
+    internal static ImageBrush HeroPortrait(Bitmap cover, (double X, double Y, double Side) at)
+    {
+        double w = cover.Size.Width, h = cover.Size.Height;
+        var cropH = Math.Min(941, at.Side * 1.15);
+        var cropW = Math.Min(1672, cropH * 16 / 9);
+        var left = Math.Clamp(at.X - cropW / 2, 0, 1672 - cropW);
+        var top = Math.Clamp(at.Y - cropH / 2, 0, 941 - cropH);
+        return new ImageBrush(cover)
+        {
+            SourceRect = new RelativeRect(left / 1672 * w, top / 941 * h, cropW / 1672 * w, cropH / 941 * h, RelativeUnit.Absolute),
+            Stretch = Stretch.UniformToFill,
+        };
     }
 
     /// <summary>
