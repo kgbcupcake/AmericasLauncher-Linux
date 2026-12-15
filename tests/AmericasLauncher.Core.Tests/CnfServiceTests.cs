@@ -292,6 +292,45 @@ public sealed class CnfServiceTests : IDisposable
     }
 
     [Fact]
+    public void Vodka_starts_without_streamline_when_dlss_frame_generation_is_off()
+    {
+        var on = CnfService.PlanVodkaStart("C:\\VODKA", Game, seriesS: false);
+        Assert.Equal("C:\\VODKA\\streamline", on.Environment["LARP_STREAMLINE_DIR"]);
+        Assert.Equal("C:\\VODKA\\mfg\\MFGUnlocker.dll", on.Environment["LARP_MFG_UNLOCKER"]);
+
+        var off = CnfService.PlanVodkaStart("C:\\VODKA", Game, seriesS: false, streamline: false);
+        Assert.Equal("C:\\VODKA\\streamline-off", off.Environment["LARP_STREAMLINE_DIR"]);
+        Assert.False(off.Environment.ContainsKey("LARP_MFG_UNLOCKER"));
+        Assert.Equal("C:\\VODKA\\dlss", off.Environment["LARP_DLSS_PATH"]);
+    }
+
+    [Fact]
+    public void Title_watchdog_is_left_on_unless_the_player_turns_it_off()
+    {
+        const string key = "LARP_TITLE_WATCHDOG";
+        Assert.False(CnfService.PlanVodkaStart("C:\\VODKA", Game, seriesS: false).Environment.ContainsKey(key));
+        Assert.False(CnfService.PlanMiniXsStart("C:\\MiniXS", Game, seriesS: false).Environment.ContainsKey(key));
+        Assert.False(CnfService.PlanStart("", Home, Game, seriesS: true).Environment.ContainsKey(key));
+
+        Assert.Equal("0", CnfService.PlanVodkaStart("C:\\VODKA", Game, seriesS: false, watchdogOff: true).Environment[key]);
+        Assert.Equal("0", CnfService.PlanMiniXsStart("C:\\MiniXS", Game, seriesS: false, watchdogOff: true).Environment[key]);
+        Assert.Equal("0", CnfService.PlanStart("", Home, Game, seriesS: true, watchdogOff: true).Environment[key]);
+    }
+
+    [Theory]
+    [InlineData("off", "dlss", false)]
+    [InlineData("default", "default", false)]
+    [InlineData("2x", "fsr", false)]
+    [InlineData("2x", "xess", false)]
+    [InlineData("2x", "default", true)]
+    [InlineData("3x", "dlss", true)]
+    public void Dlss_frame_generation_is_read_from_settings_ini(string generation, string generator, bool wanted)
+    {
+        var ini = CnfService.ParseIniValues($"upscaler = dlss\nframe_generation = {generation}\nframe_generator = {generator}\n");
+        Assert.Equal(wanted, CnfService.WantsDlssFrameGeneration(ini));
+    }
+
+    [Fact]
     public void MiniXs_is_a_bare_exe_with_a_sha256_file_and_starts_with_play()
     {
         var release = Release("v2.1.2", "", Asset("MiniXS.exe.sha256"), Asset("MiniXS.exe"));

@@ -230,11 +230,18 @@ public partial class MainWindow : Window
         if (queue.IsEmpty) return;
         var lines = new List<string>();
         var all = _config.ShowAllLogLines;
-        // Lines that say nothing about the game (see LogNoise) are left out, unless Settings > Linux asks for all.
+        // Lines that say nothing about the game (see LogNoise) are left out, and a line printed at every frame is
+        // folded into a count (see LogRepeats), unless Settings > Linux asks for all.
+        if (!_logRepeats.TryGetValue(log, out var repeats)) _logRepeats[log] = repeats = new LogRepeats();
         for (var taken = 0; taken < 80 && queue.TryDequeue(out var line); taken++)
-            if (all || !LogNoise.IsNoise(line)) lines.Add(line);
+        {
+            if (all) lines.Add(line);
+            else if (!LogNoise.IsNoise(line)) lines.AddRange(repeats.Feed(line));
+        }
         if (lines.Count > 0) log.AppendLines(lines);
     }
+
+    private readonly Dictionary<AnsiLogBox, LogRepeats> _logRepeats = new();
 
     private int _refreshCounter;
 

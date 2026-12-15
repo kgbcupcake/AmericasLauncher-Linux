@@ -152,6 +152,12 @@ public sealed class AppConfig
     /// <summary>Runner id -> the LARP_RESOLUTION to start with ("default" or a size such as "1920x1080").</summary>
     public Dictionary<string, string> Resolution { get; set; } = new();
 
+    /// <summary>
+    /// Runner id -> true when the title's 30-second watchdog is turned off (LARP_TITLE_WATCHDOG=0). Absent: left on,
+    /// the runner's own default.
+    /// </summary>
+    public Dictionary<string, bool> TitleWatchdogOff { get; set; } = new();
+
     /// <summary>Runner id -> "amd", "nvidia", or "off": the graphics card whose recommended settings are used.</summary>
     public Dictionary<string, string> RunnerGpu { get; set; } = new();
 

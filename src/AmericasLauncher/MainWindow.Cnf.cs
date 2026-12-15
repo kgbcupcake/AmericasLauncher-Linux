@@ -996,10 +996,14 @@ public partial class MainWindow
                         CnfLog("CNF starts anyway, but the screen may stay black.");
                 }
                 var options = Path.Combine(folder, "options.ini");
+                // Before the game has made its settings.ini, VODKA gets Streamline as before.
+                var streamline = !vodka || CnfVodkaIni(folder) is not { } vodkaIni || CnfService.WantsDlssFrameGeneration(vodkaIni);
+                if (!streamline)
+                    CnfLog("DLSS frame generation is off in settings.ini: VODKA starts without Streamline and the MFG Unlocker (under Wine their frame pacer fails at every frame). DLSS upscaling still works; turn frame generation on in Game settings and start again to use it.");
                 var start = vodka
-                    ? CnfService.PlanVodkaStart(Win(folder), Win(gameExe), seriesS, CnfResolution)
-                    : miniXs ? CnfService.PlanMiniXsStart(Win(folder), Win(gameExe), seriesS, CnfResolution)
-                    : CnfService.PlanStart(File.Exists(options) ? File.ReadAllText(options) : "", Win(folder), Win(gameExe), seriesS);
+                    ? CnfService.PlanVodkaStart(Win(folder), Win(gameExe), seriesS, CnfResolution, streamline, watchdogOff: CnfWatchdogOff)
+                    : miniXs ? CnfService.PlanMiniXsStart(Win(folder), Win(gameExe), seriesS, CnfResolution, watchdogOff: CnfWatchdogOff)
+                    : CnfService.PlanStart(File.Exists(options) ? File.ReadAllText(options) : "", Win(folder), Win(gameExe), seriesS, watchdogOff: CnfWatchdogOff);
                 Directory.CreateDirectory(Path.Combine(folder, "cache"));
                 Directory.CreateDirectory(Path.Combine(folder, "data"));
                 // What launch.ps1 does on Windows: the output is kept in logs\play.log too (written anew at each start),
@@ -1017,6 +1021,7 @@ public partial class MainWindow
                 PlayLine($"{CnfRunnerName}, game: {Win(gameExe)}, as an Xbox Series {(seriesS ? "S" : "X")}");
                 if (!vodka && !miniXs) PlayLine($"options.ini: {start.FrameRate} frames a second, stream budget {start.StreamBudget}");
                 PlayLine($"log:  {Win(Path.Combine(logs, "play.log"))}");
+                if (CnfWatchdogOff) PlayLine("watchdog: off (LARP_TITLE_WATCHDOG=0, chosen on the CNF page): a long stall no longer closes the game");
                 var psi = Platforms.Current.ExeStartInfo(exe, start.Arguments, folder, game: true);
                 var startedUtc = DateTime.UtcNow;
                 var code = await ProcessRunner.RunInteractiveAsync(psi, PlayLine, send => { _cnfSend = send; }, cts.Token, start.Environment);
@@ -1036,7 +1041,10 @@ public partial class MainWindow
             }
             CnfLog($"> {name}");
             var cmd = Platforms.Current.ExeStartInfo("cmd.exe", $"/c {name}", folder, game: true);
-            var result = await ProcessRunner.RunInteractiveAsync(cmd, Line, send => { _cnfSend = send; }, cts.Token);
+            var scriptEnv = new Dictionary<string, string?>();
+            CnfService.ApplyTitleWatchdog(scriptEnv, CnfWatchdogOff);
+            if (CnfWatchdogOff) CnfLog("watchdog: off (LARP_TITLE_WATCHDOG=0, chosen on the CNF page)");
+            var result = await ProcessRunner.RunInteractiveAsync(cmd, Line, send => { _cnfSend = send; }, cts.Token, scriptEnv.Count > 0 ? scriptEnv : null);
             CnfLog(autoStopped ? $"{name} closed: the game has exited, so the window was stopped." : $"{name} finished with code {result}.");
         }
         catch (OperationCanceledException)

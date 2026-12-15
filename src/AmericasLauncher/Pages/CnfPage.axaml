@@ -110,6 +110,9 @@
                         <Button x:Name="CnfRuntimeButton" Theme="{StaticResource SecondaryButton}" Content="Runtime" Click="CnfRuntime_Click"
                                 ToolTip.Tip="Download the files this runner needs beside its exe (Direct3D 12, DLSS, Streamline, FSR ...)."/>
                     </WrapPanel>
+                    <CheckBox x:Name="CnfWatchdogOffBox" Margin="0,10,0,0" FontSize="12.5" IsCheckedChanged="CnfWatchdogOff_Changed"
+                              Content="Keep the game running through long stalls (turn off the 30-second watchdog)"
+                              ToolTip.Tip="The game closes itself when no frame comes for 30 seconds, as a crash at +0x23cf683. Turned off (LARP_TITLE_WATCHDOG=0), a long hitch can pass, but a graphics card that has really hung leaves the game frozen until you press Stop. Kept for this runner, from the next start."/>
                     <TextBlock Foreground="{StaticResource OnlineBrush}" FontSize="12.5" TextWrapping="Wrap" Margin="0,12,0,0"
                                Text="F9 shows the performance panel (frame rate and time, memory); F10 the settings menu: the upscaler (DLSS or FSR) with its mode and sharpening, frame generation (by DLSS or FSR) and Reflex, kept for the next launch."/>
                 </StackPanel>

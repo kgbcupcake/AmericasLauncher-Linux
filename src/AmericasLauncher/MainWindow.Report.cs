@@ -47,6 +47,7 @@ public partial class MainWindow
                 $"Game:     {(string.IsNullOrWhiteSpace(_config.GameFolder) ? "not set" : _config.GameFolder)}",
             };
             if (CnfIsVodka || CnfIsMiniXs) runner.Add($"Picture size: {CnfResolution}");
+            runner.Add($"Watchdog: {(CnfWatchdogOff ? "off (LARP_TITLE_WATCHDOG=0)" : "on (the runner's default)")}");
             var sections = new List<(string, IReadOnlyList<string>)> { ("Runner", runner) };
 
             var settings = await Task.Run(() =>

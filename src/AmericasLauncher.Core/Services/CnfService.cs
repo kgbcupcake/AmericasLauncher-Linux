@@ -52,7 +52,7 @@ public static partial class CnfService
     /// How MiniXS.exe is started: "play" with the console profile, and the cache and data folders in its own folder.
     /// Its upscaler runtimes are found by itself (get-dlss, get-fsr), so only these two folders are set.
     /// </summary>
-    public static CnfStart PlanMiniXsStart(string folder, string gameExe, bool seriesS, string resolution = "default")
+    public static CnfStart PlanMiniXsStart(string folder, string gameExe, bool seriesS, string resolution = "default", bool watchdogOff = false)
     {
         var home = folder.TrimEnd('\\', '/');
         var environment = new Dictionary<string, string?>
@@ -61,6 +61,7 @@ public static partial class CnfService
             ["LARP_DATA_DIR"] = home + "\\data",
         };
         ApplyResolution(environment, resolution);
+        ApplyTitleWatchdog(environment, watchdogOff);
         return new CnfStart($"play \"{gameExe}\" --series-{(seriesS ? "s" : "x")}", environment, "", "");
     }
 
@@ -82,11 +83,16 @@ public static partial class CnfService
         };
         if (files.TryGetValue(upscaler, out var f) && !exists(f.File))
             return $"settings.ini asks for the {f.Name} upscaler, but its files are not installed, so the screen can stay black. Install {f.Runtime} under Runtime, or set Upscaler to Off in Game settings.";
-        var generation = Value(ini, "frame_generation");
-        var generator = Value(ini, "frame_generator");
-        if (generation is not ("default" or "off" or "") && generator is "default" or "dlss" && !exists(@"streamline\sl.interposer.dll"))
+        if (WantsDlssFrameGeneration(ini) && !exists(@"streamline\sl.interposer.dll"))
             return "settings.ini turns on frame generation, but Streamline is not installed, so it cannot run. Install Streamline under Runtime, or set Frame generation to Off in Game settings.";
         return null;
+    }
+
+    /// <summary>Whether VODKA's settings.ini asks for NVIDIA DLSS frame generation, the one thing Streamline is there for.</summary>
+    public static bool WantsDlssFrameGeneration(IReadOnlyDictionary<string, string> ini)
+    {
+        static string Value(IReadOnlyDictionary<string, string> d, string key) => d.TryGetValue(key, out var v) ? v.Trim().ToLowerInvariant() : "default";
+        return Value(ini, "frame_generation") is not ("default" or "off" or "") && Value(ini, "frame_generator") is "default" or "dlss";
     }
 
     /// <summary>The picture size VODKA and MiniXS start with: "ultrawide" is the monitor's own shape, "default" leaves the game's saved setting alone.</summary>
@@ -95,6 +101,18 @@ public static partial class CnfService
         if (string.IsNullOrWhiteSpace(resolution) || resolution == "default") return;
         if (resolution == "ultrawide") environment["LARP_ULTRAWIDE"] = "1";
         else environment["LARP_RESOLUTION"] = resolution;
+    }
+
+    /// <summary>
+    /// The title's 30-second watchdog ends the run when its main loop stands still that long, as a crash at +0x23cf683
+    /// ("write 0x0"). It stays on unless the player turns it off for the runner (<paramref name="off"/>): then
+    /// LARP_TITLE_WATCHDOG=0 lets a long stall (the card busy past 30 s, as at the start of Jack of Clubs) pass, but a
+    /// card that is really hung leaves the game frozen instead of closed. With it on nothing is set, so a
+    /// LARP_TITLE_WATCHDOG the launcher was started with still reaches the runner.
+    /// </summary>
+    public static void ApplyTitleWatchdog(IDictionary<string, string?> environment, bool off)
+    {
+        if (off) environment["LARP_TITLE_WATCHDOG"] = "0";
     }
 
     /// <summary>The runner exe inside a runner's zip, relative to the runner's folder.</summary>
@@ -353,7 +371,7 @@ public static partial class CnfService
     /// arguments of larp.exe. The paths are the ones the runner sees (Windows paths). Throws
     /// <see cref="InvalidDataException"/> for an options.ini the script would refuse too.
     /// </summary>
-    public static CnfStart PlanStart(string optionsIni, string folder, string gameExe, bool seriesS, bool intro = false)
+    public static CnfStart PlanStart(string optionsIni, string folder, string gameExe, bool seriesS, bool intro = false, bool watchdogOff = false)
     {
         var frameRate = "60";
         var budget = "default";
@@ -385,6 +403,7 @@ public static partial class CnfService
             ["LARP_PROMPTS"] = "auto",
             ["LARP_TRAINER"] = "1",
         };
+        ApplyTitleWatchdog(environment, watchdogOff);
         var args = $"run \"{gameExe}\" --execute";
         if (seriesS) args += " --console series-s";
         if (budget != "default") args += " --stream-budget " + budget;
@@ -397,8 +416,13 @@ public static partial class CnfService
     /// How vodka.exe (VODKA, a larp fork) is started, as its README does: no script, just the LARP_* folders and the arguments
     /// of "vodka.exe run". Its runtimes (dlss, streamline, mfg, fsr) sit beside the exe. The frame rate and the rest are
     /// left to its own settings.ini, so no LARP_FRAME_RATE is set here. The paths are the ones the runner sees.
+    /// Without <paramref name="streamline"/> (settings.ini asks for no DLSS frame generation) Streamline and the MFG
+    /// Unlocker are left out: under Wine the frame pacer of Streamline's DLSS-G plugin fails at every frame even with
+    /// frame generation off ("RSYNC: setDynamicMFGParams failed with status 1"). DLSS upscaling does not go through
+    /// Streamline, and Reflex is then the driver's own. LARP_STREAMLINE_DIR names a folder that is not there, so
+    /// vodka.exe does not find the one beside it either.
     /// </summary>
-    public static CnfStart PlanVodkaStart(string folder, string gameExe, bool seriesS, string resolution = "default")
+    public static CnfStart PlanVodkaStart(string folder, string gameExe, bool seriesS, string resolution = "default", bool streamline = true, bool watchdogOff = false)
     {
         var home = folder.TrimEnd('\\', '/');
         var environment = new Dictionary<string, string?>
@@ -406,11 +430,12 @@ public static partial class CnfService
             ["LARP_CACHE_DIR"] = home + "\\cache",
             ["LARP_DATA_DIR"] = home + "\\data",
             ["LARP_DLSS_PATH"] = home + "\\dlss",
-            ["LARP_STREAMLINE_DIR"] = home + "\\streamline",
-            ["LARP_MFG_UNLOCKER"] = home + "\\mfg\\MFGUnlocker.dll",
+            ["LARP_STREAMLINE_DIR"] = home + (streamline ? "\\streamline" : "\\streamline-off"),
             ["LARP_FSR_PATH"] = home + "\\fsr",
         };
+        if (streamline) environment["LARP_MFG_UNLOCKER"] = home + "\\mfg\\MFGUnlocker.dll";
         ApplyResolution(environment, resolution);
+        ApplyTitleWatchdog(environment, watchdogOff);
         var args = $"run \"{gameExe}\" --execute" + (seriesS ? " --console series-s" : "");
         return new CnfStart(args, environment, "", "");
     }

@@ -30,9 +30,39 @@ public partial class MainWindow
 
     private string CnfResolution => _config.Resolution.GetValueOrDefault(CnfResolutionKey, "default");
 
+    /// <summary>The key the active runner's watchdog choice is kept under in the config.</summary>
+    private string CnfRunnerKey => CnfActive switch
+    {
+        CnfRunner.Community => "community", CnfRunner.Vodka => "vodka", CnfRunner.MiniXs => "minixs", _ => "original",
+    };
+
+    /// <summary>Whether the player turned the title's 30-second watchdog off for the active runner (default: left on).</summary>
+    private bool CnfWatchdogOff => _config.TitleWatchdogOff.GetValueOrDefault(CnfRunnerKey);
+
+    private bool _watchdogLoading;
+
+    internal void CnfWatchdogOff_Changed(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        if (_watchdogLoading || CnfWatchdogOffBox == null) return;
+        var off = CnfWatchdogOffBox.IsChecked == true;
+        if (off == CnfWatchdogOff) return;
+        if (off) _config.TitleWatchdogOff[CnfRunnerKey] = true;
+        else _config.TitleWatchdogOff.Remove(CnfRunnerKey);
+        _configService.Save(_config);
+        CnfLog(off
+            ? $"{CnfRunnerName}: the 30-second watchdog is off from the next start. A long stall can pass now, but if the graphics card has really hung the game stays frozen: press Stop."
+            : $"{CnfRunnerName}: the 30-second watchdog is on again from the next start.");
+    }
+
     /// <summary>Shows the picture size and Runtime controls for VODKA and MiniXS only, with the saved size selected.</summary>
     private void RefreshCnfExtras()
     {
+        if (CnfWatchdogOffBox != null)
+        {
+            _watchdogLoading = true;
+            try { CnfWatchdogOffBox.IsChecked = CnfWatchdogOff; }
+            finally { _watchdogLoading = false; }
+        }
         if (CnfExtrasPanel == null) return;
         CnfExtrasPanel.IsVisible = CnfIsVodka || CnfIsMiniXs;
         if (!CnfExtrasPanel.IsVisible) return;
@@ -65,15 +95,19 @@ public partial class MainWindow
     }
 
     /// <summary>The black-screen check of <see cref="CnfService.UpscalerProblem"/> for the folder's own settings.ini; null when fine or not there yet.</summary>
-    private string? CnfUpscalerProblem(string folder)
+    private string? CnfUpscalerProblem(string folder) =>
+        CnfVodkaIni(folder) is { } ini
+            ? CnfService.UpscalerProblem(ini, relative => File.Exists(Path.Combine(folder, relative.Replace('\\', Path.DirectorySeparatorChar))))
+            : null;
+
+    /// <summary>The values of VODKA's settings.ini (data\TITLE_ID\settings.ini), or null before the game has made it.</summary>
+    private static Dictionary<string, string>? CnfVodkaIni(string folder)
     {
         try
         {
             var data = Path.Combine(folder, "data");
             var ini = Directory.Exists(data) ? Directory.EnumerateFiles(data, "settings.ini", SearchOption.AllDirectories).FirstOrDefault() : null;
-            if (ini == null) return null;
-            return CnfService.UpscalerProblem(CnfService.ParseIniValues(File.ReadAllText(ini)),
-                relative => File.Exists(Path.Combine(folder, relative.Replace('\\', Path.DirectorySeparatorChar))));
+            return ini == null ? null : CnfService.ParseIniValues(File.ReadAllText(ini));
         }
         catch (IOException) { return null; }
     }
