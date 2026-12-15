@@ -22,9 +22,10 @@ public partial class MainWindow
     private const string AchTitle = "SumoNoir Achievements";
 
     private const string AchKeyVodka = "Vodka";
+    private const string AchKeyVodkaRdna = "Vodka-RDNA";
     private const string AchKeyCommunity = "Community";
     private const string AchKeyMiniXs = "MiniXS";
-    private static readonly string[] AchKeys = [AchKeyVodka, AchKeyCommunity, AchKeyMiniXs];
+    private static readonly string[] AchKeys = [AchKeyVodka, AchKeyVodkaRdna, AchKeyCommunity, AchKeyMiniXs];
 
     private string? _achLatestTag;   // null until "Check for updates" (or Install) has read the release
     private string? _achLatestUrl;
@@ -35,6 +36,7 @@ public partial class MainWindow
     private static string AchievementsRunnerName(string key) => key switch
     {
         AchKeyVodka => "VODKA",
+        AchKeyVodkaRdna => "Vodka-RDNA",
         AchKeyCommunity => "Larpcity (Community)",
         _ => "MiniXS"
     };
@@ -42,6 +44,7 @@ public partial class MainWindow
     private static string AchievementsModsFolder(string key) => key switch
     {
         AchKeyVodka => Path.Combine(CnfVodkaFolder, "mods"),
+        AchKeyVodkaRdna => Path.Combine(CnfVodkaRdnaFolder, "mods"),
         AchKeyCommunity => Path.Combine(CnfCommunityFolder, "mods"),
         _ => Path.Combine(CnfMiniXsFolder, "mods")
     };

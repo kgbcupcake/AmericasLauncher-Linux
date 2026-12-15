@@ -40,6 +40,7 @@ public partial class MainWindow
         var targets = new List<ModTarget>
         {
             new("VODKA", CnfVodkaFolder, CnfVodkaFolder, CnfService.VodkaExe, Path.Combine(CnfVodkaFolder, "mods"), true, false),
+            new("Vodka-RDNA", CnfVodkaRdnaFolder, CnfVodkaRdnaFolder, CnfService.VodkaExe, Path.Combine(CnfVodkaRdnaFolder, "mods"), true, false),
             Larp("Larpcity (Community)", CnfCommunityFolder),
             Larp("Original CNF", CnfOriginalFolder),
             new("MiniXS", CnfMiniXsFolder, CnfMiniXsFolder, CnfService.MiniXsExe, Path.Combine(CnfMiniXsFolder, "mods"), true, true),

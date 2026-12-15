@@ -2051,5 +2051,8 @@ Game settings ||| Налаштування гри
 Running ||| Запущено
 Working ||| Виконується
 Update available ||| Доступне оновлення
+# ---- Vodka-RDNA on Larp Based
+VODKA for AMD Radeon cards ||| VODKA для відеокарт AMD Radeon
+VODKA replacement shaders (latest, from skuza-oss/vodka) ||| Замінні шейдери VODKA (найновіші, з skuza-oss/vodka)
 """;
 }

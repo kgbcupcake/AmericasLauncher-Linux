@@ -31,6 +31,8 @@ public partial class MainWindow
     private const string CommunityPageUrl = "https://github.com/larpcity/larp";
     private const string VodkaApi = "https://api.github.com/repos/skuza-oss/vodka";
     private const string VodkaPageUrl = "https://github.com/skuza-oss/vodka";
+    private const string VodkaRdnaApi = "https://api.github.com/repos/VGLALALA/vodka-rdna";
+    private const string VodkaRdnaPageUrl = "https://github.com/VGLALALA/vodka-rdna";
     private const string MiniXsApi = "https://api.github.com/repos/Androtim/MiniXS";
     private const string MiniXsPageUrl = "https://github.com/Androtim/MiniXS";
 
@@ -47,12 +49,15 @@ public partial class MainWindow
     private CancellationTokenSource? _cnfCts;
     private readonly ConcurrentQueue<string> _cnfLogQueue = new();
 
-    /// <summary>The runner the CNF page shows.</summary>
+    /// <summary>The runner the Larp Based page shows.</summary>
     private CnfRunner CnfActive { get; set; } = CnfRunner.Vodka;   // the first row of Larp Based
 
     private bool CnfIsCommunity => CnfActive == CnfRunner.Community;
 
-    private bool CnfIsVodka => CnfActive == CnfRunner.Vodka;
+    /// <summary>VODKA or Vodka-RDNA: the same zip layout, runtimes and start (VODKA family).</summary>
+    private bool CnfIsVodka => CnfActive is CnfRunner.Vodka or CnfRunner.VodkaRdna;
+
+    private bool CnfIsVodkaRdna => CnfActive == CnfRunner.VodkaRdna;
 
     private bool CnfIsMiniXs => CnfActive == CnfRunner.MiniXs;
 
@@ -67,10 +72,13 @@ public partial class MainWindow
 
     private static string CnfVodkaFolder => Path.Combine(Platforms.Current.RunnerLocalAppData, "CNF-Vodka");
 
+    private static string CnfVodkaRdnaFolder => Path.Combine(Platforms.Current.RunnerLocalAppData, "CNF-Vodka-RDNA");
+
     private string CnfFolderFor(CnfRunner runner) => runner switch
     {
         CnfRunner.Community => CnfCommunityFolder,
         CnfRunner.Vodka => CnfVodkaFolder,
+        CnfRunner.VodkaRdna => CnfVodkaRdnaFolder,
         CnfRunner.MiniXs => CnfMiniXsFolder,
         _ => CnfOriginalFolder,
     };
@@ -78,31 +86,32 @@ public partial class MainWindow
     private static string CnfMiniXsFolder => Path.Combine(Platforms.Current.RunnerLocalAppData, "CNF-MiniXS");
 
     /// <summary>The GitHub API of the shown runner when it is one of the two on GitHub that are not Larpcity.</summary>
-    private string CnfGitHubApi => CnfIsMiniXs ? MiniXsApi : VodkaApi;
+    private string CnfGitHubApi => CnfIsMiniXs ? MiniXsApi : CnfIsVodkaRdna ? VodkaRdnaApi : VodkaApi;
 
     /// <summary>The asset a release of the shown runner is installed from: MiniXS.exe, vodka-win64.zip or larp.zip.</summary>
-    private string CnfAssetName => CnfIsMiniXs ? CnfService.MiniXsExe : CnfIsVodka ? CnfService.VodkaZipName : CnfService.ZipName;
+    private string CnfAssetName => CnfIsMiniXs ? CnfService.MiniXsExe : CnfIsVodkaRdna ? CnfService.VodkaRdnaZipName : CnfIsVodka ? CnfService.VodkaZipName : CnfService.ZipName;
 
     private string CnfAssetUrl(JsonElement release) =>
         CnfIsMiniXs ? CnfService.NamedAssetUrl(release, CnfAssetName) : CnfService.AssetUrl(release, CnfAssetName);
 
-    private string CnfPageUrlFor => CnfActive switch { CnfRunner.Community => CommunityPageUrl, CnfRunner.Vodka => VodkaPageUrl, CnfRunner.MiniXs => MiniXsPageUrl, _ => CnfPageUrl };
+    private string CnfPageUrlFor => CnfActive switch { CnfRunner.Community => CommunityPageUrl, CnfRunner.Vodka => VodkaPageUrl, CnfRunner.VodkaRdna => VodkaRdnaPageUrl, CnfRunner.MiniXs => MiniXsPageUrl, _ => CnfPageUrl };
 
     /// <summary>The folder of the runner that is shown.</summary>
     private string CnfFolderPath => CnfFolderFor(CnfActive);
 
-    private string CnfRunnerName => CnfActive switch { CnfRunner.Community => "Larpcity (Community)", CnfRunner.Vodka => "VODKA", CnfRunner.MiniXs => "MiniXS", _ => "Original CNF" };
+    private string CnfRunnerName => CnfActive switch { CnfRunner.Community => "Larpcity (Community)", CnfRunner.Vodka => "VODKA", CnfRunner.VodkaRdna => "Vodka-RDNA", CnfRunner.MiniXs => "MiniXS", _ => "Original CNF" };
 
     /// <summary>The installed tag of the runner that is shown.</summary>
     private string CnfActiveTag
     {
-        get => CnfActive switch { CnfRunner.Community => _config.CnfCommunityTag, CnfRunner.Vodka => _config.CnfVodkaTag, CnfRunner.MiniXs => _config.CnfMiniXsTag, _ => _config.CnfTag };
+        get => CnfActive switch { CnfRunner.Community => _config.CnfCommunityTag, CnfRunner.Vodka => _config.CnfVodkaTag, CnfRunner.VodkaRdna => _config.CnfVodkaRdnaTag, CnfRunner.MiniXs => _config.CnfMiniXsTag, _ => _config.CnfTag };
         set
         {
             switch (CnfActive)
             {
                 case CnfRunner.Community: _config.CnfCommunityTag = value; break;
                 case CnfRunner.Vodka: _config.CnfVodkaTag = value; break;
+                case CnfRunner.VodkaRdna: _config.CnfVodkaRdnaTag = value; break;
                 case CnfRunner.MiniXs: _config.CnfMiniXsTag = value; break;
                 default: _config.CnfTag = value; break;
             }
@@ -172,7 +181,7 @@ public partial class MainWindow
         CnfStateText.Text = Localizer.T(state);
         CnfStateDot.Fill = ThemeBrush(stateBrush);
         foreach (var (runner, dot) in new[] { (CnfRunner.Original, CnfCardOriginalDot), (CnfRunner.Community, CnfCardCommunityDot),
-                     (CnfRunner.Vodka, CnfCardVodkaDot), (CnfRunner.MiniXs, CnfCardMiniXsDot) })
+                     (CnfRunner.Vodka, CnfCardVodkaDot), (CnfRunner.VodkaRdna, CnfCardVodkaRdnaDot), (CnfRunner.MiniXs, CnfCardMiniXsDot) })
         {
             var on = CnfInstalledFor(runner);
             dot.Fill = ThemeBrush(on ? "OnlineBrush" : "MutedBrush");
@@ -200,9 +209,11 @@ public partial class MainWindow
 
     internal void CnfCardVodka_Click(object? sender, RoutedEventArgs e) => CnfSelectRunner(CnfRunner.Vodka);
 
+    internal void CnfCardVodkaRdna_Click(object? sender, RoutedEventArgs e) => CnfSelectRunner(CnfRunner.VodkaRdna);
+
     internal void CnfCardMiniXs_Click(object? sender, RoutedEventArgs e) => CnfSelectRunner(CnfRunner.MiniXs);
 
-    private string CnfReleaseKeyActive => CnfActive switch { CnfRunner.Community => CnfCommunityReleaseKey, CnfRunner.Vodka => CnfVodkaReleaseKey, CnfRunner.MiniXs => CnfMiniXsReleaseKey, _ => CnfReleaseKey };
+    private string CnfReleaseKeyActive => CnfActive switch { CnfRunner.Community => CnfCommunityReleaseKey, CnfRunner.Vodka => CnfVodkaReleaseKey, CnfRunner.VodkaRdna => CnfVodkaRdnaReleaseKey, CnfRunner.MiniXs => CnfMiniXsReleaseKey, _ => CnfReleaseKey };
 
     /// <summary>Shows the runner picked in Larp Based's list beside it.</summary>
     private async void CnfSelectRunner(CnfRunner runner)
@@ -234,14 +245,16 @@ public partial class MainWindow
         ApplyLarpBasedArt();
         CnfCardOriginal.Classes.Set("Open", CnfIsOriginal);
         CnfCardCommunity.Classes.Set("Open", CnfIsCommunity);
-        CnfCardVodka.Classes.Set("Open", CnfIsVodka);
+        CnfCardVodka.Classes.Set("Open", CnfActive == CnfRunner.Vodka);
+        CnfCardVodkaRdna.Classes.Set("Open", CnfIsVodkaRdna);
         CnfCardMiniXs.Classes.Set("Open", CnfIsMiniXs);
         CnfTitleText.Text = CnfRunnerName;
-        CnfVodkaToolsButton.IsVisible = CnfIsVodka;
+        CnfVodkaToolsButton.IsVisible = CnfActive == CnfRunner.Vodka;   // the VODKA page is about VODKA's own folder
         CnfChooseFolderButton.IsVisible = CnfIsOriginal;
         CnfHeaderDescription.Text = Localizer.T(CnfActive switch
         {
             CnfRunner.Community => "Install downloads a FULL build from github.com/larpcity/larp, extracts it and writes game-dir.txt with your Game Folder. Play runs series-s.cmd or series-x.cmd.",
+            CnfRunner.VodkaRdna => "Install downloads vodka-rdna-win64.zip from github.com/VGLALALA/vodka-rdna (VODKA for AMD Radeon cards, RDNA 2 and 3), extracts it and writes game-dir.txt with your Game Folder. Play starts vodka.exe. Runtime downloads its replacement shaders, Direct3D 12 and FSR beside it. Use FSR: the DLSS options need an NVIDIA card.",
             CnfRunner.Vodka => "Install downloads vodka-win64.zip from github.com/skuza-oss/vodka (NVIDIA RTX only), extracts it and writes game-dir.txt with your Game Folder. Play starts vodka.exe. Its runtimes (Direct3D, DLSS...) are installed by vodka-launcher.exe or scripts\\get-runtimes.ps1.",
             CnfRunner.MiniXs => "Install downloads MiniXS.exe from github.com/Androtim/MiniXS (NVIDIA and AMD), checks its SHA-256 and writes game-dir.txt with your Game Folder. Play starts MiniXS.exe. Run MiniXS.exe get-d3d12 once for its Direct3D 12 Agility SDK; MiniXS-Launcher also manages its runtimes.",
             _ => "Install downloads larp.zip, extracts it and writes game-dir.txt with your Game Folder. Play runs series-s.cmd or series-x.cmd.",
@@ -742,7 +755,7 @@ public partial class MainWindow
         SetGameFolder(folder);   // a folder above the game's own is replaced by the game's own
         try
         {
-            foreach (var runner in new[] { CnfRunner.Original, CnfRunner.Community, CnfRunner.Vodka, CnfRunner.MiniXs })
+            foreach (var runner in new[] { CnfRunner.Original, CnfRunner.Community, CnfRunner.Vodka, CnfRunner.VodkaRdna, CnfRunner.MiniXs })
             {
                 var dir = CnfFolderFor(runner);
                 if (Directory.Exists(dir)) File.WriteAllText(Path.Combine(dir, "game-dir.txt"), Win(_config.GameFolder));
@@ -1053,9 +1066,11 @@ public partial class MainWindow
                         CnfLog("CNF starts anyway, but the screen may stay black.");
                 }
                 var options = Path.Combine(folder, "options.ini");
-                // Before the game has made its settings.ini, VODKA gets Streamline as before.
-                var streamline = !vodka || CnfVodkaIni(folder) is not { } vodkaIni || CnfService.WantsDlssFrameGeneration(vodkaIni);
-                if (!streamline)
+                // Before the game has made its settings.ini, VODKA gets Streamline as before. Vodka-RDNA runs on AMD cards,
+                // where NVIDIA's Streamline has nothing to do: never.
+                var rdna = CnfIsVodkaRdna;
+                var streamline = !rdna && (!vodka || CnfVodkaIni(folder) is not { } vodkaIni || CnfService.WantsDlssFrameGeneration(vodkaIni));
+                if (!streamline && !rdna)
                     CnfLog("DLSS frame generation is off in settings.ini: VODKA starts without Streamline and the MFG Unlocker (under Wine their frame pacer fails at every frame). DLSS upscaling still works; turn frame generation on in Game settings and start again to use it.");
                 var start = vodka
                     ? CnfService.PlanVodkaStart(Win(folder), Win(gameExe), seriesS, CnfResolution, streamline, watchdogOff: CnfWatchdogOff)
@@ -1078,7 +1093,7 @@ public partial class MainWindow
                 PlayLine($"{CnfRunnerName}, game: {Win(gameExe)}, as an Xbox Series {(seriesS ? "S" : "X")}");
                 if (!vodka && !miniXs) PlayLine($"options.ini: {start.FrameRate} frames a second, stream budget {start.StreamBudget}");
                 PlayLine($"log:  {Win(Path.Combine(logs, "play.log"))}");
-                if (CnfWatchdogOff) PlayLine("watchdog: off (LARP_TITLE_WATCHDOG=0, chosen on the CNF page): a long stall no longer closes the game");
+                if (CnfWatchdogOff) PlayLine("watchdog: off (LARP_TITLE_WATCHDOG=0, chosen on the Larp Based page): a long stall no longer closes the game");
                 if (GraphicsMemory.Note(await GraphicsMemory.TotalMibAsync(cts.Token), CnfVodkaIni(folder),
                         vodka || miniXs ? CnfResolution : null) is { } memoryNote)
                     PlayLine(memoryNote);
@@ -1103,7 +1118,7 @@ public partial class MainWindow
             var cmd = Platforms.Current.ExeStartInfo("cmd.exe", $"/c {name}", folder, game: true);
             var scriptEnv = new Dictionary<string, string?>();
             CnfService.ApplyTitleWatchdog(scriptEnv, CnfWatchdogOff);
-            if (CnfWatchdogOff) CnfLog("watchdog: off (LARP_TITLE_WATCHDOG=0, chosen on the CNF page)");
+            if (CnfWatchdogOff) CnfLog("watchdog: off (LARP_TITLE_WATCHDOG=0, chosen on the Larp Based page)");
             var result = await ProcessRunner.RunInteractiveAsync(cmd, Line, send => { _cnfSend = send; }, cts.Token, scriptEnv.Count > 0 ? scriptEnv : null);
             CnfLog(autoStopped ? $"{name} closed: the game has exited, so the window was stopped." : $"{name} finished with code {result}.");
         }
@@ -1222,7 +1237,7 @@ public partial class MainWindow
     // ---- Settings > Storage & Cache -------------------------------------------------------------------------------
 
     /// <summary>The cache folders of the runners (each runner's cache folder).</summary>
-    private string[] CnfCacheDirs => [Path.Combine(CnfOriginalFolder, "cache"), Path.Combine(CnfCommunityFolder, "cache"), Path.Combine(CnfVodkaFolder, "cache"), Path.Combine(CnfMiniXsFolder, "cache")];
+    private string[] CnfCacheDirs => [Path.Combine(CnfOriginalFolder, "cache"), Path.Combine(CnfCommunityFolder, "cache"), Path.Combine(CnfVodkaFolder, "cache"), Path.Combine(CnfVodkaRdnaFolder, "cache"), Path.Combine(CnfMiniXsFolder, "cache")];
 
     internal async void DeleteCnfCache_Click(object? sender, RoutedEventArgs e)
     {

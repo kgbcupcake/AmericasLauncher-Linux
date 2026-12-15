@@ -135,9 +135,9 @@
                                     <TextBlock Classes="Vendor" Text="NVIDIA"/>
                                 </StackPanel>
                                 <WrapPanel Grid.Column="1">
-                                    <Button Theme="{StaticResource RunnerChip}" Content="VODKA (CNF page)" Tag="CnfNavButton" Click="RunnerChip_Click"/>
-                                    <Button Theme="{StaticResource RunnerChip}" Content="Larpcity (CNF page)" Tag="CnfNavButton" Click="RunnerChip_Click"/>
-                                    <Button Theme="{StaticResource RunnerChip}" Content="Original CNF (CNF page)" Tag="CnfNavButton" Click="RunnerChip_Click"/>
+                                    <Button Theme="{StaticResource RunnerChip}" Content="VODKA (Larp Based)" Tag="CnfNavButton" Click="RunnerChip_Click"/>
+                                    <Button Theme="{StaticResource RunnerChip}" Content="Larpcity (Larp Based)" Tag="CnfNavButton" Click="RunnerChip_Click"/>
+                                    <Button Theme="{StaticResource RunnerChip}" Content="Original CNF (Larp Based)" Tag="CnfNavButton" Click="RunnerChip_Click"/>
                                     <Button Theme="{StaticResource RunnerChip}" Content="Darner" Tag="NvidiaNavButton" Click="RunnerChip_Click"/>
                                 </WrapPanel>
                             </Grid>
@@ -148,8 +148,9 @@
                                     <TextBlock Classes="Vendor" Text="AMD"/>
                                 </StackPanel>
                                 <WrapPanel Grid.Column="1">
-                                    <Button Theme="{StaticResource RunnerChip}" Content="Larpcity (CNF page)" Tag="CnfNavButton" Click="RunnerChip_Click"/>
-                                    <Button Theme="{StaticResource RunnerChip}" Content="MiniXS (CNF page)" Tag="CnfNavButton" Click="RunnerChip_Click"/>
+                                    <Button Theme="{StaticResource RunnerChip}" Content="Vodka-RDNA (Larp Based)" Tag="CnfNavButton" Click="RunnerChip_Click"/>
+                                    <Button Theme="{StaticResource RunnerChip}" Content="Larpcity (Larp Based)" Tag="CnfNavButton" Click="RunnerChip_Click"/>
+                                    <Button Theme="{StaticResource RunnerChip}" Content="MiniXS (Larp Based)" Tag="CnfNavButton" Click="RunnerChip_Click"/>
                                     <Button Theme="{StaticResource RunnerChip}" Content="ReVIctory (Launch page)" Tag="LaunchNavButton" Click="RunnerChip_Click"/>
                                 </WrapPanel>
                             </Grid>

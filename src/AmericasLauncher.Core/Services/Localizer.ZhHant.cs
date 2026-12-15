@@ -1622,5 +1622,8 @@ Game settings ||| 遊戲設定
 Running ||| 執行中
 Working ||| 處理中
 Update available ||| 有可用更新
+# ---- Vodka-RDNA on Larp Based
+VODKA for AMD Radeon cards ||| 適用於 AMD Radeon 顯示卡的 VODKA
+VODKA replacement shaders (latest, from skuza-oss/vodka) ||| VODKA 替換著色器（最新版，來自 skuza-oss/vodka）
 """;
 }

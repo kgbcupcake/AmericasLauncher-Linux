@@ -11,7 +11,7 @@ using System.IO;
 
 namespace AmericasLauncher;
 
-// The VODKA page (Launch > CNF > VODKA). VODKA is installed and played from the CNF page; this page shows what is
+// The VODKA page (Launch > CNF > VODKA). VODKA is installed and played from the Larp Based page; this page shows what is
 // installed and starts vodka-launcher.exe, VODKA's own launcher that installs its runtimes and has its settings.
 public partial class MainWindow
 {
@@ -36,7 +36,7 @@ public partial class MainWindow
         var installed = File.Exists(VodkaExe);
         VodkaStatusText.Text = installed
             ? $"Installed in {Win(CnfVodkaFolder)}" + (string.IsNullOrEmpty(_config.CnfVodkaTag) ? "" : $" (release {_config.CnfVodkaTag})")
-            : "Not installed yet. Install it on the CNF page.";
+            : "Not installed yet. Install it on the Larp Based page.";
         VodkaFolderButton.IsEnabled = Directory.Exists(CnfVodkaFolder);
 
         if (OperatingSystem.IsLinux())
@@ -83,7 +83,7 @@ public partial class MainWindow
         }
     }
 
-    /// <summary>Opens the CNF page with VODKA picked (its install, game settings, Play and log are there).</summary>
+    /// <summary>Opens the Larp Based page with VODKA picked (its install, game settings, Play and log are there).</summary>
     internal void VodkaToCnf_Click(object? sender, RoutedEventArgs e)
     {
         CnfNavButton.IsChecked = true;

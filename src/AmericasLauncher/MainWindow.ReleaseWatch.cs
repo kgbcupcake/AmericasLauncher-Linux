@@ -20,6 +20,7 @@ public partial class MainWindow
     private const string CnfReleaseKey = "cnf";
     private const string CnfCommunityReleaseKey = "cnf-community";
     private const string CnfVodkaReleaseKey = "cnf-vodka";
+    private const string CnfVodkaRdnaReleaseKey = "cnf-vodka-rdna";
     private const string CnfMiniXsReleaseKey = "cnf-minixs";
 
     /// <summary>The newest release tag seen for each runner (key as above).</summary>
@@ -32,6 +33,7 @@ public partial class MainWindow
         (CnfReleaseKey, "Original CNF", _config.CnfTag),
         (CnfCommunityReleaseKey, "Larpcity (Community)", _config.CnfCommunityTag),
         (CnfVodkaReleaseKey, "VODKA", _config.CnfVodkaTag),
+        (CnfVodkaRdnaReleaseKey, "Vodka-RDNA", _config.CnfVodkaRdnaTag),
         (CnfMiniXsReleaseKey, "MiniXS", _config.CnfMiniXsTag),
     ];
 
@@ -49,6 +51,7 @@ public partial class MainWindow
         FoxHoundReleaseKey => (await GetLatestFoxHoundAsync()).Tag,
         CnfReleaseKey => JsonText(await GetCnfApiAsync("releases/latest"), "tag_name"),
         CnfVodkaReleaseKey => JsonText(await GetJsonAsync($"{VodkaApi}/releases/latest"), "tag_name"),
+        CnfVodkaRdnaReleaseKey => JsonText(await GetJsonAsync($"{VodkaRdnaApi}/releases/latest"), "tag_name"),
         CnfMiniXsReleaseKey => JsonText(await GetJsonAsync($"{MiniXsApi}/releases/latest"), "tag_name"),
         _ => CnfService.PickCommunityLatest(await GetJsonAsync($"{CommunityApi}/releases?per_page=30"), linux: !OperatingSystem.IsWindows())?.Tag ?? "",
     };
@@ -95,6 +98,7 @@ public partial class MainWindow
         var cnf = NewerRelease(CnfReleaseKey, _config.CnfTag);
         var community = NewerRelease(CnfCommunityReleaseKey, _config.CnfCommunityTag);
         var vodka = NewerRelease(CnfVodkaReleaseKey, _config.CnfVodkaTag);
+        var vodkaRdna = NewerRelease(CnfVodkaRdnaReleaseKey, _config.CnfVodkaRdnaTag);
         var miniXs = NewerRelease(CnfMiniXsReleaseKey, _config.CnfMiniXsTag);
 
         SetUpdateBadge(DarnerUpdateBadge, darner == null ? null : $"Darner: {_config.NvidiaTag} -> {darner}");
@@ -103,6 +107,7 @@ public partial class MainWindow
         if (cnf != null) cnfLines.Add($"Original CNF: {_config.CnfTag} -> {cnf}");
         if (community != null) cnfLines.Add($"Larpcity (Community): {_config.CnfCommunityTag} -> {community}");
         if (vodka != null) cnfLines.Add($"VODKA: {_config.CnfVodkaTag} -> {vodka}");
+        if (vodkaRdna != null) cnfLines.Add($"Vodka-RDNA: {_config.CnfVodkaRdnaTag} -> {vodkaRdna}");
         if (miniXs != null) cnfLines.Add($"MiniXS: {_config.CnfMiniXsTag} -> {miniXs}");
         SetUpdateBadge(CnfUpdateBadge, cnfLines.Count == 0 ? null : string.Join("\n", cnfLines));
 
@@ -113,6 +118,7 @@ public partial class MainWindow
         SetCardUpdate(CnfCardOriginalUpdate, cnf);
         SetCardUpdate(CnfCardCommunityUpdate, community);
         SetCardUpdate(CnfCardVodkaUpdate, vodka);
+        SetCardUpdate(CnfCardVodkaRdnaUpdate, vodkaRdna);
         SetCardUpdate(CnfCardMiniXsUpdate, miniXs);
     }
 

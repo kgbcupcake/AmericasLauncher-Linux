@@ -26,14 +26,14 @@ public partial class MainWindow
     private bool _resolutionLoading;
 
     /// <summary>The key the active runner's picture size is kept under in the config.</summary>
-    private string CnfResolutionKey => CnfIsVodka ? "vodka" : "minixs";
+    private string CnfResolutionKey => CnfIsVodkaRdna ? "vodka-rdna" : CnfIsVodka ? "vodka" : "minixs";
 
     private string CnfResolution => _config.Resolution.GetValueOrDefault(CnfResolutionKey, "default");
 
     /// <summary>The key the active runner's watchdog choice is kept under in the config.</summary>
     private string CnfRunnerKey => CnfActive switch
     {
-        CnfRunner.Community => "community", CnfRunner.Vodka => "vodka", CnfRunner.MiniXs => "minixs", _ => "original",
+        CnfRunner.Community => "community", CnfRunner.Vodka => "vodka", CnfRunner.VodkaRdna => "vodka-rdna", CnfRunner.MiniXs => "minixs", _ => "original",
     };
 
     /// <summary>Whether the player turned the title's 30-second watchdog off for the active runner (default: left on).</summary>
@@ -137,7 +137,15 @@ public partial class MainWindow
         _cnfNote = "Checking the runtime files...";
         UpdateCnfState();
         var present = new Dictionary<string, bool>();
-        try { await Task.Run(() => { foreach (var c in components) present[c.Key] = RuntimeInstaller.Missing(c, folder).Count == 0; }); }
+        var shadersThere = false;
+        try
+        {
+            await Task.Run(() =>
+            {
+                foreach (var c in components) present[c.Key] = RuntimeInstaller.Missing(c, folder).Count == 0;
+                shadersThere = VodkaShaders.Present(folder);
+            });
+        }
         finally { _cnfBusy = false; _cnfNote = null; UpdateCnfState(); }
 
         var boxes = components.Select(c => (C: c, Box: new CheckBox
@@ -146,15 +154,23 @@ public partial class MainWindow
             IsChecked = !present[c.Key] && !VodkaOptionalRuntimes.Contains(c.Key),
             Margin = new Thickness(0, 0, 0, 8), FontSize = 13, Foreground = Hex("#E2E8F0")
         })).ToList();
+        // The replacement shaders vodka.exe needs: VODKA's zip has them, Vodka-RDNA's has none and takes VODKA's newest
+        // (its get-runtimes.ps1 "Shaders", which the list above cannot carry: its files come from VODKA's release).
+        var shaderBox = new CheckBox
+        {
+            Content = Localizer.T("VODKA replacement shaders (latest, from skuza-oss/vodka)") + (shadersThere ? "  (installed)" : ""),
+            IsChecked = !shadersThere, Margin = new Thickness(0, 0, 0, 8), FontSize = 13, Foreground = Hex("#E2E8F0"),
+        };
         var ok = new Button { Content = "Install", Theme = Dialogs.Theme("PatriotBlueButton"), Padding = new Thickness(18, 8), IsDefault = true };
         var cancel = new Button { Content = "Cancel", Theme = Dialogs.Theme("SecondaryButton"), Padding = new Thickness(18, 8), IsCancel = true };
-        var win = NewDialog("VODKA Runtime", 600, 0);
+        var win = NewDialog($"{CnfRunnerName} Runtime", 600, 0);
         var picked = false;
-        ok.Click += (_, _) => { picked = boxes.Any(b => b.Box.IsChecked == true); win.Close(); };
+        ok.Click += (_, _) => { picked = shaderBox.IsChecked == true || boxes.Any(b => b.Box.IsChecked == true); win.Close(); };
         var body = new List<Control>
         {
             Txt("Files VODKA needs beside vodka.exe. Download only the ones you use (DLSS and Streamline are for NVIDIA cards, FSR for AMD, XeSS for Intel). Every file is checked against the SHA-256 in VODKA's own list.", 12.5, "#94A3B8"),
         };
+        body.Add(shaderBox);
         body.AddRange(boxes.Select(b => (Control)b.Box));
         win.Content = DialogLayout(body, ok, cancel);
         await Dialogs.ShowAsync(win, this);
@@ -164,6 +180,12 @@ public partial class MainWindow
         UpdateCnfState();
         try
         {
+            if (shaderBox.IsChecked == true)
+            {
+                _cnfNote = "Downloading VODKA's replacement shaders...";
+                UpdateCnfState();
+                await VodkaShaders.SyncAsync(NvidiaHttp, folder, CnfLog);
+            }
             foreach (var (c, box) in boxes.Where(b => b.Box.IsChecked == true))
             {
                 _cnfNote = $"Downloading {c.Label}...";

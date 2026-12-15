@@ -39,7 +39,8 @@ public partial class MainWindow
     {
         [CnfRunner.Vodka] = (170, 555, 240),
         [CnfRunner.Community] = (505, 725, 300),
-        [CnfRunner.MiniXs] = (1505, 625, 300),
+        [CnfRunner.VodkaRdna] = (1505, 625, 300),   // upstream's vodka-rdna portrait
+        [CnfRunner.MiniXs] = (1185, 485, 250),
         [CnfRunner.Original] = (455, 245, 230),
     };
 
@@ -54,12 +55,12 @@ public partial class MainWindow
         var exe = runner switch
         {
             CnfRunner.MiniXs => Path.Combine(folder, CnfService.MiniXsExe),
-            CnfRunner.Vodka => Path.Combine(folder, CnfService.VodkaExe),
+            CnfRunner.Vodka or CnfRunner.VodkaRdna => Path.Combine(folder, CnfService.VodkaExe),
             _ => Path.Combine(folder, "bin", "larp.exe"),
         };
         var tag = runner switch
         {
-            CnfRunner.Community => _config.CnfCommunityTag, CnfRunner.Vodka => _config.CnfVodkaTag,
+            CnfRunner.Community => _config.CnfCommunityTag, CnfRunner.Vodka => _config.CnfVodkaTag, CnfRunner.VodkaRdna => _config.CnfVodkaRdnaTag,
             CnfRunner.MiniXs => _config.CnfMiniXsTag, _ => _config.CnfTag,
         };
         return File.Exists(exe) || (!string.IsNullOrEmpty(tag) && Directory.Exists(folder));
@@ -73,7 +74,7 @@ public partial class MainWindow
         if (_larpArtApplied || CnfHero == null || CoverArt.Value is not { } cover) return;
         _larpArtApplied = true;
 
-        foreach (var (runner, art) in new[] { (CnfRunner.Vodka, CnfCardVodkaArt), (CnfRunner.Community, CnfCardCommunityArt),
+        foreach (var (runner, art) in new[] { (CnfRunner.Vodka, CnfCardVodkaArt), (CnfRunner.VodkaRdna, CnfCardVodkaRdnaArt), (CnfRunner.Community, CnfCardCommunityArt),
                      (CnfRunner.MiniXs, CnfCardMiniXsArt), (CnfRunner.Original, CnfCardOriginalArt) })
         {
             var (x, y, side) = Portraits[runner];

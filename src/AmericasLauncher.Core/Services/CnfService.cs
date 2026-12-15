@@ -5,8 +5,8 @@ using System.Text.RegularExpressions;
 
 namespace AmericasLauncher.Services;
 
-/// <summary>The CNF runners the CNF page installs and plays: the original CNF and Larpcity (Community).</summary>
-public enum CnfRunner { Original, Community, Vodka, MiniXs }
+/// <summary>The runners the Larp Based page installs and plays.</summary>
+public enum CnfRunner { Original, Community, Vodka, MiniXs, VodkaRdna }
 
 /// <summary>
 /// One downloadable build of a runner. Label: what Install old shows (the tag, and for Larpcity the platform and the zip
@@ -28,6 +28,9 @@ public static partial class CnfService
 
     /// <summary>The zip of a VODKA release (github.com/skuza-oss/vodka): vodka.exe and its files at the top, no wrapping folder and no bin\.</summary>
     public const string VodkaZipName = "vodka-win64.zip";
+
+    /// <summary>Vodka-RDNA (VGLALALA/vodka-rdna): VODKA for AMD Radeon cards, released as a zip of the same layout.</summary>
+    public const string VodkaRdnaZipName = "vodka-rdna-win64.zip";
 
     /// <summary>MiniXS (github.com/Androtim/MiniXS) is released as the bare exe, with MiniXS.exe.sha256 beside it; no zip.</summary>
     public const string MiniXsExe = "MiniXS.exe";

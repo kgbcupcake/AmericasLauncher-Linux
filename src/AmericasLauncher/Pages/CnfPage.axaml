@@ -30,6 +30,22 @@
                     </Grid>
                 </Border>
 
+                <Border x:Name="CnfCardVodkaRdna" Classes="LarpRow" Tapped="CnfCardVodkaRdna_Tapped">
+                    <Grid ColumnDefinitions="Auto,*">
+                        <Grid Width="44" Height="44">
+                            <Border x:Name="CnfCardVodkaRdnaArt" CornerRadius="10" Background="{StaticResource AccentSubtleBrush}">
+                                <TextBlock Text="R" FontWeight="Bold" FontSize="18" Foreground="{StaticResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <Ellipse x:Name="CnfCardVodkaRdnaDot" Classes="LarpDot"/>
+                        </Grid>
+                        <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="Vodka-RDNA" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource TextBrightBrush}"/>
+                            <TextBlock Text="VODKA for AMD Radeon cards" FontSize="11.5" Foreground="{StaticResource TextDimBrush}" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock x:Name="CnfCardVodkaRdnaUpdate" IsVisible="False" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource WarningBrush}" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
                 <Border x:Name="CnfCardCommunity" Classes="LarpRow" Tapped="CnfCardCommunity_Tapped">
                     <Grid ColumnDefinitions="Auto,*">
                         <Grid Width="44" Height="44">

@@ -1855,5 +1855,8 @@ Game settings ||| Setările jocului
 Running ||| Rulează
 Working ||| Lucrează
 Update available ||| Actualizare disponibilă
+# ---- Vodka-RDNA on Larp Based
+VODKA for AMD Radeon cards ||| VODKA pentru plăci AMD Radeon
+VODKA replacement shaders (latest, from skuza-oss/vodka) ||| Shaderele de înlocuire VODKA (cele mai noi, din skuza-oss/vodka)
 """;
 }

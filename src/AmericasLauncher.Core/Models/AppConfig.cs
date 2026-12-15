@@ -62,6 +62,9 @@ public sealed class AppConfig
     /// <summary>CNF page, VODKA (github.com/skuza-oss/vodka): the release tag unpacked into %LOCALAPPDATA%\CNF-Vodka.</summary>
     public string CnfVodkaTag { get; set; } = "";
 
+    /// <summary>The installed Vodka-RDNA release tag (empty: not installed by the launcher).</summary>
+    public string CnfVodkaRdnaTag { get; set; } = "";
+
     /// <summary>CNF page, MiniXS (github.com/Androtim/MiniXS): the release tag of the MiniXS.exe in %LOCALAPPDATA%\CNF-MiniXS.</summary>
     public string CnfMiniXsTag { get; set; } = "";
 
