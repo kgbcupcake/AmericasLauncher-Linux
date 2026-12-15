@@ -2023,5 +2023,14 @@ Failed to delete pipeline cache: ||| Не вдалося видалити кеш
 Re-Save brings back the saves from before Install for: ||| Re-Save повертає збереження, зроблені до встановлення, для:
 This deletes darner.exe and the whole folder ||| Це видаляє darner.exe і всю папку
 This deletes victory.exe and the whole folder ||| Це видаляє victory.exe і всю папку
+# ---- CNF page: VODKA and MiniXS extras, long-stall watchdog
+Keep the game running through long stalls (turn off the 30-second watchdog) ||| Не закривати гру під час довгих зависань (вимкнути 30-секундний watchdog)
+The game closes itself when no frame comes for 30 seconds, as a crash at +0x23cf683. Turned off (LARP_TITLE_WATCHDOG=0), a long hitch can pass, but a graphics card that has really hung leaves the game frozen until you press Stop. Kept for this runner, from the next start. ||| Гра закривається сама, якщо 30 секунд не надходить жодного кадру, — це виглядає як збій за адресою +0x23cf683. Якщо вимкнути (LARP_TITLE_WATCHDOG=0), довга затримка може минути, але якщо відеокарта справді зависла, гра залишиться замороженою, доки ви не натиснете «Зупинити». Зберігається для цього раннера, з наступного запуску.
+Resolution ||| Роздільна здатність
+Runtime ||| Середовище виконання
+Download the files this runner needs beside its exe (Direct3D 12, DLSS, Streamline, FSR ...). ||| Завантажує файли, потрібні цьому раннеру поруч із його exe (Direct3D 12, DLSS, Streamline, FSR...).
+Writes a text file with your system, graphics card and driver, this runner's version and settings, and the end of its log. Your user name is left out. Attach it to a bug report. ||| Записує текстовий файл із вашою системою, відеокартою та драйвером, версією й налаштуваннями цього раннера та кінцем його журналу. Ім'я користувача не включається. Додайте його до звіту про помилку.
+skuza's larp fork, NVIDIA RTX only ||| форк larp від skuza, лише NVIDIA RTX
+lowest VRAM and RAM, NVIDIA and AMD ||| найменше VRAM і RAM, NVIDIA та AMD
 """;
 }

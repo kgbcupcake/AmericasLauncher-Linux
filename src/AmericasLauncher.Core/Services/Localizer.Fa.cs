@@ -1788,5 +1788,14 @@ You have ||| شما دارید
 Your game was found and selected: ||| بازی شما پیدا و انتخاب شد:
 is ready to install ||| آماده نصب است
 {0} is not in that folder. Pick the folder that holds its .exe. ||| {0} در این پوشه نیست. پوشه‌ای را که فایل .exe آن را دارد انتخاب کنید.
+# ---- CNF page: VODKA and MiniXS extras, long-stall watchdog
+Keep the game running through long stalls (turn off the 30-second watchdog) ||| بازی را در توقف‌های طولانی در حال اجرا نگه دار (خاموش کردن نگهبان ۳۰ ثانیه‌ای)
+The game closes itself when no frame comes for 30 seconds, as a crash at +0x23cf683. Turned off (LARP_TITLE_WATCHDOG=0), a long hitch can pass, but a graphics card that has really hung leaves the game frozen until you press Stop. Kept for this runner, from the next start. ||| اگر ۳۰ ثانیه هیچ فریمی نرسد، بازی خودش را می‌بندد و به شکل کرش در +0x23cf683 دیده می‌شود. با خاموش کردن آن (LARP_TITLE_WATCHDOG=0) یک توقف طولانی ممکن است بگذرد، اما اگر کارت گرافیک واقعاً هنگ کرده باشد، بازی تا وقتی توقف را بزنید یخ‌زده می‌ماند. برای این رانر ذخیره می‌شود، از اجرای بعدی.
+Resolution ||| وضوح تصویر
+Runtime ||| فایل‌های اجرایی
+Download the files this runner needs beside its exe (Direct3D 12, DLSS, Streamline, FSR ...). ||| فایل‌هایی را که این رانر کنار exe خود نیاز دارد دانلود می‌کند (Direct3D 12، DLSS، Streamline، FSR ...).
+Writes a text file with your system, graphics card and driver, this runner's version and settings, and the end of its log. Your user name is left out. Attach it to a bug report. ||| یک فایل متنی با سیستم شما، کارت گرافیک و درایور آن، نسخه و تنظیمات این رانر و انتهای لاگ آن می‌نویسد. نام کاربری شما در آن نیست. آن را به گزارش خطا پیوست کنید.
+skuza's larp fork, NVIDIA RTX only ||| فورک larp از skuza، فقط NVIDIA RTX
+lowest VRAM and RAM, NVIDIA and AMD ||| کمترین VRAM و RAM، NVIDIA و AMD
 """;
 }

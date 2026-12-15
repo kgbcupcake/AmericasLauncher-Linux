@@ -1978,5 +1978,14 @@ Your game was found and selected: ||| Oyununuz bulundu ve seçildi:
 is ready to install ||| kurulmaya hazır
 truekeys is not installed in the game folder yet. ||| truekeys oyun klasöründe henüz kurulu değil.
 {0} is not in that folder. Pick the folder that holds its .exe. ||| {0} bu klasörde değil. Exe'sini içeren klasörü seçin.
+# ---- CNF page: VODKA and MiniXS extras, long-stall watchdog
+Keep the game running through long stalls (turn off the 30-second watchdog) ||| Uzun takılmalarda oyunu açık tut (30 saniyelik watchdog'u kapat)
+The game closes itself when no frame comes for 30 seconds, as a crash at +0x23cf683. Turned off (LARP_TITLE_WATCHDOG=0), a long hitch can pass, but a graphics card that has really hung leaves the game frozen until you press Stop. Kept for this runner, from the next start. ||| Oyun 30 saniye boyunca hiç kare gelmezse kendini kapatır; bu +0x23cf683 adresinde bir çökme olarak görünür. Kapatıldığında (LARP_TITLE_WATCHDOG=0) uzun bir takılma geçebilir, ancak ekran kartı gerçekten donduysa oyun siz Durdur'a basana kadar donuk kalır. Bu runner için saklanır, bir sonraki başlatmadan itibaren.
+Resolution ||| Çözünürlük
+Runtime ||| Çalışma zamanı
+Download the files this runner needs beside its exe (Direct3D 12, DLSS, Streamline, FSR ...). ||| Bu runner'ın exe dosyasının yanında ihtiyaç duyduğu dosyaları indirir (Direct3D 12, DLSS, Streamline, FSR ...).
+Writes a text file with your system, graphics card and driver, this runner's version and settings, and the end of its log. Your user name is left out. Attach it to a bug report. ||| Sisteminiz, ekran kartınız ve sürücüsü, bu runner'ın sürümü ve ayarları ile günlüğünün sonunu içeren bir metin dosyası yazar. Kullanıcı adınız dahil edilmez. Bir hata raporuna ekleyin.
+skuza's larp fork, NVIDIA RTX only ||| skuza'nın larp fork'u, yalnızca NVIDIA RTX
+lowest VRAM and RAM, NVIDIA and AMD ||| en düşük VRAM ve RAM, NVIDIA ve AMD
 """;
 }

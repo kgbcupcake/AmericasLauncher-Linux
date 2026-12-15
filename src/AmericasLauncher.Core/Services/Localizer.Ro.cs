@@ -1827,5 +1827,14 @@ Your game was found and selected: ||| Jocul tău a fost găsit și selectat:
 is ready to install ||| este gata de instalare
 truekeys is not installed in the game folder yet. ||| truekeys nu este încă instalat în folderul jocului.
 {0} is not in that folder. Pick the folder that holds its .exe. ||| {0} nu se află în acel folder. Alege folderul care conține exe-ul său.
+# ---- CNF page: VODKA and MiniXS extras, long-stall watchdog
+Keep the game running through long stalls (turn off the 30-second watchdog) ||| Menține jocul pornit în timpul blocajelor lungi (oprește watchdog-ul de 30 de secunde)
+The game closes itself when no frame comes for 30 seconds, as a crash at +0x23cf683. Turned off (LARP_TITLE_WATCHDOG=0), a long hitch can pass, but a graphics card that has really hung leaves the game frozen until you press Stop. Kept for this runner, from the next start. ||| Jocul se închide singur când nu vine niciun cadru timp de 30 de secunde, ca o prăbușire la +0x23cf683. Oprit (LARP_TITLE_WATCHDOG=0), o sacadare lungă poate trece, dar dacă placa video s-a blocat cu adevărat, jocul rămâne înghețat până apeși Oprește. Păstrat pentru acest runner, de la următoarea pornire.
+Resolution ||| Rezoluție
+Runtime ||| Runtime
+Download the files this runner needs beside its exe (Direct3D 12, DLSS, Streamline, FSR ...). ||| Descarcă fișierele de care acest runner are nevoie lângă exe-ul său (Direct3D 12, DLSS, Streamline, FSR ...).
+Writes a text file with your system, graphics card and driver, this runner's version and settings, and the end of its log. Your user name is left out. Attach it to a bug report. ||| Scrie un fișier text cu sistemul tău, placa video și driverul, versiunea și setările acestui runner și sfârșitul jurnalului său. Numele tău de utilizator este omis. Atașează-l la un raport de eroare.
+skuza's larp fork, NVIDIA RTX only ||| fork-ul larp al lui skuza, doar NVIDIA RTX
+lowest VRAM and RAM, NVIDIA and AMD ||| cea mai puțină VRAM și RAM, NVIDIA și AMD
 """;
 }

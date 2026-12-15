@@ -1979,5 +1979,14 @@ Your game was found and selected: ||| 已找到并选择你的游戏:
 is ready to install ||| 已准备好安装
 truekeys is not installed in the game folder yet. ||| truekeys 尚未安装到游戏文件夹中。
 {0} is not in that folder. Pick the folder that holds its .exe. ||| {0} 不在该文件夹中。请选择包含其 .exe 的文件夹。
+# ---- CNF page: VODKA and MiniXS extras, long-stall watchdog
+Keep the game running through long stalls (turn off the 30-second watchdog) ||| 长时间卡顿时保持游戏运行（关闭 30 秒看门狗）
+The game closes itself when no frame comes for 30 seconds, as a crash at +0x23cf683. Turned off (LARP_TITLE_WATCHDOG=0), a long hitch can pass, but a graphics card that has really hung leaves the game frozen until you press Stop. Kept for this runner, from the next start. ||| 30 秒内没有任何画面帧时，游戏会自行关闭，表现为 +0x23cf683 处的崩溃。关闭后（LARP_TITLE_WATCHDOG=0），较长的卡顿可以挺过去，但如果显卡真的卡死，游戏会一直冻结，直到你按下停止。按此运行器保存，下次启动起生效。
+Resolution ||| 分辨率
+Runtime ||| 运行时
+Download the files this runner needs beside its exe (Direct3D 12, DLSS, Streamline, FSR ...). ||| 下载此运行器在其 exe 旁边需要的文件（Direct3D 12、DLSS、Streamline、FSR 等）。
+Writes a text file with your system, graphics card and driver, this runner's version and settings, and the end of its log. Your user name is left out. Attach it to a bug report. ||| 写入一个文本文件，包含你的系统、显卡和驱动、此运行器的版本和设置，以及其日志的结尾。不包含你的用户名。请将其附加到错误报告中。
+skuza's larp fork, NVIDIA RTX only ||| skuza 的 larp 分支，仅限 NVIDIA RTX
+lowest VRAM and RAM, NVIDIA and AMD ||| 显存和内存占用最低，NVIDIA 和 AMD
 """;
 }

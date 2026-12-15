@@ -2022,5 +2022,14 @@ Failed to delete pipeline cache: ||| فشل حذف ذاكرة خط المعال�
 Re-Save brings back the saves from before Install for: ||| إعادة الحفظ تستعيد الحفظات من ما قبل التثبيت لـ:
 This deletes darner.exe and the whole folder ||| يحذف هذا darner.exe والمجلد بأكمله
 This deletes victory.exe and the whole folder ||| يحذف هذا victory.exe والمجلد بأكمله
+# ---- CNF page: VODKA and MiniXS extras, long-stall watchdog
+Keep the game running through long stalls (turn off the 30-second watchdog) ||| إبقاء اللعبة تعمل أثناء التوقفات الطويلة (إيقاف مراقب الـ 30 ثانية)
+The game closes itself when no frame comes for 30 seconds, as a crash at +0x23cf683. Turned off (LARP_TITLE_WATCHDOG=0), a long hitch can pass, but a graphics card that has really hung leaves the game frozen until you press Stop. Kept for this runner, from the next start. ||| تُغلق اللعبة نفسها عندما لا يصل أي إطار لمدة 30 ثانية، على شكل انهيار عند +0x23cf683. عند إيقافه (LARP_TITLE_WATCHDOG=0) قد يمر التوقف الطويل، لكن إذا تعلّقت بطاقة الرسوميات فعلًا تبقى اللعبة متجمدة حتى تضغط إنهاء. يُحفظ لهذا المشغّل، ابتداءً من التشغيل التالي.
+Resolution ||| الدقة
+Runtime ||| ملفات التشغيل
+Download the files this runner needs beside its exe (Direct3D 12, DLSS, Streamline, FSR ...). ||| ينزّل الملفات التي يحتاجها هذا المشغّل بجانب ملف exe الخاص به (Direct3D 12 وDLSS وStreamline وFSR ...).
+Writes a text file with your system, graphics card and driver, this runner's version and settings, and the end of its log. Your user name is left out. Attach it to a bug report. ||| يكتب ملفًا نصيًا يحتوي على نظامك وبطاقة الرسوميات وبرنامج تشغيلها وإصدار هذا المشغّل وإعداداته ونهاية سجله. لا يُضمَّن اسم المستخدم. أرفقه ببلاغ عن خطأ.
+skuza's larp fork, NVIDIA RTX only ||| نسخة skuza المعدّلة من larp، NVIDIA RTX فقط
+lowest VRAM and RAM, NVIDIA and AMD ||| أقل استهلاك لذاكرة الرسوميات والذاكرة، NVIDIA وAMD
 """;
 }

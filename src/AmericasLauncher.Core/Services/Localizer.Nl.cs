@@ -1581,5 +1581,14 @@ The Mods section will be improved and its mod list expanded. ||| Het modsgedeelt
 Vodka, Larp-dilih and Gimzzy runners will be added. ||| De runners Vodka, Larp-dilih en Gimzzy worden toegevoegd.
 Want a new language in the launcher? Send your language request through the questions and requests link in the bottom left. ||| Wil je een nieuwe taal in de launcher? Stuur je taalverzoek via de link Vragen en verzoeken linksonder.
 The console version you select here will be saved, and subsequent launches will start the selected console directly. You can change this option later from the settings in the top right of the Quick Play card. ||| De consoleversie die je hier selecteert, wordt opgeslagen en volgende starts openen direct de geselecteerde console. Je kunt deze optie later wijzigen via de instellingen rechtsboven op de Quick Play-kaart.
+# ---- CNF page: VODKA and MiniXS extras, long-stall watchdog
+Keep the game running through long stalls (turn off the 30-second watchdog) ||| Het spel laten doorlopen bij lange haperingen (de 30-secondenwatchdog uitzetten)
+The game closes itself when no frame comes for 30 seconds, as a crash at +0x23cf683. Turned off (LARP_TITLE_WATCHDOG=0), a long hitch can pass, but a graphics card that has really hung leaves the game frozen until you press Stop. Kept for this runner, from the next start. ||| Het spel sluit zichzelf als er 30 seconden geen beeld komt, als een crash op +0x23cf683. Uitgezet (LARP_TITLE_WATCHDOG=0) kan een lange hapering voorbijgaan, maar als de videokaart echt vastzit, blijft het spel bevroren tot je op Stoppen drukt. Bewaard voor deze runner, vanaf de volgende start.
+Resolution ||| Resolutie
+Runtime ||| Runtime
+Download the files this runner needs beside its exe (Direct3D 12, DLSS, Streamline, FSR ...). ||| Downloadt de bestanden die deze runner naast zijn exe nodig heeft (Direct3D 12, DLSS, Streamline, FSR ...).
+Writes a text file with your system, graphics card and driver, this runner's version and settings, and the end of its log. Your user name is left out. Attach it to a bug report. ||| Schrijft een tekstbestand met je systeem, videokaart en driver, de versie en instellingen van deze runner en het einde van zijn log. Je gebruikersnaam wordt weggelaten. Voeg het toe aan een bugmelding.
+skuza's larp fork, NVIDIA RTX only ||| skuza's larp-fork, alleen NVIDIA RTX
+lowest VRAM and RAM, NVIDIA and AMD ||| minste VRAM en RAM, NVIDIA en AMD
 """;
 }

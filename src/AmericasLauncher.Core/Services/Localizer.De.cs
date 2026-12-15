@@ -1580,5 +1580,14 @@ The Mods section will be improved and its mod list expanded. ||| Der Mods-Bereic
 Vodka, Larp-dilih and Gimzzy runners will be added. ||| Die Runner Vodka, Larp-dilih und Gimzzy werden hinzugefügt.
 Want a new language in the launcher? Send your language request through the questions and requests link in the bottom left. ||| Möchtest du eine neue Sprache im Launcher? Sende deine Sprachanfrage über den Link Fragen und Anfragen unten links.
 The console version you select here will be saved, and subsequent launches will start the selected console directly. You can change this option later from the settings in the top right of the Quick Play card. ||| Die hier ausgewählte Konsolenversion wird gespeichert, und künftige Starts öffnen direkt die ausgewählte Konsole. Du kannst diese Option später in den Einstellungen oben rechts auf der Quick-Play-Karte ändern.
+# ---- CNF page: VODKA and MiniXS extras, long-stall watchdog
+Keep the game running through long stalls (turn off the 30-second watchdog) ||| Spiel bei langen Hängern weiterlaufen lassen (30-Sekunden-Watchdog ausschalten)
+The game closes itself when no frame comes for 30 seconds, as a crash at +0x23cf683. Turned off (LARP_TITLE_WATCHDOG=0), a long hitch can pass, but a graphics card that has really hung leaves the game frozen until you press Stop. Kept for this runner, from the next start. ||| Das Spiel beendet sich selbst, wenn 30 Sekunden lang kein Bild kommt, als Absturz bei +0x23cf683. Ausgeschaltet (LARP_TITLE_WATCHDOG=0) kann ein langer Hänger vorübergehen, aber wenn die Grafikkarte wirklich hängt, bleibt das Spiel eingefroren, bis du Stopp drückst. Für diesen Runner gespeichert, ab dem nächsten Start.
+Resolution ||| Auflösung
+Runtime ||| Laufzeit
+Download the files this runner needs beside its exe (Direct3D 12, DLSS, Streamline, FSR ...). ||| Lädt die Dateien herunter, die dieser Runner neben seiner exe braucht (Direct3D 12, DLSS, Streamline, FSR ...).
+Writes a text file with your system, graphics card and driver, this runner's version and settings, and the end of its log. Your user name is left out. Attach it to a bug report. ||| Schreibt eine Textdatei mit deinem System, deiner Grafikkarte und ihrem Treiber, Version und Einstellungen dieses Runners und dem Ende seines Logs. Dein Benutzername wird weggelassen. Hänge sie an einen Fehlerbericht an.
+skuza's larp fork, NVIDIA RTX only ||| skuzas larp-Fork, nur NVIDIA RTX
+lowest VRAM and RAM, NVIDIA and AMD ||| wenigster VRAM und RAM, NVIDIA und AMD
 """;
 }

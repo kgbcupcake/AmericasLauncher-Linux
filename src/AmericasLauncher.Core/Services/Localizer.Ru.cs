@@ -1988,5 +1988,14 @@ Your game was found and selected: ||| Ваша игра найдена и выб
 is ready to install ||| готов к установке
 truekeys is not installed in the game folder yet. ||| truekeys ещё не установлен в папку игры.
 {0} is not in that folder. Pick the folder that holds its .exe. ||| {0} нет в этой папке. Выберите папку, в которой находится его .exe.
+# ---- CNF page: VODKA and MiniXS extras, long-stall watchdog
+Keep the game running through long stalls (turn off the 30-second watchdog) ||| Не закрывать игру при долгих зависаниях (выключить 30-секундный watchdog)
+The game closes itself when no frame comes for 30 seconds, as a crash at +0x23cf683. Turned off (LARP_TITLE_WATCHDOG=0), a long hitch can pass, but a graphics card that has really hung leaves the game frozen until you press Stop. Kept for this runner, from the next start. ||| Игра закрывается сама, если 30 секунд не приходит ни одного кадра, — это выглядит как сбой по адресу +0x23cf683. Если выключить (LARP_TITLE_WATCHDOG=0), долгая заминка может пройти, но если видеокарта действительно зависла, игра останется замёрзшей, пока вы не нажмёте «Остановить». Сохраняется для этого раннера, со следующего запуска.
+Resolution ||| Разрешение
+Runtime ||| Среда выполнения
+Download the files this runner needs beside its exe (Direct3D 12, DLSS, Streamline, FSR ...). ||| Скачивает файлы, которые нужны этому раннеру рядом с его exe (Direct3D 12, DLSS, Streamline, FSR...).
+Writes a text file with your system, graphics card and driver, this runner's version and settings, and the end of its log. Your user name is left out. Attach it to a bug report. ||| Записывает текстовый файл с вашей системой, видеокартой и драйвером, версией и настройками этого раннера и концом его журнала. Имя пользователя не включается. Приложите его к отчёту об ошибке.
+skuza's larp fork, NVIDIA RTX only ||| форк larp от skuza, только NVIDIA RTX
+lowest VRAM and RAM, NVIDIA and AMD ||| меньше всего VRAM и RAM, NVIDIA и AMD
 """;
 }

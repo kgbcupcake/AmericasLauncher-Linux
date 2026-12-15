@@ -1986,5 +1986,14 @@ Your game was found and selected: ||| Seu jogo foi encontrado e selecionado:
 is ready to install ||| está pronto para instalar
 truekeys is not installed in the game folder yet. ||| O truekeys ainda não está instalado na pasta do jogo.
 {0} is not in that folder. Pick the folder that holds its .exe. ||| {0} não está nessa pasta. Escolha a pasta que contém o .exe dele.
+# ---- CNF page: VODKA and MiniXS extras, long-stall watchdog
+Keep the game running through long stalls (turn off the 30-second watchdog) ||| Manter o jogo a correr durante travamentos longos (desligar o watchdog de 30 segundos)
+The game closes itself when no frame comes for 30 seconds, as a crash at +0x23cf683. Turned off (LARP_TITLE_WATCHDOG=0), a long hitch can pass, but a graphics card that has really hung leaves the game frozen until you press Stop. Kept for this runner, from the next start. ||| O jogo fecha-se sozinho quando nenhum quadro chega em 30 segundos, como um crash em +0x23cf683. Desligado (LARP_TITLE_WATCHDOG=0), uma pausa longa pode passar, mas se a placa gráfica travou mesmo, o jogo fica congelado até carregar em Parar. Guardado para este runner, a partir do próximo início.
+Resolution ||| Resolução
+Runtime ||| Runtime
+Download the files this runner needs beside its exe (Direct3D 12, DLSS, Streamline, FSR ...). ||| Transfere os ficheiros de que este runner precisa ao lado do seu exe (Direct3D 12, DLSS, Streamline, FSR...).
+Writes a text file with your system, graphics card and driver, this runner's version and settings, and the end of its log. Your user name is left out. Attach it to a bug report. ||| Escreve um ficheiro de texto com o seu sistema, placa gráfica e driver, a versão e as definições deste runner e o fim do seu registo. O seu nome de utilizador fica de fora. Anexe-o a um relatório de erro.
+skuza's larp fork, NVIDIA RTX only ||| fork do larp de skuza, só NVIDIA RTX
+lowest VRAM and RAM, NVIDIA and AMD ||| menos VRAM e RAM, NVIDIA e AMD
 """;
 }

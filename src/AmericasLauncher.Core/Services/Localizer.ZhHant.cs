@@ -1594,5 +1594,14 @@ Your game was found and selected: ||| 已找到並選取你的遊戲:
 is ready to install ||| 已準備好安裝
 truekeys is not installed in the game folder yet. ||| truekeys 尚未安裝到遊戲資料夾中。
 {0} is not in that folder. Pick the folder that holds its .exe. ||| {0} 不在該資料夾中。請選擇含有其 .exe 的資料夾。
+# ---- CNF page: VODKA and MiniXS extras, long-stall watchdog
+Keep the game running through long stalls (turn off the 30-second watchdog) ||| 長時間卡頓時保持遊戲執行（關閉 30 秒看門狗）
+The game closes itself when no frame comes for 30 seconds, as a crash at +0x23cf683. Turned off (LARP_TITLE_WATCHDOG=0), a long hitch can pass, but a graphics card that has really hung leaves the game frozen until you press Stop. Kept for this runner, from the next start. ||| 30 秒內沒有任何畫面幀時，遊戲會自行關閉，表現為 +0x23cf683 處的當機。關閉後（LARP_TITLE_WATCHDOG=0），較長的卡頓可以撐過去，但如果顯示卡真的當住，遊戲會一直凍結，直到你按下停止。依此執行器儲存，下次啟動起生效。
+Resolution ||| 解析度
+Runtime ||| 執行階段
+Download the files this runner needs beside its exe (Direct3D 12, DLSS, Streamline, FSR ...). ||| 下載此執行器在其 exe 旁邊需要的檔案（Direct3D 12、DLSS、Streamline、FSR 等）。
+Writes a text file with your system, graphics card and driver, this runner's version and settings, and the end of its log. Your user name is left out. Attach it to a bug report. ||| 寫入一個文字檔，包含你的系統、顯示卡和驅動程式、此執行器的版本和設定，以及其記錄的結尾。不包含你的使用者名稱。請將其附加到錯誤回報中。
+skuza's larp fork, NVIDIA RTX only ||| skuza 的 larp 分支，僅限 NVIDIA RTX
+lowest VRAM and RAM, NVIDIA and AMD ||| 顯示記憶體和記憶體用量最低，NVIDIA 和 AMD
 """;
 }

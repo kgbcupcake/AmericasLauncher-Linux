@@ -1598,5 +1598,14 @@ Your game was found and selected: ||| Il tuo gioco è stato trovato e selezionat
 is ready to install ||| è pronto per l'installazione
 truekeys is not installed in the game folder yet. ||| truekeys non è ancora installato nella cartella del gioco.
 {0} is not in that folder. Pick the folder that holds its .exe. ||| {0} non si trova in quella cartella. Scegli la cartella che contiene il suo .exe.
+# ---- CNF page: VODKA and MiniXS extras, long-stall watchdog
+Keep the game running through long stalls (turn off the 30-second watchdog) ||| Tieni il gioco in esecuzione durante i blocchi lunghi (disattiva il watchdog di 30 secondi)
+The game closes itself when no frame comes for 30 seconds, as a crash at +0x23cf683. Turned off (LARP_TITLE_WATCHDOG=0), a long hitch can pass, but a graphics card that has really hung leaves the game frozen until you press Stop. Kept for this runner, from the next start. ||| Il gioco si chiude da solo quando per 30 secondi non arriva nessun fotogramma, come un crash a +0x23cf683. Disattivato (LARP_TITLE_WATCHDOG=0), un blocco lungo può passare, ma se la scheda video si è davvero bloccata il gioco resta congelato finché non premi Arresta. Salvato per questo runner, dal prossimo avvio.
+Resolution ||| Risoluzione
+Runtime ||| Runtime
+Download the files this runner needs beside its exe (Direct3D 12, DLSS, Streamline, FSR ...). ||| Scarica i file di cui questo runner ha bisogno accanto al suo exe (Direct3D 12, DLSS, Streamline, FSR...).
+Writes a text file with your system, graphics card and driver, this runner's version and settings, and the end of its log. Your user name is left out. Attach it to a bug report. ||| Scrive un file di testo con il tuo sistema, la scheda video e il driver, la versione e le impostazioni di questo runner e la fine del suo log. Il tuo nome utente viene escluso. Allegalo a una segnalazione di bug.
+skuza's larp fork, NVIDIA RTX only ||| fork di larp di skuza, solo NVIDIA RTX
+lowest VRAM and RAM, NVIDIA and AMD ||| meno VRAM e RAM, NVIDIA e AMD
 """;
 }

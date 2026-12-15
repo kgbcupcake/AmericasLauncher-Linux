@@ -1589,5 +1589,14 @@ Your game was found and selected: ||| พบเกมของคุณและ
 is ready to install ||| พร้อมติดตั้งแล้ว
 truekeys is not installed in the game folder yet. ||| ยังไม่ได้ติดตั้ง truekeys ในโฟลเดอร์เกม
 {0} is not in that folder. Pick the folder that holds its .exe. ||| ไม่พบ {0} ในโฟลเดอร์นั้น เลือกโฟลเดอร์ที่มีไฟล์ .exe ของมัน
+# ---- CNF page: VODKA and MiniXS extras, long-stall watchdog
+Keep the game running through long stalls (turn off the 30-second watchdog) ||| ให้เกมทำงานต่อระหว่างการค้างนาน (ปิด watchdog 30 วินาที)
+The game closes itself when no frame comes for 30 seconds, as a crash at +0x23cf683. Turned off (LARP_TITLE_WATCHDOG=0), a long hitch can pass, but a graphics card that has really hung leaves the game frozen until you press Stop. Kept for this runner, from the next start. ||| เกมจะปิดตัวเองเมื่อไม่มีเฟรมมาเลยเป็นเวลา 30 วินาที โดยแสดงเป็นการแครชที่ +0x23cf683 เมื่อปิดไว้ (LARP_TITLE_WATCHDOG=0) การกระตุกนานอาจผ่านไปได้ แต่ถ้าการ์ดจอค้างจริง เกมจะค้างอยู่จนกว่าคุณจะกดหยุด บันทึกไว้สำหรับรันเนอร์นี้ ตั้งแต่การเริ่มครั้งถัดไป
+Resolution ||| ความละเอียด
+Runtime ||| รันไทม์
+Download the files this runner needs beside its exe (Direct3D 12, DLSS, Streamline, FSR ...). ||| ดาวน์โหลดไฟล์ที่รันเนอร์นี้ต้องใช้ไว้ข้าง exe ของมัน (Direct3D 12, DLSS, Streamline, FSR ...)
+Writes a text file with your system, graphics card and driver, this runner's version and settings, and the end of its log. Your user name is left out. Attach it to a bug report. ||| เขียนไฟล์ข้อความที่มีข้อมูลระบบ การ์ดจอและไดรเวอร์ เวอร์ชันและการตั้งค่าของรันเนอร์นี้ และส่วนท้ายของล็อก ไม่รวมชื่อผู้ใช้ของคุณ แนบไฟล์นี้ไปกับรายงานบั๊ก
+skuza's larp fork, NVIDIA RTX only ||| larp ฟอร์กของ skuza เฉพาะ NVIDIA RTX
+lowest VRAM and RAM, NVIDIA and AMD ||| ใช้ VRAM และ RAM น้อยที่สุด NVIDIA และ AMD
 """;
 }

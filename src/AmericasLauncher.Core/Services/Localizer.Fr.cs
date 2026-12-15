@@ -1988,5 +1988,14 @@ Your game was found and selected: ||| Votre jeu a été trouvé et sélectionné
 is ready to install ||| est prêt à installer
 truekeys is not installed in the game folder yet. ||| truekeys n'est pas encore installé dans le dossier du jeu.
 {0} is not in that folder. Pick the folder that holds its .exe. ||| {0} n'est pas dans ce dossier. Choisissez le dossier qui contient son .exe.
+# ---- CNF page: VODKA and MiniXS extras, long-stall watchdog
+Keep the game running through long stalls (turn off the 30-second watchdog) ||| Garder le jeu en marche pendant les longs blocages (désactiver le watchdog de 30 secondes)
+The game closes itself when no frame comes for 30 seconds, as a crash at +0x23cf683. Turned off (LARP_TITLE_WATCHDOG=0), a long hitch can pass, but a graphics card that has really hung leaves the game frozen until you press Stop. Kept for this runner, from the next start. ||| Le jeu se ferme tout seul quand aucune image n'arrive pendant 30 secondes, sous la forme d'un plantage à +0x23cf683. Désactivé (LARP_TITLE_WATCHDOG=0), un long ralentissement peut passer, mais si la carte graphique est vraiment bloquée, le jeu reste figé jusqu'à ce que vous appuyiez sur Arrêter. Gardé pour ce runner, à partir du prochain lancement.
+Resolution ||| Résolution
+Runtime ||| Runtime
+Download the files this runner needs beside its exe (Direct3D 12, DLSS, Streamline, FSR ...). ||| Télécharge les fichiers dont ce runner a besoin à côté de son exe (Direct3D 12, DLSS, Streamline, FSR...).
+Writes a text file with your system, graphics card and driver, this runner's version and settings, and the end of its log. Your user name is left out. Attach it to a bug report. ||| Écrit un fichier texte avec votre système, votre carte graphique et son pilote, la version et les réglages de ce runner, et la fin de son journal. Votre nom d'utilisateur n'y figure pas. Joignez-le à un rapport de bug.
+skuza's larp fork, NVIDIA RTX only ||| fork de larp par skuza, NVIDIA RTX uniquement
+lowest VRAM and RAM, NVIDIA and AMD ||| le moins de VRAM et de RAM, NVIDIA et AMD
 """;
 }

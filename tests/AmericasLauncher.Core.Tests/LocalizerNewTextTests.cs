@@ -166,4 +166,31 @@ public sealed class LocalizerNewTextTests : IDisposable
             Assert.NotEqual(text, Localizer.T(text));
         Assert.Contains("timed out", Localizer.T("Could not load the CNF releases: timed out"));
     }
+
+    public static TheoryData<string> AllLanguages => new()
+    {
+        Localizer.Spanish, Localizer.French, Localizer.Portuguese, Localizer.Polish, Localizer.Turkish, Localizer.Russian,
+        Localizer.Ukrainian, Localizer.SimplifiedChinese, Localizer.TraditionalChinese, Localizer.German, Localizer.Dutch,
+        Localizer.Italian, Localizer.Romanian, Localizer.Catalan, Localizer.Galician, Localizer.Arabic, Localizer.Persian, Localizer.Thai,
+    };
+
+    // The CNF page's VODKA and MiniXS extras and the long-stall watchdog switch, in every language.
+    private static readonly string[] ShownCnfExtras =
+    [
+        "Keep the game running through long stalls (turn off the 30-second watchdog)",
+        "The game closes itself when no frame comes for 30 seconds, as a crash at +0x23cf683. Turned off (LARP_TITLE_WATCHDOG=0), a long hitch can pass, but a graphics card that has really hung leaves the game frozen until you press Stop. Kept for this runner, from the next start.",
+        "Download the files this runner needs beside its exe (Direct3D 12, DLSS, Streamline, FSR ...).",
+        "Writes a text file with your system, graphics card and driver, this runner's version and settings, and the end of its log. Your user name is left out. Attach it to a bug report.",
+        "skuza's larp fork, NVIDIA RTX only", "lowest VRAM and RAM, NVIDIA and AMD", "Resolution",
+    ];
+
+    [Theory, MemberData(nameof(AllLanguages))]
+    public void Cnf_extras_and_the_watchdog_switch_are_translated(string language)
+    {
+        Localizer.SetLanguage(language);
+        foreach (var text in ShownCnfExtras)
+            Assert.NotEqual(text, Localizer.T(text));
+        Assert.Contains("LARP_TITLE_WATCHDOG=0", Localizer.T(ShownCnfExtras[1]));
+        Assert.Contains("+0x23cf683", Localizer.T(ShownCnfExtras[1]));
+    }
 }
