@@ -1232,7 +1232,7 @@ original CNF build ||| originele CNF-build
 Community CNF-Larp ||| Community CNF-Larp
 Larp-AMD ||| Larp-AMD
 Community Larp for AMD Gpu ||| Community Larp voor AMD-gpu
-Install downloads the nvidia-FULL or amd-FULL release from github.com/larpcity/larp, then runs configure.cmd in the log below. Play runs series-s.cmd or series-x.cmd. ||| Installeren downloadt de nvidia-FULL- of amd-FULL-release van github.com/larpcity/larp en voert daarna configure.cmd uit in het log hieronder. Spelen start series-s.cmd of series-x.cmd.
+Install downloads the nvidia-FULL or amd-FULL release from git.larpcity.xyz/larpcity/larp, then runs configure.cmd in the log below. Play runs series-s.cmd or series-x.cmd. ||| Installeren downloadt de nvidia-FULL- of amd-FULL-release van git.larpcity.xyz/larpcity/larp en voert daarna configure.cmd uit in het log hieronder. Spelen start series-s.cmd of series-x.cmd.
 Broken for now. It will be fixed later. ||| Voorlopig kapot. Dit wordt later opgelost.
 Please continue from the log below. ||| Ga verder vanuit het log hieronder.
 Install downloads larp.zip, extracts it and then runs configure.cmd in the log below. Play runs series-s.cmd or series-x.cmd. ||| Installeren downloadt larp.zip, pakt die uit en voert daarna configure.cmd uit in het log hieronder. Spelen start series-s.cmd of series-x.cmd.

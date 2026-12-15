@@ -1159,7 +1159,7 @@ original CNF build ||| versiune originală CNF
 Community CNF-Larp ||| Community CNF-Larp
 Larp-AMD ||| Larp-AMD
 Community Larp for AMD Gpu ||| Larp comunitar pentru plăcile AMD
-Install downloads the nvidia-FULL or amd-FULL release from github.com/larpcity/larp, then runs configure.cmd in the log below. Play runs series-s.cmd or series-x.cmd. ||| „Instalează” descarcă versiunea nvidia-FULL sau amd-FULL de pe github.com/larpcity/larp, apoi rulează configure.cmd în jurnalul de mai jos. „Joacă” rulează series-s.cmd sau series-x.cmd.
+Install downloads the nvidia-FULL or amd-FULL release from git.larpcity.xyz/larpcity/larp, then runs configure.cmd in the log below. Play runs series-s.cmd or series-x.cmd. ||| „Instalează” descarcă versiunea nvidia-FULL sau amd-FULL de pe git.larpcity.xyz/larpcity/larp, apoi rulează configure.cmd în jurnalul de mai jos. „Joacă” rulează series-s.cmd sau series-x.cmd.
 Broken for now. It will be fixed later. ||| Momentan nu funcționează. Va fi reparat ulterior.
 Please continue from the log below. ||| Vă rugăm să continuați din jurnalul de mai jos.
 Install downloads larp.zip, extracts it and then runs configure.cmd in the log below. Play runs series-s.cmd or series-x.cmd. ||| „Instalează” descarcă larp.zip, îl dezarhivează, apoi rulează configure.cmd în jurnalul de mai jos. „Joacă” rulează series-s.cmd sau series-x.cmd.

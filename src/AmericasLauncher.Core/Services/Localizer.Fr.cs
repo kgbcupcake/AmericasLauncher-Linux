@@ -1055,7 +1055,7 @@ Pick a zip of the runner that is on this PC already. ||| Choisissez un zip du ru
 Found automatically: %LOCALAPPDATA%\CNF-Larp-Community\data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| Trouvé automatiquement : %LOCALAPPDATA%\CNF-Larp-Community\data\<TITLE_ID>\saves. L'ID du titre diffère sur chaque ordinateur, le lanceur le cherche donc pour vous. Le dossier ne peut pas être changé ici.
 %LOCALAPPDATA%\CNF-Larp-Community\mods. The launcher creates it if it is missing. The folder cannot be changed here. ||| %LOCALAPPDATA%\CNF-Larp-Community\mods. Le lanceur le crée s'il manque. Le dossier ne peut pas être changé ici.
 Folder: ||| Dossier :
-Install downloads a FULL build from github.com/larpcity/larp, extracts it and writes game-dir.txt with your Game Folder. Play runs series-s.cmd or series-x.cmd. ||| Installer télécharge une version FULL depuis github.com/larpcity/larp, l'extrait et écrit game-dir.txt avec votre dossier du jeu. Jouer lance series-s.cmd ou series-x.cmd.
+Install downloads a FULL build from git.larpcity.xyz/larpcity/larp, extracts it and writes game-dir.txt with your Game Folder. Play runs series-s.cmd or series-x.cmd. ||| Installer télécharge une version FULL depuis git.larpcity.xyz/larpcity/larp, l'extrait et écrit game-dir.txt avec votre dossier du jeu. Jouer lance series-s.cmd ou series-x.cmd.
 Could not connect to github.com. Check your internet connection, then try again. ||| Impossible de se connecter à github.com. Vérifiez votre connexion internet, puis réessayez.
 The download of the original CNF cannot be reached. Larpcity (Community) is the same runner, kept up by the community on GitHub. ||| Le téléchargement du CNF original est injoignable. Larpcity (Community) est le même runner, maintenu par la communauté sur GitHub.
 Install Larpcity (Community) instead? ||| Installer Larpcity (Community) à la place ?
@@ -1631,7 +1631,7 @@ original CNF build ||| build CNF original
 Community CNF-Larp ||| CNF-Larp communautaire
 Larp-AMD ||| Larp-AMD
 Community Larp for AMD Gpu ||| Larp communautaire pour GPU AMD
-Install downloads the nvidia-FULL or amd-FULL release from github.com/larpcity/larp, then runs configure.cmd in the log below. Play runs series-s.cmd or series-x.cmd. ||| Install télécharge la version nvidia-FULL ou amd-FULL depuis github.com/larpcity/larp, puis lance configure.cmd dans le journal ci-dessous. Play lance series-s.cmd ou series-x.cmd.
+Install downloads the nvidia-FULL or amd-FULL release from git.larpcity.xyz/larpcity/larp, then runs configure.cmd in the log below. Play runs series-s.cmd or series-x.cmd. ||| Install télécharge la version nvidia-FULL ou amd-FULL depuis git.larpcity.xyz/larpcity/larp, puis lance configure.cmd dans le journal ci-dessous. Play lance series-s.cmd ou series-x.cmd.
 Broken for now. It will be fixed later. ||| Actuellement cassé. Il sera corrigé plus tard.
 Please continue from the log below. ||| Veuillez continuer à partir du journal ci-dessous.
 Install downloads larp.zip, extracts it and then runs configure.cmd in the log below. Play runs series-s.cmd or series-x.cmd. ||| Install télécharge larp.zip, l'extrait puis lance configure.cmd dans le journal ci-dessous. Play lance series-s.cmd ou series-x.cmd.

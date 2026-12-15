@@ -1097,7 +1097,7 @@ Pick a zip of the runner that is on this PC already. ||| 选择这台电脑上�
 Found automatically: %LOCALAPPDATA%\CNF-Larp-Community\data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| 自动查找：%LOCALAPPDATA%\CNF-Larp-Community\data\<TITLE_ID>\saves。每台电脑的游戏 ID 都不同，所以启动器会替你查找。此处无法更改该文件夹。
 %LOCALAPPDATA%\CNF-Larp-Community\mods. The launcher creates it if it is missing. The folder cannot be changed here. ||| %LOCALAPPDATA%\CNF-Larp-Community\mods。缺失时启动器会创建它。此处无法更改该文件夹。
 Folder: ||| 文件夹：
-Install downloads a FULL build from github.com/larpcity/larp, extracts it and writes game-dir.txt with your Game Folder. Play runs series-s.cmd or series-x.cmd. ||| 安装会从 github.com/larpcity/larp 下载 FULL 版本，解压并将你的游戏文件夹写入 game-dir.txt。开始游戏会运行 series-s.cmd 或 series-x.cmd。
+Install downloads a FULL build from git.larpcity.xyz/larpcity/larp, extracts it and writes game-dir.txt with your Game Folder. Play runs series-s.cmd or series-x.cmd. ||| 安装会从 git.larpcity.xyz/larpcity/larp 下载 FULL 版本，解压并将你的游戏文件夹写入 game-dir.txt。开始游戏会运行 series-s.cmd 或 series-x.cmd。
 Could not connect to github.com. Check your internet connection, then try again. ||| 无法连接到 github.com。请检查网络连接，然后重试。
 The download of the original CNF cannot be reached. Larpcity (Community) is the same runner, kept up by the community on GitHub. ||| 无法访问原版 CNF 的下载。Larpcity (Community) 是同一个运行器，由社区在 GitHub 上维护。
 Install Larpcity (Community) instead? ||| 改为安装 Larpcity (Community)？
@@ -1622,7 +1622,7 @@ original CNF build ||| 原版 CNF 构建
 Community CNF-Larp ||| 社区 CNF-Larp
 Larp-AMD ||| Larp-AMD
 Community Larp for AMD Gpu ||| 适用于 AMD 显卡的社区 Larp
-Install downloads the nvidia-FULL or amd-FULL release from github.com/larpcity/larp, then runs configure.cmd in the log below. Play runs series-s.cmd or series-x.cmd. ||| 安装会从 github.com/larpcity/larp 下载 nvidia-FULL 或 amd-FULL 版本，然后在下方日志中运行 configure.cmd。Play 运行 series-s.cmd 或 series-x.cmd。
+Install downloads the nvidia-FULL or amd-FULL release from git.larpcity.xyz/larpcity/larp, then runs configure.cmd in the log below. Play runs series-s.cmd or series-x.cmd. ||| 安装会从 git.larpcity.xyz/larpcity/larp 下载 nvidia-FULL 或 amd-FULL 版本，然后在下方日志中运行 configure.cmd。Play 运行 series-s.cmd 或 series-x.cmd。
 Broken for now. It will be fixed later. ||| 目前已损坏，之后会修复。
 Please continue from the log below. ||| 请继续查看下方日志。
 Install downloads larp.zip, extracts it and then runs configure.cmd in the log below. Play runs series-s.cmd or series-x.cmd. ||| Install 会下载 larp.zip 并解压，然后在下方日志中运行 configure.cmd。Play 会运行 series-s.cmd 或 series-x.cmd。

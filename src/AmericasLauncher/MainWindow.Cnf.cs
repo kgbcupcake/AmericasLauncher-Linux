@@ -15,7 +15,7 @@ namespace AmericasLauncher;
 
 /// <summary>
 /// CNF, a sub-page of Launch, with two runners shown as cards: the original CNF (git.gtahub.st/recklessfish/CNF-Larp,
-/// in %LOCALAPPDATA%\CNF-Larp or a folder the user chose) and Larpcity (Community) (github.com/larpcity/larp, in
+/// in %LOCALAPPDATA%\CNF-Larp or a folder the user chose) and Larpcity (Community) (git.larpcity.xyz/larpcity/larp, in
 /// %LOCALAPPDATA%\CNF-Larp-Community). On Linux both folders are inside the Wine prefix. Clicking a card shows that
 /// runner's sections and log under the cards; Install, Play, the settings and the log then work on its folder.
 /// Install unpacks a release and writes game-dir.txt with the Game Folder (what the runner's configure.cmd does). The
@@ -27,8 +27,8 @@ public partial class MainWindow
     private const string CnfSite = "https://git.gtahub.st";
     private const string CnfRepo = "recklessfish/CNF-Larp";
     private const string CnfPageUrl = CnfSite + "/" + CnfRepo + "/";
-    private const string CommunityApi = "https://api.github.com/repos/larpcity/larp";
-    private const string CommunityPageUrl = "https://github.com/larpcity/larp";
+    private const string CommunityApi = "https://git.larpcity.xyz/api/v1/repos/larpcity/larp";
+    private const string CommunityPageUrl = "https://git.larpcity.xyz/larpcity/larp";
     private const string VodkaApi = "https://api.github.com/repos/skuza-oss/vodka";
     private const string VodkaPageUrl = "https://github.com/skuza-oss/vodka";
     private const string GimzzyRepo = "gimzzy/GimzzyLarp";
@@ -265,7 +265,7 @@ public partial class MainWindow
         CnfChooseFolderButton.IsVisible = CnfIsOriginal;
         CnfHeaderDescription.Text = Localizer.T(CnfActive switch
         {
-            CnfRunner.Community => "Install downloads a FULL build from github.com/larpcity/larp, extracts it and writes game-dir.txt with your Game Folder. Play runs series-s.cmd or series-x.cmd.",
+            CnfRunner.Community => "Install downloads a FULL build from git.larpcity.xyz/larpcity/larp, extracts it and writes game-dir.txt with your Game Folder. Play runs series-s.cmd or series-x.cmd.",
             CnfRunner.Gimzzy => "Install downloads the newest GimzzyLarp zip from git.gtahub.st/gimzzy/GimzzyLarp (a larp build with its own fixes), extracts it and writes game-dir.txt with your Game Folder. Play starts bin\\larp.exe with what its launch.ps1 would set: options.ini, bin\\extra-env.txt (else the release's defaults), its keyboard bindings and its DLSS and FSR files.",
             CnfRunner.VodkaRdna => "Install downloads vodka-rdna-win64.zip from github.com/VGLALALA/vodka-rdna (VODKA for AMD Radeon cards, RDNA 2 and 3), extracts it and writes game-dir.txt with your Game Folder. Play starts vodka.exe. Runtime downloads its replacement shaders, Direct3D 12 and FSR beside it. Use FSR: the DLSS options need an NVIDIA card.",
             CnfRunner.Vodka => "Install downloads vodka-win64.zip from github.com/skuza-oss/vodka (NVIDIA RTX only), extracts it and writes game-dir.txt with your Game Folder. Play starts vodka.exe. Its runtimes (Direct3D, DLSS...) are installed by vodka-launcher.exe or scripts\\get-runtimes.ps1.",
@@ -298,42 +298,10 @@ public partial class MainWindow
     private sealed class GitHubRateLimitException(string message) : InvalidOperationException(message);
 
     /// <summary>
-    /// The Larpcity releases in the shape of the API's list. When the API's hourly limit for unauthenticated requests
-    /// is used up, the same data is read from the release feed and the asset lists on github.com, which have no such limit.
+    /// The Larpcity releases. Larpcity moved from GitHub to its own Forgejo (git.larpcity.xyz), whose release list has
+    /// the same shape (tag_name, prerelease, draft, assets with browser_download_url).
     /// </summary>
-    private static async Task<JsonElement> GetCommunityReleasesAsync()
-    {
-        try { return await GetJsonAsync($"{CommunityApi}/releases?per_page=30"); }
-        catch (GitHubRateLimitException) { }
-        const string site = "https://github.com";
-        var feed = System.Xml.Linq.XDocument.Parse(await NvidiaHttp.GetStringAsync($"{site}/larpcity/larp/releases.atom"));
-        var atom = System.Xml.Linq.XNamespace.Get("http://www.w3.org/2005/Atom");
-        var stableTag = "";
-        var entries = feed.Descendants(atom + "entry").Take(30).Select(en => new
-        {
-            Tag = Uri.UnescapeDataString((en.Element(atom + "link")?.Attribute("href")?.Value ?? "").Split("/releases/tag/").Last()),
-            Title = en.Element(atom + "title")?.Value ?? "",
-        }).Where(en => en.Tag.Length > 0).ToList();
-        // The feed holds only the newest ten releases, which can all be test builds: the newest stable one is added from the "latest" link.
-        using (var latest = await NvidiaHttp.GetAsync($"{site}/larpcity/larp/releases/latest", System.Net.Http.HttpCompletionOption.ResponseHeadersRead))
-        {
-            var stable = Uri.UnescapeDataString(latest.RequestMessage?.RequestUri?.AbsolutePath.Split("/releases/tag/").LastOrDefault() ?? "");
-            if (stable.Length > 0 && !stable.Contains('/') && entries.All(en => en.Tag != stable))
-                entries.Add(new { Tag = stable, Title = "" });
-            stableTag = stable;
-        }
-        var releases = await Task.WhenAll(entries.Select(async en =>
-        {
-            var html = await NvidiaHttp.GetStringAsync($"{site}/larpcity/larp/releases/expanded_assets/{Uri.EscapeDataString(en.Tag)}");
-            var assets = System.Text.RegularExpressions.Regex.Matches(html, "href=\"(/larpcity/larp/releases/download/[^\"]+)\"")
-                .Select(m => System.Net.WebUtility.HtmlDecode(m.Groups[1].Value)).Distinct()
-                .Select(href => new { name = Uri.UnescapeDataString(href[(href.LastIndexOf('/') + 1)..]), browser_download_url = site + href }).ToList();
-            var pre = en.Tag != stableTag && (en.Title.Contains("[Test]", StringComparison.OrdinalIgnoreCase)
-                      || System.Text.RegularExpressions.Regex.IsMatch(en.Tag, "-(rc|beta|alpha)", System.Text.RegularExpressions.RegexOptions.IgnoreCase));
-            return new { tag_name = en.Tag, prerelease = pre, draft = false, assets };
-        }));
-        return JsonSerializer.SerializeToElement(releases);
-    }
+    private static Task<JsonElement> GetCommunityReleasesAsync() => GetJsonAsync($"{CommunityApi}/releases?limit=30");
 
     private static Task<JsonElement> GetCnfApiAsync(string path) => GetGiteaAsync(CnfRepo, path);
 

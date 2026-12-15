@@ -35,3 +35,31 @@ public sealed class RunnerFolderRemovalTests
         finally { Directory.Delete(sources, recursive: true); }
     }
 }
+
+/// <summary>A source folder left by an uninstall that kept saves takes a fresh checkout beside them.</summary>
+public sealed class KeptLeftoverTests : IDisposable
+{
+    private readonly string _root = Directory.CreateTempSubdirectory("kept-leftover-").FullName;
+
+    public void Dispose() => Directory.Delete(_root, recursive: true);
+
+    [Fact]
+    public void Only_kept_player_files_make_a_leftover()
+    {
+        Directory.CreateDirectory(Path.Combine(_root, "data", "profile"));
+        File.WriteAllText(Path.Combine(_root, "data", "profile", "anything.bin"), "x");
+        File.WriteAllText(Path.Combine(_root, "slot1.sav"), "x");
+        Assert.True(AmericasLauncher.Services.RunnerCleanup.IsKeptLeftover(_root));
+
+        File.WriteAllText(Path.Combine(_root, "Cargo.toml"), "x");
+        Assert.False(AmericasLauncher.Services.RunnerCleanup.IsKeptLeftover(_root));
+    }
+
+    [Fact]
+    public void A_git_checkout_is_never_a_leftover()
+    {
+        Directory.CreateDirectory(Path.Combine(_root, ".git"));
+        Directory.CreateDirectory(Path.Combine(_root, "saves"));
+        Assert.False(AmericasLauncher.Services.RunnerCleanup.IsKeptLeftover(_root));
+    }
+}

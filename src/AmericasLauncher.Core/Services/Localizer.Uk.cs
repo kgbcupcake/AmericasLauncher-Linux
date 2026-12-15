@@ -1159,7 +1159,7 @@ original CNF build ||| оригінальна збірка CNF
 Community CNF-Larp ||| Community CNF-Larp
 Larp-AMD ||| Larp-AMD
 Community Larp for AMD Gpu ||| Спільнотний Larp для відеокарт AMD
-Install downloads the nvidia-FULL or amd-FULL release from github.com/larpcity/larp, then runs configure.cmd in the log below. Play runs series-s.cmd or series-x.cmd. ||| «Встановити» завантажує реліз nvidia-FULL або amd-FULL з github.com/larpcity/larp, потім запускає configure.cmd у журналі нижче. «Грати» запускає series-s.cmd або series-x.cmd.
+Install downloads the nvidia-FULL or amd-FULL release from git.larpcity.xyz/larpcity/larp, then runs configure.cmd in the log below. Play runs series-s.cmd or series-x.cmd. ||| «Встановити» завантажує реліз nvidia-FULL або amd-FULL з git.larpcity.xyz/larpcity/larp, потім запускає configure.cmd у журналі нижче. «Грати» запускає series-s.cmd або series-x.cmd.
 Broken for now. It will be fixed later. ||| Поки що не працює. Це буде виправлено пізніше.
 Please continue from the log below. ||| Будь ласка, продовжте в журналі нижче.
 Install downloads larp.zip, extracts it and then runs configure.cmd in the log below. Play runs series-s.cmd or series-x.cmd. ||| «Встановити» завантажує larp.zip, розпаковує його, потім запускає configure.cmd у журналі нижче. «Грати» запускає series-s.cmd або series-x.cmd.

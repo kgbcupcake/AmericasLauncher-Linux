@@ -367,7 +367,7 @@ The launcher's entry in the application menu has the first two as right-click ac
 | VIctory - SandBar | VIctory fork | [SandBar-developer/VIctory-SandBar](https://github.com/SandBar-developer/VIctory-SandBar) |
 | Leila | Independent, downloaded ready-made | [tshadofr/Leila](https://github.com/tshadofr/Leila) |
 | FoxHound | Standalone program, downloaded ready-made | Its own page under Launch |
-| Original CNF, Larpcity (Community) | Release builds, installed from the CNF page | [CNF-Larp](https://git.gtahub.st/recklessfish/CNF-Larp), [larpcity/larp](https://github.com/larpcity/larp) |
+| Original CNF, Larpcity (Community) | Release builds, installed from the CNF page | [CNF-Larp](https://git.gtahub.st/recklessfish/CNF-Larp), [larpcity/larp](https://git.larpcity.xyz/larpcity/larp) |
 | VODKA | Release build, installed from the CNF page, NVIDIA RTX only | [skuza-oss/vodka](https://github.com/skuza-oss/vodka) |
 | MiniXS | Single exe, installed from the CNF page | [Androtim/MiniXS](https://github.com/Androtim/MiniXS) |
 | Custom Runner 1 / 2 / 3 | Your own repository | The URL you enter in Settings |

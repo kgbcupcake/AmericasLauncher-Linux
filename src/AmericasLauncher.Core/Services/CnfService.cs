@@ -19,7 +19,7 @@ public sealed record CnfBuild(string Tag, string Label, string Url, bool Prerele
 
 /// <summary>
 /// What the CNF page does with the release lists of the original CNF (git.gtahub.st/recklessfish/CNF-Larp) and Larpcity
-/// (github.com/larpcity/larp), with their zips and with the game's settings.ini. Nothing here touches the window, so it
+/// (git.larpcity.xyz/larpcity/larp), with their zips and with the game's settings.ini. Nothing here touches the window, so it
 /// is tested on its own.
 /// </summary>
 public static partial class CnfService

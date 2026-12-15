@@ -155,7 +155,7 @@ public sealed class LocalizerNewTextTests : IDisposable
         "Larpcity (Community) Mods Folder", "Pipeline / shared cache for CNF", "Check manually added CNF", "Move CNF folder",
         "Could not load the CNF releases: timed out", "Wait until CNF has finished.", "Install from a zip file",
         "Install Larpcity (Community) instead?", "Installed (manual install).",
-        "Install downloads a FULL build from github.com/larpcity/larp, extracts it and writes game-dir.txt with your Game Folder. Play runs series-s.cmd or series-x.cmd.",
+        "Install downloads a FULL build from git.larpcity.xyz/larpcity/larp, extracts it and writes game-dir.txt with your Game Folder. Play runs series-s.cmd or series-x.cmd.",
     ];
 
     [Theory, MemberData(nameof(Languages))]

@@ -1045,7 +1045,7 @@ Pick a zip of the runner that is on this PC already. ||| Bu bilgisayarda zaten b
 Found automatically: %LOCALAPPDATA%\CNF-Larp-Community\data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| Otomatik bulunur: %LOCALAPPDATA%\CNF-Larp-Community\data\<TITLE_ID>\saves. Başlık kimliği her bilgisayarda farklıdır, bu yüzden başlatıcı onu sizin için arar. Klasör burada değiştirilemez.
 %LOCALAPPDATA%\CNF-Larp-Community\mods. The launcher creates it if it is missing. The folder cannot be changed here. ||| %LOCALAPPDATA%\CNF-Larp-Community\mods. Eksikse başlatıcı oluşturur. Klasör burada değiştirilemez.
 Folder: ||| Klasör:
-Install downloads a FULL build from github.com/larpcity/larp, extracts it and writes game-dir.txt with your Game Folder. Play runs series-s.cmd or series-x.cmd. ||| Kur, github.com/larpcity/larp üzerinden bir FULL sürüm indirir, çıkarır ve game-dir.txt dosyasına oyun klasörünüzü yazar. Oyna, series-s.cmd veya series-x.cmd çalıştırır.
+Install downloads a FULL build from git.larpcity.xyz/larpcity/larp, extracts it and writes game-dir.txt with your Game Folder. Play runs series-s.cmd or series-x.cmd. ||| Kur, git.larpcity.xyz/larpcity/larp üzerinden bir FULL sürüm indirir, çıkarır ve game-dir.txt dosyasına oyun klasörünüzü yazar. Oyna, series-s.cmd veya series-x.cmd çalıştırır.
 Could not connect to github.com. Check your internet connection, then try again. ||| github.com adresine bağlanılamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.
 The download of the original CNF cannot be reached. Larpcity (Community) is the same runner, kept up by the community on GitHub. ||| Orijinal CNF indirmesine ulaşılamıyor. Larpcity (Community), topluluğun GitHub'da sürdürdüğü aynı runner'dır.
 Install Larpcity (Community) instead? ||| Bunun yerine Larpcity (Community) kurulsun mu?
@@ -1621,7 +1621,7 @@ original CNF build ||| orijinal CNF derlemesi
 Community CNF-Larp ||| Topluluk CNF-Larp
 Larp-AMD ||| Larp-AMD
 Community Larp for AMD Gpu ||| AMD Gpu için topluluk Larp'ı
-Install downloads the nvidia-FULL or amd-FULL release from github.com/larpcity/larp, then runs configure.cmd in the log below. Play runs series-s.cmd or series-x.cmd. ||| Install, github.com/larpcity/larp üzerinden nvidia-FULL veya amd-FULL sürümünü indirir, ardından aşağıdaki logda configure.cmd çalıştırır. Play, series-s.cmd veya series-x.cmd çalıştırır.
+Install downloads the nvidia-FULL or amd-FULL release from git.larpcity.xyz/larpcity/larp, then runs configure.cmd in the log below. Play runs series-s.cmd or series-x.cmd. ||| Install, git.larpcity.xyz/larpcity/larp üzerinden nvidia-FULL veya amd-FULL sürümünü indirir, ardından aşağıdaki logda configure.cmd çalıştırır. Play, series-s.cmd veya series-x.cmd çalıştırır.
 Broken for now. It will be fixed later. ||| Şu an bozuk. İleride düzeltilecek.
 Please continue from the log below. ||| Lütfen aşağıdaki logdan ilerleyiniz.
 Install downloads larp.zip, extracts it and then runs configure.cmd in the log below. Play runs series-s.cmd or series-x.cmd. ||| Install, larp.zip'i indirir, açar ve ardından aşağıdaki logda configure.cmd'yi çalıştırır. Play, series-s.cmd veya series-x.cmd'yi çalıştırır.

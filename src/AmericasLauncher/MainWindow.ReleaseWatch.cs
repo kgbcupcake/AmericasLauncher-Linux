@@ -56,7 +56,7 @@ public partial class MainWindow
         CnfVodkaRdnaReleaseKey => JsonText(await GetJsonAsync($"{VodkaRdnaApi}/releases/latest"), "tag_name"),
         CnfGimzzyReleaseKey => JsonText(await GetGiteaAsync(GimzzyRepo, "releases/latest"), "tag_name"),
         CnfMiniXsReleaseKey => JsonText(await GetJsonAsync($"{MiniXsApi}/releases/latest"), "tag_name"),
-        _ => CnfService.PickCommunityLatest(await GetJsonAsync($"{CommunityApi}/releases?per_page=30"), linux: !OperatingSystem.IsWindows())?.Tag ?? "",
+        _ => CnfService.PickCommunityLatest(await GetCommunityReleasesAsync(), linux: !OperatingSystem.IsWindows())?.Tag ?? "",
     };
 
     /// <summary>Looks up the newest release of each installed runner; badges, and one notification per new release.</summary>
