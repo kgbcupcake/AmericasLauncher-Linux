@@ -18,7 +18,8 @@ public partial class MainWindow
 {
     private static readonly (string Tag, string Label)[] RunnerResolutions =
     [
-        ("default", "Default"), ("ultrawide", "Ultrawide (native)"), ("3840x2160", "3840x2160"), ("2560x1440", "2560x1440"),
+        ("default", "Default"), ("ultrawide", "Ultrawide (native)"), ("3840x1600", "3840x1600"), ("3440x1440", "3440x1440"), ("2560x1080", "2560x1080"),
+        ("3840x2160", "3840x2160"), ("2560x1440", "2560x1440"),
         ("1920x1080", "1920x1080"), ("1664x936", "1664x936"), ("1280x720", "1280x720"), ("3840x2400", "3840x2400"),
         ("2560x1600", "2560x1600"), ("1920x1200", "1920x1200"), ("1680x1050", "1680x1050"), ("1280x800", "1280x800"),
     ];
@@ -116,7 +117,7 @@ public partial class MainWindow
 
     // ---- VODKA: the table of its own script -------------------------------------------------------------------------
 
-    private static readonly string[] VodkaOptionalRuntimes = ["DLSSRR", "DLSSINT8"];
+    private static readonly string[] VodkaOptionalRuntimes = ["DLSSRR", "DLSSLATEWARP", "DLSSINT8"];
 
     private async Task VodkaRuntimeAsync()
     {
@@ -139,8 +140,10 @@ public partial class MainWindow
         UpdateCnfState();
         var present = new Dictionary<string, bool>();
         var shadersThere = false;
+        string? nvidiaCard = null;
         try
         {
+            nvidiaCard = CnfIsVodkaRdna ? null : await DlssNeuralRendering.NvidiaCardNameAsync();
             await Task.Run(() =>
             {
                 foreach (var c in components) present[c.Key] = RuntimeInstaller.Missing(c, folder).Count == 0;
@@ -162,17 +165,26 @@ public partial class MainWindow
             Content = Localizer.T("VODKA replacement shaders (latest, from skuza-oss/vodka)") + (shadersThere ? "  (installed)" : ""),
             IsChecked = !shadersThere, Margin = new Thickness(0, 0, 0, 8), FontSize = 13, Foreground = Hex("#E2E8F0"),
         };
+        // DLSS 5 Neural Rendering (NVIDIA only, not in VODKA's list): its own pinned archive, one build per card generation.
+        var blackwell = DlssNeuralRendering.IsBlackwell(nvidiaCard);
+        var nrThere = File.Exists(Path.Combine(folder, DlssNeuralRendering.RelativePath(blackwell)));
+        var nrBox = nvidiaCard == null ? null : new CheckBox
+        {
+            Content = Localizer.T("NVIDIA DLSS 5 Neural Rendering 310.9.16 (experimental, about 745 MB)") + (nrThere ? "  (installed)" : "") + "  (optional)",
+            IsChecked = false, Margin = new Thickness(0, 0, 0, 8), FontSize = 13, Foreground = Hex("#E2E8F0"),
+        };
         var ok = new Button { Content = "Install", Theme = Dialogs.Theme("PatriotBlueButton"), Padding = new Thickness(18, 8), IsDefault = true };
         var cancel = new Button { Content = "Cancel", Theme = Dialogs.Theme("SecondaryButton"), Padding = new Thickness(18, 8), IsCancel = true };
         var win = NewDialog($"{CnfRunnerName} Runtime", 600, 0);
         var picked = false;
-        ok.Click += (_, _) => { picked = shaderBox.IsChecked == true || boxes.Any(b => b.Box.IsChecked == true); win.Close(); };
+        ok.Click += (_, _) => { picked = shaderBox.IsChecked == true || nrBox?.IsChecked == true || boxes.Any(b => b.Box.IsChecked == true); win.Close(); };
         var body = new List<Control>
         {
             Txt("Files VODKA needs beside vodka.exe. Download only the ones you use (DLSS and Streamline are for NVIDIA cards, FSR for AMD, XeSS for Intel). Every file is checked against the SHA-256 in VODKA's own list.", 12.5, "#94A3B8"),
         };
         body.Add(shaderBox);
         body.AddRange(boxes.Select(b => (Control)b.Box));
+        if (nrBox != null) body.Add(nrBox);
         win.Content = DialogLayout(body, ok, cancel);
         await Dialogs.ShowAsync(win, this);
         if (!picked) return;
@@ -181,6 +193,12 @@ public partial class MainWindow
         UpdateCnfState();
         try
         {
+            if (nrBox?.IsChecked == true)
+            {
+                _cnfNote = "Downloading DLSS 5 Neural Rendering (about 745 MB)...";
+                UpdateCnfState();
+                await DlssNeuralRendering.InstallAsync(NvidiaHttp, folder, blackwell, CnfLog);
+            }
             if (shaderBox.IsChecked == true)
             {
                 _cnfNote = "Downloading VODKA's replacement shaders...";
