@@ -15,6 +15,25 @@
         FontFamily="{StaticResource UiFont}">
 
     <Window.Styles>
+        <Style Selector="Border.GameStat">
+            <Setter Property="Background" Value="{StaticResource CardBrush}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource CardBorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="Padding" Value="16,12"/>
+            <Setter Property="Margin" Value="0,0,10,0"/>
+        </Style>
+        <Style Selector="TextBlock.GameStatLabel">
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{StaticResource MutedBrush}"/>
+        </Style>
+        <Style Selector="TextBlock.GameStatValue">
+            <Setter Property="FontSize" Value="20"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="{StaticResource TextBrightBrush}"/>
+            <Setter Property="Margin" Value="0,4,0,0"/>
+        </Style>
         <!-- HQ's status strip: brand on the left, status dots in the middle, window buttons on the right -->
         <Style Selector="Border.Strip">
             <Setter Property="Background" Value="{StaticResource SidebarGlassBrush}"/>
@@ -356,7 +375,7 @@
                 </Border>
 
                 <!-- ═════════════ PAGES ═════════════ -->
-                <Grid Grid.Column="1" Margin="28,22">
+                <Grid Grid.Column="1" Margin="28,22" RowDefinitions="*,Auto">
                     <pages:SessionsPage x:Name="SessionsView" IsVisible="False"/>
                     <pages:SaveBackupPage x:Name="SaveBackupView" IsVisible="False"/>
                     <pages:LaunchPage x:Name="LaunchView" IsVisible="False"/>
@@ -375,6 +394,91 @@
                     <pages:SavePage x:Name="SaveView" IsVisible="False"/>
                     <pages:ModsPage x:Name="ModsView" IsVisible="False"/>
                     <pages:SettingsPage x:Name="SettingsView" IsVisible="False"/>
+
+                    <!-- ═════════════ GAME SCREEN: the running game (MainWindow.NowPlaying.cs) ═════════════ -->
+                    <Panel x:Name="GameScreen" IsVisible="False" ZIndex="50" Background="{StaticResource BgBrush}">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel Spacing="12">
+                                <Border x:Name="GameScreenHero" Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1"
+                                        CornerRadius="16" MinHeight="260" ClipToBounds="True">
+                                    <Grid>
+                                        <Border x:Name="GameScreenArt" HorizontalAlignment="Right" CornerRadius="0,16,16,0" IsHitTestVisible="False"/>
+                                        <StackPanel x:Name="GameScreenHeroText" HorizontalAlignment="Left" Margin="24,20,24,20" MaxWidth="560">
+                                            <Border HorizontalAlignment="Left" CornerRadius="10" Padding="10,3" Background="{StaticResource HoverBrush}">
+                                                <StackPanel Orientation="Horizontal" Spacing="7">
+                                                    <Ellipse Width="7" Height="7" Fill="{StaticResource AccentBrush}" VerticalAlignment="Center"/>
+                                                    <TextBlock Text="Running" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource TextBrightBrush}"/>
+                                                </StackPanel>
+                                            </Border>
+                                            <TextBlock x:Name="GameScreenTitle" FontSize="34" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}" Margin="0,10,0,2"/>
+                                            <TextBlock x:Name="GameScreenSubtitle" FontSize="12.5" Foreground="{StaticResource TextBrush}" TextWrapping="Wrap"/>
+                                            <TextBlock x:Name="GameScreenStatusText" FontSize="12" Foreground="{StaticResource WarningBrush}" TextWrapping="Wrap" Margin="0,6,0,0" IsVisible="False"/>
+                                            <WrapPanel Margin="0,16,0,0">
+                                                <Button x:Name="GameScreenStopButton" Theme="{StaticResource PatriotRedButton}" Content="■  Stop game" Margin="0,0,8,8" Click="NowPlayingStop_Click"/>
+                                                <Button x:Name="GameScreenPageButton" Theme="{StaticResource SecondaryButton}" Content="Runner page" Margin="0,0,8,8" Click="GameScreenPage_Click"/>
+                                                <Button Theme="{StaticResource SecondaryButton}" Content="Back" Margin="0,0,8,8" Click="GameScreenBack_Click"/>
+                                            </WrapPanel>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+
+                                <!-- Session stats -->
+                                <UniformGrid Columns="4">
+                                    <Border Classes="GameStat"><StackPanel><TextBlock Classes="GameStatLabel" Text="This session"/><TextBlock x:Name="GameScreenClock" Classes="GameStatValue"/></StackPanel></Border>
+                                    <Border Classes="GameStat"><StackPanel><TextBlock Classes="GameStatLabel" Text="Played in all"/><TextBlock x:Name="GameScreenTotal" Classes="GameStatValue"/></StackPanel></Border>
+                                    <Border Classes="GameStat"><StackPanel><TextBlock Classes="GameStatLabel" Text="Sessions"/><TextBlock x:Name="GameScreenSessions" Classes="GameStatValue"/></StackPanel></Border>
+                                    <Border Classes="GameStat"><StackPanel><TextBlock Classes="GameStatLabel" Text="Started"/><TextBlock x:Name="GameScreenStarted" Classes="GameStatValue"/></StackPanel></Border>
+                                </UniformGrid>
+
+                                <Grid ColumnDefinitions="*,12,*">
+                                    <!-- Shortcuts -->
+                                    <Border Background="{StaticResource CardBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="16,12">
+                                        <StackPanel>
+                                            <TextBlock Text="Shortcuts" FontSize="14" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}" Margin="0,0,0,10"/>
+                                            <WrapPanel>
+                                                <Button x:Name="GameScreenSavesButton" Theme="{StaticResource SecondaryButton}" Content="Saves folder" Margin="0,0,8,8" Click="GameScreenSaves_Click"/>
+                                                <Button x:Name="GameScreenFolderButton" Theme="{StaticResource SecondaryButton}" Content="Runner folder" Margin="0,0,8,8" Click="GameScreenFolder_Click"/>
+                                                <Button Theme="{StaticResource SecondaryButton}" Content="Game folder" Margin="0,0,8,8" Click="GameScreenGameFolder_Click"/>
+                                            </WrapPanel>
+                                            <TextBlock FontSize="12" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" Margin="0,4,0,0"
+                                                       Text="In the game: F9 shows the performance panel on the larp runners, F10 (larp) or F1 (Darner) the settings menu."/>
+                                        </StackPanel>
+                                    </Border>
+                                    <!-- Session details -->
+                                    <Border Grid.Column="2" Background="{StaticResource CardBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="16,12">
+                                        <StackPanel>
+                                            <TextBlock Text="Session details" FontSize="14" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}" Margin="0,0,0,10"/>
+                                            <StackPanel x:Name="GameScreenDetails" Spacing="6"/>
+                                        </StackPanel>
+                                    </Border>
+                                </Grid>
+
+                                <!-- Live log -->
+                                <Border Height="300" Background="{StaticResource InputBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="12" Padding="4">
+                                    <Grid RowDefinitions="Auto,*">
+                                        <TextBlock x:Name="GameScreenLogNote" Text="Live log" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextDimBrush}" Margin="10,6,10,0"/>
+                                        <controls:AnsiLogBox x:Name="GameScreenLogBox" Grid.Row="1" Background="Transparent" Foreground="{StaticResource TextBrush}" BorderThickness="0"
+                                                             FontFamily="Cascadia Mono,Consolas,DejaVu Sans Mono,monospace" FontSize="12.5" Padding="10"/>
+                                    </Grid>
+                                </Border>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Panel>
+
+                    <!-- ═════════════ NOW PLAYING: shown while a game runs ═════════════ -->
+                    <Border x:Name="NowPlayingBar" Grid.Row="1" IsVisible="False" Margin="0,12,0,0" Padding="16,10" CornerRadius="12"
+                            Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource AccentBrush}" BorderThickness="1" BoxShadow="0 0 24 0 #33ff3d8b">
+                        <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+                            <Ellipse x:Name="NowPlayingDot" Width="9" Height="9" Fill="{StaticResource AccentBrush}" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                                <TextBlock Text="NOW PLAYING" FontSize="10.5" FontWeight="Bold" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="NowPlayingName" FontSize="14" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="NowPlayingClock" FontSize="13" Foreground="{StaticResource TextDimBrush}" VerticalAlignment="Center" FontFamily="Cascadia Mono,Consolas,DejaVu Sans Mono,monospace"/>
+                            </StackPanel>
+                            <Button Grid.Column="2" Theme="{StaticResource SecondaryButton}" Content="Game screen" Margin="12,0,0,0" Click="NowPlayingScreen_Click"/>
+                            <Button Grid.Column="3" Theme="{StaticResource PatriotRedButton}" Content="■  Stop" Margin="8,0,0,0" Click="NowPlayingStop_Click"/>
+                        </Grid>
+                    </Border>
                 </Grid>
             </Grid>
 

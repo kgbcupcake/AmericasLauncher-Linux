@@ -155,6 +155,7 @@ public partial class MainWindow : Window
         Loaded += async (_, _) => await CheckAllRunnersHealthAsync();
         Loaded += (_, _) => StartWatching();
         Loaded += (_, _) => StartSaveBackupTimers();
+        Loaded += (_, _) => StartNowPlaying();   // MainWindow.NowPlaying.cs
         Loaded += (_, _) => StartWelcomeIfPending();   // MainWindow.Welcome.cs
         UpdateRunnerLegendAndButtons(Selected);
 
@@ -260,7 +261,9 @@ public partial class MainWindow : Window
             if (all) lines.Add(line);
             else if (!LogNoise.IsNoise(line)) lines.AddRange(repeats.Feed(line));
         }
-        if (lines.Count > 0) log.AppendLines(lines);
+        if (lines.Count == 0) return;
+        log.AppendLines(lines);
+        if (GameScreenLogBox != null && ReferenceEquals(log, GameLogSource)) GameScreenLogBox.AppendLines(lines);
     }
 
     private readonly Dictionary<AnsiLogBox, LogRepeats> _logRepeats = new();

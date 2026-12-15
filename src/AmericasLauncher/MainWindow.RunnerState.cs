@@ -173,6 +173,7 @@ public partial class MainWindow
         RunnerBox.IsEnabled = !busy;
         Progress.IsIndeterminate = busy;
         UpdateLeilaButtons();
+        ApplyPlayLock();
     }
 
     /// <summary>Switches the Launch button between "Launch Game" and "Stop Game" and locks the rest of the UI.</summary>
@@ -187,6 +188,7 @@ public partial class MainWindow
         RunnerBox.IsEnabled = !active;
         Progress.IsIndeterminate = active;
         UpdateLeilaButtons();
+        ApplyPlayLock();
     }
 
     private void EndLaunch(CancellationTokenSource cts)

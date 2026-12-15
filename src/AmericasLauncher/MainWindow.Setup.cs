@@ -110,6 +110,7 @@ public partial class MainWindow
         OneClickChangeButton.IsEnabled = has;
         OneClickDeleteButton.IsEnabled = has;
         if (!has) OneClickStatusText.Text = "";
+        ApplyPlayLock();
     }
 
     internal void OneClickGear_Click(object? sender, RoutedEventArgs e) => OneClickMenu.IsOpen = !OneClickMenu.IsOpen;

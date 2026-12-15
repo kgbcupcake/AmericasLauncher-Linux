@@ -65,6 +65,7 @@ public partial class MainWindow
         NvidiaStopButton.IsEnabled = _nvidiaRunning;
         UpdateStandaloneState();
         RefreshUpdateBadges();
+        ApplyPlayLock();
     }
 
     private void NvidiaLog(string msg) => _nvidiaLogQueue.Enqueue(msg);

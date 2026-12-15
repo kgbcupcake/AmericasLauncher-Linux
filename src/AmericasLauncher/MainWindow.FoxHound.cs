@@ -44,6 +44,7 @@ public partial class MainWindow
         FoxHoundOpenButton.IsEnabled = !_foxBusy && FoxHoundInstalled;
         UpdateStandaloneState();
         RefreshUpdateBadges();
+        ApplyPlayLock();
     }
 
     /// <summary>The newest release's tag and the download address of the Windows zip (empty when the release has none).</summary>

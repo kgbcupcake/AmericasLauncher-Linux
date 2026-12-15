@@ -120,6 +120,13 @@ public sealed class AnsiLogBox : UserControl
             _list.ScrollIntoView(_lines.Count - 1);
     }
 
+    /// <summary>Empties the box (the game screen, when another game starts).</summary>
+    internal void Clear()
+    {
+        _list.SelectedItems?.Clear();
+        _lines.Clear();
+    }
+
     /// <summary>The newest lines as plain text (no terminal colours), oldest first.</summary>
     internal List<string> LastLines(int count) =>
         _lines.Skip(Math.Max(0, _lines.Count - count)).Select(l => TerminalText.StripControlSequences(l.Text)).ToList();

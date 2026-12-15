@@ -214,6 +214,7 @@ public partial class MainWindow
         CnfFolderText.Text = Localizer.T("Folder:") + " " + Win(CnfFolderPath);
         RefreshCnfExtras();
         RefreshUpdateBadges();
+        ApplyPlayLock();
     }
 
     // ---- The runner cards -----------------------------------------------------------------------------------------
