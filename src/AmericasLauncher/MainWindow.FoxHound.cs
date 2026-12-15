@@ -42,6 +42,7 @@ public partial class MainWindow
         FoxHoundInstallButton.IsEnabled = !_foxBusy;
         FoxHoundCheckButton.IsEnabled = !_foxBusy && FoxHoundInstalled;
         FoxHoundOpenButton.IsEnabled = !_foxBusy && FoxHoundInstalled;
+        UpdateStandaloneState();
         RefreshUpdateBadges();
     }
 

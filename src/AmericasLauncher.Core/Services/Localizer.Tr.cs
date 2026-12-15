@@ -2052,5 +2052,10 @@ Close the game first: its saves folder cannot be changed while it runs. ||| Önc
 Install cancelled: a game was started while the save was downloading. ||| Kurulum iptal edildi: kayıt indirilirken bir oyun başlatıldı.
 Install cancelled. ||| Kurulum iptal edildi.
 No saves were installed. ||| Hiç kayıt kurulmadı.
+# ---- Darner and FoxHound pages
+Standalone ||| Bağımsız
+Runners that run on their own, without larp. Pick one. ||| Larp olmadan kendi başına çalışan runner'lar. Birini seç.
+by TrustNo1-Coder, best with NVIDIA ||| TrustNo1-Coder'dan, en iyisi NVIDIA ile
+by readmet3xt-lab, own settings window ||| readmet3xt-lab'den, kendi ayar penceresi
 """;
 }

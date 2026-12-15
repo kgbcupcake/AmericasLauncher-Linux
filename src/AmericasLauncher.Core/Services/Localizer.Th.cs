@@ -1663,5 +1663,12 @@ Close the game first: its saves folder cannot be changed while it runs. ||| ป�
 Install cancelled: a game was started while the save was downloading. ||| ยกเลิกการติดตั้ง: มีการเริ่มเกมขณะกำลังดาวน์โหลดเซฟ
 Install cancelled. ||| ยกเลิกการติดตั้งแล้ว
 No saves were installed. ||| ไม่ได้ติดตั้งเซฟใดๆ
+# ---- Darner and FoxHound pages
+Standalone ||| แบบสแตนด์อโลน
+Runners that run on their own, without larp. Pick one. ||| รันเนอร์ที่ทำงานได้เอง ไม่ใช้ larp เลือกหนึ่งตัว
+by TrustNo1-Coder, best with NVIDIA ||| โดย TrustNo1-Coder เหมาะกับ NVIDIA ที่สุด
+by readmet3xt-lab, own settings window ||| โดย readmet3xt-lab มีหน้าต่างตั้งค่าของตัวเอง
+Build in use ||| บิลด์ที่ใช้อยู่
+Save report ||| บันทึกรายงาน
 """;
 }

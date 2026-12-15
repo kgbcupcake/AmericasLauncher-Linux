@@ -2,56 +2,115 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:controls="clr-namespace:AmericasLauncher.Controls"
              x:Class="AmericasLauncher.Pages.FoxHoundPage">
-    <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <StackPanel>
-            <TextBlock VerticalAlignment="Center">
-                <Run Text="FoxHound" FontSize="22" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}"/>
-                <Run Text="  by readmet3xt-lab" FontSize="11.5" FontWeight="Normal" Foreground="{StaticResource TextDimBrush}"/>
-            </TextBlock>
-            <TextBlock Text="Runs standalone. Install downloads the FoxHound zip and unpacks it; Open FoxHound starts Foxhound.exe, which has its own settings window (press F1 in the game for its settings)."
-                       FontSize="12.5" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" Margin="0,4,0,12"/>
+    <!-- FoxHound, laid out as Larp Based: the standalone runners in a list on the left, FoxHound on the right (a banner
+         with its state, name, Open FoxHound and install buttons beside the cover art, then its settings).
+         MainWindow.Standalone.cs puts the cover art in and keeps the state pill and the list's dots. -->
+    <Grid ColumnDefinitions="260,*">
+        <!-- ═════════════ The standalone runners (the same list on the Darner and FoxHound pages) ═════════════ -->
+        <Border Grid.Column="0" Background="{StaticResource CardBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1"
+                CornerRadius="14" Padding="8" Margin="0,0,14,0" VerticalAlignment="Top">
+            <StackPanel Spacing="4">
+                <TextBlock Text="Standalone" FontSize="18" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}" Margin="8,6,8,0"/>
+                <TextBlock Text="Runners that run on their own, without larp. Pick one." FontSize="12" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" Margin="8,2,8,8"/>
+                <Border x:Name="StandaloneDarnerRow" Classes="LarpRow" Tapped="StandaloneDarner_Tapped">
+                    <Grid ColumnDefinitions="Auto,*">
+                        <Grid Width="44" Height="44">
+                            <Border x:Name="StandaloneDarnerArt" CornerRadius="10" Background="{StaticResource AccentSubtleBrush}">
+                                <TextBlock Text="D" FontWeight="Bold" FontSize="18" Foreground="{StaticResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <Ellipse x:Name="StandaloneDarnerDot" Classes="LarpDot"/>
+                        </Grid>
+                        <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="Darner" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource TextBrightBrush}"/>
+                            <TextBlock Text="by TrustNo1-Coder, best with NVIDIA" FontSize="11.5" Foreground="{StaticResource TextDimBrush}" TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+                <Border x:Name="StandaloneFoxHoundRow" Classes="LarpRow Open" Tapped="StandaloneFoxHound_Tapped">
+                    <Grid ColumnDefinitions="Auto,*">
+                        <Grid Width="44" Height="44">
+                            <Border x:Name="StandaloneFoxHoundArt" CornerRadius="10" Background="{StaticResource AccentSubtleBrush}">
+                                <TextBlock Text="F" FontWeight="Bold" FontSize="18" Foreground="{StaticResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <Ellipse x:Name="StandaloneFoxHoundDot" Classes="LarpDot"/>
+                        </Grid>
+                        <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="FoxHound" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource TextBrightBrush}"/>
+                            <TextBlock Text="by readmet3xt-lab, own settings window" FontSize="11.5" Foreground="{StaticResource TextDimBrush}" TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </StackPanel>
+        </Border>
 
-            <Border Background="{StaticResource CardBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20,14" Margin="0,0,0,10">
-                <StackPanel>
-                    <TextBlock Text="1. Get FoxHound" FontSize="14" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}"/>
-                    <TextBlock x:Name="FoxHoundStatusText" Text="" FontSize="12" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" Margin="0,4,0,8"/>
-                    <WrapPanel>
-                        <Button x:Name="FoxHoundInstallButton" Theme="{StaticResource PatriotBlueButton}" Content="Install ▾"
-                                Margin="0,0,10,0" ToolTip.Tip="Install last downloads the newest stable FoxHound. Install old lets you pick any release, experimental ones included." Click="FoxHoundInstall_Click"/>
-                        <Popup x:Name="FoxHoundInstallMenu" PlacementTarget="{Binding #FoxHoundInstallButton}" Placement="Bottom"
-                               IsLightDismissEnabled="True">
-                            <Border Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="8" Margin="0,4,0,0">
-                                <StackPanel MinWidth="170">
-                                    <Button x:Name="FoxHoundInstallLastButton" Theme="{StaticResource SecondaryButton}" Content="Install last" Margin="0,0,0,6"
-                                            ToolTip.Tip="Downloads the newest stable foxhound-windows-x64.zip. Experimental releases are not used." Click="FoxHoundInstallLast_Click"/>
-                                    <Button x:Name="FoxHoundInstallOldButton" Theme="{StaticResource SecondaryButton}" Content="Install old"
-                                            ToolTip.Tip="Pick any FoxHound release, including experimental ones." Click="FoxHoundInstallOld_Click"/>
+        <!-- ═════════════ FoxHound ═════════════ -->
+        <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel Spacing="10">
+
+                <Border x:Name="FoxHoundHero" Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1"
+                        CornerRadius="16" MinHeight="300" ClipToBounds="True">
+                    <Grid>
+                        <Border x:Name="FoxHoundHeroArt" HorizontalAlignment="Right" CornerRadius="0,16,16,0" IsHitTestVisible="False" IsVisible="False"/>
+                        <StackPanel x:Name="FoxHoundHeroText" HorizontalAlignment="Left" Margin="24,20,24,20" MaxWidth="560">
+                            <Border x:Name="FoxHoundStatePill" HorizontalAlignment="Left" CornerRadius="10" Padding="10,3" Background="{StaticResource HoverBrush}">
+                                <StackPanel Orientation="Horizontal" Spacing="7">
+                                    <Ellipse x:Name="FoxHoundStateDot" Width="7" Height="7" Fill="{StaticResource MutedBrush}" VerticalAlignment="Center"/>
+                                    <TextBlock x:Name="FoxHoundStateText" Text="Not installed" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource TextBrightBrush}"/>
                                 </StackPanel>
                             </Border>
-                        </Popup>
-                        <Button x:Name="FoxHoundCheckButton" Theme="{StaticResource SecondaryButton}" Content="Check for updates"
-                                Margin="0,0,10,0" Click="FoxHoundCheck_Click"/>
-                        <Button Theme="{StaticResource SecondaryButton}" Content="Releases page"
-                                Margin="0,0,10,0" Click="FoxHoundReleases_Click"/>
-                    </WrapPanel>
-                </StackPanel>
-            </Border>
+                            <TextBlock Text="FoxHound" FontSize="34" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}" Margin="0,10,0,0"/>
+                            <TextBlock Text="by readmet3xt-lab" FontSize="12" Foreground="{StaticResource TextDimBrush}" Margin="0,0,0,6"/>
+                            <TextBlock x:Name="FoxHoundStatusText" Text="" FontSize="12.5" Foreground="{StaticResource TextBrush}" TextWrapping="Wrap"/>
+                            <TextBlock Text="Runs standalone. Install downloads the FoxHound zip and unpacks it; Open FoxHound starts Foxhound.exe, which has its own settings window (press F1 in the game for its settings)."
+                                       FontSize="12" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" Margin="0,6,0,0"/>
 
-            <Border Background="{StaticResource CardBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20,14" Margin="0,0,0,10">
-                <StackPanel>
-                    <TextBlock Text="2. Play" FontSize="14" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}"/>
-                    <WrapPanel Margin="0,8,0,0">
-                        <Button x:Name="FoxHoundOpenButton" Theme="{StaticResource PlayButton}" Content="Open FoxHound"
-                                Margin="0,0,10,0" ToolTip.Tip="Starts Foxhound.exe. Its settings (resolution, DLSS, folders ...) are in its own window." Click="FoxHoundOpen_Click"/>
-                    </WrapPanel>
-                </StackPanel>
-            </Border>
+                            <TextBlock Text="PLAY" FontSize="10.5" FontWeight="Bold" Foreground="{StaticResource MutedBrush}" Margin="0,16,0,6"/>
+                            <WrapPanel>
+                                <Button x:Name="FoxHoundOpenButton" Theme="{StaticResource PlayButton}" Content="Open FoxHound" Margin="0,0,8,8"
+                                        ToolTip.Tip="Starts Foxhound.exe. Its settings (resolution, DLSS, folders ...) are in its own window." Click="FoxHoundOpen_Click"/>
+                            </WrapPanel>
+
+                            <Border Background="{StaticResource OverlayBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="10"
+                                    Padding="6" HorizontalAlignment="Left" Margin="0,4,0,0">
+                                <WrapPanel>
+                                    <Button x:Name="FoxHoundInstallButton" Theme="{StaticResource PatriotBlueButton}" Content="Install ▾" Margin="0,0,6,0"
+                                            ToolTip.Tip="Install last downloads the newest stable FoxHound. Install old lets you pick any release, experimental ones included." Click="FoxHoundInstall_Click"/>
+                                    <Popup x:Name="FoxHoundInstallMenu" PlacementTarget="{Binding #FoxHoundInstallButton}" Placement="Bottom" IsLightDismissEnabled="True">
+                                        <Border Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="8" Margin="0,4,0,0">
+                                            <StackPanel MinWidth="170">
+                                                <Button x:Name="FoxHoundInstallLastButton" Theme="{StaticResource SecondaryButton}" Content="Install last" Margin="0,0,0,6"
+                                                        ToolTip.Tip="Downloads the newest stable foxhound-windows-x64.zip. Experimental releases are not used." Click="FoxHoundInstallLast_Click"/>
+                                                <Button x:Name="FoxHoundInstallOldButton" Theme="{StaticResource SecondaryButton}" Content="Install old"
+                                                        ToolTip.Tip="Pick any FoxHound release, including experimental ones." Click="FoxHoundInstallOld_Click"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </Popup>
+                                    <Button x:Name="FoxHoundCheckButton" Theme="{StaticResource SecondaryButton}" Content="Check for updates" Margin="0,0,6,0" Click="FoxHoundCheck_Click"/>
+                                </WrapPanel>
+                            </Border>
+
+                            <StackPanel Orientation="Horizontal" Spacing="14" Margin="2,10,0,0">
+                                <Button Theme="{StaticResource LinkButton}" FontSize="11.5" Click="FoxHoundReleases_Click">
+                                    <TextBlock Text="GitHub ↗"/>
+                                </Button>
+                            </StackPanel>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <Border Background="{StaticResource CardBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="16,12">
+                    <Grid ColumnDefinitions="Auto,*">
+                        <TextBlock Classes="Glyph" Text="&#xF05A;" FontSize="12" Foreground="{StaticResource TextDimBrush}" VerticalAlignment="Top" Margin="0,2,10,0"/>
+                        <TextBlock Grid.Column="1" Foreground="{StaticResource TextDimBrush}" FontSize="12" TextWrapping="Wrap" VerticalAlignment="Center"
+                                   Text="Tip: once you are inside the game, press F1 to open the game's own settings menu (DLSS, frame generation, frame rate cap and more)."/>
+                    </Grid>
+                </Border>
 
             <!-- FoxHound settings: the same values as its launcher window, written to launcher.ini -->
-            <Border Background="{StaticResource CardBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20,14" Margin="0,0,0,10">
+            <Border Background="{StaticResource CardBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="16,12">
                 <Expander x:Name="FoxSettingsExpander" Theme="{StaticResource CardExpanderStyle}" IsExpanded="False">
                     <Expander.Header>
-                        <TextBlock Text="3. Settings" FontSize="14" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}"/>
+                        <TextBlock Text="Settings" FontSize="14" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}"/>
                     </Expander.Header>
                 <StackPanel Margin="0,8,0,0">
                     <TextBlock x:Name="FoxSettingsInfo" FontSize="12" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" Margin="0,0,0,12"/>
@@ -130,10 +189,35 @@
                 </Expander>
             </Border>
 
-            <Border Background="{StaticResource OnlineSubtleBrush}" BorderBrush="{StaticResource OnlineBrush}" BorderThickness="1" CornerRadius="10" Padding="14,8" Margin="0,0,0,10">
-                <TextBlock Text="Tip: once you are inside the game, press F1 to open the game's own settings menu (DLSS, frame generation, frame rate cap and more)."
-                           FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource OnlineSoftBrush}" TextWrapping="Wrap"/>
-            </Border>
-        </StackPanel>
-    </ScrollViewer>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+
+    <UserControl.Styles>
+        <Style Selector="Border.LarpRow">
+            <Setter Property="Padding" Value="10,9"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="1"/>
+        </Style>
+        <Style Selector="Border.LarpRow:pointerover">
+            <Setter Property="Background" Value="{StaticResource HoverBrush}"/>
+        </Style>
+        <Style Selector="Border.LarpRow.Open">
+            <Setter Property="Background" Value="{StaticResource AccentSubtleBrush}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+        </Style>
+        <Style Selector="Ellipse.LarpDot">
+            <Setter Property="Width" Value="12"/>
+            <Setter Property="Height" Value="12"/>
+            <Setter Property="HorizontalAlignment" Value="Right"/>
+            <Setter Property="VerticalAlignment" Value="Bottom"/>
+            <Setter Property="Margin" Value="0,0,-3,-3"/>
+            <Setter Property="Stroke" Value="{StaticResource CardBrush}"/>
+            <Setter Property="StrokeThickness" Value="2"/>
+            <Setter Property="Fill" Value="{StaticResource MutedBrush}"/>
+        </Style>
+    </UserControl.Styles>
 </UserControl>

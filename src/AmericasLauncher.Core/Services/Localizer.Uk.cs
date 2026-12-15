@@ -2097,5 +2097,12 @@ Close the game first: its saves folder cannot be changed while it runs. ||| Сп
 Install cancelled: a game was started while the save was downloading. ||| Встановлення скасовано: під час завантаження збереження було запущено гру.
 Install cancelled. ||| Встановлення скасовано.
 No saves were installed. ||| Жодного збереження не встановлено.
+# ---- Darner and FoxHound pages
+Standalone ||| Окремі
+Runners that run on their own, without larp. Pick one. ||| Раннери, що працюють самі по собі, без larp. Виберіть один.
+by TrustNo1-Coder, best with NVIDIA ||| від TrustNo1-Coder, найкраще з NVIDIA
+by readmet3xt-lab, own settings window ||| від readmet3xt-lab, власне вікно налаштувань
+Build in use ||| Збірка, що використовується
+Save report ||| Зберегти звіт
 """;
 }

@@ -2053,5 +2053,10 @@ Close the game first: its saves folder cannot be changed while it runs. ||| 请�
 Install cancelled: a game was started while the save was downloading. ||| 安装已取消：下载存档时启动了游戏。
 Install cancelled. ||| 安装已取消。
 No saves were installed. ||| 未安装任何存档。
+# ---- Darner and FoxHound pages
+Standalone ||| 独立运行
+Runners that run on their own, without larp. Pick one. ||| 不依赖 larp、独立运行的运行器。选择一个。
+by TrustNo1-Coder, best with NVIDIA ||| 来自 TrustNo1-Coder，最适合 NVIDIA
+by readmet3xt-lab, own settings window ||| 来自 readmet3xt-lab，自带设置窗口
 """;
 }

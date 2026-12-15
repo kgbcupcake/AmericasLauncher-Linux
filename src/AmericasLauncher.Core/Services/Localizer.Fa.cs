@@ -1862,5 +1862,12 @@ Close the game first: its saves folder cannot be changed while it runs. ||| اب
 Install cancelled: a game was started while the save was downloading. ||| نصب لغو شد: هنگام دانلود ذخیره یک بازی اجرا شد.
 Install cancelled. ||| نصب لغو شد.
 No saves were installed. ||| هیچ ذخیره‌ای نصب نشد.
+# ---- Darner and FoxHound pages
+Standalone ||| مستقل
+Runners that run on their own, without larp. Pick one. ||| رانرهایی که بدون larp و به‌تنهایی اجرا می‌شوند. یکی را انتخاب کنید.
+by TrustNo1-Coder, best with NVIDIA ||| از TrustNo1-Coder، بهترین با NVIDIA
+by readmet3xt-lab, own settings window ||| از readmet3xt-lab، پنجرهٔ تنظیمات مخصوص خودش
+Build in use ||| بیلد در حال استفاده
+Save report ||| ذخیرهٔ گزارش
 """;
 }

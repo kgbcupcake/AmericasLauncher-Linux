@@ -235,4 +235,13 @@ public sealed class LocalizerNewTextTests : IDisposable
                      "Close the game first: its saves folder cannot be changed while it runs.", "Install cancelled.", "No saves were installed." })
             Assert.NotEqual(text, Localizer.T(text));
     }
+
+    [Theory, MemberData(nameof(AllLanguages))]
+    public void The_standalone_list_of_darner_and_foxhound_is_translated(string language)
+    {
+        Localizer.SetLanguage(language);
+        foreach (var text in new[] { "Standalone", "Runners that run on their own, without larp. Pick one.", "by TrustNo1-Coder, best with NVIDIA",
+                     "by readmet3xt-lab, own settings window", "Build in use", "Save report", "Installed", "Not installed" })
+            Assert.NotEqual(text, Localizer.T(text));
+    }
 }

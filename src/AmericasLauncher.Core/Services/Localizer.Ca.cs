@@ -1668,5 +1668,12 @@ Close the game first: its saves folder cannot be changed while it runs. ||| Tanc
 Install cancelled: a game was started while the save was downloading. ||| Instal·lació cancel·lada: s'ha iniciat un joc mentre es baixava la partida.
 Install cancelled. ||| Instal·lació cancel·lada.
 No saves were installed. ||| No s'ha instal·lat cap partida.
+# ---- Darner and FoxHound pages
+Standalone ||| Independents
+Runners that run on their own, without larp. Pick one. ||| Runners que funcionen sols, sense larp. Tria'n un.
+by TrustNo1-Coder, best with NVIDIA ||| de TrustNo1-Coder, millor amb NVIDIA
+by readmet3xt-lab, own settings window ||| de readmet3xt-lab, finestra de configuració pròpia
+Build in use ||| Build en ús
+Save report ||| Desa l'informe
 """;
 }

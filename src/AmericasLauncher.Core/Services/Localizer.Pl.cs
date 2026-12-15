@@ -2063,5 +2063,10 @@ Close the game first: its saves folder cannot be changed while it runs. ||| Najp
 Install cancelled: a game was started while the save was downloading. ||| Instalacja anulowana: gra została uruchomiona podczas pobierania zapisu.
 Install cancelled. ||| Instalacja anulowana.
 No saves were installed. ||| Nie zainstalowano żadnych zapisów.
+# ---- Darner and FoxHound pages
+Standalone ||| Samodzielne
+Runners that run on their own, without larp. Pick one. ||| Runnery działające samodzielnie, bez larp. Wybierz jeden.
+by TrustNo1-Coder, best with NVIDIA ||| od TrustNo1-Coder, najlepiej z NVIDIA
+by readmet3xt-lab, own settings window ||| od readmet3xt-lab, własne okno ustawień
 """;
 }

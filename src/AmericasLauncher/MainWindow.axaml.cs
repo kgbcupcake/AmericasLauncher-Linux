@@ -183,7 +183,7 @@ public partial class MainWindow : Window
             var page = Environment.GetEnvironmentVariable("AL_DEBUG_PAGE") switch
             {
                 "larp" => CnfNavButton, "launch" => LaunchNavButton, "save" => SaveNavButton, "mods" => ModsNavButton,
-                "settings" => SettingsNavButton, _ => null,
+                "settings" => SettingsNavButton, "darner" => NvidiaNavButton, "foxhound" => FoxHoundNavButton, _ => null,
             };
             if (page != null) page.IsChecked = true;
         };

@@ -75,7 +75,7 @@ public partial class MainWindow
     private Button NvidiaCheckButton => NvidiaView?.NvidiaCheckButton!;
     private Button NvBuildAddButton => NvidiaView?.NvBuildAddButton!;
     private Button NvBuildRollbackButton => NvidiaView?.NvBuildRollbackButton!;
-    private StackPanel NvBuildsSection => NvidiaView?.NvBuildsSection!;
+    private Border NvBuildsSection => NvidiaView?.NvBuildsSection!;
     private ComboBox NvBuildBox => NvidiaView?.NvBuildBox!;
     private Button NvBuildManageButton => NvidiaView?.NvBuildManageButton!;
     private Button NvCompareButton => NvidiaView?.NvCompareButton!;

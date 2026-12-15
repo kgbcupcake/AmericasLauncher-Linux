@@ -25,4 +25,6 @@ public partial class FoxHoundPage : UserControl
     private void FoxHoundOpen_Click(object? sender, RoutedEventArgs e) => Host?.FoxHoundOpen_Click(sender!, e);
     private void FoxHoundReleases_Click(object? sender, RoutedEventArgs e) => Host?.FoxHoundReleases_Click(sender!, e);
     private void FoxSave_Click(object? sender, RoutedEventArgs e) => Host?.FoxSave_Click(sender!, e);
+    private void StandaloneDarner_Tapped(object? sender, TappedEventArgs e) => Host?.StandaloneDarner_Tapped(sender, e);
+    private void StandaloneFoxHound_Tapped(object? sender, TappedEventArgs e) => Host?.StandaloneFoxHound_Tapped(sender, e);
 }

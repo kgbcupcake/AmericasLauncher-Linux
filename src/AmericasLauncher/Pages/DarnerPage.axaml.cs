@@ -41,4 +41,7 @@ public partial class DarnerPage : UserControl
     private void NvidiaInstall_Click(object? sender, RoutedEventArgs e) => Host?.NvidiaInstall_Click(sender!, e);
     private void NvidiaStop_Click(object? sender, RoutedEventArgs e) => Host?.NvidiaStop_Click(sender!, e);
     private void Report_Click(object? sender, RoutedEventArgs e) => Host?.Report_Click(sender!, e);
+    private void StandaloneDarner_Tapped(object? sender, TappedEventArgs e) => Host?.StandaloneDarner_Tapped(sender, e);
+    private void StandaloneFoxHound_Tapped(object? sender, TappedEventArgs e) => Host?.StandaloneFoxHound_Tapped(sender, e);
+    private void DarnerReleases_Click(object? sender, RoutedEventArgs e) => Host?.DarnerReleases_Click(sender, e);
 }

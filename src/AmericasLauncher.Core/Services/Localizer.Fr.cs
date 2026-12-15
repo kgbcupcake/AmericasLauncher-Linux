@@ -2062,5 +2062,10 @@ Close the game first: its saves folder cannot be changed while it runs. ||| Ferm
 Install cancelled: a game was started while the save was downloading. ||| Installation annulée : un jeu a été lancé pendant le téléchargement de la sauvegarde.
 Install cancelled. ||| Installation annulée.
 No saves were installed. ||| Aucune sauvegarde n'a été installée.
+# ---- Darner and FoxHound pages
+Standalone ||| Autonomes
+Runners that run on their own, without larp. Pick one. ||| Des runners qui tournent seuls, sans larp. Choisissez-en un.
+by TrustNo1-Coder, best with NVIDIA ||| par TrustNo1-Coder, idéal avec NVIDIA
+by readmet3xt-lab, own settings window ||| par readmet3xt-lab, sa propre fenêtre de réglages
 """;
 }

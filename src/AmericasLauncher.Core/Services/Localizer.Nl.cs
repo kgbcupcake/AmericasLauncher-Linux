@@ -1655,5 +1655,12 @@ Close the game first: its saves folder cannot be changed while it runs. ||| Slui
 Install cancelled: a game was started while the save was downloading. ||| Installatie geannuleerd: er werd een game gestart terwijl de save werd gedownload.
 Install cancelled. ||| Installatie geannuleerd.
 No saves were installed. ||| Er zijn geen saves geïnstalleerd.
+# ---- Darner and FoxHound pages
+Standalone ||| Zelfstandig
+Runners that run on their own, without larp. Pick one. ||| Runners die op zichzelf draaien, zonder larp. Kies er een.
+by TrustNo1-Coder, best with NVIDIA ||| door TrustNo1-Coder, het best met NVIDIA
+by readmet3xt-lab, own settings window ||| door readmet3xt-lab, eigen instellingenvenster
+Build in use ||| Build in gebruik
+Save report ||| Rapport opslaan
 """;
 }

@@ -1901,5 +1901,12 @@ Close the game first: its saves folder cannot be changed while it runs. ||| Înc
 Install cancelled: a game was started while the save was downloading. ||| Instalare anulată: a fost pornit un joc în timp ce se descărca salvarea.
 Install cancelled. ||| Instalare anulată.
 No saves were installed. ||| Nu a fost instalată nicio salvare.
+# ---- Darner and FoxHound pages
+Standalone ||| Independente
+Runners that run on their own, without larp. Pick one. ||| Runneri care rulează singuri, fără larp. Alege unul.
+by TrustNo1-Coder, best with NVIDIA ||| de TrustNo1-Coder, cel mai bine cu NVIDIA
+by readmet3xt-lab, own settings window ||| de readmet3xt-lab, fereastră proprie de setări
+Build in use ||| Build în uz
+Save report ||| Salvează raportul
 """;
 }

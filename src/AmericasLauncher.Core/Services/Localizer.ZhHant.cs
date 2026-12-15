@@ -1668,5 +1668,12 @@ Close the game first: its saves folder cannot be changed while it runs. ||| 請�
 Install cancelled: a game was started while the save was downloading. ||| 安裝已取消：下載存檔時啟動了遊戲。
 Install cancelled. ||| 安裝已取消。
 No saves were installed. ||| 未安裝任何存檔。
+# ---- Darner and FoxHound pages
+Standalone ||| 獨立執行
+Runners that run on their own, without larp. Pick one. ||| 不依賴 larp、獨立執行的執行器。選擇一個。
+by TrustNo1-Coder, best with NVIDIA ||| 來自 TrustNo1-Coder，最適合 NVIDIA
+by readmet3xt-lab, own settings window ||| 來自 readmet3xt-lab，自帶設定視窗
+Build in use ||| 正在使用的版本
+Save report ||| 儲存報告
 """;
 }

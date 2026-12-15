@@ -63,6 +63,7 @@ public partial class MainWindow
         NvidiaCheckButton.IsEnabled = !_nvidiaBusy && installed;
         NvidiaFramegenButton.IsEnabled = !_nvidiaBusy && !_nvidiaRunning && installed;
         NvidiaStopButton.IsEnabled = _nvidiaRunning;
+        UpdateStandaloneState();
         RefreshUpdateBadges();
     }
 
