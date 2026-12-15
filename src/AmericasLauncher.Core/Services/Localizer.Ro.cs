@@ -1865,5 +1865,9 @@ Async compute ||| Calcul asincron
 Rain fix ||| Remediere ploaie
 Skip intro ||| Sari peste intro
 VODKA options ||| Opțiuni VODKA
+# ---- VarIable Weather Everywhere, SixM
+Weather settings ||| Setări vreme
+Hosting guide ||| Ghid de găzduire
+Turned off while VarIable Weather Everywhere is installed for this runner (Mods page). ||| Oprit cât timp VarIable Weather Everywhere este instalat pentru acest runner (pagina Mods).
 """;
 }

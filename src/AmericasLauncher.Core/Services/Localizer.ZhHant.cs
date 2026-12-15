@@ -1632,5 +1632,9 @@ Async compute ||| 非同步運算
 Rain fix ||| 雨水修正
 Skip intro ||| 跳過片頭
 VODKA options ||| VODKA 選項
+# ---- VarIable Weather Everywhere, SixM
+Weather settings ||| 天氣設定
+Hosting guide ||| 架設伺服器指南
+Turned off while VarIable Weather Everywhere is installed for this runner (Mods page). ||| 為此執行器安裝了 VarIable Weather Everywhere 時關閉（模組頁面）。
 """;
 }

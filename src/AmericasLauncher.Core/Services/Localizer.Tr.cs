@@ -2016,5 +2016,9 @@ Async compute ||| Eşzamansız hesaplama
 Rain fix ||| Yağmur düzeltmesi
 Skip intro ||| Girişi atla
 VODKA options ||| VODKA seçenekleri
+# ---- VarIable Weather Everywhere, SixM
+Weather settings ||| Hava ayarları
+Hosting guide ||| Sunucu barındırma rehberi
+Turned off while VarIable Weather Everywhere is installed for this runner (Mods page). ||| VarIable Weather Everywhere bu runner için kuruluyken kapalı (Mods sayfası).
 """;
 }

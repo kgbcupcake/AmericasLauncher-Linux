@@ -218,7 +218,7 @@ public sealed class LocalizerNewTextTests : IDisposable
         Localizer.SetLanguage(language);
         foreach (var text in new[] { "Backups", "Runners built on larp. Pick one.", "Already have it?",
                      "Use the copy on your PC instead of downloading it again.", "VODKA Launcher ›", "Game settings",
-                     "Running", "Working", "Update available", "LIBRARY", "MORE", "PLAY", "Installed", "Not installed", "VODKA for AMD Radeon cards", "VODKA replacement shaders (latest, from skuza-oss/vodka)", "Weather fix", "Allow tearing", "Async compute", "Rain fix", "Skip intro", "VODKA options", "Hardware ray tracing" })
+                     "Running", "Working", "Update available", "LIBRARY", "MORE", "PLAY", "Installed", "Not installed", "VODKA for AMD Radeon cards", "VODKA replacement shaders (latest, from skuza-oss/vodka)", "Weather fix", "Allow tearing", "Async compute", "Rain fix", "Skip intro", "VODKA options", "Hardware ray tracing", "Weather settings", "Hosting guide", "Turned off while VarIable Weather Everywhere is installed for this runner (Mods page)." })
             Assert.NotEqual(text, Localizer.T(text));
         Assert.Equal("Larp Based", Localizer.T("Larp Based"));   // a name, as upstream keeps it
     }

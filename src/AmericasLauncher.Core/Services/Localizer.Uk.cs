@@ -2061,5 +2061,9 @@ Async compute ||| Асинхронні обчислення
 Rain fix ||| Виправлення дощу
 Skip intro ||| Пропустити заставку
 VODKA options ||| Параметри VODKA
+# ---- VarIable Weather Everywhere, SixM
+Weather settings ||| Налаштування погоди
+Hosting guide ||| Посібник із хостингу
+Turned off while VarIable Weather Everywhere is installed for this runner (Mods page). ||| Вимкнено, поки для цього раннера встановлено VarIable Weather Everywhere (сторінка Mods).
 """;
 }

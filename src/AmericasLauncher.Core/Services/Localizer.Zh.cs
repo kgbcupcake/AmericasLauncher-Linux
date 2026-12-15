@@ -2017,5 +2017,9 @@ Async compute ||| 异步计算
 Rain fix ||| 雨水修复
 Skip intro ||| 跳过片头
 VODKA options ||| VODKA 选项
+# ---- VarIable Weather Everywhere, SixM
+Weather settings ||| 天气设置
+Hosting guide ||| 架设服务器指南
+Turned off while VarIable Weather Everywhere is installed for this runner (Mods page). ||| 为此运行器安装了 VarIable Weather Everywhere 时关闭（模组页面）。
 """;
 }

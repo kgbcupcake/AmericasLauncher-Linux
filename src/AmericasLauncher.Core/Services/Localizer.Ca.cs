@@ -1632,5 +1632,9 @@ Async compute ||| Càlcul asíncron
 Rain fix ||| Correcció de la pluja
 Skip intro ||| Salta la intro
 VODKA options ||| Opcions de VODKA
+# ---- VarIable Weather Everywhere, SixM
+Weather settings ||| Configuració del temps
+Hosting guide ||| Guia d'allotjament
+Turned off while VarIable Weather Everywhere is installed for this runner (Mods page). ||| Desactivat mentre VarIable Weather Everywhere estigui instal·lat per a aquest runner (pàgina Mods).
 """;
 }

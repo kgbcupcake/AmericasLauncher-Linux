@@ -15,8 +15,22 @@ public partial class MainWindow
 {
     private string CnfVodkaKey => CnfIsVodkaRdna ? "vodka-rdna" : "vodka";
 
-    /// <summary>The shown VODKA-family runner's choices (null when none were made).</summary>
-    private IReadOnlyDictionary<string, bool>? CnfVodkaChoices => _config.VodkaOptions.GetValueOrDefault(CnfVodkaKey);
+    private const string WeatherFixKey = "LARP_WEATHER_FIX";
+
+    /// <summary>
+    /// The shown VODKA-family runner's choices (null when none were made). With VarIable Weather Everywhere in its mods
+    /// folder the Weather fix is off whatever was chosen: the two would fight over the weather (upstream does the same).
+    /// </summary>
+    private IReadOnlyDictionary<string, bool>? CnfVodkaChoices
+    {
+        get
+        {
+            var chosen = _config.VodkaOptions.GetValueOrDefault(CnfVodkaKey);
+            if (!CnfIsVodka || !VarIableLocksWeatherFix()) return chosen;
+            var locked = new Dictionary<string, bool>(chosen ?? new Dictionary<string, bool>()) { [WeatherFixKey] = false };
+            return locked;
+        }
+    }
 
     private void ShowVodkaOptions()
     {
@@ -37,6 +51,11 @@ public partial class MainWindow
                 Content = Localizer.T(label), IsChecked = on, FontSize = 12.5, Margin = new Thickness(0, 0, 12, 6),
             };
             ToolTip.SetTip(box, tip);
+            if (key == WeatherFixKey && VarIableLocksWeatherFix())
+            {
+                box.IsEnabled = false;
+                ToolTip.SetTip(box, Localizer.T("Turned off while VarIable Weather Everywhere is installed for this runner (Mods page)."));
+            }
             box.IsCheckedChanged += (_, _) => SetVodkaOption(key, label, box.IsChecked == true);
             CnfVodkaOptionsGrid.Children.Add(box);
         }

@@ -2060,5 +2060,9 @@ Async compute ||| الحوسبة غير المتزامنة
 Rain fix ||| إصلاح المطر
 Skip intro ||| تخطي المقدمة
 VODKA options ||| خيارات VODKA
+# ---- VarIable Weather Everywhere, SixM
+Weather settings ||| إعدادات الطقس
+Hosting guide ||| دليل الاستضافة
+Turned off while VarIable Weather Everywhere is installed for this runner (Mods page). ||| معطّل ما دام VarIable Weather Everywhere مثبّتًا لهذا المشغّل (صفحة Mods).
 """;
 }

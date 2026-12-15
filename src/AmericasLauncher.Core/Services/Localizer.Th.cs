@@ -1627,5 +1627,9 @@ Async compute ||| การคำนวณแบบอะซิงโครน�
 Rain fix ||| แก้ไขฝน
 Skip intro ||| ข้ามอินโทร
 VODKA options ||| ตัวเลือก VODKA
+# ---- VarIable Weather Everywhere, SixM
+Weather settings ||| การตั้งค่าสภาพอากาศ
+Hosting guide ||| คู่มือการโฮสต์
+Turned off while VarIable Weather Everywhere is installed for this runner (Mods page). ||| ปิดไว้ระหว่างที่ติดตั้ง VarIable Weather Everywhere สำหรับรันเนอร์นี้ (หน้า Mods)
 """;
 }

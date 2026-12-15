@@ -264,6 +264,7 @@ public partial class MainWindow
             BuildRadioCard();
             EnsureAchievementsCard();
             BuildKeroseneCard();
+            BuildReleaseModCards();   // upstream v3.4: VarIable Weather Everywhere, SixM, Modmee
         }
         else EnsureAchievementsCard();
         foreach (var refresh in _modRefreshers) refresh();

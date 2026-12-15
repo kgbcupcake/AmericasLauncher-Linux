@@ -1826,5 +1826,9 @@ Async compute ||| محاسبه‌ی ناهمگام
 Rain fix ||| اصلاح باران
 Skip intro ||| رد شدن از مقدمه
 VODKA options ||| گزینه‌های VODKA
+# ---- VarIable Weather Everywhere, SixM
+Weather settings ||| تنظیمات آب‌وهوا
+Hosting guide ||| راهنمای میزبانی
+Turned off while VarIable Weather Everywhere is installed for this runner (Mods page). ||| تا وقتی VarIable Weather Everywhere برای این رانر نصب است خاموش است (صفحه‌ی Mods).
 """;
 }
