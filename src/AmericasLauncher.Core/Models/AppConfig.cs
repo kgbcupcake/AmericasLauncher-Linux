@@ -161,6 +161,12 @@ public sealed class AppConfig
     /// </summary>
     public Dictionary<string, bool> TitleWatchdogOff { get; set; } = new();
 
+    /// <summary>
+    /// Runner id (vodka, vodka-rdna) -> VODKA's game options the player set: variable (LARP_RT ...) or "skipIntro" -> on.
+    /// An option not in it is left to VODKA (see CnfService.VodkaOptions).
+    /// </summary>
+    public Dictionary<string, Dictionary<string, bool>> VodkaOptions { get; set; } = new();
+
     /// <summary>Runner id -> "amd", "nvidia", or "off": the graphics card whose recommended settings are used.</summary>
     public Dictionary<string, string> RunnerGpu { get; set; } = new();
 

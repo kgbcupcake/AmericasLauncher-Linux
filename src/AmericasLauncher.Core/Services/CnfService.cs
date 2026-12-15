@@ -457,7 +457,8 @@ public static partial class CnfService
     /// Streamline, and Reflex is then the driver's own. LARP_STREAMLINE_DIR names a folder that is not there, so
     /// vodka.exe does not find the one beside it either.
     /// </summary>
-    public static CnfStart PlanVodkaStart(string folder, string gameExe, bool seriesS, string resolution = "default", bool streamline = true, bool watchdogOff = false)
+    public static CnfStart PlanVodkaStart(string folder, string gameExe, bool seriesS, string resolution = "default", bool streamline = true, bool watchdogOff = false,
+        IReadOnlyDictionary<string, bool>? options = null, bool rainFix = true)
     {
         var home = folder.TrimEnd('\\', '/');
         var environment = new Dictionary<string, string?>
@@ -467,12 +468,59 @@ public static partial class CnfService
             ["LARP_DLSS_PATH"] = home + "\\dlss",
             ["LARP_STREAMLINE_DIR"] = home + (streamline ? "\\streamline" : "\\streamline-off"),
             ["LARP_FSR_PATH"] = home + "\\fsr",
+            ["LARP_XESS_PATH"] = home + "\\xess",   // where Runtime puts Intel XeSS (get-runtimes.ps1's folder)
         };
         if (streamline) environment["LARP_MFG_UNLOCKER"] = home + "\\mfg\\MFGUnlocker.dll";
+        var skipIntro = ApplyVodkaOptions(environment, options, rainFix);
         ApplyResolution(environment, resolution);
         ApplyTitleWatchdog(environment, watchdogOff);
-        var args = $"run \"{gameExe}\" --execute" + (seriesS ? " --console series-s" : "");
+        // Arguments after "--" are the game's; -skipToIIS there skips the intro (upstream: "after -- so the run command parses").
+        var args = $"run \"{gameExe}\" --execute" + (seriesS ? " --console series-s" : "") + (skipIntro ? " -- " + VodkaSkipIntroArg : "");
         return new CnfStart(args, environment, "", "");
+    }
+
+    /// <summary>One of VODKA's game options (upstream's Game Settings checkboxes): the variable, what it is set to when
+    /// on and when off ("" = left out), and what VODKA does when it is not set.</summary>
+    public sealed record VodkaOption(string Label, string Key, string OnValue, string OffValue, bool DefaultOn);
+
+    public const string VodkaSkipIntroKey = "skipIntro";
+    public const string VodkaSkipIntroArg = "-skipToIIS";
+    public const string VodkaRainFixKey = "LARP_RAIN_FIX";
+
+    /// <summary>
+    /// VODKA's options as upstream v3.4 shows them. Upstream's Ultrawide is left out: the Resolution box's "Ultrawide
+    /// (native)" sets LARP_ULTRAWIDE already, and the two would fight. Rain fix is VODKA's own (0.7.4 and newer).
+    /// </summary>
+    public static readonly VodkaOption[] VodkaOptions =
+    [
+        new("Hardware ray tracing", "LARP_RT", "hardware", "off", true),
+        new("Weather fix", "LARP_WEATHER_FIX", "1", "", false),
+        new("VSync", "LARP_VSYNC", "1", "", false),
+        new("Allow tearing", "LARP_NO_TEARING", "", "1", true),       // "1" when tearing is off
+        new("Async compute", "LARP_ASYNC_COMPUTE", "", "0", true),    // "0" when async compute is off
+        new("Rain fix", VodkaRainFixKey, "1", "", false),
+    ];
+
+    /// <summary>Whether an option is on: the player's choice, else what VODKA does without the variable.</summary>
+    public static bool VodkaOptionOn(VodkaOption option, IReadOnlyDictionary<string, bool>? choices) =>
+        choices != null && choices.TryGetValue(option.Key, out var on) ? on : option.DefaultOn;
+
+    /// <summary>
+    /// Writes the options the player chose (one not chosen is left to VODKA). Rain fix only where the runner has it.
+    /// Returns whether the intro is skipped (default: not, as upstream's Skip intro box and VODKA's earlier starts here).
+    /// </summary>
+    public static bool ApplyVodkaOptions(IDictionary<string, string?> environment, IReadOnlyDictionary<string, bool>? choices, bool rainFix = true)
+    {
+        if (choices != null)
+            foreach (var option in VodkaOptions)
+            {
+                if (option.Key == VodkaRainFixKey && !rainFix) continue;
+                if (!choices.TryGetValue(option.Key, out var on)) continue;
+                var value = on ? option.OnValue : option.OffValue;
+                if (value.Length > 0) environment[option.Key] = value;
+                else environment.Remove(option.Key);
+            }
+        return choices != null && choices.TryGetValue(VodkaSkipIntroKey, out var skip) && skip;
     }
 
     [GeneratedRegex(@"^exit\s+-?\d+$", RegexOptions.IgnoreCase)]

@@ -329,6 +329,43 @@ public sealed class CnfServiceTests : IDisposable
     }
 
     [Fact]
+    public void Vodka_options_not_chosen_are_left_to_vodka()
+    {
+        var v = CnfService.PlanVodkaStart("C:\\VODKA", Game, seriesS: false);
+        foreach (var key in new[] { "LARP_RT", "LARP_WEATHER_FIX", "LARP_VSYNC", "LARP_NO_TEARING", "LARP_ASYNC_COMPUTE", "LARP_RAIN_FIX" })
+            Assert.False(v.Environment.ContainsKey(key));
+        Assert.Equal($"run \"{Game}\" --execute", v.Arguments);
+        Assert.Equal("C:\\VODKA\\xess", v.Environment["LARP_XESS_PATH"]);
+    }
+
+    [Fact]
+    public void Vodka_options_write_their_on_and_off_values_and_skip_intro_goes_after_the_dashes()
+    {
+        var choices = new Dictionary<string, bool>
+        {
+            ["LARP_RT"] = false, ["LARP_WEATHER_FIX"] = true, ["LARP_VSYNC"] = true, ["LARP_NO_TEARING"] = false,
+            ["LARP_ASYNC_COMPUTE"] = false, ["LARP_RAIN_FIX"] = true, [CnfService.VodkaSkipIntroKey] = true,
+        };
+        var v = CnfService.PlanVodkaStart("C:\\VODKA", Game, seriesS: true, options: choices);
+        Assert.Equal("off", v.Environment["LARP_RT"]);
+        Assert.Equal("1", v.Environment["LARP_WEATHER_FIX"]);
+        Assert.Equal("1", v.Environment["LARP_VSYNC"]);
+        Assert.Equal("1", v.Environment["LARP_NO_TEARING"]);      // tearing not allowed
+        Assert.Equal("0", v.Environment["LARP_ASYNC_COMPUTE"]);
+        Assert.Equal("1", v.Environment["LARP_RAIN_FIX"]);
+        Assert.Equal($"run \"{Game}\" --execute --console series-s -- -skipToIIS", v.Arguments);
+
+        var back = new Dictionary<string, bool> { ["LARP_RT"] = true, ["LARP_NO_TEARING"] = true, ["LARP_ASYNC_COMPUTE"] = true, ["LARP_RAIN_FIX"] = true };
+        var r = CnfService.PlanVodkaStart("C:\\RDNA", Game, seriesS: false, options: back, rainFix: false);
+        Assert.Equal("hardware", r.Environment["LARP_RT"]);
+        Assert.False(r.Environment.ContainsKey("LARP_NO_TEARING"));
+        Assert.False(r.Environment.ContainsKey("LARP_ASYNC_COMPUTE"));
+        Assert.False(r.Environment.ContainsKey("LARP_RAIN_FIX"));   // Vodka-RDNA has no rain fix
+        Assert.DoesNotContain("-skipToIIS", r.Arguments);
+        Assert.True(CnfService.VodkaOptionOn(CnfService.VodkaOptions[0], null));   // ray tracing: on by default
+    }
+
+    [Fact]
     public void Title_watchdog_is_left_on_unless_the_player_turns_it_off()
     {
         const string key = "LARP_TITLE_WATCHDOG";

@@ -203,6 +203,11 @@
                             <TextBlock Text="Resolution" VerticalAlignment="Center" Margin="0,0,10,0" Foreground="{StaticResource TextDimBrush}" FontSize="12"/>
                             <ComboBox x:Name="CnfResolutionBox" Width="210" Margin="0,0,16,0" SelectionChanged="CnfResolution_Changed"/>
                         </WrapPanel>
+                        <!-- VODKA and Vodka-RDNA: VODKA's game options (upstream's Game Settings checkboxes), filled in code -->
+                        <StackPanel x:Name="CnfVodkaOptionsSection" IsVisible="False" Margin="0,0,0,10">
+                            <TextBlock Text="VODKA options" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextDimBrush}" Margin="0,0,0,6"/>
+                            <UniformGrid x:Name="CnfVodkaOptionsGrid" Columns="3"/>
+                        </StackPanel>
                         <CheckBox x:Name="CnfWatchdogOffBox" FontSize="12.5" IsCheckedChanged="CnfWatchdogOff_Changed"
                                   Content="Keep the game running through long stalls (turn off the 30-second watchdog)"
                                   ToolTip.Tip="The game closes itself when no frame comes for 30 seconds, as a crash at +0x23cf683. Turned off (LARP_TITLE_WATCHDOG=0), a long hitch can pass, but a graphics card that has really hung leaves the game frozen until you press Stop. Kept for this runner, from the next start."/>

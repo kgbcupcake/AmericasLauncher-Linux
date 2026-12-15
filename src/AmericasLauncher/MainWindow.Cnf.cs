@@ -1073,7 +1073,8 @@ public partial class MainWindow
                 if (!streamline && !rdna)
                     CnfLog("DLSS frame generation is off in settings.ini: VODKA starts without Streamline and the MFG Unlocker (under Wine their frame pacer fails at every frame). DLSS upscaling still works; turn frame generation on in Game settings and start again to use it.");
                 var start = vodka
-                    ? CnfService.PlanVodkaStart(Win(folder), Win(gameExe), seriesS, CnfResolution, streamline, watchdogOff: CnfWatchdogOff)
+                    ? CnfService.PlanVodkaStart(Win(folder), Win(gameExe), seriesS, CnfResolution, streamline, watchdogOff: CnfWatchdogOff,
+                        options: CnfVodkaChoices, rainFix: !CnfIsVodkaRdna)
                     : miniXs ? CnfService.PlanMiniXsStart(Win(folder), Win(gameExe), seriesS, CnfResolution, watchdogOff: CnfWatchdogOff)
                     : CnfService.PlanStart(File.Exists(options) ? File.ReadAllText(options) : "", Win(folder), Win(gameExe), seriesS, watchdogOff: CnfWatchdogOff);
                 Directory.CreateDirectory(Path.Combine(folder, "cache"));

@@ -2010,5 +2010,12 @@ Update available ||| 有可用更新
 # ---- Vodka-RDNA on Larp Based
 VODKA for AMD Radeon cards ||| 适用于 AMD Radeon 显卡的 VODKA
 VODKA replacement shaders (latest, from skuza-oss/vodka) ||| VODKA 替换着色器（最新版，来自 skuza-oss/vodka）
+# ---- VODKA's game options
+Weather fix ||| 天气修复
+Allow tearing ||| 允许画面撕裂
+Async compute ||| 异步计算
+Rain fix ||| 雨水修复
+Skip intro ||| 跳过片头
+VODKA options ||| VODKA 选项
 """;
 }

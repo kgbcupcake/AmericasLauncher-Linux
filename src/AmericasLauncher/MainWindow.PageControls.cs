@@ -196,6 +196,8 @@ public partial class MainWindow
     private Avalonia.Controls.Shapes.Ellipse CnfCardVodkaDot => CnfView?.CnfCardVodkaDot!;
     private Avalonia.Controls.Shapes.Ellipse CnfCardMiniXsDot => CnfView?.CnfCardMiniXsDot!;
     private Button CnfVodkaToolsButton => CnfView?.CnfVodkaToolsButton!;
+    private StackPanel CnfVodkaOptionsSection => CnfView?.CnfVodkaOptionsSection!;
+    private Avalonia.Controls.Primitives.UniformGrid CnfVodkaOptionsGrid => CnfView?.CnfVodkaOptionsGrid!;
     private Button CnfChooseFolderButton => CnfView?.CnfChooseFolderButton!;
     private StackPanel CnfOriginalFolderItems => CnfView?.CnfOriginalFolderItems!;
     private Button CnfSetDefaultFolderButton => CnfView?.CnfSetDefaultFolderButton!;

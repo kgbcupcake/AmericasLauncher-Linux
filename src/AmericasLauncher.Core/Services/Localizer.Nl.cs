@@ -1612,5 +1612,12 @@ Update available ||| Update beschikbaar
 # ---- Vodka-RDNA on Larp Based
 VODKA for AMD Radeon cards ||| VODKA voor AMD Radeon-kaarten
 VODKA replacement shaders (latest, from skuza-oss/vodka) ||| VODKA's vervangende shaders (de nieuwste, van skuza-oss/vodka)
+# ---- VODKA's game options
+Weather fix ||| Weerfix
+Allow tearing ||| Tearing toestaan
+Async compute ||| Asynchrone berekening
+Rain fix ||| Regenfix
+Skip intro ||| Intro overslaan
+VODKA options ||| VODKA-opties
 """;
 }
