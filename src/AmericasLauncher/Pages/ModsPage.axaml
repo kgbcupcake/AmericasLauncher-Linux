@@ -9,8 +9,9 @@
                 <Button x:Name="BrowsePortwatchButton" Grid.Column="1" Theme="{StaticResource PatriotBlueButton}" Content="Browse Portwatch mods"
                         ToolTip.Tip="The catalog of mods Portwatch lists, with a review before anything is installed." Click="BrowsePortwatch_Click"/>
             </Grid>
-            <!-- MFG Unlocker for Nvidia: winmm.dll in the chosen runners' mods folders -->
-            <Border Background="{StaticResource CardBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20,16" Margin="0,0,0,16">
+            <!-- MFG Unlocker for Nvidia: winmm.dll in the chosen runners' mods folders. Hidden, as upstream v3.4.0 took it
+                 off the Mods page (Darner's MFG options stay). A winmm.dll installed before is still loaded at the start. -->
+            <Border IsVisible="False" Background="{StaticResource CardBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20,16" Margin="0,0,0,16">
                 <StackPanel>
                     <TextBlock Text="MFG Unlocker for Nvidia" FontSize="14" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}"/>
                     <TextBlock Text="Unlocks Multi Frame Generation for Nvidia cards. It does NOT work on AMD cards! Install puts its MFGUnlocker.dll into the mods folder of the runners you pick, as winmm.dll. On Linux the launcher then tells Wine to load that winmm.dll (WINEDLLOVERRIDES winmm=n,b)."
