@@ -45,6 +45,7 @@ public partial class MainWindow
             SaveBackupAfterGame();   // the game has closed: its last save is backed up shortly
             if (SessionStore.From(run, buildSha, profile, preload, frames) is not { } session) return;
             Sessions.Add(session);
+            UpdateHomePlayTime();
             var length = SessionStore.PlayedText(TimeSpan.FromSeconds(session.Seconds));
             log(session is { AverageFps: { } average, Low1Fps: { } low }
                 ? $"Session: {length}. Average {SessionStore.FpsText(average)} fps, 1% low {SessionStore.FpsText(low)} fps."

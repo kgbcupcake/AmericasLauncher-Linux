@@ -187,6 +187,21 @@
                 </StackPanel>
             </Grid>
 
+            <!-- ═════════════ PLAY TIME: from the sessions (MainWindow.HomePlayTime.cs) ═════════════ -->
+            <StackPanel>
+                <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Classes="SectionTitle" Text="Play time"/>
+                    <TextBlock x:Name="PlayTimeTotalText" Grid.Column="1" FontSize="12" Foreground="{StaticResource TextDimBrush}" VerticalAlignment="Center"/>
+                </Grid>
+                <Border Classes="HomeCard">
+                    <StackPanel>
+                        <StackPanel x:Name="PlayTimePanel" Spacing="8"/>
+                        <TextBlock x:Name="PlayTimeEmptyText" FontSize="12.5" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap"
+                                   Text="Nothing played yet. The time each runner runs from the launcher shows here."/>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
             <!-- ═════════════ PROFILES: named ways to start the game ═════════════ -->
             <StackPanel>
                 <TextBlock Classes="SectionTitle" Text="Profiles"/>

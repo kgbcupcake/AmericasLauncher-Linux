@@ -158,6 +158,14 @@ public sealed class SessionStore
     }
 
     /// <summary>"3 h 12 min", "42 min", "under a minute".</summary>
+    /// <summary>Play time per runner for Home: each runner's sessions added up, the one played last first.</summary>
+    public static List<(string Runner, TimeSpan Played, DateTime LastUtc)> PlayTimeByRunner(IEnumerable<GameSession> sessions) =>
+        sessions.Where(s => s.Runner.Length > 0)
+            .GroupBy(s => s.Runner)
+            .Select(g => (g.Key, TimeSpan.FromSeconds(g.Sum(s => (long)s.Seconds)), g.Max(s => s.StartedUtc)))
+            .OrderByDescending(r => r.Item3)
+            .ToList();
+
     public static string PlayedText(TimeSpan played)
     {
         var minutes = (int)Math.Round(played.TotalMinutes);

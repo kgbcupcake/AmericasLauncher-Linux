@@ -94,7 +94,7 @@ public partial class MainWindow
         FlushLaunchOptionsSave();   // an edit made just before leaving Settings is saved
         RefreshUpdateBadges();      // a runner installed or updated on the page that was open
         HomeView.IsVisible = HomeNavButton.IsChecked == true;
-        if (HomeNavButton.IsChecked == true) UpdateOneClickState();
+        if (HomeNavButton.IsChecked == true) { UpdateOneClickState(); UpdateHomePlayTime(); }
         ReleaseNotesView.IsVisible = ReleaseNotesNavButton.IsChecked == true;
         if (ReleaseNotesNavButton.IsChecked == true) LoadReleaseNotes();
         SaveView.IsVisible = SaveNavButton.IsChecked == true;

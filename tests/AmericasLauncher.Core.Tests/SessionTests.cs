@@ -188,3 +188,22 @@ public class SessionTests : IDisposable
         Assert.Null(queue.Next(_ => true));
     }
 }
+
+public sealed class PlayTimeByRunnerTests
+{
+    [Fact]
+    public void Each_runners_sessions_are_added_up_the_one_played_last_first()
+    {
+        var t = new DateTime(2026, 12, 1, 0, 0, 0, DateTimeKind.Utc);
+        var rows = AmericasLauncher.Services.SessionStore.PlayTimeByRunner(new[]
+        {
+            new AmericasLauncher.Services.GameSession { Runner = "VODKA", StartedUtc = t, Seconds = 600 },
+            new AmericasLauncher.Services.GameSession { Runner = "Darner", StartedUtc = t.AddDays(2), Seconds = 60 },
+            new AmericasLauncher.Services.GameSession { Runner = "VODKA", StartedUtc = t.AddDays(1), Seconds = 1200 },
+            new AmericasLauncher.Services.GameSession { Runner = "", StartedUtc = t.AddDays(3), Seconds = 5 },
+        });
+        Assert.Equal(new[] { "Darner", "VODKA" }, rows.Select(r => r.Runner).ToArray());
+        Assert.Equal(TimeSpan.FromMinutes(30), rows[1].Played);
+        Assert.Equal(t.AddDays(1), rows[1].LastUtc);
+    }
+}

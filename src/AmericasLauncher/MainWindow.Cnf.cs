@@ -1046,6 +1046,8 @@ public partial class MainWindow
         var runnerTag = CnfActiveTag;
         DiscordRpcService.SetBuild(runnerName);
         var autoStopped = false;
+        DateTime? gameStartedUtc = null;   // set once the game's process is started: Stop then still counts as play time
+        string runExe = "";
         _cnfNote = null;
         UpdateCnfState();
         try
@@ -1100,9 +1102,13 @@ public partial class MainWindow
                     PlayLine(memoryNote);
                 var psi = Platforms.Current.ExeStartInfo(exe, start.Arguments, folder, game: true);
                 var startedUtc = DateTime.UtcNow;
+                gameStartedUtc = startedUtc;
+                runExe = exe;
                 var code = await ProcessRunner.RunInteractiveAsync(psi, PlayLine, send => { _cnfSend = send; }, cts.Token, start.Environment);
                 PlayLine($"{exeName} exited with code {code}.");
-                _lastRun = new RunInfo(runnerName, exe, runnerTag, code, startedUtc, DateTime.UtcNow - startedUtc, StoppedByUser: false);
+                gameStartedUtc = null;
+                // Kept as a session too, so its play time shows on Home and on the Sessions page.
+                NoteRun(new RunInfo(runnerName, exe, runnerTag, code, startedUtc, DateTime.UtcNow - startedUtc, StoppedByUser: false), CnfLog);
                 return;
             }
 
@@ -1125,6 +1131,8 @@ public partial class MainWindow
         }
         catch (OperationCanceledException)
         {
+            if (gameStartedUtc is { } started)
+                NoteRun(new RunInfo(runnerName, runExe, runnerTag, null, started, DateTime.UtcNow - started, StoppedByUser: true), CnfLog);
             Platforms.Current.AfterStop(CnfLog);   // Linux: what is left in the Wine prefix
             CnfLog(autoStopped ? $"{name} closed: the game has exited, so the window was stopped." : $"{name} stopped.");
         }

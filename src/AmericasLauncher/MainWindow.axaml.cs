@@ -149,7 +149,7 @@ public partial class MainWindow : Window
         EnsureLogTimer();
 
 
-        Loaded += (_, _) => { SetRepositoryLinks(); UpdateOneClickState(); RefreshProfiles(); RefreshProfileMenu(); NvPreloadNewCheck.IsChecked = _config.PreloadNewBuilds; LocalizerScreen.ApplyAll(); };   // the launcher opens on Home
+        Loaded += (_, _) => { SetRepositoryLinks(); UpdateOneClickState(); UpdateHomePlayTime(); RefreshProfiles(); RefreshProfileMenu(); NvPreloadNewCheck.IsChecked = _config.PreloadNewBuilds; LocalizerScreen.ApplyAll(); };   // the launcher opens on Home
         Loaded += async (_, _) => await AutoCheckUpdateAsync();
 
         Loaded += async (_, _) => await CheckAllRunnersHealthAsync();
