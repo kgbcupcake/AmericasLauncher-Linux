@@ -1064,6 +1064,9 @@ public partial class MainWindow
                 if (!vodka && !miniXs) PlayLine($"options.ini: {start.FrameRate} frames a second, stream budget {start.StreamBudget}");
                 PlayLine($"log:  {Win(Path.Combine(logs, "play.log"))}");
                 if (CnfWatchdogOff) PlayLine("watchdog: off (LARP_TITLE_WATCHDOG=0, chosen on the CNF page): a long stall no longer closes the game");
+                if (GraphicsMemory.Note(await GraphicsMemory.TotalMibAsync(cts.Token), CnfVodkaIni(folder),
+                        vodka || miniXs ? CnfResolution : null) is { } memoryNote)
+                    PlayLine(memoryNote);
                 var psi = Platforms.Current.ExeStartInfo(exe, start.Arguments, folder, game: true);
                 var startedUtc = DateTime.UtcNow;
                 var code = await ProcessRunner.RunInteractiveAsync(psi, PlayLine, send => { _cnfSend = send; }, cts.Token, start.Environment);
