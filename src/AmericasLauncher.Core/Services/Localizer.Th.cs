@@ -1670,5 +1670,33 @@ by TrustNo1-Coder, best with NVIDIA ||| โดย TrustNo1-Coder เหมาะ
 by readmet3xt-lab, own settings window ||| โดย readmet3xt-lab มีหน้าต่างตั้งค่าของตัวเอง
 Build in use ||| บิลด์ที่ใช้อยู่
 Save report ||| บันทึกรายงาน
+# ---- Play time, out-of-date warning, Now Playing and the game screen
+Nothing played yet. The time each runner runs from the launcher shows here. ||| ยังไม่ได้เล่น เวลาที่รันเนอร์แต่ละตัวทำงานจากตัวเปิดเกมจะแสดงที่นี่
+In all: ||| รวม:
+Last played ||| เล่นล่าสุด
+Your launcher is very out of date ||| ตัวเปิดเกมของคุณเก่ามาก
+Several releases came out since this one. Update to get their fixes for the runners. ||| มีหลายเวอร์ชันออกมาตั้งแต่เวอร์ชันนี้ อัปเดตเพื่อรับการแก้ไขรันเนอร์
+Hide until the next start ||| ซ่อนจนถึงการเปิดครั้งถัดไป
+A game is running. Stop it first (Now Playing bar at the bottom). ||| มีเกมกำลังทำงาน หยุดเกมนั้นก่อน (แถบกำลังเล่นด้านล่าง)
+NOW PLAYING ||| กำลังเล่น
+Game screen ||| หน้าจอเกม
+■  Stop ||| ■  หยุด
+Runner page ||| หน้ารันเนอร์
+This session ||| เซสชันนี้
+Played in all ||| เล่นทั้งหมด
+Sessions ||| เซสชัน
+Started ||| เริ่มเมื่อ
+Shortcuts ||| ทางลัด
+Saves folder ||| โฟลเดอร์เซฟ
+Runner folder ||| โฟลเดอร์รันเนอร์
+In the game: F9 shows the performance panel on the larp runners, F10 (larp) or F1 (Darner) the settings menu. ||| ในเกม: F9 แสดงแผงประสิทธิภาพในรันเนอร์ larp, F10 (larp) หรือ F1 (Darner) เปิดเมนูตั้งค่า
+Session details ||| รายละเอียดเซสชัน
+Live log ||| บันทึกสด
+Live log: this game was not started from the launcher, so its log is not here. ||| บันทึกสด: เกมนี้ไม่ได้เริ่มจากตัวเปิดเกม จึงไม่มีบันทึกที่นี่
+Started outside the launcher. ||| เริ่มนอกตัวเปิดเกม
+Started from the launcher. ||| เริ่มจากตัวเปิดเกม
+Version ||| เวอร์ชัน
+Program ||| โปรแกรม
+Saves ||| เซฟ
 """;
 }

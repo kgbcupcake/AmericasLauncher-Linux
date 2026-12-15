@@ -1675,5 +1675,33 @@ by TrustNo1-Coder, best with NVIDIA ||| 來自 TrustNo1-Coder，最適合 NVIDIA
 by readmet3xt-lab, own settings window ||| 來自 readmet3xt-lab，自帶設定視窗
 Build in use ||| 正在使用的版本
 Save report ||| 儲存報告
+# ---- Play time, out-of-date warning, Now Playing and the game screen
+Nothing played yet. The time each runner runs from the launcher shows here. ||| 還沒有遊玩紀錄。這裡顯示每個執行器從啟動器執行的時間。
+In all: ||| 總計：
+Last played ||| 上次遊玩
+Your launcher is very out of date ||| 你的啟動器已嚴重過時
+Several releases came out since this one. Update to get their fixes for the runners. ||| 此版本之後已發布多個版本。更新以取得它們對執行器的修正。
+Hide until the next start ||| 隱藏到下次啟動
+A game is running. Stop it first (Now Playing bar at the bottom). ||| 有遊戲正在執行。請先停止它（底部的「正在遊玩」列）。
+NOW PLAYING ||| 正在遊玩
+Game screen ||| 遊戲畫面
+■  Stop ||| ■  停止
+Runner page ||| 執行器頁面
+This session ||| 本次工作階段
+Played in all ||| 總遊玩時間
+Sessions ||| 工作階段
+Started ||| 開始於
+Shortcuts ||| 捷徑
+Saves folder ||| 存檔資料夾
+Runner folder ||| 執行器資料夾
+In the game: F9 shows the performance panel on the larp runners, F10 (larp) or F1 (Darner) the settings menu. ||| 遊戲中：F9 在 larp 執行器中顯示效能面板，F10（larp）或 F1（Darner）開啟設定選單。
+Session details ||| 工作階段詳情
+Live log ||| 即時紀錄
+Live log: this game was not started from the launcher, so its log is not here. ||| 即時紀錄：此遊戲不是從啟動器啟動的，因此這裡沒有它的紀錄。
+Started outside the launcher. ||| 在啟動器之外啟動。
+Started from the launcher. ||| 從啟動器啟動。
+Version ||| 版本
+Program ||| 程式
+Saves ||| 存檔
 """;
 }

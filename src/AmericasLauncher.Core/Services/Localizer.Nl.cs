@@ -1662,5 +1662,33 @@ by TrustNo1-Coder, best with NVIDIA ||| door TrustNo1-Coder, het best met NVIDIA
 by readmet3xt-lab, own settings window ||| door readmet3xt-lab, eigen instellingenvenster
 Build in use ||| Build in gebruik
 Save report ||| Rapport opslaan
+# ---- Play time, out-of-date warning, Now Playing and the game screen
+Nothing played yet. The time each runner runs from the launcher shows here. ||| Nog niets gespeeld. Hier staat hoe lang elke runner vanuit de launcher draait.
+In all: ||| In totaal:
+Last played ||| Laatst gespeeld
+Your launcher is very out of date ||| Je launcher is erg verouderd
+Several releases came out since this one. Update to get their fixes for the runners. ||| Sinds deze versie zijn er meerdere releases uitgekomen. Werk bij voor hun fixes voor de runners.
+Hide until the next start ||| Verbergen tot de volgende start
+A game is running. Stop it first (Now Playing bar at the bottom). ||| Er draait een game. Stop die eerst (balk Nu aan het spelen onderaan).
+NOW PLAYING ||| NU AAN HET SPELEN
+Game screen ||| Gamescherm
+■  Stop ||| ■  Stoppen
+Runner page ||| Runnerpagina
+This session ||| Deze sessie
+Played in all ||| In totaal gespeeld
+Sessions ||| Sessies
+Started ||| Gestart
+Shortcuts ||| Snelkoppelingen
+Saves folder ||| Savemap
+Runner folder ||| Runnermap
+In the game: F9 shows the performance panel on the larp runners, F10 (larp) or F1 (Darner) the settings menu. ||| In de game: F9 toont het prestatiepaneel bij de larp-runners, F10 (larp) of F1 (Darner) het instellingenmenu.
+Session details ||| Sessiedetails
+Live log ||| Live-logboek
+Live log: this game was not started from the launcher, so its log is not here. ||| Live log: deze game is niet vanuit de launcher gestart, dus de log staat hier niet.
+Started outside the launcher. ||| Buiten de launcher gestart.
+Started from the launcher. ||| Vanuit de launcher gestart.
+Version ||| Versie
+Program ||| Programma
+Saves ||| Saves
 """;
 }

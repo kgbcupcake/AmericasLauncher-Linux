@@ -2067,5 +2067,30 @@ Standalone ||| Отдельные
 Runners that run on their own, without larp. Pick one. ||| Раннеры, которые работают сами по себе, без larp. Выберите один.
 by TrustNo1-Coder, best with NVIDIA ||| от TrustNo1-Coder, лучше всего с NVIDIA
 by readmet3xt-lab, own settings window ||| от readmet3xt-lab, своё окно настроек
+# ---- Play time, out-of-date warning, Now Playing and the game screen
+Nothing played yet. The time each runner runs from the launcher shows here. ||| Пока ничего не сыграно. Здесь видно, сколько каждый раннер работал из лаунчера.
+In all: ||| Всего:
+Your launcher is very out of date ||| Ваш лаунчер сильно устарел
+Several releases came out since this one. Update to get their fixes for the runners. ||| С этой версии вышло несколько релизов. Обновитесь, чтобы получить их исправления для раннеров.
+Hide until the next start ||| Скрыть до следующего запуска
+A game is running. Stop it first (Now Playing bar at the bottom). ||| Игра уже запущена. Сначала остановите её (панель «Сейчас играет» внизу).
+NOW PLAYING ||| СЕЙЧАС ИГРАЕТ
+Game screen ||| Экран игры
+■  Stop ||| ■  Стоп
+Runner page ||| Страница раннера
+This session ||| Эта сессия
+Played in all ||| Сыграно всего
+Shortcuts ||| Быстрые действия
+Saves folder ||| Папка сохранений
+Runner folder ||| Папка раннера
+In the game: F9 shows the performance panel on the larp runners, F10 (larp) or F1 (Darner) the settings menu. ||| В игре: F9 показывает панель производительности у раннеров larp, F10 (larp) или F1 (Darner) — меню настроек.
+Session details ||| Подробности сессии
+Live log ||| Журнал в реальном времени
+Live log: this game was not started from the launcher, so its log is not here. ||| Журнал в реальном времени: эта игра запущена не из лаунчера, поэтому её журнала здесь нет.
+Started outside the launcher. ||| Запущена не из лаунчера.
+Started from the launcher. ||| Запущена из лаунчера.
+Version ||| Версия
+Program ||| Программа
+Saves ||| Сохранения
 """;
 }

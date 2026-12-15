@@ -2068,5 +2068,30 @@ Standalone ||| Samodzielne
 Runners that run on their own, without larp. Pick one. ||| Runnery działające samodzielnie, bez larp. Wybierz jeden.
 by TrustNo1-Coder, best with NVIDIA ||| od TrustNo1-Coder, najlepiej z NVIDIA
 by readmet3xt-lab, own settings window ||| od readmet3xt-lab, własne okno ustawień
+# ---- Play time, out-of-date warning, Now Playing and the game screen
+Nothing played yet. The time each runner runs from the launcher shows here. ||| Jeszcze nic nie grano. Tu widać, jak długo każdy runner działa z launchera.
+In all: ||| Łącznie:
+Your launcher is very out of date ||| Twój launcher jest bardzo nieaktualny
+Several releases came out since this one. Update to get their fixes for the runners. ||| Od tej wersji wyszło kilka wydań. Zaktualizuj, aby mieć ich poprawki runnerów.
+Hide until the next start ||| Ukryj do następnego uruchomienia
+A game is running. Stop it first (Now Playing bar at the bottom). ||| Gra jest uruchomiona. Najpierw ją zatrzymaj (pasek Teraz grasz na dole).
+NOW PLAYING ||| TERAZ GRASZ
+Game screen ||| Ekran gry
+■  Stop ||| ■  Zatrzymaj
+Runner page ||| Strona runnera
+This session ||| Ta sesja
+Played in all ||| Łącznie zagrano
+Shortcuts ||| Skróty
+Saves folder ||| Folder zapisów
+Runner folder ||| Folder runnera
+In the game: F9 shows the performance panel on the larp runners, F10 (larp) or F1 (Darner) the settings menu. ||| W grze: F9 pokazuje panel wydajności w runnerach larp, F10 (larp) lub F1 (Darner) menu ustawień.
+Session details ||| Szczegóły sesji
+Live log ||| Log na żywo
+Live log: this game was not started from the launcher, so its log is not here. ||| Log na żywo: ta gra nie została uruchomiona z launchera, więc jej logu tu nie ma.
+Started outside the launcher. ||| Uruchomiono poza launcherem.
+Started from the launcher. ||| Uruchomiono z launchera.
+Version ||| Wersja
+Program ||| Program
+Saves ||| Zapisy
 """;
 }

@@ -1661,5 +1661,33 @@ by TrustNo1-Coder, best with NVIDIA ||| von TrustNo1-Coder, am besten mit NVIDIA
 by readmet3xt-lab, own settings window ||| von readmet3xt-lab, eigenes Einstellungsfenster
 Build in use ||| Verwendeter Build
 Save report ||| Bericht speichern
+# ---- Play time, out-of-date warning, Now Playing and the game screen
+Nothing played yet. The time each runner runs from the launcher shows here. ||| Noch nichts gespielt. Hier steht, wie lange jeder Runner aus dem Launcher läuft.
+In all: ||| Insgesamt:
+Last played ||| Zuletzt gespielt
+Your launcher is very out of date ||| Dein Launcher ist sehr veraltet
+Several releases came out since this one. Update to get their fixes for the runners. ||| Seit dieser Version sind mehrere Releases erschienen. Aktualisiere, um ihre Fixes für die Runner zu bekommen.
+Hide until the next start ||| Bis zum nächsten Start ausblenden
+A game is running. Stop it first (Now Playing bar at the bottom). ||| Ein Spiel läuft. Beende es zuerst (Leiste „Läuft gerade“ unten).
+NOW PLAYING ||| LÄUFT GERADE
+Game screen ||| Spielansicht
+■  Stop ||| ■  Stopp
+Runner page ||| Runner-Seite
+This session ||| Diese Sitzung
+Played in all ||| Insgesamt gespielt
+Sessions ||| Sitzungen
+Started ||| Gestartet
+Shortcuts ||| Schnellzugriffe
+Saves folder ||| Spielstandordner
+Runner folder ||| Runner-Ordner
+In the game: F9 shows the performance panel on the larp runners, F10 (larp) or F1 (Darner) the settings menu. ||| Im Spiel: F9 zeigt bei den larp-Runnern das Leistungsfeld, F10 (larp) oder F1 (Darner) das Einstellungsmenü.
+Session details ||| Sitzungsdetails
+Live log ||| Live-Log
+Live log: this game was not started from the launcher, so its log is not here. ||| Live-Log: Dieses Spiel wurde nicht aus dem Launcher gestartet, daher ist sein Log nicht hier.
+Started outside the launcher. ||| Außerhalb des Launchers gestartet.
+Started from the launcher. ||| Aus dem Launcher gestartet.
+Version ||| Version
+Program ||| Programm
+Saves ||| Spielstände
 """;
 }

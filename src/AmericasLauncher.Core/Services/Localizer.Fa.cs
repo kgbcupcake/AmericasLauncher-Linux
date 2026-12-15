@@ -1869,5 +1869,33 @@ by TrustNo1-Coder, best with NVIDIA ||| از TrustNo1-Coder، بهترین با 
 by readmet3xt-lab, own settings window ||| از readmet3xt-lab، پنجرهٔ تنظیمات مخصوص خودش
 Build in use ||| بیلد در حال استفاده
 Save report ||| ذخیرهٔ گزارش
+# ---- Play time, out-of-date warning, Now Playing and the game screen
+Nothing played yet. The time each runner runs from the launcher shows here. ||| هنوز بازی نشده. زمان اجرای هر رانر از لانچر اینجا نشان داده می‌شود.
+In all: ||| در مجموع:
+Last played ||| آخرین بازی
+Your launcher is very out of date ||| لانچر شما خیلی قدیمی است
+Several releases came out since this one. Update to get their fixes for the runners. ||| از این نسخه چند نسخهٔ دیگر منتشر شده. برای گرفتن اصلاحات رانرها به‌روزرسانی کنید.
+Hide until the next start ||| پنهان تا اجرای بعدی
+A game is running. Stop it first (Now Playing bar at the bottom). ||| یک بازی در حال اجراست. ابتدا آن را متوقف کنید (نوار «در حال بازی» پایین).
+NOW PLAYING ||| در حال بازی
+Game screen ||| صفحهٔ بازی
+■  Stop ||| ■  توقف
+Runner page ||| صفحهٔ رانر
+This session ||| این جلسه
+Played in all ||| مجموع زمان بازی
+Sessions ||| جلسه‌ها
+Started ||| شروع
+Shortcuts ||| میان‌برها
+Saves folder ||| پوشهٔ ذخیره‌ها
+Runner folder ||| پوشهٔ رانر
+In the game: F9 shows the performance panel on the larp runners, F10 (larp) or F1 (Darner) the settings menu. ||| در بازی: F9 پنل کارایی را در رانرهای larp نشان می‌دهد و F10 (larp) یا F1 (Darner) منوی تنظیمات را.
+Session details ||| جزئیات جلسه
+Live log ||| گزارش زنده
+Live log: this game was not started from the launcher, so its log is not here. ||| گزارش زنده: این بازی از لانچر اجرا نشده، پس گزارشش اینجا نیست.
+Started outside the launcher. ||| خارج از لانچر اجرا شد.
+Started from the launcher. ||| از لانچر اجرا شد.
+Version ||| نسخه
+Program ||| برنامه
+Saves ||| ذخیره‌ها
 """;
 }

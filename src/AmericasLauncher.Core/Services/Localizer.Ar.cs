@@ -2103,5 +2103,33 @@ by TrustNo1-Coder, best with NVIDIA ||| من TrustNo1-Coder، الأفضل مع 
 by readmet3xt-lab, own settings window ||| من readmet3xt-lab، نافذة إعدادات خاصة
 Build in use ||| البناء المستخدم
 Save report ||| حفظ التقرير
+# ---- Play time, out-of-date warning, Now Playing and the game screen
+Nothing played yet. The time each runner runs from the launcher shows here. ||| لم تلعب بعد. يظهر هنا وقت تشغيل كل مشغّل من المشغّل الرئيسي.
+In all: ||| المجموع:
+Last played ||| آخر لعب
+Your launcher is very out of date ||| مشغّلك قديم جدًا
+Several releases came out since this one. Update to get their fixes for the runners. ||| صدرت عدة إصدارات منذ هذا الإصدار. حدّث للحصول على إصلاحاتها للمشغّلات.
+Hide until the next start ||| إخفاء حتى التشغيل التالي
+A game is running. Stop it first (Now Playing bar at the bottom). ||| هناك لعبة قيد التشغيل. أوقفها أولًا (شريط «يُلعب الآن» في الأسفل).
+NOW PLAYING ||| يُلعب الآن
+Game screen ||| شاشة اللعبة
+■  Stop ||| ■  إيقاف
+Runner page ||| صفحة المشغّل
+This session ||| هذه الجلسة
+Played in all ||| مجموع وقت اللعب
+Sessions ||| الجلسات
+Started ||| بدأ
+Shortcuts ||| اختصارات
+Saves folder ||| مجلد الحفظ
+Runner folder ||| مجلد المشغّل
+In the game: F9 shows the performance panel on the larp runners, F10 (larp) or F1 (Darner) the settings menu. ||| داخل اللعبة: يعرض F9 لوحة الأداء في مشغّلات larp، ويفتح F10 (larp) أو F1 (Darner) قائمة الإعدادات.
+Session details ||| تفاصيل الجلسة
+Live log ||| السجل المباشر
+Live log: this game was not started from the launcher, so its log is not here. ||| السجل المباشر: لم تُشغَّل هذه اللعبة من المشغّل، لذا سجلها ليس هنا.
+Started outside the launcher. ||| بدأ خارج المشغّل.
+Started from the launcher. ||| بدأ من المشغّل.
+Version ||| الإصدار
+Program ||| البرنامج
+Saves ||| الحفظ
 """;
 }

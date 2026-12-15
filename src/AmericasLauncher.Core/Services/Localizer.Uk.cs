@@ -2104,5 +2104,33 @@ by TrustNo1-Coder, best with NVIDIA ||| від TrustNo1-Coder, найкраще 
 by readmet3xt-lab, own settings window ||| від readmet3xt-lab, власне вікно налаштувань
 Build in use ||| Збірка, що використовується
 Save report ||| Зберегти звіт
+# ---- Play time, out-of-date warning, Now Playing and the game screen
+Nothing played yet. The time each runner runs from the launcher shows here. ||| Ще нічого не зіграно. Тут видно, скільки кожен раннер працював із лаунчера.
+In all: ||| Усього:
+Last played ||| Остання гра
+Your launcher is very out of date ||| Ваш лаунчер дуже застарів
+Several releases came out since this one. Update to get their fixes for the runners. ||| Відтоді вийшло кілька релізів. Оновіться, щоб отримати їхні виправлення для раннерів.
+Hide until the next start ||| Сховати до наступного запуску
+A game is running. Stop it first (Now Playing bar at the bottom). ||| Гра вже запущена. Спершу зупиніть її (панель «Зараз грає» внизу).
+NOW PLAYING ||| ЗАРАЗ ГРАЄ
+Game screen ||| Екран гри
+■  Stop ||| ■  Стоп
+Runner page ||| Сторінка раннера
+This session ||| Ця сесія
+Played in all ||| Зіграно всього
+Sessions ||| Сесії
+Started ||| Запущено
+Shortcuts ||| Швидкі дії
+Saves folder ||| Тека збережень
+Runner folder ||| Тека раннера
+In the game: F9 shows the performance panel on the larp runners, F10 (larp) or F1 (Darner) the settings menu. ||| У грі: F9 показує панель продуктивності в раннерах larp, F10 (larp) або F1 (Darner) — меню налаштувань.
+Session details ||| Подробиці сесії
+Live log ||| Журнал наживо
+Live log: this game was not started from the launcher, so its log is not here. ||| Журнал наживо: цю гру запущено не з лаунчера, тому її журналу тут немає.
+Started outside the launcher. ||| Запущено не з лаунчера.
+Started from the launcher. ||| Запущено з лаунчера.
+Version ||| Версія
+Program ||| Програма
+Saves ||| Збереження
 """;
 }

@@ -2058,5 +2058,30 @@ Standalone ||| 独立运行
 Runners that run on their own, without larp. Pick one. ||| 不依赖 larp、独立运行的运行器。选择一个。
 by TrustNo1-Coder, best with NVIDIA ||| 来自 TrustNo1-Coder，最适合 NVIDIA
 by readmet3xt-lab, own settings window ||| 来自 readmet3xt-lab，自带设置窗口
+# ---- Play time, out-of-date warning, Now Playing and the game screen
+Nothing played yet. The time each runner runs from the launcher shows here. ||| 还没有游玩记录。这里显示每个运行器从启动器运行的时间。
+In all: ||| 总计：
+Your launcher is very out of date ||| 你的启动器已严重过时
+Several releases came out since this one. Update to get their fixes for the runners. ||| 此版本之后已发布多个版本。更新以获得它们对运行器的修复。
+Hide until the next start ||| 隐藏到下次启动
+A game is running. Stop it first (Now Playing bar at the bottom). ||| 有游戏正在运行。请先停止它（底部的“正在游玩”栏）。
+NOW PLAYING ||| 正在游玩
+Game screen ||| 游戏画面
+■  Stop ||| ■  停止
+Runner page ||| 运行器页面
+This session ||| 本次会话
+Played in all ||| 总游玩时间
+Shortcuts ||| 快捷方式
+Saves folder ||| 存档文件夹
+Runner folder ||| 运行器文件夹
+In the game: F9 shows the performance panel on the larp runners, F10 (larp) or F1 (Darner) the settings menu. ||| 游戏中：F9 在 larp 运行器中显示性能面板，F10（larp）或 F1（Darner）打开设置菜单。
+Session details ||| 会话详情
+Live log ||| 实时日志
+Live log: this game was not started from the launcher, so its log is not here. ||| 实时日志：此游戏不是从启动器启动的，因此这里没有它的日志。
+Started outside the launcher. ||| 在启动器之外启动。
+Started from the launcher. ||| 从启动器启动。
+Version ||| 版本
+Program ||| 程序
+Saves ||| 存档
 """;
 }

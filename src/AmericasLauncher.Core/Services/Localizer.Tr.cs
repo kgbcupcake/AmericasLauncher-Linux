@@ -2057,5 +2057,30 @@ Standalone ||| Bağımsız
 Runners that run on their own, without larp. Pick one. ||| Larp olmadan kendi başına çalışan runner'lar. Birini seç.
 by TrustNo1-Coder, best with NVIDIA ||| TrustNo1-Coder'dan, en iyisi NVIDIA ile
 by readmet3xt-lab, own settings window ||| readmet3xt-lab'den, kendi ayar penceresi
+# ---- Play time, out-of-date warning, Now Playing and the game screen
+Nothing played yet. The time each runner runs from the launcher shows here. ||| Henüz oynanmadı. Her runner'ın başlatıcıdan ne kadar çalıştığı burada görünür.
+In all: ||| Toplam:
+Your launcher is very out of date ||| Başlatıcın çok eski
+Several releases came out since this one. Update to get their fixes for the runners. ||| Bu sürümden beri birkaç sürüm çıktı. Runner düzeltmelerini almak için güncelle.
+Hide until the next start ||| Bir sonraki açılışa kadar gizle
+A game is running. Stop it first (Now Playing bar at the bottom). ||| Bir oyun çalışıyor. Önce onu durdur (alttaki Şimdi oynanıyor çubuğu).
+NOW PLAYING ||| ŞİMDİ OYNANIYOR
+Game screen ||| Oyun ekranı
+■  Stop ||| ■  Durdur
+Runner page ||| Runner sayfası
+This session ||| Bu oturum
+Played in all ||| Toplam oynanan
+Shortcuts ||| Kısayollar
+Saves folder ||| Kayıt klasörü
+Runner folder ||| Runner klasörü
+In the game: F9 shows the performance panel on the larp runners, F10 (larp) or F1 (Darner) the settings menu. ||| Oyunda: F9 larp runner'larında performans panelini, F10 (larp) ya da F1 (Darner) ayarlar menüsünü açar.
+Session details ||| Oturum ayrıntıları
+Live log ||| Canlı günlük
+Live log: this game was not started from the launcher, so its log is not here. ||| Canlı günlük: bu oyun başlatıcıdan açılmadı, bu yüzden günlüğü burada değil.
+Started outside the launcher. ||| Başlatıcı dışında başlatıldı.
+Started from the launcher. ||| Başlatıcıdan başlatıldı.
+Version ||| Sürüm
+Program ||| Program
+Saves ||| Kayıtlar
 """;
 }

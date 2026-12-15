@@ -2067,5 +2067,30 @@ Standalone ||| Autonomes
 Runners that run on their own, without larp. Pick one. ||| Des runners qui tournent seuls, sans larp. Choisissez-en un.
 by TrustNo1-Coder, best with NVIDIA ||| par TrustNo1-Coder, idéal avec NVIDIA
 by readmet3xt-lab, own settings window ||| par readmet3xt-lab, sa propre fenêtre de réglages
+# ---- Play time, out-of-date warning, Now Playing and the game screen
+Nothing played yet. The time each runner runs from the launcher shows here. ||| Rien joué pour l'instant. Le temps de jeu de chaque runner lancé depuis le launcher s'affiche ici.
+In all: ||| Au total :
+Your launcher is very out of date ||| Votre launcher est très en retard
+Several releases came out since this one. Update to get their fixes for the runners. ||| Plusieurs versions sont sorties depuis celle-ci. Mettez à jour pour avoir leurs correctifs des runners.
+Hide until the next start ||| Masquer jusqu'au prochain démarrage
+A game is running. Stop it first (Now Playing bar at the bottom). ||| Un jeu est en cours. Arrêtez-le d'abord (barre En cours de jeu en bas).
+NOW PLAYING ||| EN COURS DE JEU
+Game screen ||| Écran du jeu
+■  Stop ||| ■  Arrêter
+Runner page ||| Page du runner
+This session ||| Cette session
+Played in all ||| Joué au total
+Shortcuts ||| Raccourcis
+Saves folder ||| Dossier des sauvegardes
+Runner folder ||| Dossier du runner
+In the game: F9 shows the performance panel on the larp runners, F10 (larp) or F1 (Darner) the settings menu. ||| En jeu : F9 affiche le panneau de performances sur les runners larp, F10 (larp) ou F1 (Darner) le menu des réglages.
+Session details ||| Détails de la session
+Live log ||| Journal en direct
+Live log: this game was not started from the launcher, so its log is not here. ||| Journal en direct : ce jeu n'a pas été lancé depuis le launcher, son journal n'est donc pas ici.
+Started outside the launcher. ||| Lancé hors du launcher.
+Started from the launcher. ||| Lancé depuis le launcher.
+Version ||| Version
+Program ||| Programme
+Saves ||| Sauvegardes
 """;
 }

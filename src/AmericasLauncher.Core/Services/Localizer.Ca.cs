@@ -1675,5 +1675,33 @@ by TrustNo1-Coder, best with NVIDIA ||| de TrustNo1-Coder, millor amb NVIDIA
 by readmet3xt-lab, own settings window ||| de readmet3xt-lab, finestra de configuració pròpia
 Build in use ||| Build en ús
 Save report ||| Desa l'informe
+# ---- Play time, out-of-date warning, Now Playing and the game screen
+Nothing played yet. The time each runner runs from the launcher shows here. ||| Encara no has jugat. Aquí surt el temps que cada runner s'executa des del launcher.
+In all: ||| En total:
+Last played ||| Última partida
+Your launcher is very out of date ||| El teu launcher està molt desactualitzat
+Several releases came out since this one. Update to get their fixes for the runners. ||| Han sortit diverses versions des d'aquesta. Actualitza per tenir-ne les correccions dels runners.
+Hide until the next start ||| Amaga fins al proper inici
+A game is running. Stop it first (Now Playing bar at the bottom). ||| Hi ha un joc en marxa. Atura'l primer (barra Jugant ara a baix).
+NOW PLAYING ||| JUGANT ARA
+Game screen ||| Pantalla del joc
+■  Stop ||| ■  Atura
+Runner page ||| Pàgina del runner
+This session ||| Aquesta sessió
+Played in all ||| Jugat en total
+Sessions ||| Sessions
+Started ||| Iniciat
+Shortcuts ||| Dreceres
+Saves folder ||| Carpeta de partides
+Runner folder ||| Carpeta del runner
+In the game: F9 shows the performance panel on the larp runners, F10 (larp) or F1 (Darner) the settings menu. ||| Al joc: F9 mostra el panell de rendiment als runners larp, F10 (larp) o F1 (Darner) el menú de configuració.
+Session details ||| Detalls de la sessió
+Live log ||| Registre en directe
+Live log: this game was not started from the launcher, so its log is not here. ||| Registre en directe: aquest joc no s'ha iniciat des del launcher, per això el seu registre no és aquí.
+Started outside the launcher. ||| Iniciat fora del launcher.
+Started from the launcher. ||| Iniciat des del launcher.
+Version ||| Versió
+Program ||| Programa
+Saves ||| Partides
 """;
 }

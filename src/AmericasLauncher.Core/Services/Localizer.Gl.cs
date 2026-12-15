@@ -1675,5 +1675,33 @@ by TrustNo1-Coder, best with NVIDIA ||| de TrustNo1-Coder, mellor con NVIDIA
 by readmet3xt-lab, own settings window ||| de readmet3xt-lab, xanela de axustes propia
 Build in use ||| Build en uso
 Save report ||| Gardar informe
+# ---- Play time, out-of-date warning, Now Playing and the game screen
+Nothing played yet. The time each runner runs from the launcher shows here. ||| Aínda non xogaches. Aquí aparece o tempo que cada runner se executa desde o launcher.
+In all: ||| En total:
+Last played ||| Última partida
+Your launcher is very out of date ||| O teu launcher está moi desactualizado
+Several releases came out since this one. Update to get their fixes for the runners. ||| Saíron varias versións desde esta. Actualiza para ter as súas correccións dos runners.
+Hide until the next start ||| Agochar ata o próximo inicio
+A game is running. Stop it first (Now Playing bar at the bottom). ||| Hai un xogo en marcha. Detéñeo primeiro (barra Xogando agora abaixo).
+NOW PLAYING ||| XOGANDO AGORA
+Game screen ||| Pantalla do xogo
+■  Stop ||| ■  Deter
+Runner page ||| Páxina do runner
+This session ||| Esta sesión
+Played in all ||| Xogado en total
+Sessions ||| Sesións
+Started ||| Iniciado
+Shortcuts ||| Atallos
+Saves folder ||| Cartafol de partidas
+Runner folder ||| Cartafol do runner
+In the game: F9 shows the performance panel on the larp runners, F10 (larp) or F1 (Darner) the settings menu. ||| No xogo: F9 amosa o panel de rendemento nos runners larp, F10 (larp) ou F1 (Darner) o menú de axustes.
+Session details ||| Detalles da sesión
+Live log ||| Rexistro en directo
+Live log: this game was not started from the launcher, so its log is not here. ||| Rexistro en directo: este xogo non se iniciou desde o launcher, así que o seu rexistro non está aquí.
+Started outside the launcher. ||| Iniciado fóra do launcher.
+Started from the launcher. ||| Iniciado desde o launcher.
+Version ||| Versión
+Program ||| Programa
+Saves ||| Partidas
 """;
 }

@@ -244,4 +244,14 @@ public sealed class LocalizerNewTextTests : IDisposable
                      "by readmet3xt-lab, own settings window", "Build in use", "Save report", "Installed", "Not installed" })
             Assert.NotEqual(text, Localizer.T(text));
     }
+
+    [Theory, MemberData(nameof(AllLanguages))]
+    public void Play_time_the_warning_and_the_game_screen_are_translated(string language)
+    {
+        Localizer.SetLanguage(language);
+        foreach (var text in new[] { "Play time", "In all:", "Your launcher is very out of date", "Update now", "NOW PLAYING", "Game screen",
+                     "A game is running. Stop it first (Now Playing bar at the bottom).", "This session", "Played in all", "Shortcuts",
+                     "Session details", "Live log", "Started outside the launcher.", "Saves folder", "Runner folder" })
+            Assert.NotEqual(text, Localizer.T(text));
+    }
 }

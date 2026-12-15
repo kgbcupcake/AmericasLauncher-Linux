@@ -1908,5 +1908,33 @@ by TrustNo1-Coder, best with NVIDIA ||| de TrustNo1-Coder, cel mai bine cu NVIDI
 by readmet3xt-lab, own settings window ||| de readmet3xt-lab, fereastră proprie de setări
 Build in use ||| Build în uz
 Save report ||| Salvează raportul
+# ---- Play time, out-of-date warning, Now Playing and the game screen
+Nothing played yet. The time each runner runs from the launcher shows here. ||| Nu ai jucat încă. Aici apare cât rulează fiecare runner din launcher.
+In all: ||| În total:
+Last played ||| Jucat ultima dată
+Your launcher is very out of date ||| Launcherul tău este foarte învechit
+Several releases came out since this one. Update to get their fixes for the runners. ||| Au apărut mai multe versiuni de la aceasta. Actualizează ca să ai remedierile lor pentru runneri.
+Hide until the next start ||| Ascunde până la următoarea pornire
+A game is running. Stop it first (Now Playing bar at the bottom). ||| Rulează un joc. Oprește-l mai întâi (bara Se joacă acum de jos).
+NOW PLAYING ||| SE JOACĂ ACUM
+Game screen ||| Ecranul jocului
+■  Stop ||| ■  Oprește
+Runner page ||| Pagina runnerului
+This session ||| Această sesiune
+Played in all ||| Jucat în total
+Sessions ||| Sesiuni
+Started ||| Pornit
+Shortcuts ||| Scurtături
+Saves folder ||| Folderul salvărilor
+Runner folder ||| Folderul runnerului
+In the game: F9 shows the performance panel on the larp runners, F10 (larp) or F1 (Darner) the settings menu. ||| În joc: F9 arată panoul de performanță la runnerii larp, F10 (larp) sau F1 (Darner) meniul de setări.
+Session details ||| Detaliile sesiunii
+Live log ||| Jurnal live
+Live log: this game was not started from the launcher, so its log is not here. ||| Jurnal live: acest joc nu a fost pornit din launcher, așa că jurnalul lui nu e aici.
+Started outside the launcher. ||| Pornit în afara launcherului.
+Started from the launcher. ||| Pornit din launcher.
+Version ||| Versiune
+Program ||| Program
+Saves ||| Salvări
 """;
 }
