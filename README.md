@@ -1,38 +1,94 @@
-# Americas Launcher for Linux
+<div align="center">
 
-![Americas Launcher: the Home page](docs/images/home-view.png)
+<img src="docs/images/banner.svg" alt="Americas Launcher for Linux" width="100%">
+
+<br>
+
+**[Download](https://github.com/kgbcupcake/AmericasLauncher-Linux/releases/latest)** &nbsp;·&nbsp;
+**[Install](#install)** &nbsp;·&nbsp;
+**[First start](#first-start)** &nbsp;·&nbsp;
+**[Report a bug](https://github.com/kgbcupcake/AmericasLauncher-Linux/issues/new/choose)** &nbsp;·&nbsp;
+**[Original (Windows)](https://github.com/isaac-btw/AmericasLauncher)**
+
+<br>
+
+[![Release](https://img.shields.io/github/v/release/kgbcupcake/AmericasLauncher-Linux?style=flat-square&color=ff3d8b&label=release)](https://github.com/kgbcupcake/AmericasLauncher-Linux/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/kgbcupcake/AmericasLauncher-Linux/total?style=flat-square&color=ff9a3c)](https://github.com/kgbcupcake/AmericasLauncher-Linux/releases)
+[![Linux x86-64](https://img.shields.io/badge/Linux-x86--64-2ef2c4?style=flat-square&logo=linux&logoColor=white)](#will-it-work-on-my-pc)
+[![.NET 10](https://img.shields.io/badge/.NET-10-7d6c85?style=flat-square&logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/download)
+[![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-e0367c?style=flat-square)](LICENSE)
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-support-ffc93c?style=flat-square&logo=kofi&logoColor=white)](https://ko-fi.com/marie25710)
+
+</div>
+
+<br>
 
 Americas Launcher sets up, builds and starts Xbox Series X|S (GDK) compatibility layers such as Darner and the VIctory forks. This is the Linux version: a native app that builds the runners on Linux and starts them through Proton.
 
 It is a fork of [Americas Launcher](https://github.com/isaac-btw/AmericasLauncher) by isaac-btw. The launcher is free and will always remain free.
 
+> [!IMPORTANT]
 > Only for games you legally own, unpacked on your own PC. The launcher does not include, download or distribute games, keys or console SDK files.
+
+<div align="center">
+
+| | Windows | Linux &nbsp;<sub>(this repository)</sub> |
+|:-:|:-:|:-:|
+| **Status** | ![working](https://img.shields.io/badge/status-working-2ef2c4?style=flat-square) | ![working](https://img.shields.io/badge/status-working-2ef2c4?style=flat-square) |
+| **Repository** | [isaac-btw/AmericasLauncher](https://github.com/isaac-btw/AmericasLauncher) | [kgbcupcake/AmericasLauncher-Linux](https://github.com/kgbcupcake/AmericasLauncher-Linux) |
+
+</div>
+
+![Americas Launcher: the Home page](docs/images/home-view.png)
 
 ## Contents
 
-- [Features](#features)
-- [Install](#install)
-- [What you need](#what-you-need)
-- [First start](#first-start)
-- [The pages](#the-pages)
-  - [Home](#home)
-  - [Launch](#launch)
-  - [Darner](#darner)
-  - [FoxHound](#foxhound)
-  - [Save and Mods](#save-and-mods)
-  - [Sessions](#sessions)
-  - [Port Status](#port-status)
-  - [Runners](#runners)
-  - [Settings](#settings)
-- [Start from a shortcut or a terminal](#start-from-a-shortcut-or-a-terminal)
-- [Supported runners](#supported-runners)
-- [Will it work on my PC?](#will-it-work-on-my-pc)
-- [Where things are](#where-things-are)
-- [Troubleshooting](#troubleshooting)
-- [Status](#status)
-- [Support](#support)
-- [License](#license)
-- [Disclaimer](#disclaimer)
+<table>
+<tr>
+<td valign="top" width="25%">
+
+**🚀 Get started**
+
+[Features](#features)<br>
+[Install](#install)<br>
+[What you need](#what-you-need)<br>
+[First start](#first-start)
+
+</td>
+<td valign="top" width="25%">
+
+**🧭 The pages**
+
+[Home](#home) · [Launch](#launch)<br>
+[Darner](#darner) · [FoxHound](#foxhound)<br>
+[Save and Mods](#save-and-mods)<br>
+[Sessions](#sessions) · [Port Status](#port-status)<br>
+[Runners](#runners) · [Settings](#settings)
+
+</td>
+<td valign="top" width="25%">
+
+**📖 Reference**
+
+[Shortcuts and terminal](#start-from-a-shortcut-or-a-terminal)<br>
+[Supported runners](#supported-runners)<br>
+[Will it work on my PC?](#will-it-work-on-my-pc)<br>
+[Where things are](#where-things-are)<br>
+[Troubleshooting](#troubleshooting)
+
+</td>
+<td valign="top" width="25%">
+
+**💜 Project**
+
+[Status](#status)<br>
+[Support](#support)<br>
+[License](#license)<br>
+[Disclaimer](#disclaimer)
+
+</td>
+</tr>
+</table>
 
 ## Features
 
