@@ -72,7 +72,14 @@ public partial class MainWindow : Window
         SidebarVersionText.Text = $"v{version}";
         LauncherUpdateStatusText.Text = $"Current version: v{version}";
 
+        // A fresh install has no config file yet; an existing one already has, so it skips the welcome setup.
+        var freshInstall = !File.Exists(Paths.ConfigFile) && !File.Exists(Paths.ConfigFile + ".bak");
         _config = _configService.Load();
+        if (_config.WelcomeSetupDone == null)
+        {
+            _config.WelcomeSetupDone = !freshInstall;
+            _configService.Save(_config);
+        }
         Platforms.Configure(() => _config);   // Linux reads Proton, prefix and DXC from the settings
         LocalizerScreen.Attach();
         _profiles = ConfigService.LoadProfiles();
@@ -104,7 +111,9 @@ public partial class MainWindow : Window
 
         // Launcher language (English / Russian / Spanish / French / Turkish / Polish / Portuguese / Simplified Chinese).
         _languageInit = true;
-        LanguageBox.SelectedIndex = _config.Language == Localizer.Russian ? 1 : _config.Language == Localizer.Spanish ? 2 : _config.Language == Localizer.French ? 3 : _config.Language == Localizer.Turkish ? 4 : _config.Language == Localizer.Polish ? 5 : _config.Language == Localizer.Portuguese ? 6 : _config.Language == Localizer.SimplifiedChinese ? 7 : 0;
+        foreach (var (tag, name) in LauncherLanguages.Where(l => !LanguageBox.Items.OfType<ComboBoxItem>().Any(i => i.Tag as string == l.Tag)))
+            LanguageBox.Items.Add(new ComboBoxItem { Tag = tag, Content = name });
+        LanguageBox.SelectedItem = LanguageBox.Items.OfType<ComboBoxItem>().FirstOrDefault(i => i.Tag as string == _config.Language) ?? LanguageBox.Items[0];
         _languageInit = false;
         Localizer.SetLanguage(_config.Language);
         UseRecommendedToggle.IsChecked = _config.UseRecommended;
@@ -146,6 +155,7 @@ public partial class MainWindow : Window
         Loaded += async (_, _) => await CheckAllRunnersHealthAsync();
         Loaded += (_, _) => StartWatching();
         Loaded += (_, _) => StartSaveBackupTimers();
+        Loaded += (_, _) => StartWelcomeIfPending();   // MainWindow.Welcome.cs
         UpdateRunnerLegendAndButtons(Selected);
 
         // Attached after the initial selection so it does not fire during setup.
@@ -263,6 +273,9 @@ public partial class MainWindow : Window
         StatusText.Foreground = color;
         UpdateStripRunner(text, color);
     }
+
+    /// <summary>The launcher's settings, for its own windows (the welcome setup).</summary>
+    internal AppConfig Config => _config;
 
     private void UpdateMissingPathsBanner()
     {

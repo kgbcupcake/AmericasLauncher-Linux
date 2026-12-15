@@ -161,6 +161,10 @@ public sealed class AppConfig
     /// </summary>
     public Dictionary<string, bool> TitleWatchdogOff { get; set; } = new();
 
+    /// <summary>Whether the first-start welcome setup is done. Null in a config from before it existed: set at start
+    /// (an install that already had a config skips it, a fresh one shows it).</summary>
+    public bool? WelcomeSetupDone { get; set; }
+
     /// <summary>
     /// Runner id (vodka, vodka-rdna) -> VODKA's game options the player set: variable (LARP_RT ...) or "skipIntro" -> on.
     /// An option not in it is left to VODKA (see CnfService.VodkaOptions).
