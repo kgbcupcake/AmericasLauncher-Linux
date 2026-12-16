@@ -267,6 +267,9 @@ public partial class MainWindow
     private TextBlock WsStatusText => ModsView?.WsStatusText!;
     private TextBlock WsRunnersText => ModsView?.WsRunnersText!;
     private WrapPanel ModsExtraPanel => ModsView?.ModsExtraPanel!;
+    private TextBlock ModsUpdateText => ModsView?.ModsUpdateText!;
+    private Button ModsCheckUpdatesButton => ModsView?.ModsCheckUpdatesButton!;
+    private Button ModsUpdateAllButton => ModsView?.ModsUpdateAllButton!;
     private TextBox CnfModsPathBox => ModsView?.CnfModsPathBox!;
     private Button CnfModsOpenButton => ModsView?.CnfModsOpenButton!;
     private TextBox CnfCommunityModsPathBox => ModsView?.CnfCommunityModsPathBox!;

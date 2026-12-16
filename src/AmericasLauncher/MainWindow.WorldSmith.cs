@@ -281,9 +281,10 @@ public partial class MainWindow
     }
 
     /// <summary>Downloads one release's worldsmith.dll and copies it into each chosen runner.</summary>
-    private async Task WsInstallAsync(string tag, string url)
+    /// <summary>Installs a release for <paramref name="runners"/>, or for the runners the player picks when none are given.</summary>
+    private async Task WsInstallAsync(string tag, string url, List<string>? runners = null)
     {
-        var chosen = await WsAskRunners(WsInstalledRunners());
+        var chosen = runners ?? await WsAskRunners(WsInstalledRunners());
         if (chosen == null || chosen.Count == 0) return;
         // Its own folder that only this user can open (the temp folder is shared on Linux).
         var temp = Directory.CreateTempSubdirectory("AmericasLauncher-worldsmith-").FullName;

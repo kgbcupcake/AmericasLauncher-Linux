@@ -87,4 +87,25 @@ public static class MenyooService
 
     private static string? FindFile(string root, string name) =>
         Directory.Exists(root) ? Directory.EnumerateFiles(root, name, SearchOption.AllDirectories).FirstOrDefault() : null;
+
+    /// <summary>
+    /// The DLL of the package that goes into a runner's mods folder (as MenyooDX12.dll) for a mode (trainer, online, both),
+    /// picked as the author's scripts/install.ps1 picks its "asi" role: from v4.3.1 on, the single-role
+    /// bins\MODE\MenyooDX12.dll (no Windows DLL exports); older packages: the root dxgi.dll or bins\both\dxgi.dll for both,
+    /// bins\MODE\dxgi.dll otherwise (trainer may also take bins\both\MenyooDX12.dll), then the root dxgi.dll. Null when none.
+    /// </summary>
+    public static string? ModsDll(string package, string mode)
+    {
+        string? Has(params string[] rel)
+        {
+            var path = Path.Combine([package, .. rel]);
+            return File.Exists(path) ? path : null;
+        }
+        var asi = Has("bins", mode, "MenyooDX12.dll");
+        if (asi != null) return asi;
+        if (mode == "both") return Has("dxgi.dll") ?? Has("bins", "both", "dxgi.dll");
+        return Has("bins", mode, "dxgi.dll")
+               ?? (mode == "trainer" ? Has("bins", "both", "MenyooDX12.dll") : null)
+               ?? Has("dxgi.dll");
+    }
 }

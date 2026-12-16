@@ -192,6 +192,7 @@ public partial class MainWindow
                 var dir = mod.Dir(t);
                 Directory.CreateDirectory(dir);
                 await mod.Place(release, file, dir);
+                _config.ModVersions[ModVersionKey(mod.Title, t.Name)] = s.Latest;
                 Log($"[{mod.Title}] {s.Latest} installed for {t.Name} in {dir}.");
             }
         }
@@ -203,6 +204,7 @@ public partial class MainWindow
         {
             try { Directory.Delete(work, recursive: true); } catch (IOException) { /* a temp folder */ }
             s.Busy = false;
+            _configService.Save(_config);
             RefreshReleaseMod(s);
         }
     }
@@ -224,9 +226,11 @@ public partial class MainWindow
             {
                 foreach (var f in mod.Files) ModPackage.Delete(dir, f);
                 foreach (var d in mod.Folders.Select(d => Path.Combine(dir, d)).Where(Directory.Exists)) RunnerService.DeleteDirectorySafe(d);
+                _config.ModVersions.Remove(ModVersionKey(mod.Title, t.Name));
             }
             catch (Exception ex) { errors.Add(t.Name + ": " + ex.Message); }
         }
+        _configService.Save(_config);
         RefreshReleaseMod(s);
         if (errors.Count > 0) await LocBox.Show("Could not delete everything: " + string.Join("; ", errors), mod.Title, MessageBoxButton.OK, MessageBoxImage.Error);
     }

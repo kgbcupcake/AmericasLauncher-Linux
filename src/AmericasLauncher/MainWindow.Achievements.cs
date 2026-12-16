@@ -297,9 +297,10 @@ public partial class MainWindow
     }
 
     /// <summary>Asks the runners, then downloads one release's Achievements.dll and copies it into each chosen runner.</summary>
-    private async Task AchievementsInstallAsync(string tag, string url)
+    /// <summary>Installs a release for <paramref name="runners"/>, or for the runners the player picks when none are given.</summary>
+    private async Task AchievementsInstallAsync(string tag, string url, List<string>? runners = null)
     {
-        var chosen = await AchievementsAskRunnersAsync(AchievementsInstalledRunners());
+        var chosen = runners ?? await AchievementsAskRunnersAsync(AchievementsInstalledRunners());
         if (chosen == null || chosen.Count == 0) return;
 
         _achBusy = true;

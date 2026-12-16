@@ -298,6 +298,9 @@ public sealed class AppConfig
     /// <summary>GTA6 Custom Radio: runner key -> installed release tag.</summary>
     public Dictionary<string, string> RadioInstalled { get; set; } = new();
 
+    /// <summary>The release tag each Mods page mod was installed with, by "mod title|runner name" (VarIable, SixM, Modmee ...).</summary>
+    public Dictionary<string, string> ModVersions { get; set; } = new();
+
     /// <summary>Play time: runner key (a runner id, or "cnf:community" ...) -> the time it has run (MainWindow.PlayTime.cs).</summary>
     public Dictionary<string, PlayTimeEntry> PlayTime { get; set; } = new();
 }

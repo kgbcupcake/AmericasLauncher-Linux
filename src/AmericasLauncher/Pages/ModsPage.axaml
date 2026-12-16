@@ -43,6 +43,22 @@
                 </StackPanel>
             </Border>
 
+            <!-- Updates of every installed mod at once (MainWindow.ModUpdates.cs). -->
+            <Border Classes="ModUpdatesBar">
+                <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+                        <TextBlock x:Name="ModsUpdateTitle" Text="Mod updates" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextBrightBrush}"/>
+                        <TextBlock x:Name="ModsUpdateText" Text="Check every installed mod for a newer release." FontSize="11.5"
+                                   Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button x:Name="ModsCheckUpdatesButton" Theme="{StaticResource SecondaryButton}" Content="Check for updates" Margin="0,0,8,0"
+                                ToolTip.Tip="Reads the newest release of every mod; each card then shows it. Nothing is downloaded." Click="ModsCheckUpdates_Click"/>
+                        <Button x:Name="ModsUpdateAllButton" Theme="{StaticResource PatriotBlueButton}" Content="Update all" IsEnabled="False"
+                                ToolTip.Tip="Updates every mod that has a newer release, for the runners it is installed for." Click="ModsUpdateAll_Click"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
             <TextBlock Classes="ModSection" Text="Mods"/>
             <!-- The cards built in code (Truekeys, Menyoo, Achievements ...) are added after World Smith. -->
             <WrapPanel x:Name="ModsExtraPanel" ItemWidth="450">
@@ -155,6 +171,22 @@
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Foreground" Value="{StaticResource TextDimBrush}"/>
             <Setter Property="Margin" Value="2,14,0,8"/>
+        </Style>
+        <Style Selector="Border.ModUpdatesBar">
+            <Setter Property="Background" Value="{StaticResource CardBrush}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource CardBorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Padding" Value="14,10"/>
+            <Setter Property="Margin" Value="0,10,12,0"/>
+        </Style>
+        <Style Selector="Border.ModUpdatesBar Button">
+            <Setter Property="Padding" Value="12,6"/>
+            <Setter Property="FontSize" Value="12"/>
+        </Style>
+        <Style Selector="Border.ModCard TextBlock.ModStatus.ModUpdate">
+            <Setter Property="Foreground" Value="{StaticResource WarningBrush}"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
         </Style>
         <Style Selector="Border.ModCard">
             <Setter Property="Background" Value="{StaticResource CardBrush}"/>

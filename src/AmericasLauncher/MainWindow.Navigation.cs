@@ -113,7 +113,11 @@ public partial class MainWindow
         if (CnfNavButton.IsChecked == true || SaveNavButton.IsChecked == true || ModsNavButton.IsChecked == true) MigrateCnfCommunityInstall();
         if (CnfNavButton.IsChecked == true) ShowCnfRunner();
         if (SaveNavButton.IsChecked == true || ModsNavButton.IsChecked == true) RefreshCnfPaths();
-        if (ModsNavButton.IsChecked == true) EnsureModInstallerCards();
+        if (ModsNavButton.IsChecked == true)
+        {
+            EnsureModInstallerCards();
+            OnModsPageShown();
+        }
         SaveBackupView.IsVisible = SaveBackupNavButton.IsChecked == true;
         if (SaveBackupNavButton.IsChecked == true) _ = RefreshSaveBackupPageAsync();
         SessionsView.IsVisible = SessionsNavButton.IsChecked == true;

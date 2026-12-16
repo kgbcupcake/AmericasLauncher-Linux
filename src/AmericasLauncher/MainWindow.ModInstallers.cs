@@ -463,14 +463,14 @@ public partial class MainWindow
     private const string MenyooDll = "MenyooDX12.dll";
 
     /// <summary>
-    /// What the installer does in "mods folder" mode (documented in Menyoo's INSTALL.md), without PowerShell: bins/MODE/dxgi.dll
-    /// goes into the runner's mods folder as MenyooDX12.dll, and menyooStuff (the release's own folder plus its config files)
+    /// What the installer does in "mods folder" mode (documented in Menyoo's INSTALL.md), without PowerShell: the mode's DLL
+    /// (MenyooService.ModsDll) goes into the runner's mods folder as MenyooDX12.dll, and menyooStuff (the release's own folder plus its config files)
     /// beside it. The player's own files in menyooStuff are never replaced. The mode and version are written for Update.
     /// </summary>
     private static void MenyooCopyFiles(string package, ModTarget t, string mode, string tag)
     {
-        var dll = Path.Combine(package, "bins", mode, "dxgi.dll");
-        if (!File.Exists(dll)) throw new FileNotFoundException($"The release has no bins/{mode}/dxgi.dll.");
+        var dll = MenyooService.ModsDll(package, mode)
+                  ?? throw new FileNotFoundException($"The release has no Menyoo DLL for the {mode} mode (bins/{mode}/MenyooDX12.dll or dxgi.dll).");
         var stuff = Path.Combine(t.ModsDir, "menyooStuff");
         Directory.CreateDirectory(stuff);
         ModCopyFile(dll, Path.Combine(t.ModsDir, MenyooDll), overwrite: true);
@@ -603,7 +603,7 @@ public partial class MainWindow
     {
         _radio = BuildModCard("Vice Mod + Custom Radio",
             "Adds a Custom radio station with your own music. Install downloads the author's installer, checks it and runs it for the runner you pick (it also offers VISE, which the mod needs). Without PowerShell (pwsh on Linux) it copies the files itself, which needs VISE installed first. Delete keeps your music and settings.",
-            RadioPage, () => RadioRunAsync("/install"), () => RadioRunAsync("/install"), () => RadioRunAsync("/uninstall"));
+            RadioPage, () => RadioRunAsync("/install"), () => RadioRunAsync("/install", update: true), () => RadioRunAsync("/uninstall"));
         _modRefreshers.Add(RefreshRadio);
         RefreshRadio();
     }
@@ -682,17 +682,19 @@ public partial class MainWindow
         _configService.Save(_config);
     }
 
-    private async Task RadioRunAsync(string flag)
+    /// <summary>Install (asks the runner), Update (<paramref name="update"/>: every runner it is installed for) or remove.</summary>
+    private async Task RadioRunAsync(string flag, bool update = false)
     {
         if (_radioBusy) return;
-        var targets = flag == "/uninstall" ? RadioInstalled() : [];
+        var targets = flag == "/uninstall" || update ? RadioInstalled() : [];
+        if (update && targets.Count == 0) return;
         if (flag == "/uninstall")
         {
             if (targets.Count == 0) return;
             if (await LocBox.Show("Remove Vice Mod + Custom Radio from: " + string.Join(", ", targets.Select(t => t.Name)) + "? Your music and settings are kept.",
                     "Vice Mod + Custom Radio", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
         }
-        else
+        else if (!update)
         {
             var pick = await AskModInstallAsync("Install Vice Mod + Custom Radio", RadioTargets(), ask: "Which runner is it for?");
             if (pick == null) return;
@@ -722,7 +724,14 @@ public partial class MainWindow
                 {
                     var code = await RunModScriptAsync($"Vice Mod + Custom Radio {_radioLatest}: {(flag == "/install" ? "install" : "remove")} for {t.Name}",
                         RadioScript(cmd, [flag, t.RootDir]));
-                    if (code == 0) continue;
+                    if (code == 0)
+                    {
+                        // The installer does not tell the launcher its version: noted here, as the copy does (RadioCopyAsync).
+                        if (flag == "/install") _config.RadioInstalled[t.Name] = _radioLatest ?? "";
+                        else _config.RadioInstalled.Remove(t.Name);
+                        _configService.Save(_config);
+                        continue;
+                    }
                     Log($"[Radio] The installer did not finish (exit {code}). Doing it without the installer.");
                 }
                 await RadioCopyAsync(release, dir, t, uninstall: flag == "/uninstall");
