@@ -58,14 +58,13 @@ public partial class MainWindow
         if (_achInstallButton == null)
         {
             var stack = new StackPanel();
-            stack.Children.Add(new TextBlock { Text = AchTitle, FontSize = 14, FontWeight = Avalonia.Media.FontWeight.Bold, Foreground = Hex("#F8FAFC") });
-            stack.Children.Add(new TextBlock
-            {
-                Text = "Achievements for the game, written by LarpCity. Install puts Achievements.dll into the mods folder of the runners you pick; update replaces the old one. Delete removes only that file; your progress and settings are kept.",
-                FontSize = 12, Foreground = Hex("#94A3B8"), TextWrapping = Avalonia.Media.TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 10)
-            });
+            stack.Children.Add(ModText(AchTitle, "ModTitle"));
+            const string about = "Achievements for the game, written by LarpCity. Install puts Achievements.dll into the mods folder of the runners you pick; update replaces the old one. Delete removes only that file; your progress and settings are kept.";
+            var desc = ModText(about, "ModDesc");
+            ToolTip.SetTip(desc, about);
+            stack.Children.Add(desc);
             var row = new WrapPanel();
-            _achInstallButton = new Button { Content = "Install ▾", Theme = Dialogs.Theme("PatriotBlueButton"), Margin = new Thickness(0, 0, 10, 0) };
+            _achInstallButton = new Button { Content = "Install ▾", Theme = Dialogs.Theme("PatriotBlueButton") };
             var menu = new Avalonia.Controls.Primitives.Popup { PlacementTarget = _achInstallButton, Placement = Avalonia.Controls.PlacementMode.Bottom, IsLightDismissEnabled = true };
             var install = new Button { Content = "Install", Theme = Dialogs.Theme("SecondaryButton"), Margin = new Thickness(0, 0, 0, 6) };
             var old = new Button { Content = "Install old", Theme = Dialogs.Theme("SecondaryButton") };
@@ -82,9 +81,9 @@ public partial class MainWindow
             _achInstallButton.Click += (_, _) => { if (!_achBusy) menu.IsOpen = true; };
             install.Click += async (_, _) => { menu.IsOpen = false; await AchievementsInstallLatestAsync(); };
             old.Click += async (_, _) => { menu.IsOpen = false; await AchievementsInstallOldAsync(); };
-            _achCheckButton = new Button { Content = "Check for updates", Theme = Dialogs.Theme("SecondaryButton"), Margin = new Thickness(0, 0, 10, 0) };
+            _achCheckButton = new Button { Content = "Check for updates", Theme = Dialogs.Theme("SecondaryButton") };
             _achCheckButton.Click += async (_, _) => await AchievementsCheckAsync();
-            var github = new Button { Content = "GitHub", Theme = Dialogs.Theme("SecondaryButton"), Margin = new Thickness(0, 0, 10, 0) };
+            var github = new Button { Content = "GitHub", Theme = Dialogs.Theme("SecondaryButton") };
             github.Click += (_, _) => ExternalLink.Open(AchievementsPage);
             _achDeleteButton = new Button { Content = "Delete", Theme = Dialogs.Theme("SecondaryButton") };
             _achDeleteButton.Click += async (_, _) => await AchievementsDeleteAsync();
@@ -94,15 +93,11 @@ public partial class MainWindow
             row.Children.Add(github);
             row.Children.Add(_achDeleteButton);
             stack.Children.Add(row);
-            _achStatusText = new TextBlock { FontSize = 12, Foreground = Hex("#94A3B8"), TextWrapping = Avalonia.Media.TextWrapping.Wrap, Margin = new Thickness(0, 10, 0, 0) };
-            _achRunnersText = new TextBlock { FontSize = 12, Foreground = Hex("#E2E8F0"), TextWrapping = Avalonia.Media.TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 0) };
+            _achStatusText = ModText("", "ModStatus");
+            _achRunnersText = ModText("", "ModRunners");
             stack.Children.Add(_achStatusText);
             stack.Children.Add(_achRunnersText);
-            ModsExtraPanel.Children.Add(new Border
-            {
-                Background = Hex("#E0212838"), BorderBrush = Hex("#2E3A52"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(12),
-                Padding = new Thickness(20, 16), Margin = new Thickness(0, 0, 0, 16), Child = stack
-            });
+            ModsExtraPanel.Children.Add(ModCard(stack));
         }
         RefreshAchievementsPanel();
     }

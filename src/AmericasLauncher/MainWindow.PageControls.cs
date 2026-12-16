@@ -266,7 +266,7 @@ public partial class MainWindow
     private Button WsDeleteButton => ModsView?.WsDeleteButton!;
     private TextBlock WsStatusText => ModsView?.WsStatusText!;
     private TextBlock WsRunnersText => ModsView?.WsRunnersText!;
-    private StackPanel ModsExtraPanel => ModsView?.ModsExtraPanel!;
+    private WrapPanel ModsExtraPanel => ModsView?.ModsExtraPanel!;
     private TextBox CnfModsPathBox => ModsView?.CnfModsPathBox!;
     private Button CnfModsOpenButton => ModsView?.CnfModsOpenButton!;
     private TextBox CnfCommunityModsPathBox => ModsView?.CnfCommunityModsPathBox!;

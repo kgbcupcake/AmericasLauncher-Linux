@@ -223,19 +223,37 @@ public partial class MainWindow
     private readonly List<Action> _modRefreshers = new();
     private bool _modCardsBuilt;
 
+    /// <summary>A card of the Mods page: the page's ModCard style (two columns of compact cards).</summary>
+    private static Border ModCard(Control child)
+    {
+        var card = new Border { Child = child };
+        card.Classes.Add("ModCard");
+        return card;
+    }
+
+    /// <summary>A text of a mod card with one of the page's styles (ModTitle, ModDesc, ModWarning, ModStatus, ModRunners).</summary>
+    private static TextBlock ModText(string text, string style)
+    {
+        var block = new TextBlock { Text = text };
+        block.Classes.Add(style);
+        return block;
+    }
+
     private ModCardHandles BuildModCard(string title, string description, string pageUrl, Func<Task> install, Func<Task>? update, Func<Task> delete,
         string? warning = null)
     {
         var stack = new StackPanel();
-        stack.Children.Add(new TextBlock { Text = title, FontSize = 14, FontWeight = FontWeight.Bold, Foreground = Hex("#F8FAFC") });
-        stack.Children.Add(new TextBlock { Text = description, FontSize = 12, Foreground = Hex("#94A3B8"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, warning == null ? 10 : 6) });
-        // Upstream v3.4.5's About warnings (Truekeys, Menyoo): shown in the warning colour under the description.
-        if (warning != null)
-            stack.Children.Add(new TextBlock { Text = warning, FontSize = 12, Foreground = Hex("#FACC15"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 10) });
+        stack.Children.Add(ModText(title, "ModTitle"));
+        // Three lines at most; the whole text shows on hover.
+        var desc = ModText(description, "ModDesc");
+        ToolTip.SetTip(desc, description);
+        stack.Children.Add(desc);
+        // Upstream v3.4.5's About warnings (Truekeys, Menyoo): always shown in full, in the warning colour.
+        if (warning != null) stack.Children.Add(ModText(warning, "ModWarning"));
         var row = new WrapPanel();
         Button Make(string label, bool primary, Func<Task> action)
         {
-            var b = new Button { Content = label, Theme = Dialogs.Theme(primary ? "PatriotBlueButton" : "SecondaryButton"), Margin = new Thickness(0, 0, 10, 0) };
+            var b = new Button { Content = label, Theme = Dialogs.Theme(primary ? "PatriotBlueButton" : "SecondaryButton") };
             b.Click += async (_, _) => await action();
             row.Children.Add(b);
             return b;
@@ -245,15 +263,11 @@ public partial class MainWindow
         var g = Make("GitHub", false, () => { ExternalLink.Open(pageUrl); return Task.CompletedTask; });
         var d = Make("Delete", false, delete);
         stack.Children.Add(row);
-        var status = new TextBlock { FontSize = 12, Foreground = Hex("#94A3B8"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 10, 0, 0) };
-        var runners = new TextBlock { FontSize = 12, Foreground = Hex("#E2E8F0"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 0) };
+        var status = ModText("", "ModStatus");
+        var runners = ModText("", "ModRunners");
         stack.Children.Add(status);
         stack.Children.Add(runners);
-        ModsExtraPanel.Children.Add(new Border
-        {
-            Background = Hex("#E0212838"), BorderBrush = Hex("#2E3A52"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(12),
-            Padding = new Thickness(20, 16), Margin = new Thickness(0, 0, 0, 16), Child = stack
-        });
+        ModsExtraPanel.Children.Add(ModCard(stack));
         return new ModCardHandles(i, u, d, status, runners);
     }
 
