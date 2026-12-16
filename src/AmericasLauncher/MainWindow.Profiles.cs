@@ -123,9 +123,12 @@ public partial class MainWindow
     internal async void ProfileSave_Click(object? sender, RoutedEventArgs e)
     {
         if (await ProfilesWaitForPreloadAsync()) return;
-        var runners = new List<(string Id, string Name)>();
-        if (NvidiaInstalled) runners.Add((PlayProfile.DarnerId, "Darner"));
-        runners.AddRange(_launchProfiles.Where(RunnerInstalled).Select(p => (p.Id, p.Name)));
+        // Every runner on the Runners page, installed or not: Play says what is missing when the profile is started.
+        // The installed ones first, so the first choice is one that can start the game.
+        var runners = new List<(string Id, string Name, bool Installed)>();
+        if (NvidiaNavButton.IsVisible) runners.Add((PlayProfile.DarnerId, "Darner", NvidiaInstalled));
+        runners.AddRange(_launchProfiles.Select(p => (p.Id, p.Name, RunnerInstalled(p))));
+        runners = runners.OrderBy(r => r.Installed ? 0 : 1).ToList();
         if (runners.Count == 0)
         {
             await LocBox.Show("Install a runner first: a profile is saved from a setup that can start the game.", "Profiles",
@@ -139,7 +142,7 @@ public partial class MainWindow
             BorderBrush = Hex("#2E3A52"), Padding = new Thickness(10, 8, 10, 8), FontSize = 13, MaxLength = 40
         };
         var runner = new ComboBox { Theme = Dialogs.Theme("ModernComboBox"), HorizontalAlignment = HorizontalAlignment.Stretch };
-        foreach (var (id, shown) in runners) runner.Items.Add(new ComboBoxItem { Content = shown, Tag = id });
+        foreach (var (id, shown, _) in runners) runner.Items.Add(new ComboBoxItem { Content = shown, Tag = id });
         runner.SelectedIndex = 0;
         var ok = false;
         var win = NewDialog("New profile", 460, 330);
@@ -229,6 +232,7 @@ public partial class MainWindow
         {
             runner = _launchProfiles.FirstOrDefault(p => p.Id == profile.RunnerId);
             if (runner == null) return $"There is no runner \"{profile.RunnerId}\" any more.";
+            if (!RunnerInstalled(runner)) return $"{runner.Name} is not installed.";
         }
 
         if (!string.IsNullOrWhiteSpace(profile.ProtonVersion) && OperatingSystem.IsLinux() &&
