@@ -35,7 +35,7 @@ public partial class MainWindow
         if (VodkaStatusText == null) return;
         var installed = File.Exists(VodkaExe);
         VodkaStatusText.Text = installed
-            ? $"Installed in {Win(CnfVodkaFolder)}" + (string.IsNullOrEmpty(_config.CnfVodkaTag) ? "" : $" (release {_config.CnfVodkaTag})")
+            ? $"Installed in {Win(CnfVodkaFolder)}" + (VodkaInstalledTag is { Length: > 0 } tag ? $" (release {tag})" : "")
             : "Not installed yet. Install it on the Larp Based page.";
         VodkaFolderButton.IsEnabled = Directory.Exists(CnfVodkaFolder);
 
@@ -156,7 +156,7 @@ public partial class MainWindow
             }
 
             // The launcher of the installed VODKA release (or the newest one when VODKA is not installed yet).
-            var tag = string.IsNullOrEmpty(_config.CnfVodkaTag) ? null : _config.CnfVodkaTag;
+            var tag = VodkaInstalledTag is { Length: > 0 } installedTag ? installedTag : null;
             var have = File.Exists(VodkaLinuxTagFile) ? File.ReadAllText(VodkaLinuxTagFile).Trim() : "";
             if (!VodkaLinuxInstalled || (tag != null && have != tag))
                 await DownloadVodkaLinuxAsync(tag);

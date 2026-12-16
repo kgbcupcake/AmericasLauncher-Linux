@@ -83,6 +83,12 @@ public partial class MainWindow
 
     private static string CnfVodkaFolder => Path.Combine(Platforms.Current.RunnerLocalAppData, "CNF-Vodka");
 
+    /// <summary>
+    /// VODKA's installed release: what its files say (CHANGELOG.md), so a release unpacked by hand shows as itself, else
+    /// the tag the launcher noted when it installed one. What the page, the update badge and the report go by.
+    /// </summary>
+    private string VodkaInstalledTag => CnfService.InstalledVodkaTag(CnfVodkaFolder) is { Length: > 0 } tag ? tag : _config.CnfVodkaTag;
+
     private static string CnfVodkaRdnaFolder => Path.Combine(Platforms.Current.RunnerLocalAppData, "CNF-Vodka-RDNA");
 
     private static string CnfGimzzyFolder => Path.Combine(Platforms.Current.RunnerLocalAppData, "CNF-Gimzzy");
@@ -118,7 +124,7 @@ public partial class MainWindow
     /// <summary>The installed tag of the runner that is shown.</summary>
     private string CnfActiveTag
     {
-        get => CnfActive switch { CnfRunner.Community => _config.CnfCommunityTag, CnfRunner.Vodka => _config.CnfVodkaTag, CnfRunner.VodkaRdna => _config.CnfVodkaRdnaTag, CnfRunner.Gimzzy => _config.CnfGimzzyTag, CnfRunner.MiniXs => _config.CnfMiniXsTag, _ => _config.CnfTag };
+        get => CnfActive switch { CnfRunner.Community => _config.CnfCommunityTag, CnfRunner.Vodka => VodkaInstalledTag, CnfRunner.VodkaRdna => _config.CnfVodkaRdnaTag, CnfRunner.Gimzzy => _config.CnfGimzzyTag, CnfRunner.MiniXs => _config.CnfMiniXsTag, _ => _config.CnfTag };
         set
         {
             switch (CnfActive)

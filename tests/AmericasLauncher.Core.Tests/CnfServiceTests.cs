@@ -513,4 +513,24 @@ public sealed class CnfServiceTests : IDisposable
         Assert.False(CnfService.CommunityCanUpdate(FullInstall("nodlss", "LarpCity v1.2.4 - Windows NVIDIA (FULL)", withDlss: false), "Windows"));
         Assert.False(CnfService.CommunityCanUpdate(Path.Combine(_dir, "missing"), "Windows"));
     }
+
+    [Theory]
+    [InlineData("# Changelog\n\n## 0.7.5 - 1-click Reflex 2 Frame Warp runtime installer\n\n- x\n\n## 0.7.4 - older\n", "v0.7.5")]
+    [InlineData("## v0.7.6 - Driving texture streaming\n", "v0.7.6")]
+    [InlineData("## 1.10.2\n", "v1.10.2")]
+    [InlineData("# Changelog\n\n## Unreleased\n\n## 0.7.5 - later heading is not read\n", "")]
+    [InlineData("# Changelog\n\nNo releases yet.\n", "")]
+    public void InstalledVodkaTagReadsTheFirstChangelogHeading(string changelog, string expected)
+    {
+        var folder = Directory.CreateDirectory(Path.Combine(_dir, "vodka")).FullName;
+        File.WriteAllText(Path.Combine(folder, "CHANGELOG.md"), changelog);
+        Assert.Equal(expected, CnfService.InstalledVodkaTag(folder));
+    }
+
+    [Fact]
+    public void InstalledVodkaTagIsEmptyWithoutAChangelog()
+    {
+        Assert.Equal("", CnfService.InstalledVodkaTag(Path.Combine(_dir, "missing")));
+        Assert.Equal("", CnfService.InstalledVodkaTag(Directory.CreateDirectory(Path.Combine(_dir, "empty")).FullName));
+    }
 }

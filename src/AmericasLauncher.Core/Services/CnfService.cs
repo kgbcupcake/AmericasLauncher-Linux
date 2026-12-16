@@ -265,6 +265,31 @@ public static partial class CnfService
     }
 
     /// <summary>
+    /// The VODKA release a folder holds, as its tag ("v0.7.5"), from the first "## 0.7.5 - ..." heading of the
+    /// CHANGELOG.md that every VODKA zip replaces: right also after a release was unpacked by hand, which the tag the
+    /// launcher noted at its own install is not. "" without that file or heading.
+    /// </summary>
+    public static string InstalledVodkaTag(string folder)
+    {
+        try
+        {
+            var changelog = FindEntry(folder, "CHANGELOG.md");
+            if (changelog == null || !File.Exists(changelog)) return "";
+            foreach (var line in File.ReadLines(changelog).Take(200))
+            {
+                if (!line.StartsWith("## ", StringComparison.Ordinal)) continue;
+                var match = ChangelogVersion().Match(line);
+                return match.Success ? "v" + match.Groups[1].Value : "";
+            }
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+        return "";
+    }
+
+    [GeneratedRegex(@"^##\s+v?(\d+(?:\.\d+)+)(?![\d.])")]
+    private static partial Regex ChangelogVersion();
+
+    /// <summary>
     /// The user's files: saves and settings (data), mods, and the options the scripts and the game read. An install or
     /// update never overwrites one that is there already; it only adds what is missing.
     /// </summary>

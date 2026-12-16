@@ -241,7 +241,7 @@ public partial class MainWindow
 
     private string CnfTagFor(CnfRunner runner) => runner switch
     {
-        CnfRunner.Community => _config.CnfCommunityTag, CnfRunner.Vodka => _config.CnfVodkaTag, CnfRunner.VodkaRdna => _config.CnfVodkaRdnaTag,
+        CnfRunner.Community => _config.CnfCommunityTag, CnfRunner.Vodka => VodkaInstalledTag, CnfRunner.VodkaRdna => _config.CnfVodkaRdnaTag,
         CnfRunner.Gimzzy => _config.CnfGimzzyTag, CnfRunner.MiniXs => _config.CnfMiniXsTag, _ => _config.CnfTag,
     } ?? "";
 

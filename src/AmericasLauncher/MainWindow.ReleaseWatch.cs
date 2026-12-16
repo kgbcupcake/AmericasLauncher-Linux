@@ -33,7 +33,7 @@ public partial class MainWindow
         (FoxHoundReleaseKey, "FoxHound", _config.FoxHoundTag),
         (CnfReleaseKey, "Original CNF", _config.CnfTag),
         (CnfCommunityReleaseKey, "Larpcity (Community)", _config.CnfCommunityTag),
-        (CnfVodkaReleaseKey, "VODKA", _config.CnfVodkaTag),
+        (CnfVodkaReleaseKey, "VODKA", VodkaInstalledTag),
         (CnfVodkaRdnaReleaseKey, "Vodka-RDNA", _config.CnfVodkaRdnaTag),
         (CnfGimzzyReleaseKey, "Gimzzy", _config.CnfGimzzyTag),
         (CnfMiniXsReleaseKey, "MiniXS", _config.CnfMiniXsTag),
@@ -100,7 +100,7 @@ public partial class MainWindow
         var fox = NewerRelease(FoxHoundReleaseKey, _config.FoxHoundTag);
         var cnf = NewerRelease(CnfReleaseKey, _config.CnfTag);
         var community = NewerRelease(CnfCommunityReleaseKey, _config.CnfCommunityTag);
-        var vodka = NewerRelease(CnfVodkaReleaseKey, _config.CnfVodkaTag);
+        var vodka = NewerRelease(CnfVodkaReleaseKey, VodkaInstalledTag);
         var vodkaRdna = NewerRelease(CnfVodkaRdnaReleaseKey, _config.CnfVodkaRdnaTag);
         var gimzzy = NewerRelease(CnfGimzzyReleaseKey, _config.CnfGimzzyTag);
         var miniXs = NewerRelease(CnfMiniXsReleaseKey, _config.CnfMiniXsTag);
@@ -110,7 +110,7 @@ public partial class MainWindow
         var cnfLines = new List<string>();
         if (cnf != null) cnfLines.Add($"Original CNF: {_config.CnfTag} -> {cnf}");
         if (community != null) cnfLines.Add($"Larpcity (Community): {_config.CnfCommunityTag} -> {community}");
-        if (vodka != null) cnfLines.Add($"VODKA: {_config.CnfVodkaTag} -> {vodka}");
+        if (vodka != null) cnfLines.Add($"VODKA: {VodkaInstalledTag} -> {vodka}");
         if (vodkaRdna != null) cnfLines.Add($"Vodka-RDNA: {_config.CnfVodkaRdnaTag} -> {vodkaRdna}");
         if (gimzzy != null) cnfLines.Add($"Gimzzy: {_config.CnfGimzzyTag} -> {gimzzy}");
         if (miniXs != null) cnfLines.Add($"MiniXS: {_config.CnfMiniXsTag} -> {miniXs}");
