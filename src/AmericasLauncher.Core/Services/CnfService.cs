@@ -6,7 +6,7 @@ using System.Text.RegularExpressions;
 namespace AmericasLauncher.Services;
 
 /// <summary>The runners the Larp Based page installs and plays.</summary>
-public enum CnfRunner { Original, Community, Vodka, MiniXs, VodkaRdna, Gimzzy }
+public enum CnfRunner { Original, Community, Vodka, MiniXs, VodkaRdna, Gimzzy, Bogdy }
 
 /// <summary>
 /// One downloadable build of a runner. Label: what Install old shows (the tag, and for Larpcity the platform and the zip
@@ -583,7 +583,7 @@ public static partial class CnfService
 
     /// <summary>One of VODKA's game options (upstream's Game Settings checkboxes): the variable, what it is set to when
     /// on and when off ("" = left out), and what VODKA does when it is not set.</summary>
-    public sealed record VodkaOption(string Label, string Key, string OnValue, string OffValue, bool DefaultOn);
+    public sealed record VodkaOption(string Label, string Key, string OnValue, string OffValue, bool DefaultOn, string Group = "");
 
     public const string VodkaSkipIntroKey = "skipIntro";
     public const string VodkaSkipIntroArg = "-skipToIIS";
@@ -601,7 +601,77 @@ public static partial class CnfService
         new("Allow tearing", "LARP_NO_TEARING", "", "1", true),       // "1" when tearing is off
         new("Async compute", "LARP_ASYNC_COMPUTE", "", "0", true),    // "0" when async compute is off
         new("Rain fix", VodkaRainFixKey, "1", "", false),
+        // Upstream v3.4.5: LARP_DSTORAGE_WORKERS=6 when on; left out when off, so the game picks its own worker count.
+        new("Fix road loading", "LARP_DSTORAGE_WORKERS", "6", "", false),
     ];
+
+    /// <summary>
+    /// VODKA's tuning variables (its README), shown in the Performance window and not in the options grid, in groups.
+    /// Values are as the README gives them. A "0" off value turns a default-on feature off; an option that is off by default
+    /// sets its variable only when on. LARP_DLSS_KEEP_SR is not on/off in VODKA (it releases idle Super Resolution by
+    /// itself on cards under 10 GiB), so only "always keep" is offered. Post-processing has no variable for motion blur.
+    /// </summary>
+    public static readonly VodkaOption[] VodkaPerformanceOptions =
+    [
+        new("Always keep Super Resolution loaded (VODKA releases it on cards under 10 GiB)", "LARP_DLSS_KEEP_SR", "1", "", false, "Video memory"),
+        new("Create the fallback upscaler early (high-memory cards)", "LARP_RR_PREWARM_SR", "", "0", true, "Video memory"),
+        new("Skip optional GPU copies below 768 MiB of free memory", "LARP_HOST_RAM_FLOOR_MB", "768", "", false, "Video memory"),
+        new("Let texture requests grow after slow frames (experimental)", "LARP_ADAPTIVE_MIP_LIMITS", "1", "", false, "Video memory"),
+        new("Build graphics pipelines lazily", "LARP_LAZY_PIPELINES", "1", "", false, "Shaders and pipelines"),
+        new("Two pipeline workers while in the world", "LARP_IN_WORLD_PIPELINE_WORKERS", "2", "", false, "Shaders and pipelines"),
+        new("Keep every graphics pipeline (uses more memory)", "LARP_KEEP_GRAPHICS_PIPELINES", "all", "", false, "Shaders and pipelines"),
+        new("Show the compile banner only during startup", "LARP_PIPELINE_BANNER", "startup", "", false, "Shaders and pipelines"),
+        new("Background work on efficiency cores (hybrid CPUs)", "LARP_BG_ECORES", "", "0", true, "Processor"),
+        new("Translator threads at normal priority", "LARP_THIN_PRIORITY", "normal", "", false, "Processor"),
+        new("Shed work under streaming pressure", "LARP_THIN_STREAM_YIELD", "1", "", false, "Processor"),
+        new("Raise render-recording thread priority", "LARP_RECORD_PRIORITY", "1", "", false, "Processor"),
+        new("Reuse recent texture lookups per worker", "LARP_TEXTURE_AT_CACHE", "1", "", false, "Processor"),
+        new("Start with the performance panel on (Simple; F9 cycles it in the game)", "LARP_PERF_OVERLAY", "mini", "", false, "Performance panel"),
+        new("Depth of field", "LARP_DEPTH_OF_FIELD", "", "0", true, "Effects"),
+        new("Vignette", "LARP_VIGNETTE", "", "0", true, "Effects"),
+        new("Aiming and driving vignette", "LARP_AIM_VIGNETTE", "", "0", true, "Effects"),
+        new("Dark screen edges", "LARP_DARK_EDGES", "", "0", true, "Effects"),
+        new("Heat haze", "LARP_HEAT_HAZE", "", "0", true, "Effects"),
+        new("Hide the mouse pointer while using a controller", "LARP_HIDE_PAD_CURSOR", "1", "", false, "Other"),
+        new("Direct root-signature bindings (turn off to troubleshoot)", "LARP_PROMOTE_BINDINGS", "", "0", true, "Other"),
+        new("GPU copy slab allocations (turn off to troubleshoot)", "LARP_COPY_SLAB", "", "0", true, "Other"),
+    ];
+
+    /// <summary>A named set of choices for <see cref="VodkaPerformanceOptions"/>. An option a profile does not name is left to VODKA.</summary>
+    public sealed record VodkaProfile(string Id, string Name, string Description, IReadOnlyDictionary<string, bool> Choices);
+
+    public static readonly VodkaProfile[] VodkaProfiles =
+    [
+        new("default", "VODKA default", "Leaves all of these to VODKA.", new Dictionary<string, bool>()),
+        new("rtx3080-10gb", "RTX 3080 10 GB",
+            "Keeps Super Resolution loaded, which VODKA would release on a 10 GB card, and uses two pipeline workers in the world.",
+            new Dictionary<string, bool> { ["LARP_DLSS_KEEP_SR"] = true, ["LARP_IN_WORLD_PIPELINE_WORKERS"] = true }),
+        new("low-vram", "Low video memory (8 GB or less)",
+            "Lets VODKA release Super Resolution, skips the early fallback upscaler and builds pipelines lazily.",
+            new Dictionary<string, bool>
+            {
+                ["LARP_RR_PREWARM_SR"] = false, ["LARP_LAZY_PIPELINES"] = true, ["LARP_IN_WORLD_PIPELINE_WORKERS"] = true,
+                ["LARP_HOST_RAM_FLOOR_MB"] = true,
+            }),
+        new("smooth", "Smoothest (lots of memory)",
+            "Keeps every pipeline once built and Super Resolution loaded, for fewer hitches, at the cost of memory.",
+            new Dictionary<string, bool>
+            {
+                ["LARP_DLSS_KEEP_SR"] = true, ["LARP_IN_WORLD_PIPELINE_WORKERS"] = true, ["LARP_KEEP_GRAPHICS_PIPELINES"] = true,
+            }),
+        new("few-effects", "Fewer effects",
+            "Turns off depth of field, vignettes, dark edges and heat haze.",
+            new Dictionary<string, bool>
+            {
+                ["LARP_DEPTH_OF_FIELD"] = false, ["LARP_VIGNETTE"] = false, ["LARP_AIM_VIGNETTE"] = false,
+                ["LARP_DARK_EDGES"] = false, ["LARP_HEAT_HAZE"] = false,
+            }),
+    ];
+
+    /// <summary>The profile whose choices are exactly the player's for the performance options, or null for a custom mix.</summary>
+    public static VodkaProfile? MatchingVodkaProfile(IReadOnlyDictionary<string, bool>? choices) =>
+        VodkaProfiles.FirstOrDefault(p => VodkaPerformanceOptions.All(o =>
+            VodkaOptionOn(o, p.Choices) == VodkaOptionOn(o, choices)));
 
     /// <summary>Whether an option is on: the player's choice, else what VODKA does without the variable.</summary>
     public static bool VodkaOptionOn(VodkaOption option, IReadOnlyDictionary<string, bool>? choices) =>
@@ -614,7 +684,7 @@ public static partial class CnfService
     public static bool ApplyVodkaOptions(IDictionary<string, string?> environment, IReadOnlyDictionary<string, bool>? choices, bool rainFix = true)
     {
         if (choices != null)
-            foreach (var option in VodkaOptions)
+            foreach (var option in VodkaOptions.Concat(VodkaPerformanceOptions))
             {
                 if (option.Key == VodkaRainFixKey && !rainFix) continue;
                 if (!choices.TryGetValue(option.Key, out var on)) continue;

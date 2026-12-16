@@ -42,6 +42,7 @@ public partial class MainWindow
         [CnfRunner.VodkaRdna] = (1505, 625, 300),   // upstream's vodka-rdna portrait
         [CnfRunner.MiniXs] = (1185, 485, 250),
         [CnfRunner.Gimzzy] = (795, 490, 440),   // upstream's cnf-gimzzy portrait
+        [CnfRunner.Bogdy] = (180, 185, 260),   // upstream gives VIctory - Bogdy the FoxHound picture
         [CnfRunner.Original] = (455, 245, 230),
     };
 
@@ -56,12 +57,13 @@ public partial class MainWindow
         var exe = runner switch
         {
             CnfRunner.MiniXs => Path.Combine(folder, CnfService.MiniXsExe),
+            CnfRunner.Bogdy => BogdyPackage.ExePath,
             CnfRunner.Vodka or CnfRunner.VodkaRdna => Path.Combine(folder, CnfService.VodkaExe),
             _ => Path.Combine(folder, "bin", "larp.exe"),
         };
         var tag = runner switch
         {
-            CnfRunner.Community => _config.CnfCommunityTag, CnfRunner.Vodka => _config.CnfVodkaTag, CnfRunner.VodkaRdna => _config.CnfVodkaRdnaTag, CnfRunner.Gimzzy => _config.CnfGimzzyTag,
+            CnfRunner.Community => _config.CnfCommunityTag, CnfRunner.Vodka => _config.CnfVodkaTag, CnfRunner.VodkaRdna => _config.CnfVodkaRdnaTag, CnfRunner.Gimzzy => _config.CnfGimzzyTag, CnfRunner.Bogdy => BogdyPackage.InstalledTag ?? "",
             CnfRunner.MiniXs => _config.CnfMiniXsTag, _ => _config.CnfTag,
         };
         return File.Exists(exe) || (!string.IsNullOrEmpty(tag) && Directory.Exists(folder));
@@ -102,7 +104,7 @@ public partial class MainWindow
         _larpArtApplied = true;
 
         foreach (var (runner, art) in new[] { (CnfRunner.Vodka, CnfCardVodkaArt), (CnfRunner.VodkaRdna, CnfCardVodkaRdnaArt), (CnfRunner.Community, CnfCardCommunityArt),
-                     (CnfRunner.MiniXs, CnfCardMiniXsArt), (CnfRunner.Gimzzy, CnfCardGimzzyArt), (CnfRunner.Original, CnfCardOriginalArt) })
+                     (CnfRunner.MiniXs, CnfCardMiniXsArt), (CnfRunner.Gimzzy, CnfCardGimzzyArt), (CnfRunner.Bogdy, CnfCardBogdyArt), (CnfRunner.Original, CnfCardOriginalArt) })
         {
             var (x, y, side) = Portraits[runner];
             var w = cover.Size.Width;

@@ -2148,5 +2148,164 @@ Started from the launcher. ||| Запущено з лаунчера.
 Version ||| Версія
 Program ||| Програма
 Saves ||| Збереження
+Versions this old have many bugs that are already fixed. Update to get the latest features and a smoother experience. ||| У таких старих версіях багато вже виправлених помилок. Оновіть, щоб отримати найновіші функції та приємнішу роботу.
+Selected save ||| Вибране збереження
+Search saves ||| Пошук збережень
+Pick a save from the list ||| Виберіть збереження зі списку
+Install downloads the nvidia-FULL or amd-FULL release from github.com/larpcity/larp, then runs configure.cmd in the log below. Play runs series-s.cmd or series-x.cmd. ||| «Встановити» завантажує реліз nvidia-FULL або amd-FULL з github.com/larpcity/larp, потім запускає configure.cmd у журналі нижче. «Грати» запускає series-s.cmd або series-x.cmd.
+Shared saves ||| Спільні збереження
+Share progress across runners and keep each runner’s original saves. ||| Використовуйте спільний прогрес у різних раннерах, зберігаючи початкові збереження кожного з них.
+Sharing with {0} ||| Спільний прогрес із {0}
+Shared progress is kept. Turn on to resume or change runners. ||| Спільний прогрес збережено. Увімкніть спільний доступ, щоб продовжити або змінити раннери.
+Shared save folder ||| Папка спільних збережень
+View saves ||| Переглянути збереження
+Choose runners ||| Виберіть раннери
+Choose at least two runners for the same game. All saves from the starting runner will be copied. ||| Виберіть принаймні два раннери для однієї гри. Усі збереження початкового раннера буде скопійовано.
+Use compatible save versions. The launcher does not merge or convert saves. ||| Використовуйте сумісні версії збережень. Лаунчер не об’єднує та не перетворює збереження.
+Start here ||| Почати звідси
+Turn on ||| Увімкнути
+Resume shared saves ||| Продовжити зі спільними збереженнями
+Choose at least two runners. Progress made while sharing was off stays separate. ||| Виберіть принаймні два раннери. Прогрес, здобутий за вимкненого спільного доступу, залишиться окремо.
+Resume ||| Продовжити
+No readable saves ||| Немає доступних для читання збережень
+Different game title. ||| Інша гра.
+Start two runners for the same game and save in at least one of them. ||| Запустіть два раннери для однієї гри та створіть збереження хоча б в одному з них.
+Last saved by {0} ||| Востаннє збережено в {0}
+Unknown runner ||| Невідомий раннер
+Restore each runner’s original saves? Shared progress will stay in this folder. ||| Відновити початкові збереження кожного раннера? Спільний прогрес залишиться в цій папці.
+Could not read shared saves. Check the folder and refresh. ||| Не вдалося прочитати спільні збереження. Перевірте папку й оновіть список.
+Finish the interrupted move or restore before playing. ||| Перед грою завершіть перерване переміщення або відновлення.
+Turn off sharing to finish restoring the original saves. ||| Вимкніть спільний доступ, щоб завершити відновлення початкових збережень.
+Windows could not switch save folders for {0}. Close File Explorer tabs and apps using the save folders or their subfolders, then try again. ||| Windows не вдалося змінити папку збережень для {0}. Закрийте вкладки Провідника та програми, які використовують папки збережень або їхні підпапки, і повторіть спробу.
+Close the game and wait for save or folder operations to finish first. ||| Закрийте гру й дочекайтеся завершення операцій зі збереженнями або папками.
+The selected runner folder or its shared link changed. ||| Папку вибраного раннера або її посилання на спільні збереження змінено.
+A saved original already exists. ||| Копія початкових збережень уже існує.
+Shared save backups ||| Резервні копії спільних збережень
+Move back to the default folder ||| Повернути до стандартної папки
+Move shared saves to this folder? ||| Перемістити спільні збереження до цієї папки?
+Private saves and backup history will stay where they are. ||| Особисті збереження та історія резервних копій залишаться на місці.
+Restore the shared backup from {0}? ||| Відновити спільну резервну копію від {0}?
+This replaces shared progress for every participating runner. The launcher will verify a backup first. Private saves stay unchanged. ||| Спільний прогрес буде замінено для всіх підключених засобів запуску. Спочатку лаунчер перевірить резервну копію. Особисті збереження не зміняться.
+Shared saves and the best independent save each get {0} backup slots. ||| Спільні збереження та найкраще окреме збереження мають по {0} слотів для резервних копій.
+Truekeys for Vodka ||| Truekeys для Vodka
+Could not read the Vise Mod + Custom Radio release page: {0} ||| Не вдалося прочитати сторінку релізу Vise Mod + Custom Radio: {0}
+Remove Vise Mod + Custom Radio from: {0}? Your music and settings are kept. VISE stays installed. Close the game first. ||| Вилучити Vise Mod + Custom Radio з: {0}? Ваша музика й налаштування залишаться. VISE залишиться встановленим. Спочатку закрийте гру.
+Could not get the Vise Mod + Custom Radio installer to remove it: {0} ||| Не вдалося отримати інсталятор Vise Mod + Custom Radio, щоб вилучити його: {0}
+Remove Vise Mod + Custom Radio ||| Вилучити Vise Mod + Custom Radio
+Running the Vise Mod + Custom Radio uninstaller... ||| Запуск деінсталятора Vise Mod + Custom Radio...
+Could not read the Vise Mod + Custom Radio releases: {0} ||| Не вдалося прочитати релізи Vise Mod + Custom Radio: {0}
+No Vise Mod + Custom Radio release with {0} was found. ||| Не знайдено релізу Vise Mod + Custom Radio з {0}.
+Install an older Vise Mod + Custom Radio ||| Встановити старішу версію Vise Mod + Custom Radio
+Choose a Vise Mod + Custom Radio version to download: ||| Виберіть версію Vise Mod + Custom Radio для завантаження:
+Could not download Vise Mod + Custom Radio: {0} ||| Не вдалося завантажити Vise Mod + Custom Radio: {0}
+Running the Vise Mod + Custom Radio installer... ||| Запуск інсталятора Vise Mod + Custom Radio...
+Could not start the Vise Mod + Custom Radio installer: {0} ||| Не вдалося запустити інсталятор Vise Mod + Custom Radio: {0}
+Vise Mod + Custom Radio log ||| Журнал Vise Mod + Custom Radio
+Vise Mod + Custom Radio ||| Vise Mod + власне радіо
+Could not download Vise Mod + Custom Radio:  ||| Не вдалося завантажити Vise Mod + Custom Radio: 
+Could not get the Vise Mod + Custom Radio installer to remove it:  ||| Не вдалося отримати інсталятор Vise Mod + Custom Radio для видалення: 
+Could not read the Vise Mod + Custom Radio release page:  ||| Не вдалося прочитати сторінку релізів Vise Mod + Custom Radio: 
+Could not read the Vise Mod + Custom Radio releases:  ||| Не вдалося прочитати релізи Vise Mod + Custom Radio: 
+Could not start the Vise Mod + Custom Radio installer:  ||| Не вдалося запустити інсталятор Vise Mod + Custom Radio: 
+No Vise Mod + Custom Radio release with  ||| Не знайдено жодного релізу Vise Mod + Custom Radio з 
+Back up saves ||| Резервна копія збережень
+Keyboard controls ||| Керування з клавіатури
+Stop game ||| Зупинити гру
+Use the rest of the launcher ||| Перейти до решти лаунчера
+Game running ||| Гра запущена
+While you play ||| Під час гри
+Type here to answer a question from the runner, then press Enter. ||| Введіть тут відповідь на запитання ранера й натисніть Enter.
+Stopping… ||| Зупинення…
+Return to game screen ||| Повернутися до екрана гри
+The game is not waiting for any input. ||| Гра не очікує введення.
+Total play time ||| Загальний час гри
+That folder does not exist yet. ||| Цієї теки ще не існує.
+Tip: inside the game, press F1 for the game's own menu. Settings changed here apply the next time the game starts. ||| Порада: у грі натисніть F1, щоб відкрити її меню. Змінені тут налаштування діятимуть із наступного запуску гри.
+Welcome to Americas Launcher. This launcher automatically sets up, updates, builds, and launches Xbox Series X|S (GDK) compatibility layers. This project is intended only for games you legally own, unpacked on your own PC. Americas Launcher does not include, download, or distribute games, keys, or console SDK files. ||| Ласкаво просимо до Americas Launcher. Цей лаунчер автоматично налаштовує, оновлює, збирає та запускає шари сумісності Xbox Series X|S (GDK). Проєкт призначений лише для ігор, якими ви законно володієте і які розпаковані на вашому ПК. Americas Launcher не містить, не завантажує і не поширює ігри, ключі чи SDK консолей.
+Lets Start: ||| Почнімо:
+Select Game folder and exe: ||| Оберіть папку гри та exe:
+Install, update and start the other runners. ||| Встановлюйте, оновлюйте та запускайте інші ранери.
+Change the game folder, the exe, the language and more. ||| Змінюйте папку гри, exe, мову та інше.
+Set folder and exe ||| Папка та exe
+empty ||| порожньо
+Welcome ||| Ласкаво просимо
+to ||| до
+Xbox console ||| Консоль Xbox
+Installing ||| Встановлення
+Install Done ||| Встановлення завершено
+Building ||| Збирання
+Build Done ||| Збирання завершено
+The install did not finish. Check the log. ||| Встановлення не завершилося. Перевірте журнал.
+The build did not finish. Check the log. ||| Збирання не завершилося. Перевірте журнал.
+Building can take 5 to 10 minutes. Please wait. ||| Збирання може тривати від 5 до 10 хвилин. Будь ласка, зачекайте.
+MiniXS installs its latest stable release. Nothing needs to be built. ||| MiniXS встановлює останню стабільну версію. Збирати нічого не потрібно.
+Click one of the runners below to set up your runner, or click Other runners to install other runners. ||| Натисніть один із runner нижче, щоб налаштувати свій runner, або Інші runner, щоб встановити інші runner.
+Some files in this runner's source were changed on this PC, and the update changes them too: ||| Деякі файли вихідного коду цього ранера змінено на цьому ПК, і оновлення теж їх змінює:
+Replace them with the new version? A copy of your files is saved first. ||| Замінити їх новою версією? Спочатку буде збережено копію ваших файлів.
+Uninstall ||| Деінсталювати
+Uninstall this recomp from your device. ||| Видалити цей recomp з пристрою.
+Uninstall Darner from your device. ||| Видалити Darner з пристрою.
+Uninstall this CNF runner from your device. ||| Видалити цей CNF-ранер з пристрою.
+Delete FoxHound's installed files? ||| Видалити встановлені файли FoxHound?
+The launcher did not download this copy, so it does not delete it. ||| Лаунчер не завантажував цю копію, тому не видаляє її.
+Stop the running game before starting another one. ||| Зупиніть запущену гру, перш ніж запускати іншу.
+This game was already running, so its live log and input are not available here. ||| Ця гра вже була запущена, тому її журнал і введення тут недоступні.
+Could not stop the game. Close it from the game itself or Task Manager. ||| Не вдалося зупинити гру. Закрийте її в самій грі або через диспетчер завдань.
+Back up your progress, install saves and open the save folders. ||| Створюйте резервні копії прогресу, встановлюйте збереження та відкривайте теки збережень.
+Trainers, menus and add-ons for your runners. ||| Трейнери, меню та доповнення для ваших ранерів.
+Trainer ||| Трейнер
+About ||| Опис
+Trainer and co-op menu ||| Трейнер і меню кооперативу
+Radio ||| Радіо
+Gameplay ||| Ігровий процес
+The version you have, and when the launcher looks for a new one. ||| Ваша версія та коли лаунчер шукає нову.
+Where your copy of the game is. Every runner reads it from here. ||| Де лежить ваша копія гри. Кожен ранер читає її звідси.
+Your own runners, their addresses and their launch options. ||| Ваші ранери, їхні адреси та параметри запуску.
+What the launcher keeps on this PC, and how to free space. ||| Що лаунчер зберігає на цьому ПК і як звільнити місце.
+Add the launcher to your Steam library. ||| Додайте лаунчер до бібліотеки Steam.
+Language, size and how the launcher behaves. ||| Мова, розмір і поведінка лаунчера.
+Now playing ||| Зараз у грі
+Back to launcher ||| Назад до лаунчера
+Last save backup ||| Остання резервна копія
+Play time by runner ||| Час гри за ранерами
+Open game screen ||| Відкрити екран гри
+Play is locked until this game is closed. ||| Запуск заблоковано, доки цю гру не закрито.
+None yet ||| Ще немає
+Backup history ||| Історія резервних копій
+No backups yet ||| Резервних копій ще немає
+The first one appears here after a runner has saved the game. ||| Перша з’явиться тут, коли ранер збереже гру.
+Best save now ||| Найкраще збереження зараз
+Copy path ||| Копіювати шлях
+Copied ||| Скопійовано
+Installed: release {0} ||| Встановлено: реліз {0}
+Keeps your best save in {0} backup slots. ||| Зберігає найкраще збереження у {0} комірках резервних копій.
+{0} of {1} ||| {0} з {1}
+Check ||| Перевірка
+Back up ||| Створити копію
+Modmee Character Editor ||| Редактор персонажів Modmee
+Character editor ||| Редактор персонажів
+Downloads the newest release. ||| Завантажує найновіший реліз.
+Only works with the VISE mod. If VISE is not installed, it will not work. ||| Працює лише з модом VISE. Якщо VISE не встановлено, не працюватиме.
+Edit your character in the game. Install asks which runner it is for. ||| Змінюйте свого персонажа в грі. Під час встановлення буде запитано ранер.
+Latest release: {0} ||| Останній реліз: {0}
+Could not read latest version. ||| Не вдалося прочитати останню версію.
+VarIable Weather Everywhere ||| VarIable Weather Everywhere
+SixM ||| SixM
+More varied weather ||| Різноманітніша погода
+When this mod runs, Vodka's own Weather fix setting is turned off. ||| Поки цей мод запущено, власне налаштування Weather fix у Vodka вимкнено.
+Weather Settings ||| Налаштування погоди
+Opens VarIableWeather.ini in the mods folder. ||| Відкриває VarIableWeather.ini у папці модів.
+Weather comes in spells: fair weather from the game, then unsettled weather of clouds, rain, thunder and storms. Install asks which runner it is for. Weather Settings edits VarIableWeather.ini (spell lengths, variance, hurricanes). ||| Погода йде періодами: спочатку погода самої гри, потім нестабільна з хмарами, дощем, грозою та штормами. Встановлення питає, для якого раннера. Налаштування погоди редагують VarIableWeather.ini (тривалість періодів, мінливість, урагани).
+Press F8 in the game to open the SixM menu. Choose a server to join and play together. ||| Натисніть F8 у грі, щоб відкрити меню SixM. Оберіть сервер і грайте разом.
+Host server ||| Розмістити сервер
+Opens the hosting guide. ||| Відкриває посібник з розміщення.
+Multiplayer for Larp: see each other, drive, fight and talk together. Install asks which runner it is for. Host server explains how to run a server. ||| Мультиплеєр для Larp: бачити одне одного, їздити, битися й розмовляти разом. Встановлення питає, для якого раннера. Розміщення сервера пояснює, як його запустити.
+Vodka-RDNA ||| Vodka-RDNA
+Vodka - AMD Radeon ||| Vodka — AMD Radeon
+Theme ||| Тема
+Dark ||| Темна
+Light ||| Світла
+System ||| Системна
+Off by default. Turn it on to share one save folder between runners of the same game. Each runner keeps its own settings. ||| Вимкнено за замовчуванням. Увімкніть, щоб раннери однієї гри використовували одну папку збережень. Кожен раннер зберігає власні налаштування.
 """;
 }

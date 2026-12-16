@@ -2108,5 +2108,93 @@ Started from the launcher. ||| Запущена из лаунчера.
 Version ||| Версия
 Program ||| Программа
 Saves ||| Сохранения
+Install downloads the nvidia-FULL or amd-FULL release from github.com/larpcity/larp, then runs configure.cmd in the log below. Play runs series-s.cmd or series-x.cmd. ||| Install скачивает релиз nvidia-FULL или amd-FULL с github.com/larpcity/larp, затем запускает configure.cmd в логе ниже. Play запускает series-s.cmd или series-x.cmd.
+Shared saves ||| Общие сохранения
+Share progress across runners and keep each runner’s original saves. ||| Используйте общий прогресс в разных раннерах, сохранив исходные сохранения каждого из них.
+Sharing with {0} ||| Общий прогресс с {0}
+Shared progress is kept. Turn on to resume or change runners. ||| Общий прогресс сохранён. Включите общий доступ, чтобы продолжить или изменить набор раннеров.
+Shared save folder ||| Папка общих сохранений
+View saves ||| Показать сохранения
+Choose runners ||| Выбор раннеров
+Choose at least two runners for the same game. All saves from the starting runner will be copied. ||| Выберите не менее двух раннеров для одной игры. Все сохранения исходного раннера будут скопированы.
+Use compatible save versions. The launcher does not merge or convert saves. ||| Используйте совместимые версии сохранений. Лаунчер не объединяет и не преобразует сохранения.
+Start here ||| Начать отсюда
+Turn on ||| Включить
+Resume shared saves ||| Продолжить с общими сохранениями
+Choose at least two runners. Progress made while sharing was off stays separate. ||| Выберите не менее двух раннеров. Прогресс, достигнутый при отключённом общем доступе, останется отдельно.
+Resume ||| Продолжить
+No readable saves ||| Нет доступных для чтения сохранений
+Different game title. ||| Другая игра.
+Start two runners for the same game and save in at least one of them. ||| Запустите два раннера для одной игры и создайте сохранение хотя бы в одном из них.
+Last saved by {0} ||| Последнее сохранение в {0}
+Unknown runner ||| Неизвестный раннер
+Restore each runner’s original saves? Shared progress will stay in this folder. ||| Восстановить исходные сохранения каждого раннера? Общий прогресс останется в этой папке.
+Could not read shared saves. Check the folder and refresh. ||| Не удалось прочитать общие сохранения. Проверьте папку и обновите список.
+Finish the interrupted move or restore before playing. ||| Перед игрой завершите прерванный перенос или восстановление.
+Turn off sharing to finish restoring the original saves. ||| Отключите общий доступ, чтобы завершить восстановление исходных сохранений.
+Windows could not switch save folders for {0}. Close File Explorer tabs and apps using the save folders or their subfolders, then try again. ||| Windows не удалось сменить папку сохранений для {0}. Закройте вкладки Проводника и приложения, использующие папки сохранений или их подпапки, и повторите попытку.
+Close the game and wait for save or folder operations to finish first. ||| Закройте игру и дождитесь завершения операций с сохранениями или папками.
+The selected runner folder or its shared link changed. ||| Папка выбранного раннера или её ссылка на общие сохранения изменилась.
+A saved original already exists. ||| Копия исходных сохранений уже существует.
+Shared save backups ||| Резервные копии общих сохранений
+Move back to the default folder ||| Вернуть в папку по умолчанию
+Move shared saves to this folder? ||| Переместить общие сохранения в эту папку?
+Private saves and backup history will stay where they are. ||| Личные сохранения и история резервных копий останутся на месте.
+Restore the shared backup from {0}? ||| Восстановить общую резервную копию от {0}?
+This replaces shared progress for every participating runner. The launcher will verify a backup first. Private saves stay unchanged. ||| Общий прогресс будет заменён для всех подключённых раннеров. Лаунчер сначала проверит резервную копию. Личные сохранения не изменятся.
+Shared saves and the best independent save each get {0} backup slots. ||| Для общих сохранений и лучшего отдельного сохранения доступно по {0} слотов резервного копирования.
+Choose a Vise Mod + Custom Radio version to download: ||| Выберите версию Vise Mod + Custom Radio для загрузки:
+Could not download Vise Mod + Custom Radio:  ||| Не удалось скачать Vise Mod + Custom Radio: 
+Could not get the Vise Mod + Custom Radio installer to remove it:  ||| Не удалось получить установщик Vise Mod + Custom Radio для удаления: 
+Could not read the Vise Mod + Custom Radio release page:  ||| Не удалось прочитать страницу релизов Vise Mod + Custom Radio: 
+Could not read the Vise Mod + Custom Radio releases:  ||| Не удалось прочитать релизы Vise Mod + Custom Radio: 
+Could not start the Vise Mod + Custom Radio installer:  ||| Не удалось запустить установщик Vise Mod + Custom Radio: 
+Install an older Vise Mod + Custom Radio ||| Установить более старую версию Vise Mod + Custom Radio
+No Vise Mod + Custom Radio release with  ||| Не найдено ни одного релиза Vise Mod + Custom Radio с 
+Welcome to Americas Launcher. This launcher automatically sets up, updates, builds, and launches Xbox Series X|S (GDK) compatibility layers. This project is intended only for games you legally own, unpacked on your own PC. Americas Launcher does not include, download, or distribute games, keys, or console SDK files. ||| Добро пожаловать в Americas Launcher. Этот лаунчер автоматически настраивает, обновляет, собирает и запускает слои совместимости Xbox Series X|S (GDK). Проект предназначен только для игр, которыми вы владеете на законных основаниях и которые распакованы на вашем ПК. Americas Launcher не включает, не скачивает и не распространяет игры, ключи или SDK консолей.
+Lets Start: ||| Начнём:
+Select Game folder and exe: ||| Выберите папку игры и exe:
+Install, update and start the other runners. ||| Устанавливайте, обновляйте и запускайте другие раннеры.
+Change the game folder, the exe, the language and more. ||| Меняйте папку игры, exe, язык и многое другое.
+Set folder and exe ||| Папка и exe
+empty ||| пусто
+Welcome ||| Добро пожаловать
+to ||| в
+Xbox console ||| Консоль Xbox
+Installing ||| Установка
+Install Done ||| Установка завершена
+Building ||| Сборка
+Build Done ||| Сборка завершена
+The install did not finish. Check the log. ||| Установка не завершилась. Проверьте журнал.
+The build did not finish. Check the log. ||| Сборка не завершилась. Проверьте журнал.
+Building can take 5 to 10 minutes. Please wait. ||| Сборка может занять от 5 до 10 минут. Пожалуйста, подождите.
+MiniXS installs its latest stable release. Nothing needs to be built. ||| MiniXS устанавливает последнюю стабильную версию. Собирать ничего не нужно.
+Click one of the runners below to set up your runner, or click Other runners to install other runners. ||| Нажмите на один из runner ниже, чтобы настроить свой runner, или на Другие runner, чтобы установить другие runner.
+Some files in this runner's source were changed on this PC, and the update changes them too: ||| Некоторые файлы исходного кода этого раннера изменены на этом ПК, и обновление тоже их меняет:
+Replace them with the new version? A copy of your files is saved first. ||| Заменить их новой версией? Сначала будет сохранена копия ваших файлов.
+Uninstall ||| Удалить
+Uninstall this recomp from your device. ||| Удалить этот recomp с устройства.
+Uninstall Darner from your device. ||| Удалить Darner с устройства.
+Uninstall this CNF runner from your device. ||| Удалить этот CNF-раннер с устройства.
+Delete FoxHound's installed files? ||| Удалить установленные файлы FoxHound?
+The launcher did not download this copy, so it does not delete it. ||| Лаунчер не скачивал эту копию, поэтому не удаляет её.
+VarIable Weather Everywhere ||| VarIable Weather Everywhere
+SixM ||| SixM
+More varied weather ||| Более разнообразная погода
+When this mod runs, Vodka's own Weather fix setting is turned off. ||| Пока этот мод запущен, собственная настройка Weather fix в Vodka выключена.
+Weather Settings ||| Настройки погоды
+Opens VarIableWeather.ini in the mods folder. ||| Открывает VarIableWeather.ini в папке модов.
+Weather comes in spells: fair weather from the game, then unsettled weather of clouds, rain, thunder and storms. Install asks which runner it is for. Weather Settings edits VarIableWeather.ini (spell lengths, variance, hurricanes). ||| Погода идёт периодами: сначала погода самой игры, затем неустойчивая погода с облаками, дождём, грозой и штормами. Установка спрашивает, для какого раннера мод. Настройки погоды редактируют VarIableWeather.ini (длительность периодов, изменчивость, ураганы).
+Press F8 in the game to open the SixM menu. Choose a server to join and play together. ||| Нажмите F8 в игре, чтобы открыть меню SixM. Выберите сервер и играйте вместе.
+Host server ||| Хостить сервер
+Opens the hosting guide. ||| Открывает руководство по хостингу.
+Multiplayer for Larp: see each other, drive, fight and talk together. Install asks which runner it is for. Host server explains how to run a server. ||| Мультиплеер для Larp: видеть друг друга, ездить, сражаться и общаться вместе. Установка спрашивает, для какого раннера мод. Хостинг сервера объясняет, как его запустить.
+Vodka-RDNA ||| Vodka-RDNA
+Vodka - AMD Radeon ||| Vodka — AMD Radeon
+Theme ||| Тема
+Dark ||| Тёмная
+Light ||| Светлая
+System ||| Системная
+Off by default. Turn it on to share one save folder between runners of the same game. Each runner keeps its own settings. ||| По умолчанию выключено. Включите, чтобы раннеры одной игры использовали одну папку сохранений. Каждый раннер сохраняет свои настройки.
 """;
 }

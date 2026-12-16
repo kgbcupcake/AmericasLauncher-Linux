@@ -1706,5 +1706,93 @@ Started from the launcher. ||| Vanuit de launcher gestart.
 Version ||| Versie
 Program ||| Programma
 Saves ||| Saves
+Install downloads the nvidia-FULL or amd-FULL release from github.com/larpcity/larp, then runs configure.cmd in the log below. Play runs series-s.cmd or series-x.cmd. ||| Installeren downloadt de nvidia-FULL- of amd-FULL-release van github.com/larpcity/larp en voert daarna configure.cmd uit in het log hieronder. Spelen start series-s.cmd of series-x.cmd.
+Choose a Vise Mod + Custom Radio version to download: ||| Kies een Vise Mod + Custom Radio-versie om te downloaden:
+Could not download Vise Mod + Custom Radio:  ||| Vise Mod + Custom Radio kon niet worden gedownload: 
+Could not get the Vise Mod + Custom Radio installer to remove it:  ||| Het installatieprogramma van Vise Mod + Custom Radio kon niet worden opgehaald om het te verwijderen: 
+Could not read the Vise Mod + Custom Radio release page:  ||| De releasepagina van Vise Mod + Custom Radio kon niet worden gelezen: 
+Could not read the Vise Mod + Custom Radio releases:  ||| De releases van Vise Mod + Custom Radio konden niet worden gelezen: 
+Could not start the Vise Mod + Custom Radio installer:  ||| Het installatieprogramma van Vise Mod + Custom Radio kon niet worden gestart: 
+Install an older Vise Mod + Custom Radio ||| Een oudere Vise Mod + Custom Radio installeren
+No Vise Mod + Custom Radio release with  ||| Geen Vise Mod + Custom Radio-release met 
+Shared saves ||| Gedeelde opgeslagen spellen
+Share progress across runners and keep each runner’s original saves. ||| Deel je voortgang tussen runners en bewaar de oorspronkelijke opgeslagen spellen van elke runner.
+Sharing with {0} ||| Gedeeld met {0}
+Shared progress is kept. Turn on to resume or change runners. ||| De gedeelde voortgang blijft bewaard. Schakel delen in om verder te gaan of de runners te wijzigen.
+Shared save folder ||| Map met gedeelde opgeslagen spellen
+View saves ||| Opgeslagen spellen bekijken
+Choose runners ||| Runners kiezen
+Choose at least two runners for the same game. All saves from the starting runner will be copied. ||| Kies minstens twee runners voor hetzelfde spel. Alle opgeslagen spellen van de startrunner worden gekopieerd.
+Use compatible save versions. The launcher does not merge or convert saves. ||| Gebruik compatibele versies. De launcher voegt opgeslagen spellen niet samen en zet ze niet om.
+Start here ||| Hier beginnen
+Turn on ||| Inschakelen
+Resume shared saves ||| Gedeelde opgeslagen spellen hervatten
+Choose at least two runners. Progress made while sharing was off stays separate. ||| Kies minstens twee runners. Voortgang uit de periode waarin delen was uitgeschakeld, blijft apart.
+Resume ||| Hervatten
+No readable saves ||| Geen leesbare opgeslagen spellen
+Different game title. ||| Ander spel.
+Start two runners for the same game and save in at least one of them. ||| Start twee runners voor hetzelfde spel en sla met minstens één ervan het spel op.
+Last saved by {0} ||| Laatst opgeslagen met {0}
+Unknown runner ||| Onbekende runner
+Restore each runner’s original saves? Shared progress will stay in this folder. ||| De oorspronkelijke opgeslagen spellen van elke runner herstellen? De gedeelde voortgang blijft in deze map.
+Could not read shared saves. Check the folder and refresh. ||| Kan gedeelde opgeslagen spellen niet lezen. Controleer de map en vernieuw de weergave.
+Finish the interrupted move or restore before playing. ||| Voltooi de onderbroken verplaatsing of herstelbewerking voordat je speelt.
+Turn off sharing to finish restoring the original saves. ||| Schakel delen uit om het herstel van de oorspronkelijke opgeslagen spellen te voltooien.
+Windows could not switch save folders for {0}. Close File Explorer tabs and apps using the save folders or their subfolders, then try again. ||| Windows kan niet wisselen van opslagmap voor {0}. Sluit de tabbladen in Verkenner en de apps die de opslagmappen of de bijbehorende submappen gebruiken en probeer het opnieuw.
+Close the game and wait for save or folder operations to finish first. ||| Sluit het spel en wacht tot bewerkingen op opgeslagen spellen of mappen zijn voltooid.
+The selected runner folder or its shared link changed. ||| De geselecteerde runnermap of de gedeelde koppeling is gewijzigd.
+A saved original already exists. ||| Er bestaat al een kopie van het origineel.
+Shared save backups ||| Back-ups van gedeelde spellen
+Move back to the default folder ||| Terug naar de standaardmap verplaatsen
+Move shared saves to this folder? ||| Gedeelde opgeslagen spellen naar deze map verplaatsen?
+Private saves and backup history will stay where they are. ||| Privéspelstanden en de back-upgeschiedenis blijven op hun huidige locatie.
+Restore the shared backup from {0}? ||| De gedeelde back-up van {0} terugzetten?
+This replaces shared progress for every participating runner. The launcher will verify a backup first. Private saves stay unchanged. ||| De gedeelde voortgang wordt voor alle deelnemende runners vervangen. De launcher controleert eerst een back-up. Privéspelstanden blijven ongewijzigd.
+Shared saves and the best independent save each get {0} backup slots. ||| Gedeelde spellen en de beste afzonderlijke spelstand krijgen elk {0} back-upplaatsen.
+Welcome to Americas Launcher. This launcher automatically sets up, updates, builds, and launches Xbox Series X|S (GDK) compatibility layers. This project is intended only for games you legally own, unpacked on your own PC. Americas Launcher does not include, download, or distribute games, keys, or console SDK files. ||| Welkom bij Americas Launcher. Deze launcher zet Xbox Series X|S (GDK)-compatibiliteitslagen automatisch op, werkt ze bij, bouwt ze en start ze. Dit project is alleen bedoeld voor games die je legaal bezit en die je op je eigen pc hebt uitgepakt. Americas Launcher bevat, downloadt of verspreidt geen games, sleutels of console-SDK-bestanden.
+Lets Start: ||| Laten we beginnen:
+Select Game folder and exe: ||| Selecteer de gamemap en exe:
+Install, update and start the other runners. ||| Andere runners installeren, bijwerken en starten.
+Change the game folder, the exe, the language and more. ||| Wijzig de spelmap, de exe, de taal en meer.
+Set folder and exe ||| Map en exe
+empty ||| leeg
+Welcome ||| Welkom
+to ||| bij
+Xbox console ||| Xbox-console
+Installing ||| Installeren
+Install Done ||| Installatie klaar
+Building ||| Bouwen
+Build Done ||| Build klaar
+The install did not finish. Check the log. ||| De installatie is niet voltooid. Controleer het logboek.
+The build did not finish. Check the log. ||| De build is niet voltooid. Controleer het logboek.
+Building can take 5 to 10 minutes. Please wait. ||| Bouwen kan 5 tot 10 minuten duren. Even geduld, alsjeblieft.
+MiniXS installs its latest stable release. Nothing needs to be built. ||| MiniXS installeert de nieuwste stabiele versie. Er hoeft niets gebouwd te worden.
+Click one of the runners below to set up your runner, or click Other runners to install other runners. ||| Klik op een van de runners hieronder om je runner in te stellen, of op Andere runners om andere runners te installeren.
+Some files in this runner's source were changed on this PC, and the update changes them too: ||| Sommige bestanden in de broncode van deze runner zijn op deze pc gewijzigd, en de update wijzigt ze ook:
+Replace them with the new version? A copy of your files is saved first. ||| Vervangen door de nieuwe versie? Eerst wordt een kopie van je bestanden opgeslagen.
+Uninstall ||| Verwijderen
+Uninstall this recomp from your device. ||| Verwijder deze recomp van je apparaat.
+Uninstall Darner from your device. ||| Verwijder Darner van je apparaat.
+Uninstall this CNF runner from your device. ||| Verwijder deze CNF-runner van je apparaat.
+Delete FoxHound's installed files? ||| De geïnstalleerde bestanden van FoxHound verwijderen?
+The launcher did not download this copy, so it does not delete it. ||| De launcher heeft deze kopie niet gedownload en verwijdert die daarom niet.
+VarIable Weather Everywhere ||| VarIable Weather Everywhere
+SixM ||| SixM
+More varied weather ||| Gevarieerder weer
+When this mod runs, Vodka's own Weather fix setting is turned off. ||| Wanneer deze mod draait, wordt de eigen Weather fix-instelling van Vodka uitgeschakeld.
+Weather Settings ||| Weerinstellingen
+Opens VarIableWeather.ini in the mods folder. ||| Opent VarIableWeather.ini in de modmap.
+Weather comes in spells: fair weather from the game, then unsettled weather of clouds, rain, thunder and storms. Install asks which runner it is for. Weather Settings edits VarIableWeather.ini (spell lengths, variance, hurricanes). ||| Het weer komt in periodes: eerst het weer van het spel, daarna onrustig weer met wolken, regen, donder en stormen. Installeren vraagt voor welke runner het is. Weerinstellingen bewerkt VarIableWeather.ini (duur van periodes, variatie, orkanen).
+Press F8 in the game to open the SixM menu. Choose a server to join and play together. ||| Druk in het spel op F8 om het SixM-menu te openen. Kies een server om samen te spelen.
+Host server ||| Server hosten
+Opens the hosting guide. ||| Opent de hostinggids.
+Multiplayer for Larp: see each other, drive, fight and talk together. Install asks which runner it is for. Host server explains how to run a server. ||| Multiplayer voor Larp: elkaar zien, rijden, vechten en samen praten. Installeren vraagt voor welke runner het is. Server hosten legt uit hoe je een server draait.
+Vodka-RDNA ||| Vodka-RDNA
+Vodka - AMD Radeon ||| Vodka - AMD Radeon
+Theme ||| Thema
+Dark ||| Donker
+Light ||| Licht
+System ||| Systeem
+Off by default. Turn it on to share one save folder between runners of the same game. Each runner keeps its own settings. ||| Standaard uit. Zet het aan om één savemap te delen tussen runners van hetzelfde spel. Elke runner behoudt zijn eigen instellingen.
 """;
 }

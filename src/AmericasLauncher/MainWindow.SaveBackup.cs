@@ -66,6 +66,7 @@ public partial class MainWindow
             new("VODKA", CnfSavesIn(CnfVodkaFolder), Path.Combine(CnfVodkaFolder, "data"), false, AutoSaveVodka),
             new("Vodka-RDNA", CnfSavesIn(CnfVodkaRdnaFolder), Path.Combine(CnfVodkaRdnaFolder, "data"), false, AutoSaveVodkaRdna),
             new("Gimzzy", CnfSavesIn(CnfGimzzyFolder), Path.Combine(CnfGimzzyFolder, "data"), false, AutoSaveGimzzy),
+            new("VIctory - Bogdy", CnfSavesIn(BogdyPackage.Root), Path.Combine(BogdyPackage.Root, "data"), false, AutoSaveBogdy),
             new("MiniXS", CnfSavesIn(CnfMiniXsFolder), Path.Combine(CnfMiniXsFolder, "data"), false, AutoSaveMiniXs),
         };
         foreach (var folder in _config.SaveBackupFolders)

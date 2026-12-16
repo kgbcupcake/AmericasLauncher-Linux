@@ -34,7 +34,7 @@ public partial class MainWindow
     /// <summary>The key the active runner's watchdog choice is kept under in the config.</summary>
     private string CnfRunnerKey => CnfActive switch
     {
-        CnfRunner.Community => "community", CnfRunner.Vodka => "vodka", CnfRunner.VodkaRdna => "vodka-rdna", CnfRunner.Gimzzy => "gimzzy", CnfRunner.MiniXs => "minixs", _ => "original",
+        CnfRunner.Community => "community", CnfRunner.Vodka => "vodka", CnfRunner.VodkaRdna => "vodka-rdna", CnfRunner.Gimzzy => "gimzzy", CnfRunner.Bogdy => "victory-bogdy", CnfRunner.MiniXs => "minixs", _ => "original",
     };
 
     /// <summary>Whether the player turned the title's 30-second watchdog off for the active runner (default: left on).</summary>
@@ -63,10 +63,13 @@ public partial class MainWindow
             _watchdogLoading = true;
             try { CnfWatchdogOffBox.IsChecked = CnfWatchdogOff; }
             finally { _watchdogLoading = false; }
+            CnfWatchdogOffBox.IsVisible = !CnfIsBogdy;   // VIctory - Bogdy is started by its own linux/play.sh
         }
         if (CnfExtrasPanel == null) return;
         CnfExtrasPanel.IsVisible = CnfIsVodka || CnfIsMiniXs || CnfIsGimzzy;
         CnfRuntimeButton.IsVisible = CnfIsVodka || CnfIsMiniXs;   // Gimzzy brings its DLSS and FSR files in its zip
+        CnfPerformanceButton.IsVisible = CnfIsVodka && !CnfIsVodkaRdna;   // the options are for NVIDIA cards
+        CnfPreSettingsButton.IsVisible = CnfIsVodka;
         ShowVodkaOptions();
         if (!CnfExtrasPanel.IsVisible) return;
         if (CnfResolutionBox.Items.Count == 0)
@@ -79,6 +82,7 @@ public partial class MainWindow
         }
         finally { _resolutionLoading = false; }
         CnfRuntimeButton.IsEnabled = CnfInstalled && !_cnfBusy && !_cnfRunning;
+        CnfPreSettingsButton.IsEnabled = CnfRuntimeButton.IsEnabled;
     }
 
     internal void CnfResolution_Changed(object? sender, SelectionChangedEventArgs e)

@@ -33,6 +33,33 @@ public static class CnfSettings
         new("sync_interval", "Sync interval", "Display refreshes a frame; it sets the frame rate only while the frame-rate cap is 0. Takes effect at once: the title makes its renderer's resources again.", new[] { ("default", "default"), ("1", "1"), ("2", "2"), ("3", "3"), ("4", "4") }),
     };
 
+    /// <summary>
+    /// VODKA's own F10 picture options (upstream v3.4.4's Game Settings) that the CNF game's file does not have. Shown for
+    /// VODKA and Vodka-RDNA only, in the same [picture] section.
+    /// </summary>
+    public static readonly CnfSetting[] VodkaPicture =
+    {
+        new("display_mode", "Window mode", "How the game's window is shown. Takes effect at the next start.", new[] { ("default", "default"), ("borderless", "borderless"), ("windowed", "windowed") }),
+        new("hdr", "HDR10", "HDR10 output on a display that has it.", new[] { ("default", "default"), ("off", "off"), ("on", "on") }),
+        new("draw_scale", "Draw distance", "How far the world is drawn, as a part of the game's own distance.", new[] { ("default", "default"), ("20%", "20%"), ("30%", "30%"), ("40%", "40%"), ("50%", "50%"), ("60%", "60%"), ("70%", "70%"), ("80%", "80%"), ("90%", "90%"), ("100%", "100%"), ("125%", "125%"), ("150%", "150%") }),
+        new("crowd_density", "Crowd density", "How many people walk the streets, as a part of the game's own number.", new[] { ("default", "default"), ("0%", "0%"), ("10%", "10%"), ("25%", "25%"), ("40%", "40%"), ("50%", "50%"), ("65%", "65%"), ("75%", "75%"), ("85%", "85%"), ("100%", "100%"), ("125%", "125%"), ("150%", "150%") }),
+        new("traffic_density", "Traffic density", "How many cars drive the roads, as a part of the game's own number.", new[] { ("default", "default"), ("0%", "0%"), ("10%", "10%"), ("25%", "25%"), ("40%", "40%"), ("50%", "50%"), ("65%", "65%"), ("75%", "75%"), ("85%", "85%"), ("100%", "100%"), ("125%", "125%"), ("150%", "150%") }),
+        new("depth_of_field", "Depth of field", "The blur of what is far from the focus.", new[] { ("default", "default"), ("off", "off"), ("on", "on") }),
+        new("vignette", "Vignette", "The darkening at the corners of the picture.", new[] { ("default", "default"), ("off", "off"), ("on", "on") }),
+        new("upscaler_sharpener", "DLSS sharpener", "The sharpening filter used under DLSS.", new[] { ("default", "default"), ("rcas", "rcas"), ("cas", "cas") }),
+        new("ray_reconstruction", "Ray Reconstruction", "NVIDIA DLSS Ray Reconstruction (its runtime file is needed: Runtime).", new[] { ("default", "default"), ("off", "off"), ("on", "on") }),
+        new("neural_rendering", "Neural Rendering (DLSS 5)", "NVIDIA DLSS 5 Neural Rendering, experimental (its files are needed: Runtime).", new[] { ("default", "default"), ("off", "off"), ("on", "on") }),
+        new("neural_rendering_scale", "Neural Rendering resolution", "The size Neural Rendering works at, as a part of the output.", new[] { ("default", "default"), ("100%", "100%"), ("75%", "75%"), ("50%", "50%"), ("25%", "25%") }),
+        new("frame_warp", "Reflex 2 Frame Warp", "NVIDIA Reflex 2 Frame Warp: the last frame is moved to the newest camera before it is shown.", new[] { ("default", "default"), ("off", "off"), ("on", "on") }),
+        new("frame_warp_reach", "Frame Warp reach", "How far Frame Warp may move the picture.", new[] { ("default", "default"), ("1.0", "1.0"), ("1.5", "1.5"), ("1.9", "1.9"), ("2.5", "2.5"), ("3.0", "3.0"), ("4.0", "4.0") }),
+        new("first_person", "First-person view", "Play in first person.", new[] { ("default", "default"), ("off", "off"), ("on", "on") }),
+        new("first_person_fov", "First-person FOV", "The field of view in first person, in degrees.", new[] { ("default", "default"), ("70", "70"), ("71", "71"), ("72", "72"), ("73", "73"), ("74", "74"), ("75", "75"), ("76", "76"), ("77", "77"), ("78", "78"), ("79", "79"), ("80", "80"), ("81", "81"), ("82", "82"), ("83", "83"), ("84", "84"), ("85", "85"), ("86", "86"), ("87", "87"), ("88", "88"), ("89", "89"), ("90", "90"), ("91", "91"), ("92", "92"), ("93", "93"), ("94", "94"), ("95", "95"), ("96", "96"), ("97", "97"), ("98", "98"), ("99", "99"), ("100", "100"), ("101", "101"), ("102", "102"), ("103", "103"), ("104", "104"), ("105", "105"), ("106", "106"), ("107", "107"), ("108", "108"), ("109", "109"), ("110", "110"), ("111", "111"), ("112", "112"), ("113", "113"), ("114", "114"), ("115", "115"), ("116", "116"), ("117", "117"), ("118", "118"), ("119", "119"), ("120", "120") }),
+        new("aim_vignette", "Aim and speed vignette", "The darkening while aiming and at speed.", new[] { ("default", "default"), ("off", "off"), ("on", "on") }),
+        new("dark_edges", "Dark screen edges", "The dark border the game draws at the screen's edges.", new[] { ("default", "default"), ("off", "off"), ("on", "on") }),
+        new("heat_haze", "Heat haze", "The shimmer above hot ground.", new[] { ("default", "default"), ("off", "off"), ("on", "on") }),
+        new("panel_scale", "Performance overlay size", "The size of VODKA's performance panel (F9).", new[] { ("default", "default"), ("75%", "75%"), ("100%", "100%"), ("125%", "125%"), ("150%", "150%"), ("200%", "200%") }),
+    };
+
     public static readonly CnfSetting[] Untested =
     {
         new("desired_fps", "Desired frame rate", "A frame rate the title keeps beside the cap; no reader of it was found. Takes effect at once.", new[] { ("default", "default"), ("30", "30"), ("40", "40"), ("60", "60") }),

@@ -94,6 +94,22 @@
                     </Grid>
                 </Border>
 
+                <Border x:Name="CnfCardBogdy" Classes="LarpRow" Tapped="CnfCardBogdy_Tapped">
+                    <Grid ColumnDefinitions="Auto,*">
+                        <Grid Width="44" Height="44">
+                            <Border x:Name="CnfCardBogdyArt" CornerRadius="10" Background="{StaticResource AccentSubtleBrush}">
+                                <TextBlock Text="B" FontWeight="Bold" FontSize="18" Foreground="{StaticResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <Ellipse x:Name="CnfCardBogdyDot" Classes="LarpDot"/>
+                        </Grid>
+                        <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="VIctory - Bogdy" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource TextBrightBrush}"/>
+                            <TextBlock Text="VIctory based, best with AMD" FontSize="11.5" Foreground="{StaticResource TextDimBrush}" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock x:Name="CnfCardBogdyUpdate" IsVisible="False" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource WarningBrush}" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
                 <Border x:Name="CnfCardOriginal" Classes="LarpRow" Tapped="CnfCardOriginal_Tapped">
                     <Grid ColumnDefinitions="Auto,*">
                         <Grid Width="44" Height="44">
@@ -161,6 +177,10 @@
                                 <Button x:Name="CnfStopButton" Theme="{StaticResource SecondaryButton}" Content="Stop" IsEnabled="False" Margin="0,0,8,8" Click="CnfStop_Click"/>
                                 <Button x:Name="CnfRuntimeButton" Theme="{StaticResource SecondaryButton}" Content="Runtime" Margin="0,0,8,8" Click="CnfRuntime_Click" IsVisible="False"
                                         ToolTip.Tip="Download the files this runner needs beside its exe (Direct3D 12, DLSS, Streamline, FSR ...)."/>
+                                <Button x:Name="CnfPreSettingsButton" Theme="{StaticResource SecondaryButton}" Content="Pre-Settings" Margin="0,0,8,8" Click="CnfPreSettings_Click" IsVisible="False"
+                                        ToolTip.Tip="Set this runner up for an AMD or an NVIDIA card: the missing runtime files, VODKA's options and the game's graphics settings."/>
+                                <Button x:Name="CnfPerformanceButton" Theme="{StaticResource SecondaryButton}" Content="Performance" Margin="0,0,8,8" Click="CnfPerformance_Click" IsVisible="False"
+                                        ToolTip.Tip="Pipeline and video memory options for VODKA, with profiles such as RTX 3080 10 GB."/>
                             </WrapPanel>
 
                             <Border Background="{StaticResource OverlayBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="10"
@@ -255,6 +275,15 @@
                                 </Expander.Header>
                                 <WrapPanel x:Name="CnfOtherPanel" Margin="0,10,0,0"/>
                             </Expander>
+                            <Expander x:Name="CnfLaunchExpander" Theme="{StaticResource CardExpanderStyle}" IsExpanded="False" Margin="0,4,0,0" IsVisible="False">
+                                <Expander.Header>
+                                    <StackPanel>
+                                        <TextBlock Text="Launch options (options.ini)" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextBrightBrush}"/>
+                                        <TextBlock Text="The package's options.ini, read at each Play." FontSize="12" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                    </StackPanel>
+                                </Expander.Header>
+                                <WrapPanel x:Name="CnfLaunchPanel" Margin="0,10,0,0"/>
+                            </Expander>
                         </StackPanel>
                     </Expander>
                 </Border>
@@ -292,6 +321,32 @@
         <Style Selector="Border.LarpRow.Open">
             <Setter Property="Background" Value="{StaticResource AccentSubtleBrush}"/>
             <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+        </Style>
+        <!-- Favourite stars (MainWindow.CnfFavorites.cs): shown on hover and on the open row, always while starred. -->
+        <Style Selector="Button.LarpStar">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Width" Value="24"/>
+            <Setter Property="Height" Value="24"/>
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="HorizontalAlignment" Value="Right"/>
+            <Setter Property="VerticalAlignment" Value="Top"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Foreground" Value="{StaticResource TextDimBrush}"/>
+            <Setter Property="Opacity" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Border.LarpRow:pointerover Button.LarpStar, Border.LarpRow.Open Button.LarpStar, Button.LarpStar:focus-visible">
+            <Setter Property="Opacity" Value="1"/>
+        </Style>
+        <Style Selector="Button.LarpStar.Fav">
+            <Setter Property="Opacity" Value="1"/>
+            <Setter Property="Foreground" Value="{StaticResource WarningBrush}"/>
+        </Style>
+        <Style Selector="Button.LarpStar:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="Transparent"/>
         </Style>
         <Style Selector="Ellipse.LarpDot">
             <Setter Property="Width" Value="12"/>

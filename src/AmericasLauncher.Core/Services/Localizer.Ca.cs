@@ -1719,5 +1719,93 @@ Started from the launcher. ||| Iniciat des del launcher.
 Version ||| Versió
 Program ||| Programa
 Saves ||| Partides
+Install downloads the nvidia-FULL or amd-FULL release from github.com/larpcity/larp, then runs configure.cmd in the log below. Play runs series-s.cmd or series-x.cmd. ||| Install descàrrega la versió nvidia-FULL o amd-FULL de github.com/larpcity/larp, després executa configure.cmd en el registre de baix. Play executa series-s.cmd o series-x.cmd.
+Shared saves ||| Partides compartides
+Share progress across runners and keep each runner’s original saves. ||| Comparteix el progrés entre runners i conserva les partides originals de cadascun.
+Sharing with {0} ||| Es comparteix amb {0}
+Shared progress is kept. Turn on to resume or change runners. ||| Es conserva el progrés compartit. Activa l’opció per reprendre’l o canviar els runners.
+Shared save folder ||| Carpeta de partides compartides
+View saves ||| Mostra les partides
+Choose runners ||| Tria els runners
+Choose at least two runners for the same game. All saves from the starting runner will be copied. ||| Tria almenys dos runners per al mateix joc. Es copiaran totes les partides del runner d’inici.
+Use compatible save versions. The launcher does not merge or convert saves. ||| Fes servir versions de partida compatibles. El llançador no fusiona ni converteix partides.
+Start here ||| Comença aquí
+Turn on ||| Activa
+Resume shared saves ||| Reprèn les partides compartides
+Choose at least two runners. Progress made while sharing was off stays separate. ||| Tria almenys dos runners. El progrés assolit mentre l’opció estava desactivada es manté separat.
+Resume ||| Reprèn
+No readable saves ||| No hi ha partides llegibles
+Different game title. ||| Joc diferent.
+Start two runners for the same game and save in at least one of them. ||| Inicia dos runners per al mateix joc i desa una partida amb almenys un d’ells.
+Last saved by {0} ||| Darrera partida desada amb {0}
+Unknown runner ||| Runner desconegut
+Restore each runner’s original saves? Shared progress will stay in this folder. ||| Vols restaurar les partides originals de cada runner? El progrés compartit es mantindrà en aquesta carpeta.
+Could not read shared saves. Check the folder and refresh. ||| No s’han pogut llegir les partides compartides. Comprova la carpeta i actualitza la vista.
+Finish the interrupted move or restore before playing. ||| Acaba el trasllat o la restauració interromputs abans de jugar.
+Turn off sharing to finish restoring the original saves. ||| Desactiva la compartició per acabar de restaurar les partides originals.
+Windows could not switch save folders for {0}. Close File Explorer tabs and apps using the save folders or their subfolders, then try again. ||| El Windows no ha pogut canviar la carpeta de partides de {0}. Tanca les pestanyes de l’Explorador de fitxers i les aplicacions que facin servir les carpetes de partides o les seves subcarpetes i torna-ho a provar.
+Close the game and wait for save or folder operations to finish first. ||| Tanca el joc i espera que acabin les operacions amb partides o carpetes.
+The selected runner folder or its shared link changed. ||| La carpeta del runner seleccionat o el seu enllaç compartit ha canviat.
+A saved original already exists. ||| Ja hi ha una còpia de l’original.
+Shared save backups ||| Còpies de partides compartides
+Move back to the default folder ||| Torna a la carpeta per defecte
+Move shared saves to this folder? ||| Voleu moure les partides compartides a aquesta carpeta?
+Private saves and backup history will stay where they are. ||| Les partides privades i l’historial de còpies de seguretat es mantindran al seu lloc.
+Restore the shared backup from {0}? ||| Voleu restaurar la còpia compartida del {0}?
+This replaces shared progress for every participating runner. The launcher will verify a backup first. Private saves stay unchanged. ||| Se substituirà el progrés compartit de tots els executors participants. Primer es verificarà una còpia de seguretat. Les partides privades no canviaran.
+Shared saves and the best independent save each get {0} backup slots. ||| Hi ha {0} espais per a les partides compartides i tants més per a la millor partida independent.
+Choose a Vise Mod + Custom Radio version to download: ||| Tria una versió de Vise Mod + Custom Radio per descarregar:
+Could not download Vise Mod + Custom Radio:  ||| No s'ha pogut descarregar Vise Mod + Custom Radio: 
+Could not get the Vise Mod + Custom Radio installer to remove it:  ||| No s'ha pogut obtenir l'instal·lador de Vise Mod + Custom Radio per eliminar-lo: 
+Could not read the Vise Mod + Custom Radio release page:  ||| No s'ha pogut llegir la pàgina de releases de Vise Mod + Custom Radio: 
+Could not read the Vise Mod + Custom Radio releases:  ||| No s'han pogut llegir les releases de Vise Mod + Custom Radio: 
+Could not start the Vise Mod + Custom Radio installer:  ||| No s'ha pogut iniciar l'instal·lador de Vise Mod + Custom Radio: 
+Install an older Vise Mod + Custom Radio ||| Instal·la un Vise Mod + Custom Radio anterior
+No Vise Mod + Custom Radio release with  ||| No s'ha trobat cap release de Vise Mod + Custom Radio amb 
+Welcome to Americas Launcher. This launcher automatically sets up, updates, builds, and launches Xbox Series X|S (GDK) compatibility layers. This project is intended only for games you legally own, unpacked on your own PC. Americas Launcher does not include, download, or distribute games, keys, or console SDK files. ||| Benvingut a Americas Launcher. Aquest launcher configura, actualitza, compila i inicia automàticament les capes de compatibilitat de Xbox Series X|S (GDK). Aquest projecte està pensat només per a jocs que tens legalment, desempaquetats al teu PC. Americas Launcher no inclou, no descarrega ni distribueix jocs, claus ni fitxers SDK de consola.
+Lets Start: ||| Comencem:
+Select Game folder and exe: ||| Selecciona la carpeta i l'exe del joc:
+Install, update and start the other runners. ||| Instal·la, actualitza i inicia els altres executors.
+Change the game folder, the exe, the language and more. ||| Canvia la carpeta del joc, l'exe, l'idioma i més.
+Set folder and exe ||| Carpeta i exe
+empty ||| buit
+Welcome ||| Benvingut
+to ||| a
+Xbox console ||| Consola Xbox
+Installing ||| S'està instal·lant
+Install Done ||| Instal·lació feta
+Building ||| S'està compilant
+Build Done ||| Compilació feta
+The install did not finish. Check the log. ||| La instal·lació no ha acabat. Revisa el registre.
+The build did not finish. Check the log. ||| La compilació no ha acabat. Revisa el registre.
+Building can take 5 to 10 minutes. Please wait. ||| La compilació pot trigar entre 5 i 10 minuts. Espera, si us plau.
+MiniXS installs its latest stable release. Nothing needs to be built. ||| MiniXS instal·la la versió estable més recent. No cal compilar res.
+Click one of the runners below to set up your runner, or click Other runners to install other runners. ||| Fes clic a un dels runners de sota per configurar el teu runner, o fes clic a Altres runners per instal·lar altres runners.
+Some files in this runner's source were changed on this PC, and the update changes them too: ||| Alguns fitxers del codi font d'aquest executor s'han modificat en aquest PC, i l'actualització també els canvia:
+Replace them with the new version? A copy of your files is saved first. ||| Vols substituir-los per la versió nova? Primer es desa una còpia dels teus fitxers.
+Uninstall ||| Desinstal·la
+Uninstall this recomp from your device. ||| Desinstal·la aquest recomp del dispositiu.
+Uninstall Darner from your device. ||| Desinstal·la Darner del dispositiu.
+Uninstall this CNF runner from your device. ||| Desinstal·la aquest runner CNF del dispositiu.
+Delete FoxHound's installed files? ||| Voleu suprimir els fitxers instal·lats de FoxHound?
+The launcher did not download this copy, so it does not delete it. ||| El llançador no ha baixat aquesta còpia, per això no la suprimeix.
+VarIable Weather Everywhere ||| VarIable Weather Everywhere
+SixM ||| SixM
+More varied weather ||| Un temps més variat
+When this mod runs, Vodka's own Weather fix setting is turned off. ||| Quan s'executa aquest mod, la configuració Weather fix pròpia de Vodka es desactiva.
+Weather Settings ||| Configuració del temps
+Opens VarIableWeather.ini in the mods folder. ||| Obre VarIableWeather.ini a la carpeta de mods.
+Weather comes in spells: fair weather from the game, then unsettled weather of clouds, rain, thunder and storms. Install asks which runner it is for. Weather Settings edits VarIableWeather.ini (spell lengths, variance, hurricanes). ||| El temps arriba en períodes: temps bo del joc, i després temps inestable amb núvols, pluja, trons i tempestes. La instal·lació pregunta per a quin runner és. Weather Settings edita VarIableWeather.ini (durada dels períodes, variància, huracans).
+Press F8 in the game to open the SixM menu. Choose a server to join and play together. ||| Prem F8 al joc per obrir el menú de SixM. Tria un servidor per unir-te i jugar junts.
+Host server ||| Allotja un servidor
+Opens the hosting guide. ||| Obre la guia d'allotjament.
+Multiplayer for Larp: see each other, drive, fight and talk together. Install asks which runner it is for. Host server explains how to run a server. ||| Multijugador per a Larp: veuràs els altres, conduiràs, lluitaràs i parlaràs junts. La instal·lació pregunta per a quin runner és. Allotjar un servidor explica com n'executes un.
+Vodka-RDNA ||| Vodka-RDNA
+Vodka - AMD Radeon ||| Vodka - AMD Radeon
+Theme ||| Tema
+Dark ||| Fosc
+Light ||| Clar
+System ||| Sistema
+Off by default. Turn it on to share one save folder between runners of the same game. Each runner keeps its own settings. ||| Desactivat per defecte. Activa-ho per compartir una sola carpeta de partides entre els executors del mateix joc. Cada executor manté la seva configuració.
 """;
 }

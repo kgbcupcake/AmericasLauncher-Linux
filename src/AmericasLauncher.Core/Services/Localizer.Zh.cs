@@ -2099,5 +2099,93 @@ Started from the launcher. ||| 从启动器启动。
 Version ||| 版本
 Program ||| 程序
 Saves ||| 存档
+Install downloads the nvidia-FULL or amd-FULL release from github.com/larpcity/larp, then runs configure.cmd in the log below. Play runs series-s.cmd or series-x.cmd. ||| 安装会从 github.com/larpcity/larp 下载 nvidia-FULL 或 amd-FULL 版本，然后在下方日志中运行 configure.cmd。Play 运行 series-s.cmd 或 series-x.cmd。
+Shared saves ||| 共享存档
+Share progress across runners and keep each runner’s original saves. ||| 在运行器之间共享进度，并保留每个运行器的原始存档。
+Sharing with {0} ||| 与以下运行器共享：{0}
+Shared progress is kept. Turn on to resume or change runners. ||| 共享进度已保留。开启后可继续游戏或更改运行器。
+Shared save folder ||| 共享存档文件夹
+View saves ||| 查看存档
+Choose runners ||| 选择运行器
+Choose at least two runners for the same game. All saves from the starting runner will be copied. ||| 请为同一游戏选择至少两个运行器。系统会复制起始运行器的所有存档。
+Use compatible save versions. The launcher does not merge or convert saves. ||| 请使用相互兼容的存档版本。启动器不会合并或转换存档。
+Start here ||| 从这里开始
+Turn on ||| 开启
+Resume shared saves ||| 继续使用共享存档
+Choose at least two runners. Progress made while sharing was off stays separate. ||| 请选择至少两个运行器。关闭共享期间的游戏进度会单独保留。
+Resume ||| 继续
+No readable saves ||| 没有可读取的存档
+Different game title. ||| 游戏不同。
+Start two runners for the same game and save in at least one of them. ||| 请使用两个运行器分别启动同一游戏，并至少在其中一个运行器中保存游戏。
+Last saved by {0} ||| 上次保存所用的运行器：{0}
+Unknown runner ||| 未知运行器
+Restore each runner’s original saves? Shared progress will stay in this folder. ||| 要恢复每个运行器的原始存档吗？共享进度将保留在此文件夹中。
+Could not read shared saves. Check the folder and refresh. ||| 无法读取共享存档。请检查文件夹并刷新。
+Finish the interrupted move or restore before playing. ||| 请先完成中断的移动或恢复操作再开始游戏。
+Turn off sharing to finish restoring the original saves. ||| 请关闭共享以完成原始存档的恢复。
+Windows could not switch save folders for {0}. Close File Explorer tabs and apps using the save folders or their subfolders, then try again. ||| Windows 无法切换 {0} 的存档文件夹。请关闭正在使用存档文件夹或其子文件夹的文件资源管理器选项卡和应用，然后重试。
+Close the game and wait for save or folder operations to finish first. ||| 请先关闭游戏并等待存档或文件夹操作完成。
+The selected runner folder or its shared link changed. ||| 所选运行器的文件夹或其共享存档链接已更改。
+A saved original already exists. ||| 原始存档的副本已存在。
+Shared save backups ||| 共享存档备份
+Move back to the default folder ||| 移回默认文件夹
+Move shared saves to this folder? ||| 要将共享存档移至此文件夹吗？
+Private saves and backup history will stay where they are. ||| 个人存档和备份历史记录将保留在原位置。
+Restore the shared backup from {0}? ||| 要恢复 {0} 的共享备份吗？
+This replaces shared progress for every participating runner. The launcher will verify a backup first. Private saves stay unchanged. ||| 这将替换所有参与共享的运行器的共享进度。启动器会先验证一份备份。个人存档保持不变。
+Shared saves and the best independent save each get {0} backup slots. ||| 共享存档和最佳独立存档各有 {0} 个备份槽位。
+Choose a Vise Mod + Custom Radio version to download: ||| 选择要下载的 Vise Mod + Custom Radio 版本：
+Could not download Vise Mod + Custom Radio:  ||| 无法下载 Vise Mod + Custom Radio: 
+Could not get the Vise Mod + Custom Radio installer to remove it:  ||| 无法获取 Vise Mod + Custom Radio 安装程序以进行移除: 
+Could not read the Vise Mod + Custom Radio release page:  ||| 无法读取 Vise Mod + Custom Radio 发布页面: 
+Could not read the Vise Mod + Custom Radio releases:  ||| 无法读取 Vise Mod + Custom Radio 版本: 
+Could not start the Vise Mod + Custom Radio installer:  ||| 无法启动 Vise Mod + Custom Radio 安装程序: 
+Install an older Vise Mod + Custom Radio ||| 安装较旧的 Vise Mod + Custom Radio
+No Vise Mod + Custom Radio release with  ||| 未找到包含以下内容的 Vise Mod + Custom Radio 版本: 
+Welcome to Americas Launcher. This launcher automatically sets up, updates, builds, and launches Xbox Series X|S (GDK) compatibility layers. This project is intended only for games you legally own, unpacked on your own PC. Americas Launcher does not include, download, or distribute games, keys, or console SDK files. ||| 欢迎使用 Americas Launcher。本启动器会自动设置、更新、构建并启动 Xbox Series X|S (GDK) 兼容层。本项目仅适用于您合法拥有且已在自己电脑上解压的游戏。Americas Launcher 不包含、不下载、也不分发游戏、密钥或主机 SDK 文件。
+Lets Start: ||| 开始吧：
+Select Game folder and exe: ||| 选择游戏文件夹和 exe：
+Install, update and start the other runners. ||| 安装、更新并启动其他运行器。
+Change the game folder, the exe, the language and more. ||| 更改游戏文件夹、exe、语言等。
+Set folder and exe ||| 文件夹和 exe
+empty ||| 空
+Welcome ||| 欢迎
+to ||| 使用
+Xbox console ||| Xbox 主机
+Installing ||| 正在安装
+Install Done ||| 安装完成
+Building ||| 正在构建
+Build Done ||| 构建完成
+The install did not finish. Check the log. ||| 安装未完成，请查看日志。
+The build did not finish. Check the log. ||| 构建未完成，请查看日志。
+Building can take 5 to 10 minutes. Please wait. ||| 构建可能需要 5 到 10 分钟，请耐心等待。
+MiniXS installs its latest stable release. Nothing needs to be built. ||| MiniXS 会安装最新的稳定版本，无需构建。
+Click one of the runners below to set up your runner, or click Other runners to install other runners. ||| 点击下方的 runner 来设置您的 runner，或点击 其他 runner 安装其他 runner。
+Some files in this runner's source were changed on this PC, and the update changes them too: ||| 此运行器源代码中的部分文件在本机上被修改过，而更新也会更改这些文件：
+Replace them with the new version? A copy of your files is saved first. ||| 要用新版本替换它们吗？会先保存一份你的文件副本。
+Uninstall ||| 卸载
+Uninstall this recomp from your device. ||| 从你的设备上卸载此 recomp。
+Uninstall Darner from your device. ||| 从你的设备上卸载 Darner。
+Uninstall this CNF runner from your device. ||| 从你的设备上卸载此 CNF 运行器。
+Delete FoxHound's installed files? ||| 删除 FoxHound 的已安装文件？
+The launcher did not download this copy, so it does not delete it. ||| 此副本不是启动器下载的，因此不会删除。
+VarIable Weather Everywhere ||| VarIable Weather Everywhere
+SixM ||| SixM
+More varied weather ||| 更多样的天气
+When this mod runs, Vodka's own Weather fix setting is turned off. ||| 运行此模组时，Vodka 自带的 Weather fix 设置会被关闭。
+Weather Settings ||| 天气设置
+Opens VarIableWeather.ini in the mods folder. ||| 在模组文件夹中打开 VarIableWeather.ini。
+Weather comes in spells: fair weather from the game, then unsettled weather of clouds, rain, thunder and storms. Install asks which runner it is for. Weather Settings edits VarIableWeather.ini (spell lengths, variance, hurricanes). ||| 天气以时段出现：先是游戏自带的天气，然后是多云、降雨、雷暴和风暴的多变天气。安装时会询问用于哪个运行器。天气设置用于编辑 VarIableWeather.ini（时段长度、变化程度、飓风）。
+Press F8 in the game to open the SixM menu. Choose a server to join and play together. ||| 在游戏中按 F8 打开 SixM 菜单。选择一个服务器一起游戏。
+Host server ||| 托管服务器
+Opens the hosting guide. ||| 打开托管指南。
+Multiplayer for Larp: see each other, drive, fight and talk together. Install asks which runner it is for. Host server explains how to run a server. ||| Larp 多人游戏：彼此可见，一起驾驶、战斗和语音聊天。安装时会询问用于哪个运行器。托管服务器说明如何运行服务器。
+Vodka-RDNA ||| Vodka-RDNA
+Vodka - AMD Radeon ||| Vodka - AMD Radeon
+Theme ||| 主题
+Dark ||| 深色
+Light ||| 浅色
+System ||| 跟随系统
+Off by default. Turn it on to share one save folder between runners of the same game. Each runner keeps its own settings. ||| 默认关闭。开启后，同一游戏的各个启动器共用一个存档文件夹。每个启动器保留自己的设置。
 """;
 }

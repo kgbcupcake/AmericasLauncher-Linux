@@ -366,6 +366,40 @@ public sealed class CnfServiceTests : IDisposable
     }
 
     [Fact]
+    public void Vodka_performance_options_reach_the_environment_and_stay_out_of_the_grid()
+    {
+        Assert.DoesNotContain(CnfService.VodkaOptions, o => CnfService.VodkaPerformanceOptions.Any(p => p.Key == o.Key));
+        var low = CnfService.VodkaProfiles.First(p => p.Id == "low-vram");
+        var env = CnfService.PlanVodkaStart("C:\\V", Game, seriesS: true, options: low.Choices).Environment;
+        Assert.False(env.ContainsKey("LARP_DLSS_KEEP_SR"));          // not named by the profile: left to VODKA
+        Assert.Equal("0", env["LARP_RR_PREWARM_SR"]);
+        Assert.Equal("1", env["LARP_LAZY_PIPELINES"]);
+        Assert.Equal("2", env["LARP_IN_WORLD_PIPELINE_WORKERS"]);
+        Assert.Equal("768", env["LARP_HOST_RAM_FLOOR_MB"]);
+        Assert.False(env.ContainsKey("LARP_KEEP_GRAPHICS_PIPELINES"));
+        var fx = CnfService.PlanVodkaStart("C:\\V", Game, seriesS: true, options: CnfService.VodkaProfiles.First(p => p.Id == "few-effects").Choices).Environment;
+        Assert.Equal("0", fx["LARP_HEAT_HAZE"]);
+        Assert.Equal("0", fx["LARP_DEPTH_OF_FIELD"]);
+
+        var panel = CnfService.PlanVodkaStart("C:\\V", Game, seriesS: true, options: new Dictionary<string, bool> { ["LARP_PERF_OVERLAY"] = true }).Environment;
+        Assert.Equal("mini", panel["LARP_PERF_OVERLAY"]);
+        var panelOff = CnfService.PlanVodkaStart("C:\\V", Game, seriesS: true, options: new Dictionary<string, bool> { ["LARP_PERF_OVERLAY"] = false }).Environment;
+        Assert.False(panelOff.ContainsKey("LARP_PERF_OVERLAY"));   // turned off again: left out, so the panel starts off
+
+        var none = CnfService.PlanVodkaStart("C:\\V", Game, seriesS: true).Environment;   // nothing chosen: all left to VODKA
+        Assert.All(CnfService.VodkaPerformanceOptions, o => Assert.False(none.ContainsKey(o.Key)));
+    }
+
+    [Fact]
+    public void Vodka_profiles_are_recognised_from_the_choices()
+    {
+        Assert.Equal("default", CnfService.MatchingVodkaProfile(null)?.Id);
+        foreach (var p in CnfService.VodkaProfiles) Assert.Equal(p.Id, CnfService.MatchingVodkaProfile(p.Choices)?.Id);
+        Assert.Null(CnfService.MatchingVodkaProfile(new Dictionary<string, bool> { ["LARP_LAZY_PIPELINES"] = true }));
+        Assert.Equal(CnfService.VodkaProfiles.Length, CnfService.VodkaProfiles.Select(p => p.Id).Distinct().Count());
+    }
+
+    [Fact]
     public void Gimzzy_starts_as_its_launch_script_does()
     {
         const string defaults = "# comment\nLARP_SLFG_MATRICES=1\nLARP_AUDIO_BUFFER_MS = 250\nNOT_LARP=1\n";

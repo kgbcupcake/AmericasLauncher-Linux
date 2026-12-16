@@ -191,6 +191,10 @@ public partial class MainWindow
     private Border CnfCardGimzzyArt => CnfView?.CnfCardGimzzyArt!;
     private Avalonia.Controls.Shapes.Ellipse CnfCardGimzzyDot => CnfView?.CnfCardGimzzyDot!;
     private TextBlock CnfCardGimzzyUpdate => CnfView?.CnfCardGimzzyUpdate!;
+    private Border CnfCardBogdy => CnfView?.CnfCardBogdy!;
+    private Border CnfCardBogdyArt => CnfView?.CnfCardBogdyArt!;
+    private Avalonia.Controls.Shapes.Ellipse CnfCardBogdyDot => CnfView?.CnfCardBogdyDot!;
+    private TextBlock CnfCardBogdyUpdate => CnfView?.CnfCardBogdyUpdate!;
     private Border CnfCardVodkaRdnaArt => CnfView?.CnfCardVodkaRdnaArt!;
     private Avalonia.Controls.Shapes.Ellipse CnfCardVodkaRdnaDot => CnfView?.CnfCardVodkaRdnaDot!;
     private TextBlock CnfCardVodkaRdnaUpdate => CnfView?.CnfCardVodkaRdnaUpdate!;
@@ -217,12 +221,16 @@ public partial class MainWindow
     private WrapPanel CnfExtrasPanel => CnfView?.CnfExtrasPanel!;
     private ComboBox CnfResolutionBox => CnfView?.CnfResolutionBox!;
     private Button CnfRuntimeButton => CnfView?.CnfRuntimeButton!;
+    private Button CnfPerformanceButton => CnfView?.CnfPerformanceButton!;
+    private Button CnfPreSettingsButton => CnfView?.CnfPreSettingsButton!;
     private CheckBox CnfWatchdogOffBox => CnfView?.CnfWatchdogOffBox!;
     private Button CnfStopButton => CnfView?.CnfStopButton!;
     private TextBlock CnfSettingsStatusText => CnfView?.CnfSettingsStatusText!;
     private WrapPanel CnfPicturePanel => CnfView?.CnfPicturePanel!;
     private Expander CnfOtherExpander => CnfView?.CnfOtherExpander!;
     private WrapPanel CnfOtherPanel => CnfView?.CnfOtherPanel!;
+    private Expander CnfLaunchExpander => CnfView?.CnfLaunchExpander!;
+    private WrapPanel CnfLaunchPanel => CnfView?.CnfLaunchPanel!;
     private AnsiLogBox CnfLogBox => CnfView?.CnfLogBox!;
     private TextBox CnfInputBox => CnfView?.CnfInputBox!;
 
@@ -268,6 +276,9 @@ public partial class MainWindow
     private TextBlock ModsInfoText => ModsView?.ModsInfoText!;
     private TextBox ModsListBox => ModsView?.ModsListBox!;
     private TextBox ModsVicPathBox => ModsView?.ModsVicPathBox!;
+    private TextBox BogdyModsPathBox => ModsView?.BogdyModsPathBox!;
+    private Button BogdyAddModButton => ModsView?.BogdyAddModButton!;
+    private Button BogdyModsOpenButton => ModsView?.BogdyModsOpenButton!;
     private Button ModsVicOpenButton => ModsView?.ModsVicOpenButton!;
     private TextBlock ModsVicInfoText => ModsView?.ModsVicInfoText!;
     private TextBox ModsVicListBox => ModsView?.ModsVicListBox!;

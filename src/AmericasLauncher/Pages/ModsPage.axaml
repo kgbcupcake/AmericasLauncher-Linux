@@ -38,7 +38,7 @@
             <Border Background="{StaticResource CardBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20,16" Margin="0,0,0,16">
                 <StackPanel>
                     <TextBlock Text="World Smith Trainer VI" FontSize="14" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}"/>
-                    <TextBlock Text="A trainer mod for the game. Install puts worldsmith.dll into the mods folder of the runners you pick; update replaces the old one. Delete removes only that file. Downloaded from git.gtahub.st."
+                    <TextBlock Text="A trainer mod for the game. Install puts worldsmith.dll into the mods folder of the runners you pick (Darner, VIctory Based Runners, VODKA, Vodka-RDNA, Larpcity); update replaces the old one. Delete removes only that file. Downloaded from git.gtahub.st. For VODKA and Vodka-RDNA it only loads when the game is started from this launcher."
                                FontSize="12" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" Margin="0,4,0,10"/>
                     <WrapPanel>
                         <Button x:Name="WsInstallButton" Theme="{StaticResource PatriotBlueButton}" Content="Install ▾" Margin="0,0,10,0" Click="WsInstallMenu_Click"/>
@@ -94,6 +94,19 @@
                                  Foreground="{StaticResource TextBrush}" FontFamily="Cascadia Mono,Consolas,DejaVu Sans Mono,monospace" FontSize="12.5" TextWrapping="NoWrap"
                                  ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto"/>
                     </Border>
+                </StackPanel>
+            </Border>
+
+            <Border Background="{StaticResource CardBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20,16" Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Text="VIctory - Bogdy" FontSize="14" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}"/>
+                    <TextBlock Text="Add mod installs a mod zip, .dll or .asi into VIctory - Bogdy. A zip keeps its own layout: a mods folder inside it goes to the mods folder, anything else goes beside the game. A loose .asi is a plugin beside the game; a loose .dll goes to the mods folder. The data folder (saves and settings) is never written by a mod."
+                               FontSize="12" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" Margin="0,4,0,10"/>
+                    <TextBox x:Name="BogdyModsPathBox" IsReadOnly="True" Theme="{StaticResource ModernTextBox}" FontFamily="Cascadia Mono,Consolas,DejaVu Sans Mono,monospace" FontSize="12.5" Margin="0,0,0,10"/>
+                    <WrapPanel>
+                        <Button x:Name="BogdyAddModButton" Theme="{StaticResource PatriotBlueButton}" Content="Add mod" Margin="0,0,10,0" Click="BogdyAddMod_Click"/>
+                        <Button x:Name="BogdyModsOpenButton" Theme="{StaticResource SecondaryButton}" Content="Open mods folder" Click="BogdyModsOpen_Click"/>
+                    </WrapPanel>
                 </StackPanel>
             </Border>
 

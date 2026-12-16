@@ -1714,5 +1714,93 @@ Started from the launcher. ||| เริ่มจากตัวเปิดเ�
 Version ||| เวอร์ชัน
 Program ||| โปรแกรม
 Saves ||| เซฟ
+Install downloads the nvidia-FULL or amd-FULL release from github.com/larpcity/larp, then runs configure.cmd in the log below. Play runs series-s.cmd or series-x.cmd. ||| Install ดาวน์โหลดเวอร์ชัน nvidia-FULL หรือ amd-FULL จาก github.com/larpcity/larp แล้วรัน configure.cmd ในล็อกด้านล่าง Play รัน series-s.cmd หรือ series-x.cmd
+Shared saves ||| เซฟที่ใช้ร่วมกัน
+Share progress across runners and keep each runner’s original saves. ||| ใช้ความคืบหน้าร่วมกันระหว่างตัวรันและเก็บเซฟเดิมของแต่ละตัวรันไว้
+Sharing with {0} ||| ใช้ร่วมกับ {0}
+Shared progress is kept. Turn on to resume or change runners. ||| เก็บความคืบหน้าที่ใช้ร่วมกันไว้แล้ว เปิดเพื่อเล่นต่อหรือเปลี่ยนตัวรัน
+Shared save folder ||| โฟลเดอร์เซฟที่ใช้ร่วมกัน
+View saves ||| ดูเซฟ
+Choose runners ||| เลือกตัวรัน
+Choose at least two runners for the same game. All saves from the starting runner will be copied. ||| เลือกตัวรันอย่างน้อยสองตัวสำหรับเกมเดียวกัน ระบบจะคัดลอกเซฟทั้งหมดจากตัวรันที่เลือกเป็นจุดเริ่มต้น
+Use compatible save versions. The launcher does not merge or convert saves. ||| ใช้เซฟเวอร์ชันที่เข้ากันได้ ตัวเปิดเกมจะไม่รวมหรือแปลงเซฟ
+Start here ||| เริ่มที่นี่
+Turn on ||| เปิด
+Resume shared saves ||| เล่นต่อจากเซฟที่ใช้ร่วมกัน
+Choose at least two runners. Progress made while sharing was off stays separate. ||| เลือกตัวรันอย่างน้อยสองตัว ความคืบหน้าขณะปิดการใช้เซฟร่วมกันจะเก็บแยกไว้
+Resume ||| เล่นต่อ
+No readable saves ||| ไม่มีเซฟที่อ่านได้
+Different game title. ||| เป็นคนละเกม
+Start two runners for the same game and save in at least one of them. ||| เริ่มเกมเดียวกันด้วยตัวรันสองตัว แล้วบันทึกเกมในตัวรันอย่างน้อยหนึ่งตัว
+Last saved by {0} ||| บันทึกล่าสุดด้วย {0}
+Unknown runner ||| ไม่ทราบตัวรัน
+Restore each runner’s original saves? Shared progress will stay in this folder. ||| คืนค่าเซฟเดิมของแต่ละตัวรันหรือไม่ ความคืบหน้าที่ใช้ร่วมกันจะยังอยู่ในโฟลเดอร์นี้
+Could not read shared saves. Check the folder and refresh. ||| อ่านเซฟที่ใช้ร่วมกันไม่ได้ ตรวจสอบโฟลเดอร์แล้วรีเฟรช
+Finish the interrupted move or restore before playing. ||| ดำเนินการย้ายหรือคืนค่าที่ถูกขัดจังหวะให้เสร็จก่อนเล่น
+Turn off sharing to finish restoring the original saves. ||| ปิดการใช้เซฟร่วมกันเพื่อคืนค่าเซฟเดิมให้เสร็จ
+Windows could not switch save folders for {0}. Close File Explorer tabs and apps using the save folders or their subfolders, then try again. ||| Windows เปลี่ยนโฟลเดอร์เซฟของ {0} ไม่ได้ ปิดแท็บ File Explorer และแอปที่ใช้โฟลเดอร์เซฟหรือโฟลเดอร์ย่อย แล้วลองอีกครั้ง
+Close the game and wait for save or folder operations to finish first. ||| ปิดเกมและรอให้การดำเนินการกับเซฟหรือโฟลเดอร์เสร็จสิ้นก่อน
+The selected runner folder or its shared link changed. ||| โฟลเดอร์ของตัวรันที่เลือกหรือลิงก์ไปยังเซฟที่ใช้ร่วมกันเปลี่ยนไป
+A saved original already exists. ||| มีสำเนาของเซฟเดิมอยู่แล้ว
+Shared save backups ||| ข้อมูลสำรองของเซฟที่ใช้ร่วมกัน
+Move back to the default folder ||| ย้ายกลับไปยังโฟลเดอร์เริ่มต้น
+Move shared saves to this folder? ||| ย้ายเซฟที่ใช้ร่วมกันไปยังโฟลเดอร์นี้หรือไม่
+Private saves and backup history will stay where they are. ||| เซฟส่วนตัวและประวัติการสำรองข้อมูลจะยังอยู่ที่เดิม
+Restore the shared backup from {0}? ||| คืนค่าข้อมูลสำรองที่ใช้ร่วมกันจาก {0} หรือไม่
+This replaces shared progress for every participating runner. The launcher will verify a backup first. Private saves stay unchanged. ||| การดำเนินการนี้จะแทนที่ความคืบหน้าที่ใช้ร่วมกันของตัวรันทุกตัวที่เข้าร่วม ตัวเปิดเกมจะตรวจสอบข้อมูลสำรองก่อน เซฟส่วนตัวจะไม่เปลี่ยนแปลง
+Shared saves and the best independent save each get {0} backup slots. ||| เซฟที่ใช้ร่วมกันและเซฟแยกที่ดีที่สุดมีช่องสำรองข้อมูลอย่างละ {0} ช่อง
+Choose a Vise Mod + Custom Radio version to download: ||| เลือกเวอร์ชัน Vise Mod + Custom Radio ที่จะดาวน์โหลด:
+Could not download Vise Mod + Custom Radio:  ||| ไม่สามารถดาวน์โหลด Vise Mod + Custom Radio ได้: 
+Could not get the Vise Mod + Custom Radio installer to remove it:  ||| ไม่สามารถดึงตัวติดตั้ง Vise Mod + Custom Radio เพื่อลบได้: 
+Could not read the Vise Mod + Custom Radio release page:  ||| ไม่สามารถอ่านหน้า release ของ Vise Mod + Custom Radio ได้: 
+Could not read the Vise Mod + Custom Radio releases:  ||| ไม่สามารถอ่าน release ของ Vise Mod + Custom Radio ได้: 
+Could not start the Vise Mod + Custom Radio installer:  ||| ไม่สามารถเริ่มตัวติดตั้ง Vise Mod + Custom Radio ได้: 
+Install an older Vise Mod + Custom Radio ||| ติดตั้ง Vise Mod + Custom Radio เวอร์ชันเก่า
+No Vise Mod + Custom Radio release with  ||| ไม่พบ release ของ Vise Mod + Custom Radio ที่มี 
+Welcome to Americas Launcher. This launcher automatically sets up, updates, builds, and launches Xbox Series X|S (GDK) compatibility layers. This project is intended only for games you legally own, unpacked on your own PC. Americas Launcher does not include, download, or distribute games, keys, or console SDK files. ||| ยินดีต้อนรับสู่ Americas Launcher ตัวเรียกใช้นี้จะตั้งค่า อัปเดต คอมไพล์ และเปิดใช้ชั้นความเข้ากันได้ของ Xbox Series X|S (GDK) โดยอัตโนมัติ โปรเจกต์นี้มีไว้สำหรับเกมที่คุณเป็นเจ้าของอย่างถูกกฎหมายและแตกไฟล์บนพีซีของคุณเองเท่านั้น Americas Launcher ไม่ได้รวม ดาวน์โหลด หรือแจกจ่ายเกม คีย์ หรือไฟล์ SDK ของคอนโซล
+Lets Start: ||| มาเริ่มกันเลย:
+Select Game folder and exe: ||| เลือกโฟลเดอร์เกมและไฟล์ exe:
+Install, update and start the other runners. ||| ติดตั้ง อัปเดต และเปิดรันเนอร์อื่น ๆ
+Change the game folder, the exe, the language and more. ||| เปลี่ยนโฟลเดอร์เกม ไฟล์ exe ภาษา และอื่น ๆ
+Set folder and exe ||| โฟลเดอร์และ exe
+empty ||| ว่าง
+Welcome ||| ยินดีต้อนรับ
+to ||| สู่
+Xbox console ||| คอนโซล Xbox
+Installing ||| กำลังติดตั้ง
+Install Done ||| ติดตั้งเสร็จแล้ว
+Building ||| กำลังบิลด์
+Build Done ||| บิลด์เสร็จแล้ว
+The install did not finish. Check the log. ||| การติดตั้งยังไม่เสร็จ ตรวจสอบบันทึก
+The build did not finish. Check the log. ||| การบิลด์ยังไม่เสร็จ ตรวจสอบบันทึก
+Building can take 5 to 10 minutes. Please wait. ||| การบิลด์อาจใช้เวลา 5 ถึง 10 นาที โปรดรอ
+MiniXS installs its latest stable release. Nothing needs to be built. ||| MiniXS ติดตั้งเวอร์ชันเสถียรล่าสุด ไม่ต้องบิลด์อะไรเพิ่ม
+Click one of the runners below to set up your runner, or click Other runners to install other runners. ||| คลิกที่ runner ด้านล่างเพื่อตั้งค่า runner ของคุณ หรือคลิก runner อื่น เพื่อติดตั้ง runner อื่น
+Some files in this runner's source were changed on this PC, and the update changes them too: ||| ไฟล์บางไฟล์ในซอร์สของรันเนอร์นี้ถูกแก้ไขบนพีซีเครื่องนี้ และการอัปเดตก็เปลี่ยนไฟล์เหล่านี้ด้วย:
+Replace them with the new version? A copy of your files is saved first. ||| แทนที่ด้วยเวอร์ชันใหม่หรือไม่ ระบบจะบันทึกสำเนาไฟล์ของคุณไว้ก่อน
+Uninstall ||| ถอนการติดตั้ง
+Uninstall this recomp from your device. ||| ถอนการติดตั้ง recomp นี้จากอุปกรณ์ของคุณ
+Uninstall Darner from your device. ||| ถอนการติดตั้ง Darner จากอุปกรณ์ของคุณ
+Uninstall this CNF runner from your device. ||| ถอนการติดตั้งรันเนอร์ CNF นี้จากอุปกรณ์ของคุณ
+Delete FoxHound's installed files? ||| ลบไฟล์ที่ติดตั้งไว้ของ FoxHound หรือไม่
+The launcher did not download this copy, so it does not delete it. ||| ตัวเรียกใช้ไม่ได้ดาวน์โหลดสำเนานี้ จึงไม่ลบ
+VarIable Weather Everywhere ||| VarIable Weather Everywhere
+SixM ||| SixM
+More varied weather ||| สภาพอากาศที่หลากหลายขึ้น
+When this mod runs, Vodka's own Weather fix setting is turned off. ||| เมื่อมอดนี้ทำงาน การตั้งค่า Weather fix ของ Vodka จะถูกปิด
+Weather Settings ||| การตั้งค่าสภาพอากาศ
+Opens VarIableWeather.ini in the mods folder. ||| เปิด VarIableWeather.ini ในโฟลเดอร์มอด
+Weather comes in spells: fair weather from the game, then unsettled weather of clouds, rain, thunder and storms. Install asks which runner it is for. Weather Settings edits VarIableWeather.ini (spell lengths, variance, hurricanes). ||| สภาพอากาศมาเป็นช่วง: เริ่มด้วยสภาพอากาศของเกม แล้วตามด้วยสภาพอากาศไม่แน่นอนที่มีเมฆ ฝน ฟ้าร้อง และพายุ การติดตั้งจะถามว่าใช้กับรันเนอร์ใด การตั้งค่าสภาพอากาศแก้ไข VarIableWeather.ini (ความยาวของช่วง ความแปรปรวน เฮอริเคน)
+Press F8 in the game to open the SixM menu. Choose a server to join and play together. ||| กด F8 ในเกมเพื่อเปิดเมนู SixM เลือกเซิร์ฟเวอร์เพื่อเล่นด้วยกัน
+Host server ||| โฮสต์เซิร์ฟเวอร์
+Opens the hosting guide. ||| เปิดคู่มือการโฮสต์
+Multiplayer for Larp: see each other, drive, fight and talk together. Install asks which runner it is for. Host server explains how to run a server. ||| มัลติเพลเยอร์สำหรับ Larp: เห็นกัน ขับ สู้ และคุยด้วยกัน การติดตั้งจะถามว่าใช้กับรันเนอร์ใด โฮสต์เซิร์ฟเวอร์อธิบายวิธีเปิดเซิร์ฟเวอร์
+Vodka-RDNA ||| Vodka-RDNA
+Vodka - AMD Radeon ||| Vodka - AMD Radeon
+Theme ||| ธีม
+Dark ||| มืด
+Light ||| สว่าง
+System ||| ตามระบบ
+Off by default. Turn it on to share one save folder between runners of the same game. Each runner keeps its own settings. ||| ปิดไว้เป็นค่าเริ่มต้น เปิดเพื่อใช้โฟลเดอร์เซฟร่วมกันระหว่างรันเนอร์ของเกมเดียวกัน แต่ละรันเนอร์ยังคงการตั้งค่าของตัวเอง
 """;
 }

@@ -2098,5 +2098,93 @@ Started from the launcher. ||| Başlatıcıdan başlatıldı.
 Version ||| Sürüm
 Program ||| Program
 Saves ||| Kayıtlar
+Install downloads the nvidia-FULL or amd-FULL release from github.com/larpcity/larp, then runs configure.cmd in the log below. Play runs series-s.cmd or series-x.cmd. ||| Install, github.com/larpcity/larp üzerinden nvidia-FULL veya amd-FULL sürümünü indirir, ardından aşağıdaki logda configure.cmd çalıştırır. Play, series-s.cmd veya series-x.cmd çalıştırır.
+Shared saves ||| Paylaşılan kayıtlar
+Share progress across runners and keep each runner’s original saves. ||| İlerlemeyi çalıştırıcılar arasında paylaşın ve her çalıştırıcının özgün kayıtlarını koruyun.
+Sharing with {0} ||| Paylaşılan çalıştırıcılar {0}
+Shared progress is kept. Turn on to resume or change runners. ||| Paylaşılan ilerleme korunuyor. Devam etmek veya çalıştırıcıları değiştirmek için paylaşımı açın.
+Shared save folder ||| Paylaşılan kayıt klasörü
+View saves ||| Kayıtları göster
+Choose runners ||| Çalıştırıcıları seçin
+Choose at least two runners for the same game. All saves from the starting runner will be copied. ||| Aynı oyun için en az iki çalıştırıcı seçin. Başlangıç çalıştırıcısındaki tüm kayıtlar kopyalanacak.
+Use compatible save versions. The launcher does not merge or convert saves. ||| Uyumlu kayıt sürümleri kullanın. Başlatıcı kayıtları birleştirmez veya dönüştürmez.
+Start here ||| Buradan başla
+Turn on ||| Aç
+Resume shared saves ||| Paylaşılan kayıtlardan devam et
+Choose at least two runners. Progress made while sharing was off stays separate. ||| En az iki çalıştırıcı seçin. Paylaşım kapalıyken kaydedilen ilerleme ayrı tutulur.
+Resume ||| Devam et
+No readable saves ||| Okunabilir kayıt yok
+Different game title. ||| Farklı oyun.
+Start two runners for the same game and save in at least one of them. ||| Aynı oyun için iki çalıştırıcıyı başlatın ve en az birinde oyunu kaydedin.
+Last saved by {0} ||| Son kaydı yapan çalıştırıcı {0}
+Unknown runner ||| Bilinmeyen çalıştırıcı
+Restore each runner’s original saves? Shared progress will stay in this folder. ||| Her çalıştırıcının özgün kayıtları geri yüklensin mi? Paylaşılan ilerleme bu klasörde kalacak.
+Could not read shared saves. Check the folder and refresh. ||| Paylaşılan kayıtlar okunamadı. Klasörü kontrol edip yenileyin.
+Finish the interrupted move or restore before playing. ||| Oynamadan önce yarıda kalan taşıma veya geri yükleme işlemini tamamlayın.
+Turn off sharing to finish restoring the original saves. ||| Özgün kayıtları geri yüklemeyi tamamlamak için paylaşımı kapatın.
+Windows could not switch save folders for {0}. Close File Explorer tabs and apps using the save folders or their subfolders, then try again. ||| Windows, {0} için kayıt klasörünü değiştiremedi. Kayıt klasörlerini veya alt klasörlerini kullanan Dosya Gezgini sekmelerini ve uygulamaları kapatıp tekrar deneyin.
+Close the game and wait for save or folder operations to finish first. ||| Önce oyunu kapatın ve kayıt ya da klasör işlemlerinin bitmesini bekleyin.
+The selected runner folder or its shared link changed. ||| Seçilen çalıştırıcının klasörü veya paylaşılan kayıtlara bağlantısı değişti.
+A saved original already exists. ||| Özgün kayıtların bir kopyası zaten var.
+Shared save backups ||| Paylaşılan kayıt yedekleri
+Move back to the default folder ||| Varsayılan klasöre geri taşı
+Move shared saves to this folder? ||| Paylaşılan kayıtlar bu klasöre taşınsın mı?
+Private saves and backup history will stay where they are. ||| Özel kayıtlar ve yedekleme geçmişi mevcut konumlarında kalır.
+Restore the shared backup from {0}? ||| {0} tarihli paylaşılan yedek geri yüklensin mi?
+This replaces shared progress for every participating runner. The launcher will verify a backup first. Private saves stay unchanged. ||| Tüm katılımcı çalıştırıcıların paylaşılan ilerlemesi değiştirilecek. Başlatıcı önce bir yedeği doğrulayacak. Özel kayıtlar değişmeyecek.
+Shared saves and the best independent save each get {0} backup slots. ||| Paylaşılan kayıtlar ve en iyi bağımsız kayıt için ayrı ayrı {0} yedekleme yuvası bulunur.
+Choose a Vise Mod + Custom Radio version to download: ||| İndirilecek bir Vise Mod + Custom Radio sürümü seçin:
+Could not download Vise Mod + Custom Radio:  ||| Vise Mod + Custom Radio indirilemedi: 
+Could not get the Vise Mod + Custom Radio installer to remove it:  ||| Kaldırmak için Vise Mod + Custom Radio kurucusu alınamadı: 
+Could not read the Vise Mod + Custom Radio release page:  ||| Vise Mod + Custom Radio sürüm sayfası okunamadı: 
+Could not read the Vise Mod + Custom Radio releases:  ||| Vise Mod + Custom Radio sürümleri okunamadı: 
+Could not start the Vise Mod + Custom Radio installer:  ||| Vise Mod + Custom Radio kurucusu başlatılamadı: 
+Install an older Vise Mod + Custom Radio ||| Daha eski bir Vise Mod + Custom Radio kur
+No Vise Mod + Custom Radio release with  ||| Şunu içeren bir Vise Mod + Custom Radio sürümü bulunamadı: 
+Welcome to Americas Launcher. This launcher automatically sets up, updates, builds, and launches Xbox Series X|S (GDK) compatibility layers. This project is intended only for games you legally own, unpacked on your own PC. Americas Launcher does not include, download, or distribute games, keys, or console SDK files. ||| Americas Launcher'a hoş geldiniz. Bu launcher, Xbox Series X|S (GDK) uyumluluk katmanlarını otomatik olarak kurar, günceller, derler ve başlatır. Bu proje yalnızca yasal olarak sahip olduğunuz ve kendi bilgisayarınızda açtığınız oyunlar içindir. Americas Launcher oyun, anahtar veya konsol SDK dosyası içermez, indirmez ve dağıtmaz.
+Lets Start: ||| Başlayalım:
+Select Game folder and exe: ||| Oyun klasörünü ve exe'yi seçin:
+Install, update and start the other runners. ||| Diğer runner'ları kurun, güncelleyin ve başlatın.
+Change the game folder, the exe, the language and more. ||| Oyun klasörünü, exe dosyasını, dili ve daha fazlasını değiştirin.
+Set folder and exe ||| Klasör ve exe
+empty ||| boş
+Welcome ||| Hoş geldiniz
+to |||  
+Xbox console ||| Xbox konsolu
+Installing ||| Kuruluyor
+Install Done ||| Kurulum tamamlandı
+Building ||| Derleniyor
+Build Done ||| Derleme tamamlandı
+The install did not finish. Check the log. ||| Kurulum tamamlanamadı. Günlüğü kontrol edin.
+The build did not finish. Check the log. ||| Derleme tamamlanamadı. Günlüğü kontrol edin.
+Building can take 5 to 10 minutes. Please wait. ||| Derleme 5 ila 10 dakika sürebilir. Lütfen bekleyin.
+MiniXS installs its latest stable release. Nothing needs to be built. ||| MiniXS en son kararlı sürümü kurar. Derlenecek bir şey yok.
+Click one of the runners below to set up your runner, or click Other runners to install other runners. ||| Kurmak için aşağıdaki runner'lardan birine tıklayın veya diğer runner'ları kurmak için Diğer runner'lar'a tıklayın.
+Some files in this runner's source were changed on this PC, and the update changes them too: ||| Bu runner'ın kaynak kodundaki bazı dosyalar bu bilgisayarda değiştirilmiş ve güncelleme de onları değiştiriyor:
+Replace them with the new version? A copy of your files is saved first. ||| Yeni sürümle değiştirilsin mi? Önce dosyalarınızın bir kopyası kaydedilir.
+Uninstall ||| Kaldır
+Uninstall this recomp from your device. ||| Bu recomp'u cihazınızdan kaldırın.
+Uninstall Darner from your device. ||| Darner'ı cihazınızdan kaldırın.
+Uninstall this CNF runner from your device. ||| Bu CNF çalıştırıcısını cihazınızdan kaldırın.
+Delete FoxHound's installed files? ||| FoxHound'un kurulu dosyaları silinsin mi?
+The launcher did not download this copy, so it does not delete it. ||| Bu kopyayı başlatıcı indirmedi, bu yüzden silmiyor.
+VarIable Weather Everywhere ||| VarIable Weather Everywhere
+SixM ||| SixM
+More varied weather ||| Daha çeşitli hava durumu
+When this mod runs, Vodka's own Weather fix setting is turned off. ||| Bu mod çalıştığında Vodka'nın kendi Weather fix ayarı kapatılır.
+Weather Settings ||| Hava durumu ayarları
+Opens VarIableWeather.ini in the mods folder. ||| Mod klasöründeki VarIableWeather.ini dosyasını açar.
+Weather comes in spells: fair weather from the game, then unsettled weather of clouds, rain, thunder and storms. Install asks which runner it is for. Weather Settings edits VarIableWeather.ini (spell lengths, variance, hurricanes). ||| Hava durumu dönemler halinde gelir: önce oyunun kendi havası, ardından bulutlu, yağmurlu, gök gürültülü ve fırtınalı değişken hava. Kurulum hangi runner için olduğunu sorar. Hava durumu ayarları VarIableWeather.ini dosyasını düzenler (dönem uzunluğu, değişkenlik, kasırgalar).
+Press F8 in the game to open the SixM menu. Choose a server to join and play together. ||| Oyunda SixM menüsünü açmak için F8'e bas. Birlikte oynamak için bir sunucu seç.
+Host server ||| Sunucu barındır
+Opens the hosting guide. ||| Barındırma rehberini açar.
+Multiplayer for Larp: see each other, drive, fight and talk together. Install asks which runner it is for. Host server explains how to run a server. ||| Larp için çok oyunculu mod: birbirinizi görün, araç kullanın, savaşın ve birlikte konuşun. Kurulum hangi runner için olduğunu sorar. Sunucu barındır, bir sunucunun nasıl çalıştırılacağını anlatır.
+Vodka-RDNA ||| Vodka-RDNA
+Vodka - AMD Radeon ||| Vodka - AMD Radeon
+Theme ||| Tema
+Dark ||| Koyu
+Light ||| Açık
+System ||| Sistem
+Off by default. Turn it on to share one save folder between runners of the same game. Each runner keeps its own settings. ||| Varsayılan olarak kapalı. Aynı oyunun runner'ları arasında tek bir kayıt klasörü paylaşmak için açın. Her runner kendi ayarlarını korur.
 """;
 }

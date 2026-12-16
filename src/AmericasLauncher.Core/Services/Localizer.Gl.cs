@@ -1719,5 +1719,93 @@ Started from the launcher. ||| Iniciado desde o launcher.
 Version ||| Versión
 Program ||| Programa
 Saves ||| Partidas
+Install downloads the nvidia-FULL or amd-FULL release from github.com/larpcity/larp, then runs configure.cmd in the log below. Play runs series-s.cmd or series-x.cmd. ||| Install descarga a versión nvidia-FULL ou amd-FULL de github.com/larpcity/larp, logo executa configure.cmd no rexistro de abaixo. Play executa series-s.cmd ou series-x.cmd.
+Shared saves ||| Partidas compartidas
+Share progress across runners and keep each runner’s original saves. ||| Comparte o progreso entre runners e conserva as partidas orixinais de cada un.
+Sharing with {0} ||| Compártese con {0}
+Shared progress is kept. Turn on to resume or change runners. ||| Consérvase o progreso compartido. Activa a opción para continuar ou cambiar os runners.
+Shared save folder ||| Cartafol de partidas compartidas
+View saves ||| Ver partidas
+Choose runners ||| Escoller runners
+Choose at least two runners for the same game. All saves from the starting runner will be copied. ||| Escolle polo menos dous runners para o mesmo xogo. Copiaranse todas as partidas do runner inicial.
+Use compatible save versions. The launcher does not merge or convert saves. ||| Usa versións de partidas compatibles. O iniciador non combina nin converte as partidas.
+Start here ||| Comezar aquí
+Turn on ||| Activar
+Resume shared saves ||| Retomar as partidas compartidas
+Choose at least two runners. Progress made while sharing was off stays separate. ||| Escolle polo menos dous runners. O progreso acadado coa opción desactivada mantense separado.
+Resume ||| Retomar
+No readable saves ||| Non hai partidas lexibles
+Different game title. ||| Xogo diferente.
+Start two runners for the same game and save in at least one of them. ||| Inicia dous runners para o mesmo xogo e garda unha partida con polo menos un deles.
+Last saved by {0} ||| Última partida gardada con {0}
+Unknown runner ||| Runner descoñecido
+Restore each runner’s original saves? Shared progress will stay in this folder. ||| Restaurar as partidas orixinais de cada runner? O progreso compartido quedará neste cartafol.
+Could not read shared saves. Check the folder and refresh. ||| Non se puideron ler as partidas compartidas. Comproba o cartafol e actualiza a vista.
+Finish the interrupted move or restore before playing. ||| Remata o traslado ou a restauración interrompidos antes de xogar.
+Turn off sharing to finish restoring the original saves. ||| Desactiva a opción de compartir para rematar de restaurar as partidas orixinais.
+Windows could not switch save folders for {0}. Close File Explorer tabs and apps using the save folders or their subfolders, then try again. ||| Windows non puido cambiar o cartafol de partidas de {0}. Pecha as lapelas do Explorador de ficheiros e as aplicacións que usen os cartafoles de partidas ou os seus subcartafoles e téntao de novo.
+Close the game and wait for save or folder operations to finish first. ||| Pecha o xogo e agarda a que rematen as operacións coas partidas ou cos cartafoles.
+The selected runner folder or its shared link changed. ||| O cartafol do runner seleccionado ou a súa ligazón compartida cambiou.
+A saved original already exists. ||| Xa existe unha copia do orixinal.
+Shared save backups ||| Copias de partidas compartidas
+Move back to the default folder ||| Volver ao cartafol predeterminado
+Move shared saves to this folder? ||| Mover as partidas compartidas a este cartafol?
+Private saves and backup history will stay where they are. ||| As partidas privadas e o historial de copias de seguranza quedarán onde están.
+Restore the shared backup from {0}? ||| Restaurar a copia compartida do {0}?
+This replaces shared progress for every participating runner. The launcher will verify a backup first. Private saves stay unchanged. ||| Substituirase o progreso compartido de todos os executores participantes. Primeiro verificarase unha copia de seguranza. As partidas privadas non cambiarán.
+Shared saves and the best independent save each get {0} backup slots. ||| Hai {0} espazos para as partidas compartidas e outros tantos para a mellor partida independente.
+Choose a Vise Mod + Custom Radio version to download: ||| Escolle unha versión de Vise Mod + Custom Radio para descargar:
+Could not download Vise Mod + Custom Radio:  ||| Non se puido descargar Vise Mod + Custom Radio: 
+Could not get the Vise Mod + Custom Radio installer to remove it:  ||| Non se puido obter o instalador de Vise Mod + Custom Radio para eliminalo: 
+Could not read the Vise Mod + Custom Radio release page:  ||| Non se puido ler a páxina de versións de Vise Mod + Custom Radio: 
+Could not read the Vise Mod + Custom Radio releases:  ||| Non se puideron ler as versións de Vise Mod + Custom Radio: 
+Could not start the Vise Mod + Custom Radio installer:  ||| Non se puido iniciar o instalador de Vise Mod + Custom Radio: 
+Install an older Vise Mod + Custom Radio ||| Instalar un Vise Mod + Custom Radio anterior
+No Vise Mod + Custom Radio release with  ||| Non se atopou ningunha versión de Vise Mod + Custom Radio con 
+Welcome to Americas Launcher. This launcher automatically sets up, updates, builds, and launches Xbox Series X|S (GDK) compatibility layers. This project is intended only for games you legally own, unpacked on your own PC. Americas Launcher does not include, download, or distribute games, keys, or console SDK files. ||| Benvido a Americas Launcher. Este launcher configura, actualiza, compila e inicia automaticamente as capas de compatibilidade de Xbox Series X|S (GDK). Este proxecto está pensado só para xogos que posúes legalmente e que están descomprimidos no teu propio PC. Americas Launcher non inclúe, non descarga nin distribúe xogos, claves nin ficheiros SDK de consola.
+Lets Start: ||| Comecemos:
+Select Game folder and exe: ||| Selecciona o cartafol e o exe do xogo:
+Install, update and start the other runners. ||| Instala, actualiza e inicia os outros runners.
+Change the game folder, the exe, the language and more. ||| Cambia o cartafol do xogo, o exe, o idioma e máis.
+Set folder and exe ||| Cartafol e exe
+empty ||| baleiro
+Welcome ||| Benvido
+to ||| a
+Xbox console ||| Consola Xbox
+Installing ||| Instalando
+Install Done ||| Instalación rematada
+Building ||| Compilando
+Build Done ||| Compilación rematada
+The install did not finish. Check the log. ||| A instalación non rematou. Revisa o rexistro.
+The build did not finish. Check the log. ||| A compilación non rematou. Revisa o rexistro.
+Building can take 5 to 10 minutes. Please wait. ||| A compilación pode levar de 5 a 10 minutos. Agarda, por favor.
+MiniXS installs its latest stable release. Nothing needs to be built. ||| MiniXS instala a última versión estable. Non hai nada que compilar.
+Click one of the runners below to set up your runner, or click Other runners to install other runners. ||| Fai clic nun dos runners de abaixo para configurar o teu runner, ou en Outros runners para instalar outros runners.
+Some files in this runner's source were changed on this PC, and the update changes them too: ||| Algúns ficheiros do código fonte deste runner modificáronse neste PC e a actualización tamén os cambia:
+Replace them with the new version? A copy of your files is saved first. ||| Substituílos pola versión nova? Antes gárdase unha copia dos teus ficheiros.
+Uninstall ||| Desinstalar
+Uninstall this recomp from your device. ||| Desinstala este recomp do teu dispositivo.
+Uninstall Darner from your device. ||| Desinstala Darner do teu dispositivo.
+Uninstall this CNF runner from your device. ||| Desinstala este runner CNF do teu dispositivo.
+Delete FoxHound's installed files? ||| Eliminar os ficheiros instalados de FoxHound?
+The launcher did not download this copy, so it does not delete it. ||| O lanzador non descargou esta copia, así que non a elimina.
+VarIable Weather Everywhere ||| VarIable Weather Everywhere
+SixM ||| SixM
+More varied weather ||| Tempo máis variado
+When this mod runs, Vodka's own Weather fix setting is turned off. ||| Cando este mod se executa, a opción Weather fix propia de Vodka desactívase.
+Weather Settings ||| Axustes do tempo
+Opens VarIableWeather.ini in the mods folder. ||| Abre VarIableWeather.ini na cartafol de mods.
+Weather comes in spells: fair weather from the game, then unsettled weather of clouds, rain, thunder and storms. Install asks which runner it is for. Weather Settings edits VarIableWeather.ini (spell lengths, variance, hurricanes). ||| O tempo chega en períodos: primeiro o tempo do xogo e despois un tempo inestable de nubes, chuvia, trebóns e tormentas. A instalación pregunta para que runner é. Axustes do tempo edita VarIableWeather.ini (duración dos períodos, variación, furacáns).
+Press F8 in the game to open the SixM menu. Choose a server to join and play together. ||| Preme F8 no xogo para abrir o menú de SixM. Escolle un servidor para xogar xuntos.
+Host server ||| Aloxar servidor
+Opens the hosting guide. ||| Abre a guía de aloxamento.
+Multiplayer for Larp: see each other, drive, fight and talk together. Install asks which runner it is for. Host server explains how to run a server. ||| Multixogador para Larp: velos, conducir, loitar e falar xuntos. A instalación pregunta para que runner é. Aloxar servidor explica como executar un.
+Vodka-RDNA ||| Vodka-RDNA
+Vodka - AMD Radeon ||| Vodka - AMD Radeon
+Theme ||| Tema
+Dark ||| Escuro
+Light ||| Claro
+System ||| Sistema
+Off by default. Turn it on to share one save folder between runners of the same game. Each runner keeps its own settings. ||| Desactivado por defecto. Actívao para compartir unha soa cartafol de gardados entre os runners do mesmo xogo. Cada runner conserva a súa configuración.
 """;
 }

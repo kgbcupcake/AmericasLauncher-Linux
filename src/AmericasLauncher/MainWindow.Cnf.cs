@@ -70,6 +70,9 @@ public partial class MainWindow
     /// <summary>Gimzzy (git.gtahub.st/gimzzy/GimzzyLarp): larp's layout (bin\larp.exe), started as its launch.ps1 would.</summary>
     private bool CnfIsGimzzy => CnfActive == CnfRunner.Gimzzy;
 
+    /// <summary>VIctory - Bogdy (BogdyPackage): a ready-made package, started with its own linux/play.sh.</summary>
+    private bool CnfIsBogdy => CnfActive == CnfRunner.Bogdy;
+
     private bool CnfIsMiniXs => CnfActive == CnfRunner.MiniXs;
 
     private bool CnfIsOriginal => CnfActive == CnfRunner.Original;
@@ -99,6 +102,7 @@ public partial class MainWindow
         CnfRunner.Vodka => CnfVodkaFolder,
         CnfRunner.VodkaRdna => CnfVodkaRdnaFolder,
         CnfRunner.Gimzzy => CnfGimzzyFolder,
+        CnfRunner.Bogdy => BogdyPackage.Root,
         CnfRunner.MiniXs => CnfMiniXsFolder,
         _ => CnfOriginalFolder,
     };
@@ -114,17 +118,17 @@ public partial class MainWindow
     private string CnfAssetUrl(JsonElement release) =>
         CnfIsMiniXs ? CnfService.NamedAssetUrl(release, CnfAssetName) : CnfService.AssetUrl(release, CnfAssetName);
 
-    private string CnfPageUrlFor => CnfActive switch { CnfRunner.Community => CommunityPageUrl, CnfRunner.Vodka => VodkaPageUrl, CnfRunner.VodkaRdna => VodkaRdnaPageUrl, CnfRunner.Gimzzy => GimzzyPageUrl, CnfRunner.MiniXs => MiniXsPageUrl, _ => CnfPageUrl };
+    private string CnfPageUrlFor => CnfActive switch { CnfRunner.Community => CommunityPageUrl, CnfRunner.Vodka => VodkaPageUrl, CnfRunner.VodkaRdna => VodkaRdnaPageUrl, CnfRunner.Gimzzy => GimzzyPageUrl, CnfRunner.Bogdy => BogdyPackage.PageUrl, CnfRunner.MiniXs => MiniXsPageUrl, _ => CnfPageUrl };
 
     /// <summary>The folder of the runner that is shown.</summary>
     private string CnfFolderPath => CnfFolderFor(CnfActive);
 
-    private string CnfRunnerName => CnfActive switch { CnfRunner.Community => "Larpcity (Community)", CnfRunner.Vodka => "VODKA", CnfRunner.VodkaRdna => "Vodka-RDNA", CnfRunner.Gimzzy => "Gimzzy", CnfRunner.MiniXs => "MiniXS", _ => "Original CNF" };
+    private string CnfRunnerName => CnfActive switch { CnfRunner.Community => "Larpcity (Community)", CnfRunner.Vodka => "VODKA", CnfRunner.VodkaRdna => "Vodka-RDNA", CnfRunner.Gimzzy => "Gimzzy", CnfRunner.Bogdy => "VIctory - Bogdy", CnfRunner.MiniXs => "MiniXS", _ => "Original CNF" };
 
     /// <summary>The installed tag of the runner that is shown.</summary>
     private string CnfActiveTag
     {
-        get => CnfActive switch { CnfRunner.Community => _config.CnfCommunityTag, CnfRunner.Vodka => VodkaInstalledTag, CnfRunner.VodkaRdna => _config.CnfVodkaRdnaTag, CnfRunner.Gimzzy => _config.CnfGimzzyTag, CnfRunner.MiniXs => _config.CnfMiniXsTag, _ => _config.CnfTag };
+        get => CnfActive switch { CnfRunner.Community => _config.CnfCommunityTag, CnfRunner.Vodka => VodkaInstalledTag, CnfRunner.VodkaRdna => _config.CnfVodkaRdnaTag, CnfRunner.Gimzzy => _config.CnfGimzzyTag, CnfRunner.Bogdy => BogdyPackage.InstalledTag ?? "", CnfRunner.MiniXs => _config.CnfMiniXsTag, _ => _config.CnfTag };
         set
         {
             switch (CnfActive)
@@ -133,6 +137,7 @@ public partial class MainWindow
                 case CnfRunner.Vodka: _config.CnfVodkaTag = value; break;
                 case CnfRunner.VodkaRdna: _config.CnfVodkaRdnaTag = value; break;
                 case CnfRunner.Gimzzy: _config.CnfGimzzyTag = value; break;
+                case CnfRunner.Bogdy: break;   // the package's installed-version.txt is its tag
                 case CnfRunner.MiniXs: _config.CnfMiniXsTag = value; break;
                 default: _config.CnfTag = value; break;
             }
@@ -141,7 +146,7 @@ public partial class MainWindow
 
     private string CnfGameDirFile => Path.Combine(CnfFolderPath, "game-dir.txt");
 
-    private string CnfExePath => CnfIsMiniXs ? Path.Combine(CnfFolderPath, CnfService.MiniXsExe) : CnfIsVodka ? Path.Combine(CnfFolderPath, CnfService.VodkaExe) : Path.Combine(CnfFolderPath, "bin", "larp.exe");
+    private string CnfExePath => CnfIsBogdy ? BogdyPackage.ExePath : CnfIsMiniXs ? Path.Combine(CnfFolderPath, CnfService.MiniXsExe) : CnfIsVodka ? Path.Combine(CnfFolderPath, CnfService.VodkaExe) : Path.Combine(CnfFolderPath, "bin", "larp.exe");
 
     /// <summary>The runner's exe inside its zip (the shown runner), as <see cref="CnfService.HoldsRunner"/> wants it.</summary>
     private string CnfZipExe => CnfIsVodka ? CnfService.VodkaExe : "bin/larp.exe";
@@ -179,6 +184,7 @@ public partial class MainWindow
     private void UpdateCnfState()
     {
         if (CnfStatusText == null) return;
+        ApplyCnfFavorites();
         var installed = CnfInstalled;
         var tag = CnfActiveTag;
         // A zip from this PC or a folder added by hand is not one of the releases: nothing to compare it with.
@@ -202,7 +208,7 @@ public partial class MainWindow
         CnfStateText.Text = Localizer.T(state);
         CnfStateDot.Fill = ThemeBrush(stateBrush);
         foreach (var (runner, dot) in new[] { (CnfRunner.Original, CnfCardOriginalDot), (CnfRunner.Community, CnfCardCommunityDot),
-                     (CnfRunner.Vodka, CnfCardVodkaDot), (CnfRunner.VodkaRdna, CnfCardVodkaRdnaDot), (CnfRunner.MiniXs, CnfCardMiniXsDot), (CnfRunner.Gimzzy, CnfCardGimzzyDot) })
+                     (CnfRunner.Vodka, CnfCardVodkaDot), (CnfRunner.VodkaRdna, CnfCardVodkaRdnaDot), (CnfRunner.MiniXs, CnfCardMiniXsDot), (CnfRunner.Gimzzy, CnfCardGimzzyDot), (CnfRunner.Bogdy, CnfCardBogdyDot) })
         {
             var on = CnfInstalledFor(runner);
             dot.Fill = ThemeBrush(on ? "OnlineBrush" : "MutedBrush");
@@ -235,9 +241,11 @@ public partial class MainWindow
 
     internal void CnfCardGimzzy_Click(object? sender, RoutedEventArgs e) => CnfSelectRunner(CnfRunner.Gimzzy);
 
+    internal void CnfCardBogdy_Click(object? sender, RoutedEventArgs e) => CnfSelectRunner(CnfRunner.Bogdy);
+
     internal void CnfCardMiniXs_Click(object? sender, RoutedEventArgs e) => CnfSelectRunner(CnfRunner.MiniXs);
 
-    private string CnfReleaseKeyActive => CnfActive switch { CnfRunner.Community => CnfCommunityReleaseKey, CnfRunner.Vodka => CnfVodkaReleaseKey, CnfRunner.VodkaRdna => CnfVodkaRdnaReleaseKey, CnfRunner.Gimzzy => CnfGimzzyReleaseKey, CnfRunner.MiniXs => CnfMiniXsReleaseKey, _ => CnfReleaseKey };
+    private string CnfReleaseKeyActive => CnfActive switch { CnfRunner.Community => CnfCommunityReleaseKey, CnfRunner.Vodka => CnfVodkaReleaseKey, CnfRunner.VodkaRdna => CnfVodkaRdnaReleaseKey, CnfRunner.Gimzzy => CnfGimzzyReleaseKey, CnfRunner.Bogdy => CnfBogdyReleaseKey, CnfRunner.MiniXs => CnfMiniXsReleaseKey, _ => CnfReleaseKey };
 
     /// <summary>Shows the runner picked in Larp Based's list beside it.</summary>
     private async void CnfSelectRunner(CnfRunner runner)
@@ -274,6 +282,7 @@ public partial class MainWindow
         CnfCardVodka.Classes.Set("Open", CnfActive == CnfRunner.Vodka);
         CnfCardVodkaRdna.Classes.Set("Open", CnfIsVodkaRdna);
         CnfCardGimzzy.Classes.Set("Open", CnfIsGimzzy);
+        CnfCardBogdy.Classes.Set("Open", CnfIsBogdy);
         CnfCardMiniXs.Classes.Set("Open", CnfIsMiniXs);
         CnfTitleText.Text = CnfRunnerName;
         CnfVodkaToolsButton.IsVisible = CnfActive == CnfRunner.Vodka;   // the VODKA page is about VODKA's own folder
@@ -281,6 +290,7 @@ public partial class MainWindow
         CnfHeaderDescription.Text = Localizer.T(CnfActive switch
         {
             CnfRunner.Community => "Install downloads a FULL build from git.larpcity.xyz/larpcity/larp, extracts it and writes game-dir.txt with your Game Folder. Play runs series-s.cmd or series-x.cmd.",
+            CnfRunner.Bogdy => "Install downloads the newest VIctory - Bogdy release (its v releases on git.gtahub.st/ByBogdy/victory-bogdy), checks it against the release's SHA256SUMS.txt and unpacks it into VIctoryBogdy beside your other data. Nothing is built. Play starts the package's own linux/play.sh, which runs it under Proton through umu-launcher (umu-run must be installed). Its saves, settings and mods stay when you update.",
             CnfRunner.Gimzzy => "Install downloads the newest GimzzyLarp zip from git.gtahub.st/gimzzy/GimzzyLarp (a larp build with its own fixes), extracts it and writes game-dir.txt with your Game Folder. Play starts bin\\larp.exe with what its launch.ps1 would set: options.ini, bin\\extra-env.txt (else the release's defaults), its keyboard bindings and its DLSS and FSR files.",
             CnfRunner.VodkaRdna => "Install downloads vodka-rdna-win64.zip from github.com/VGLALALA/vodka-rdna (VODKA for AMD Radeon cards, RDNA 2 and 3), extracts it and writes game-dir.txt with your Game Folder. Play starts vodka.exe. Runtime downloads its replacement shaders, Direct3D 12 and FSR beside it. Use FSR: the DLSS options need an NVIDIA card.",
             CnfRunner.Vodka => "Install downloads vodka-win64.zip from github.com/skuza-oss/vodka (NVIDIA RTX only), extracts it and writes game-dir.txt with your Game Folder. Play starts vodka.exe. Its runtimes (Direct3D, DLSS...) are installed by vodka-launcher.exe or scripts\\get-runtimes.ps1.",
@@ -342,6 +352,16 @@ public partial class MainWindow
     {
         try
         {
+            if (CnfIsBogdy)
+            {
+                var newest = BogdyPackage.Parse(await GetJsonAsync(BogdyPackage.ReleasesApi)).FirstOrDefault(r => !r.Prerelease)
+                             ?? throw new InvalidOperationException("no v release has a zip.");
+                _cnfLatestTag = newest.Tag;
+                _cnfLatestUrl = newest.Parts[0].Url;
+                _cnfLatestUpdateUrl = null;
+                NoteLatestRelease(CnfBogdyReleaseKey, newest.Tag);
+                return true;
+            }
             if (CnfIsCommunity)
             {
                 var build = CnfService.PickCommunityLatest(await GetCommunityReleasesAsync(), linux: !OperatingSystem.IsWindows())
@@ -447,7 +467,9 @@ public partial class MainWindow
         var list = new List<CnfBuild>();
         try
         {
-            var releases = CnfIsCommunity
+            if (CnfIsBogdy)
+                list.AddRange(BogdyPackage.Parse(await GetJsonAsync(BogdyPackage.ReleasesApi)).Select(r => new CnfBuild(r.Tag, r.Tag, r.Parts[0].Url, r.Prerelease)));
+            var releases = CnfIsBogdy ? default : CnfIsCommunity
                 ? await GetCommunityReleasesAsync()
                 : CnfIsVodka || CnfIsMiniXs ? await GetJsonAsync($"{CnfGitHubApi}/releases?per_page=30")
                 : await GetGiteaAsync(CnfGiteaRepo, "releases?limit=30");
@@ -574,6 +596,7 @@ public partial class MainWindow
     {
         if (_cnfBusy || _cnfRunning) return false;
         if (!await CnfHasGameFolderAsync()) return false;
+        if (CnfIsBogdy) return await BogdyInstallAsync(tag);
         var installed = false;
 
         string? zipPath = null;
@@ -707,6 +730,11 @@ public partial class MainWindow
             ? await Dialogs.PickFileAsync(this, "Choose MiniXS.exe", "MiniXS.exe (*.exe)", ["*.exe", "*.EXE", "*.Exe"])
             : await Dialogs.PickFileAsync(this, "Choose the zip of the CNF runner", "Zip file (*.zip)", ["*.zip", "*.ZIP", "*.Zip"]);
         if (string.IsNullOrWhiteSpace(file) || _cnfBusy || _cnfRunning) return;
+        if (CnfIsBogdy)
+        {
+            await BogdyInstallZipAsync(file);
+            return;
+        }
 
         _cnfBusy = true;
         _cnfNote = "Unpacking...";
@@ -733,7 +761,12 @@ public partial class MainWindow
     /// game-dir.txt holds the Game Folder path only: the old text is replaced, nothing else is written. The runner is
     /// a Windows program, so the path is the one it sees (Linux: Z:\… or C:\… of the Wine prefix).
     /// </summary>
-    private void CnfWriteGameDir() => File.WriteAllText(CnfGameDirFile, Win(_config.GameFolder));
+    private void CnfWriteGameDir()
+    {
+        // VIctory - Bogdy runs natively through its linux/play.sh, which is given the folder as it is here.
+        if (CnfIsBogdy) File.WriteAllText(Path.Combine(BogdyPackage.Root, BogdyPackage.GameFolderFile), _config.GameFolder);
+        else File.WriteAllText(CnfGameDirFile, Win(_config.GameFolder));
+    }
 
     // ---- The gear menu --------------------------------------------------------------------------------------------
 
@@ -762,6 +795,7 @@ public partial class MainWindow
                 var dir = CnfFolderFor(runner);
                 if (Directory.Exists(dir)) File.WriteAllText(Path.Combine(dir, "game-dir.txt"), Win(_config.GameFolder));
             }
+            if (File.Exists(BogdyPackage.ExePath)) File.WriteAllText(Path.Combine(BogdyPackage.Root, BogdyPackage.GameFolderFile), _config.GameFolder);
             CnfLog($"Game folder set to {Win(_config.GameFolder)}. game-dir.txt of each installed runner was updated.");
         }
         catch (Exception ex)
@@ -777,6 +811,11 @@ public partial class MainWindow
     internal async void CnfUninstall_Click(object? sender, RoutedEventArgs e)
     {
         if (!await CnfIdleAsync()) return;
+        if (CnfIsBogdy)
+        {
+            await BogdyUninstallAsync();
+            return;
+        }
         var folder = CnfFolderPath;
         var name = CnfRunnerName;
         var entries = CnfService.UninstallEntries(folder);
@@ -1016,6 +1055,11 @@ public partial class MainWindow
     private async Task CnfRunAsync(bool seriesS)
     {
         if (!CnfInstalled || _cnfRunning || _cnfBusy) return;
+        if (CnfIsBogdy)
+        {
+            await BogdyRunAsync(seriesS);
+            return;
+        }
         var vodka = CnfIsVodka;
         var miniXs = CnfIsMiniXs;
         var gimzzy = CnfIsGimzzy;
@@ -1179,6 +1223,7 @@ public partial class MainWindow
     private void RefreshCnfPaths()
     {
         if (CnfSavePathBox == null || CnfModsPathBox == null) return;
+        RefreshBogdyMods();
         SetCnfSaveBox(CnfSavePathBox, CnfSaveOpenButton, CnfOriginalFolder);
         SetCnfSaveBox(CnfCommunitySavePathBox, CnfCommunitySaveOpenButton, CnfCommunityFolder);
         SetCnfModsBox(CnfModsPathBox, CnfModsOpenButton, CnfOriginalFolder);
@@ -1254,7 +1299,7 @@ public partial class MainWindow
     // ---- Settings > Storage & Cache -------------------------------------------------------------------------------
 
     /// <summary>The cache folders of the runners (each runner's cache folder).</summary>
-    private string[] CnfCacheDirs => [Path.Combine(CnfOriginalFolder, "cache"), Path.Combine(CnfCommunityFolder, "cache"), Path.Combine(CnfVodkaFolder, "cache"), Path.Combine(CnfVodkaRdnaFolder, "cache"), Path.Combine(CnfGimzzyFolder, "cache"), Path.Combine(CnfMiniXsFolder, "cache")];
+    private string[] CnfCacheDirs => [Path.Combine(CnfOriginalFolder, "cache"), Path.Combine(CnfCommunityFolder, "cache"), Path.Combine(CnfVodkaFolder, "cache"), Path.Combine(CnfVodkaRdnaFolder, "cache"), Path.Combine(CnfGimzzyFolder, "cache"), Path.Combine(BogdyPackage.Root, "bogdy-cache"), Path.Combine(CnfMiniXsFolder, "cache")];
 
     internal async void DeleteCnfCache_Click(object? sender, RoutedEventArgs e)
     {

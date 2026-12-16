@@ -378,7 +378,7 @@ internal sealed class WelcomeSetup
         page.Children.Add(new TextBlock { Text = "Recommended Runners for now", FontSize = 15, FontWeight = FontWeight.SemiBold, Foreground = Dialogs.Hex("#fff5f8"), Margin = new Thickness(0, 22, 0, 12) });
         var columns = new Grid { ColumnDefinitions = new ColumnDefinitions("*,16,*") };
         columns.Children.Add(Column("NVIDIA", [(CnfRunner.Vodka, "VODKA"), (CnfRunner.Community, "Larpcity"), (CnfRunner.Original, "Original CNF"), (CnfRunner.Gimzzy, "Gimzzy"), (CnfRunner.MiniXs, "MiniXS")]));
-        var amd = Column("AMD", [(CnfRunner.VodkaRdna, "Vodka-RDNA"), (CnfRunner.Community, "Larpcity"), (CnfRunner.MiniXs, "MiniXS")]);
+        var amd = Column("AMD", [(CnfRunner.VodkaRdna, "Vodka-RDNA"), (CnfRunner.Bogdy, "VIctory - Bogdy"), (CnfRunner.Community, "Larpcity"), (CnfRunner.MiniXs, "MiniXS")]);
         var other = new Button
         {
             Content = Localizer.T("Other runners"), Theme = Dialogs.Theme("SecondaryButton"), HorizontalAlignment = HorizontalAlignment.Stretch,
@@ -448,7 +448,7 @@ internal sealed class WelcomeSetup
         (string Title, string Text)[] cards =
         [
             ("Home", "Press Play to start the game with your runner. If you skipped the runner, press Start setup here first."),
-            ("Larp Based", "Install, update and start VODKA, Vodka-RDNA, Larpcity, Gimzzy, MiniXS and the original CNF."),
+            ("Larp Based", "Install, update and start VODKA, Vodka-RDNA, Larpcity, Gimzzy, VIctory - Bogdy, MiniXS and the original CNF."),
             ("Launch", "Install, update and build the other runners."),
             ("Mods", "Add mods to your runners and open their mod folders."),
             ("Save", "Back up your saves and move them between runners."),

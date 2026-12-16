@@ -44,6 +44,7 @@ public partial class MainWindow
             Larp("Larpcity (Community)", CnfCommunityFolder),
             Larp("Original CNF", CnfOriginalFolder),
             Larp("Gimzzy", CnfGimzzyFolder),
+            new("VIctory - Bogdy", BogdyPackage.Root, BogdyPackage.Root, BogdyPackage.Exe, Path.Combine(BogdyPackage.Root, "mods"), false, false),
             new("MiniXS", CnfMiniXsFolder, CnfMiniXsFolder, CnfService.MiniXsExe, Path.Combine(CnfMiniXsFolder, "mods"), true, true),
         };
         if (!string.IsNullOrWhiteSpace(_config.NvidiaFolder))
@@ -222,11 +223,15 @@ public partial class MainWindow
     private readonly List<Action> _modRefreshers = new();
     private bool _modCardsBuilt;
 
-    private ModCardHandles BuildModCard(string title, string description, string pageUrl, Func<Task> install, Func<Task>? update, Func<Task> delete)
+    private ModCardHandles BuildModCard(string title, string description, string pageUrl, Func<Task> install, Func<Task>? update, Func<Task> delete,
+        string? warning = null)
     {
         var stack = new StackPanel();
         stack.Children.Add(new TextBlock { Text = title, FontSize = 14, FontWeight = FontWeight.Bold, Foreground = Hex("#F8FAFC") });
-        stack.Children.Add(new TextBlock { Text = description, FontSize = 12, Foreground = Hex("#94A3B8"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 10) });
+        stack.Children.Add(new TextBlock { Text = description, FontSize = 12, Foreground = Hex("#94A3B8"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, warning == null ? 10 : 6) });
+        // Upstream v3.4.5's About warnings (Truekeys, Menyoo): shown in the warning colour under the description.
+        if (warning != null)
+            stack.Children.Add(new TextBlock { Text = warning, FontSize = 12, Foreground = Hex("#FACC15"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 10) });
         var row = new WrapPanel();
         Button Make(string label, bool primary, Func<Task> action)
         {
@@ -483,7 +488,8 @@ public partial class MainWindow
     {
         _menyoo = BuildModCard("Menyoo DX12",
             "A trainer and Online Co-Op mod menu. Install asks which runner and which mode, downloads the release, checks it and runs the author's PowerShell installer. Without PowerShell (pwsh on Linux), the launcher copies the files into the runner's mods folder instead, as the author's guide describes. Update installs the newest release again; Delete removes it (your menyooStuff folder is kept).",
-            MenyooService.RepoUrl, MenyooInstallAsync, () => MenyooRunAsync("update"), () => MenyooRunAsync("uninstall"));
+            MenyooService.RepoUrl, MenyooInstallAsync, () => MenyooRunAsync("update"), () => MenyooRunAsync("uninstall"),
+            "Menyoo may trigger a virus warning as a false positive. If you cannot download it, try another mod. Mod makers are working on this issue.");
         _modRefreshers.Add(RefreshMenyoo);
         RefreshMenyoo();
     }
@@ -736,7 +742,8 @@ public partial class MainWindow
     {
         _trueKeys = BuildModCard("Truekeys-Only for Vodka Runner",
             "Keyboard and mouse controls for VODKA, through truekeys' own installer. Install downloads the newest release, checks its SHA-256 and puts truekeys into your game folder (the installer runs in Wine on Linux). It is told the game runs under VODKA (--vodka); switch VODKA's own keyboard mode off in its bindings.ini if both fight over the keys.",
-            TrueKeysService.RepoUrl, () => TrueKeysRunAsync(true), () => TrueKeysRunAsync(true), () => TrueKeysRunAsync(false));
+            TrueKeysService.RepoUrl, () => TrueKeysRunAsync(true), () => TrueKeysRunAsync(true), () => TrueKeysRunAsync(false),
+            "Truekeys does not work in some missions and may prevent you from completing them. Mod makers are working on these issues.");
         _modRefreshers.Add(RefreshTrueKeys);
         RefreshTrueKeys();
     }

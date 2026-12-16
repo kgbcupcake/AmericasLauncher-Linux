@@ -236,13 +236,13 @@ public partial class MainWindow
     private static string CnfDisplayName(CnfRunner runner) => runner switch
     {
         CnfRunner.Community => "Larpcity (Community)", CnfRunner.Vodka => "VODKA", CnfRunner.VodkaRdna => "Vodka-RDNA",
-        CnfRunner.Gimzzy => "Gimzzy", CnfRunner.MiniXs => "MiniXS", _ => "Original CNF",
+        CnfRunner.Gimzzy => "Gimzzy", CnfRunner.Bogdy => "VIctory - Bogdy", CnfRunner.MiniXs => "MiniXS", _ => "Original CNF",
     };
 
     private string CnfTagFor(CnfRunner runner) => runner switch
     {
         CnfRunner.Community => _config.CnfCommunityTag, CnfRunner.Vodka => VodkaInstalledTag, CnfRunner.VodkaRdna => _config.CnfVodkaRdnaTag,
-        CnfRunner.Gimzzy => _config.CnfGimzzyTag, CnfRunner.MiniXs => _config.CnfMiniXsTag, _ => _config.CnfTag,
+        CnfRunner.Gimzzy => _config.CnfGimzzyTag, CnfRunner.Bogdy => BogdyPackage.InstalledTag ?? "", CnfRunner.MiniXs => _config.CnfMiniXsTag, _ => _config.CnfTag,
     } ?? "";
 
     private string CnfExeFor(CnfRunner runner)
@@ -251,6 +251,7 @@ public partial class MainWindow
         return runner switch
         {
             CnfRunner.MiniXs => Path.Combine(folder, CnfService.MiniXsExe),
+            CnfRunner.Bogdy => BogdyPackage.ExePath,
             CnfRunner.Vodka or CnfRunner.VodkaRdna => Path.Combine(folder, CnfService.VodkaExe),
             _ => Path.Combine(folder, "bin", "larp.exe"),
         };

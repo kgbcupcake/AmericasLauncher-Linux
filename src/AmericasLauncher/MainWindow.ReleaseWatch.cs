@@ -22,6 +22,7 @@ public partial class MainWindow
     private const string CnfVodkaReleaseKey = "cnf-vodka";
     private const string CnfVodkaRdnaReleaseKey = "cnf-vodka-rdna";
     private const string CnfGimzzyReleaseKey = "cnf-gimzzy";
+    private const string CnfBogdyReleaseKey = "cnf-bogdy";
     private const string CnfMiniXsReleaseKey = "cnf-minixs";
 
     /// <summary>The newest release tag seen for each runner (key as above).</summary>
@@ -36,6 +37,7 @@ public partial class MainWindow
         (CnfVodkaReleaseKey, "VODKA", VodkaInstalledTag),
         (CnfVodkaRdnaReleaseKey, "Vodka-RDNA", _config.CnfVodkaRdnaTag),
         (CnfGimzzyReleaseKey, "Gimzzy", _config.CnfGimzzyTag),
+        (CnfBogdyReleaseKey, "VIctory - Bogdy", BogdyPackage.InstalledTag ?? ""),
         (CnfMiniXsReleaseKey, "MiniXS", _config.CnfMiniXsTag),
     ];
 
@@ -55,6 +57,7 @@ public partial class MainWindow
         CnfVodkaReleaseKey => JsonText(await GetJsonAsync($"{VodkaApi}/releases/latest"), "tag_name"),
         CnfVodkaRdnaReleaseKey => JsonText(await GetJsonAsync($"{VodkaRdnaApi}/releases/latest"), "tag_name"),
         CnfGimzzyReleaseKey => JsonText(await GetGiteaAsync(GimzzyRepo, "releases/latest"), "tag_name"),
+        CnfBogdyReleaseKey => BogdyPackage.Parse(await GetJsonAsync(BogdyPackage.ReleasesApi)).FirstOrDefault(r => !r.Prerelease)?.Tag ?? "",
         CnfMiniXsReleaseKey => JsonText(await GetJsonAsync($"{MiniXsApi}/releases/latest"), "tag_name"),
         _ => CnfService.PickCommunityLatest(await GetCommunityReleasesAsync(), linux: !OperatingSystem.IsWindows())?.Tag ?? "",
     };
@@ -103,6 +106,7 @@ public partial class MainWindow
         var vodka = NewerRelease(CnfVodkaReleaseKey, VodkaInstalledTag);
         var vodkaRdna = NewerRelease(CnfVodkaRdnaReleaseKey, _config.CnfVodkaRdnaTag);
         var gimzzy = NewerRelease(CnfGimzzyReleaseKey, _config.CnfGimzzyTag);
+        var bogdy = NewerRelease(CnfBogdyReleaseKey, BogdyPackage.InstalledTag ?? "");
         var miniXs = NewerRelease(CnfMiniXsReleaseKey, _config.CnfMiniXsTag);
 
         SetUpdateBadge(DarnerUpdateBadge, darner == null ? null : $"Darner: {_config.NvidiaTag} -> {darner}");
@@ -113,6 +117,7 @@ public partial class MainWindow
         if (vodka != null) cnfLines.Add($"VODKA: {VodkaInstalledTag} -> {vodka}");
         if (vodkaRdna != null) cnfLines.Add($"Vodka-RDNA: {_config.CnfVodkaRdnaTag} -> {vodkaRdna}");
         if (gimzzy != null) cnfLines.Add($"Gimzzy: {_config.CnfGimzzyTag} -> {gimzzy}");
+        if (bogdy != null) cnfLines.Add($"VIctory - Bogdy: {BogdyPackage.InstalledTag} -> {bogdy}");
         if (miniXs != null) cnfLines.Add($"MiniXS: {_config.CnfMiniXsTag} -> {miniXs}");
         SetUpdateBadge(CnfUpdateBadge, cnfLines.Count == 0 ? null : string.Join("\n", cnfLines));
 
@@ -125,6 +130,7 @@ public partial class MainWindow
         SetCardUpdate(CnfCardVodkaUpdate, vodka);
         SetCardUpdate(CnfCardVodkaRdnaUpdate, vodkaRdna);
         SetCardUpdate(CnfCardGimzzyUpdate, gimzzy);
+        SetCardUpdate(CnfCardBogdyUpdate, bogdy);
         SetCardUpdate(CnfCardMiniXsUpdate, miniXs);
     }
 

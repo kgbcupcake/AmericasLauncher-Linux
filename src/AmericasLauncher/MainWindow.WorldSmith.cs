@@ -25,7 +25,9 @@ public partial class MainWindow
     private const string WsKeyDarner = "darner";
     private const string WsKeyVictory = "victory";
     private const string WsKeyCommunity = "community";
-    private static readonly string[] WsKeys = [WsKeyDarner, WsKeyVictory, WsKeyCommunity];
+    private const string WsKeyVodka = "vodka";
+    private const string WsKeyVodkaRdna = "vodka-rdna";
+    private static readonly string[] WsKeys = [WsKeyDarner, WsKeyVictory, WsKeyVodka, WsKeyVodkaRdna, WsKeyCommunity];
 
     private string? _wsLatestTag;   // null until "Check for updates" (or Install) has read the release
     private string? _wsLatestUrl;
@@ -35,6 +37,8 @@ public partial class MainWindow
     {
         WsKeyDarner => "Darner",
         WsKeyVictory => "VIctory Based Runners",
+        WsKeyVodka => "VODKA",
+        WsKeyVodkaRdna => "Vodka-RDNA",
         _ => "Larpcity (Community)"
     };
 
@@ -42,6 +46,9 @@ public partial class MainWindow
     {
         WsKeyDarner => Path.Combine(VictoryHome(), "mods"),
         WsKeyVictory => Path.Combine(VictoryBasedHome(), "mods"),
+        // upstream v3.4.5: each VODKA-family runner's own mods folder
+        WsKeyVodka => Path.Combine(CnfVodkaFolder, "mods"),
+        WsKeyVodkaRdna => Path.Combine(CnfVodkaRdnaFolder, "mods"),
         _ => Path.Combine(CnfCommunityFolder, "mods")
     };
 
@@ -178,7 +185,7 @@ public partial class MainWindow
         ok.Margin = new Thickness(0, 0, 8, 0);
         var cancel = Dialogs.NewButton("Cancel", primary: false);
         cancel.IsCancel = true;
-        var win = Dialogs.NewWindow(WsTitle, 460, 300);
+        var win = Dialogs.NewWindow(WsTitle, 460, 370);
         var picked = false;
         ok.Click += async (_, _) =>
         {

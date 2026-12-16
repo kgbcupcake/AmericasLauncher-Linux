@@ -1705,5 +1705,93 @@ Started from the launcher. ||| Aus dem Launcher gestartet.
 Version ||| Version
 Program ||| Programm
 Saves ||| Spielstände
+Install downloads the nvidia-FULL or amd-FULL release from github.com/larpcity/larp, then runs configure.cmd in the log below. Play runs series-s.cmd or series-x.cmd. ||| Installieren lädt die nvidia-FULL- bzw. amd-FULL-Version von github.com/larpcity/larp herunter und führt danach configure.cmd im Log unten aus. Spielen startet series-s.cmd oder series-x.cmd.
+Choose a Vise Mod + Custom Radio version to download: ||| Wähle eine Vise Mod + Custom Radio-Version zum Herunterladen:
+Could not download Vise Mod + Custom Radio:  ||| Vise Mod + Custom Radio konnte nicht heruntergeladen werden: 
+Could not get the Vise Mod + Custom Radio installer to remove it:  ||| Das Installationsprogramm von Vise Mod + Custom Radio konnte zum Entfernen nicht abgerufen werden: 
+Could not read the Vise Mod + Custom Radio release page:  ||| Die Release-Seite von Vise Mod + Custom Radio konnte nicht gelesen werden: 
+Could not read the Vise Mod + Custom Radio releases:  ||| Die Releases von Vise Mod + Custom Radio konnten nicht gelesen werden: 
+Could not start the Vise Mod + Custom Radio installer:  ||| Das Installationsprogramm von Vise Mod + Custom Radio konnte nicht gestartet werden: 
+Install an older Vise Mod + Custom Radio ||| Eine ältere Vise Mod + Custom Radio installieren
+No Vise Mod + Custom Radio release with  ||| Kein Vise Mod + Custom Radio-Release mit 
+Shared saves ||| Gemeinsame Spielstände
+Share progress across runners and keep each runner’s original saves. ||| Teile den Fortschritt zwischen Runnern und behalte die ursprünglichen Spielstände jedes Runners.
+Sharing with {0} ||| Gemeinsam genutzt von {0}
+Shared progress is kept. Turn on to resume or change runners. ||| Der gemeinsame Fortschritt bleibt erhalten. Schalte die Freigabe ein, um fortzufahren oder die Runner zu ändern.
+Shared save folder ||| Gemeinsamer Spielstandordner
+View saves ||| Spielstände anzeigen
+Choose runners ||| Runner auswählen
+Choose at least two runners for the same game. All saves from the starting runner will be copied. ||| Wähle mindestens zwei Runner für dasselbe Spiel. Alle Spielstände des Startrunners werden kopiert.
+Use compatible save versions. The launcher does not merge or convert saves. ||| Verwende kompatible Spielstandversionen. Der Launcher führt Spielstände weder zusammen noch konvertiert er sie.
+Start here ||| Hier starten
+Turn on ||| Einschalten
+Resume shared saves ||| Mit gemeinsamen Spielständen fortfahren
+Choose at least two runners. Progress made while sharing was off stays separate. ||| Wähle mindestens zwei Runner. Fortschritte aus der Zeit ohne Freigabe bleiben getrennt.
+Resume ||| Fortfahren
+No readable saves ||| Keine lesbaren Spielstände
+Different game title. ||| Anderes Spiel.
+Start two runners for the same game and save in at least one of them. ||| Starte zwei Runner für dasselbe Spiel und speichere in mindestens einem davon.
+Last saved by {0} ||| Zuletzt gespeichert mit {0}
+Unknown runner ||| Unbekannter Runner
+Restore each runner’s original saves? Shared progress will stay in this folder. ||| Die ursprünglichen Spielstände jedes Runners wiederherstellen? Der gemeinsame Fortschritt bleibt in diesem Ordner.
+Could not read shared saves. Check the folder and refresh. ||| Gemeinsame Spielstände konnten nicht gelesen werden. Prüfe den Ordner und aktualisiere die Ansicht.
+Finish the interrupted move or restore before playing. ||| Schließe vor dem Spielen das unterbrochene Verschieben oder Wiederherstellen ab.
+Turn off sharing to finish restoring the original saves. ||| Schalte die Freigabe aus, um die ursprünglichen Spielstände vollständig wiederherzustellen.
+Windows could not switch save folders for {0}. Close File Explorer tabs and apps using the save folders or their subfolders, then try again. ||| Windows konnte den Spielstandordner für {0} nicht wechseln. Schließe alle Explorer-Tabs und Apps, die auf die Spielstandordner oder deren Unterordner zugreifen, und versuche es erneut.
+Close the game and wait for save or folder operations to finish first. ||| Schließe das Spiel und warte, bis alle Vorgänge für Spielstände oder Ordner abgeschlossen sind.
+The selected runner folder or its shared link changed. ||| Der ausgewählte Runner-Ordner oder seine Verknüpfung hat sich geändert.
+A saved original already exists. ||| Eine gesicherte Originalversion ist bereits vorhanden.
+Shared save backups ||| Sicherungen gemeinsamer Spielstände
+Move back to the default folder ||| Zurück in den Standardordner verschieben
+Move shared saves to this folder? ||| Gemeinsame Spielstände in diesen Ordner verschieben?
+Private saves and backup history will stay where they are. ||| Private Spielstände und der Sicherungsverlauf bleiben an ihrem bisherigen Speicherort.
+Restore the shared backup from {0}? ||| Gemeinsame Sicherung vom {0} wiederherstellen?
+This replaces shared progress for every participating runner. The launcher will verify a backup first. Private saves stay unchanged. ||| Der gemeinsame Fortschritt wird für alle beteiligten Runner ersetzt. Der Launcher prüft zuerst eine Sicherung. Private Spielstände bleiben unverändert.
+Shared saves and the best independent save each get {0} backup slots. ||| Gemeinsame Spielstände und der beste separate Spielstand haben je {0} Sicherungsplätze.
+Welcome to Americas Launcher. This launcher automatically sets up, updates, builds, and launches Xbox Series X|S (GDK) compatibility layers. This project is intended only for games you legally own, unpacked on your own PC. Americas Launcher does not include, download, or distribute games, keys, or console SDK files. ||| Willkommen bei Americas Launcher. Dieser Launcher richtet Xbox-Series-X|S-(GDK)-Kompatibilitätsebenen automatisch ein, aktualisiert, baut und startet sie. Dieses Projekt ist nur für Spiele gedacht, die du rechtmäßig besitzt und auf deinem eigenen PC entpackt hast. Americas Launcher enthält, lädt herunter oder verteilt keine Spiele, Schlüssel oder Konsolen-SDK-Dateien.
+Lets Start: ||| Los geht's:
+Select Game folder and exe: ||| Spielordner und exe auswählen:
+Install, update and start the other runners. ||| Andere Runner installieren, aktualisieren und starten.
+Change the game folder, the exe, the language and more. ||| Spielordner, exe, Sprache und mehr ändern.
+Set folder and exe ||| Ordner und exe
+empty ||| leer
+Welcome ||| Willkommen
+to ||| bei
+Xbox console ||| Xbox-Konsole
+Installing ||| Wird installiert
+Install Done ||| Installation fertig
+Building ||| Wird gebaut
+Build Done ||| Build fertig
+The install did not finish. Check the log. ||| Die Installation wurde nicht abgeschlossen. Prüfe das Protokoll.
+The build did not finish. Check the log. ||| Der Build wurde nicht abgeschlossen. Prüfe das Protokoll.
+Building can take 5 to 10 minutes. Please wait. ||| Das Bauen kann 5 bis 10 Minuten dauern. Bitte warten.
+MiniXS installs its latest stable release. Nothing needs to be built. ||| MiniXS installiert die neueste stabile Version. Es muss nichts gebaut werden.
+Click one of the runners below to set up your runner, or click Other runners to install other runners. ||| Klicke unten auf einen Runner, um deinen Runner einzurichten, oder auf Weitere Runner, um weitere Runner zu installieren.
+Some files in this runner's source were changed on this PC, and the update changes them too: ||| Einige Dateien im Quellcode dieses Runners wurden auf diesem PC geändert, und das Update ändert sie ebenfalls:
+Replace them with the new version? A copy of your files is saved first. ||| Durch die neue Version ersetzen? Vorher wird eine Kopie deiner Dateien gespeichert.
+Uninstall ||| Deinstallieren
+Uninstall this recomp from your device. ||| Dieses Recomp von deinem Gerät deinstallieren.
+Uninstall Darner from your device. ||| Darner von deinem Gerät deinstallieren.
+Uninstall this CNF runner from your device. ||| Diesen CNF-Runner von deinem Gerät deinstallieren.
+Delete FoxHound's installed files? ||| Die installierten Dateien von FoxHound löschen?
+The launcher did not download this copy, so it does not delete it. ||| Diese Kopie wurde nicht vom Launcher heruntergeladen, deshalb löscht er sie nicht.
+VarIable Weather Everywhere ||| VarIable Weather Everywhere
+SixM ||| SixM
+More varied weather ||| Abwechslungsreicheres Wetter
+When this mod runs, Vodka's own Weather fix setting is turned off. ||| Wenn dieser Mod läuft, wird die eigene Weather-fix-Einstellung von Vodka ausgeschaltet.
+Weather Settings ||| Wettereinstellungen
+Opens VarIableWeather.ini in the mods folder. ||| Öffnet VarIableWeather.ini im Mod-Ordner.
+Weather comes in spells: fair weather from the game, then unsettled weather of clouds, rain, thunder and storms. Install asks which runner it is for. Weather Settings edits VarIableWeather.ini (spell lengths, variance, hurricanes). ||| Das Wetter kommt in Phasen: zuerst das Wetter des Spiels, dann unbeständiges Wetter mit Wolken, Regen, Donner und Stürmen. Die Installation fragt, für welchen Runner sie ist. Wettereinstellungen bearbeitet VarIableWeather.ini (Phasenlänge, Varianz, Hurrikane).
+Press F8 in the game to open the SixM menu. Choose a server to join and play together. ||| Drücke im Spiel F8, um das SixM-Menü zu öffnen. Wähle einen Server, um gemeinsam zu spielen.
+Host server ||| Server hosten
+Opens the hosting guide. ||| Öffnet die Anleitung zum Hosten.
+Multiplayer for Larp: see each other, drive, fight and talk together. Install asks which runner it is for. Host server explains how to run a server. ||| Mehrspieler für Larp: einander sehen, fahren, kämpfen und zusammen reden. Die Installation fragt, für welchen Runner sie ist. Server hosten erklärt, wie man einen Server betreibt.
+Vodka-RDNA ||| Vodka-RDNA
+Vodka - AMD Radeon ||| Vodka - AMD Radeon
+Theme ||| Design
+Dark ||| Dunkel
+Light ||| Hell
+System ||| System
+Off by default. Turn it on to share one save folder between runners of the same game. Each runner keeps its own settings. ||| Standardmäßig aus. Aktiviere es, um einen Speicherordner für Runner desselben Spiels zu teilen. Jeder Runner behält seine eigenen Einstellungen.
 """;
 }

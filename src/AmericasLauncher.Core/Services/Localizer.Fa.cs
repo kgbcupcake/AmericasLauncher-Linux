@@ -1913,5 +1913,164 @@ Started from the launcher. ||| از لانچر اجرا شد.
 Version ||| نسخه
 Program ||| برنامه
 Saves ||| ذخیره‌ها
+Versions this old have many bugs that are already fixed. Update to get the latest features and a smoother experience. ||| نسخه‌های به این قدیمی اشکال‌های زیادی دارند که تاکنون رفع شده‌اند. برای دریافت تازه‌ترین امکانات و تجربه‌ای روان‌تر به‌روزرسانی کنید.
+Selected save ||| ذخیره انتخاب‌شده
+Search saves ||| جستجوی ذخیره‌ها
+Pick a save from the list ||| یک ذخیره از فهرست انتخاب کنید
+Truekeys for Vodka ||| Truekeys برای Vodka
+Install downloads the nvidia-FULL or amd-FULL release from github.com/larpcity/larp, then runs configure.cmd in the log below. Play runs series-s.cmd or series-x.cmd. ||| Install نسخهٔ nvidia-FULL یا amd-FULL را از github.com/larpcity/larp دانلود می‌کند، سپس configure.cmd را در لاگ زیر اجرا می‌کند. Play فایل series-s.cmd یا series-x.cmd را اجرا می‌کند.
+Shared saves ||| ذخیره‌های مشترک
+Share progress across runners and keep each runner’s original saves. ||| پیشرفت بازی را بین رانرها به اشتراک بگذارید و ذخیره‌های اصلی هر رانر را نگه دارید.
+Sharing with {0} ||| مشترک با {0}
+Shared progress is kept. Turn on to resume or change runners. ||| پیشرفت مشترک حفظ شده است. برای ادامه یا تغییر رانرها، اشتراک‌گذاری را روشن کنید.
+Shared save folder ||| پوشهٔ ذخیره‌های مشترک
+View saves ||| نمایش ذخیره‌ها
+Choose runners ||| انتخاب رانرها
+Choose at least two runners for the same game. All saves from the starting runner will be copied. ||| حداقل دو رانر برای یک بازی انتخاب کنید. همهٔ ذخیره‌های رانر آغازین کپی می‌شوند.
+Use compatible save versions. The launcher does not merge or convert saves. ||| از نسخه‌های سازگار ذخیره‌ها استفاده کنید. لانچر ذخیره‌ها را ادغام یا تبدیل نمی‌کند.
+Start here ||| شروع از اینجا
+Turn on ||| روشن کردن
+Resume shared saves ||| ادامه با ذخیره‌های مشترک
+Choose at least two runners. Progress made while sharing was off stays separate. ||| حداقل دو رانر انتخاب کنید. پیشرفت بازی در زمان خاموش بودن اشتراک‌گذاری جدا می‌ماند.
+Resume ||| ادامه
+No readable saves ||| ذخیرهٔ قابل خواندنی وجود ندارد
+Different game title. ||| بازی متفاوت است.
+Start two runners for the same game and save in at least one of them. ||| دو رانر را برای یک بازی اجرا کنید و بازی را در حداقل یکی از آن‌ها ذخیره کنید.
+Last saved by {0} ||| آخرین ذخیره با {0}
+Unknown runner ||| رانر ناشناخته
+Restore each runner’s original saves? Shared progress will stay in this folder. ||| ذخیره‌های اصلی هر رانر بازیابی شوند؟ پیشرفت مشترک در این پوشه باقی می‌ماند.
+Could not read shared saves. Check the folder and refresh. ||| خواندن ذخیره‌های مشترک ممکن نیست. پوشه را بررسی و فهرست را تازه‌سازی کنید.
+Finish the interrupted move or restore before playing. ||| پیش از بازی، جابه‌جایی یا بازیابی نیمه‌تمام را تکمیل کنید.
+Turn off sharing to finish restoring the original saves. ||| برای تکمیل بازیابی ذخیره‌های اصلی، اشتراک‌گذاری را خاموش کنید.
+Windows could not switch save folders for {0}. Close File Explorer tabs and apps using the save folders or their subfolders, then try again. ||| ویندوز نتوانست پوشهٔ ذخیره‌های {0} را عوض کند. زبانه‌های File Explorer و برنامه‌هایی را که از پوشه‌های ذخیره یا زیرپوشه‌های آن‌ها استفاده می‌کنند ببندید و دوباره تلاش کنید.
+Close the game and wait for save or folder operations to finish first. ||| ابتدا بازی را ببندید و منتظر بمانید تا عملیات مربوط به ذخیره‌ها یا پوشه‌ها تمام شود.
+The selected runner folder or its shared link changed. ||| پوشهٔ رانر انتخاب‌شده یا پیوند آن به ذخیره‌های مشترک تغییر کرده است.
+A saved original already exists. ||| نسخه‌ای از ذخیره‌های اصلی از قبل وجود دارد.
+Shared save backups ||| نسخه‌های پشتیبان ذخیره‌های مشترک
+Move back to the default folder ||| بازگرداندن به پوشهٔ پیش‌فرض
+Move shared saves to this folder? ||| ذخیره‌های مشترک به این پوشه منتقل شوند؟
+Private saves and backup history will stay where they are. ||| ذخیره‌های شخصی و تاریخچهٔ پشتیبان‌ها در جای خود می‌مانند.
+Restore the shared backup from {0}? ||| نسخهٔ پشتیبان مشترک مربوط به {0} بازیابی شود؟
+This replaces shared progress for every participating runner. The launcher will verify a backup first. Private saves stay unchanged. ||| پیشرفت مشترک برای همهٔ اجراکننده‌های عضو جایگزین می‌شود. راه‌انداز ابتدا یک نسخهٔ پشتیبان را بررسی می‌کند. ذخیره‌های شخصی تغییری نمی‌کنند.
+Shared saves and the best independent save each get {0} backup slots. ||| ذخیره‌های مشترک و بهترین ذخیرهٔ مستقل هر کدام {0} جایگاه پشتیبان دارند.
+Could not read the Vise Mod + Custom Radio release page: {0} ||| خواندن صفحهٔ نسخهٔ Vise Mod + Custom Radio ممکن نشد: {0}
+Remove Vise Mod + Custom Radio from: {0}? Your music and settings are kept. VISE stays installed. Close the game first. ||| Vise Mod + Custom Radio از اینها حذف شود: {0}؟ موسیقی و تنظیمات شما نگه داشته می‌شوند. VISE نصب‌شده می‌ماند. ابتدا بازی را ببندید.
+Could not get the Vise Mod + Custom Radio installer to remove it: {0} ||| دریافت نصب‌کنندهٔ Vise Mod + Custom Radio برای حذف آن ممکن نشد: {0}
+Remove Vise Mod + Custom Radio ||| حذف Vise Mod + Custom Radio
+Running the Vise Mod + Custom Radio uninstaller... ||| در حال اجرای حذف‌کنندهٔ Vise Mod + Custom Radio...
+Could not read the Vise Mod + Custom Radio releases: {0} ||| خواندن نسخه‌های Vise Mod + Custom Radio ممکن نشد: {0}
+No Vise Mod + Custom Radio release with {0} was found. ||| هیچ نسخه‌ای از Vise Mod + Custom Radio با {0} پیدا نشد.
+Install an older Vise Mod + Custom Radio ||| نصب نسخهٔ قدیمی‌تر Vise Mod + Custom Radio
+Choose a Vise Mod + Custom Radio version to download: ||| نسخه‌ای از Vise Mod + Custom Radio را برای دریافت انتخاب کنید:
+Could not download Vise Mod + Custom Radio: {0} ||| دریافت Vise Mod + Custom Radio ممکن نشد: {0}
+Running the Vise Mod + Custom Radio installer... ||| در حال اجرای نصب‌کنندهٔ Vise Mod + Custom Radio...
+Could not start the Vise Mod + Custom Radio installer: {0} ||| اجرای نصب‌کنندهٔ Vise Mod + Custom Radio ممکن نشد: {0}
+Vise Mod + Custom Radio log ||| گزارش Vise Mod + Custom Radio
+Vise Mod + Custom Radio ||| Vise Mod + رادیوی سفارشی
+Could not download Vise Mod + Custom Radio:  ||| Vise Mod + Custom Radio دانلود نشد: 
+Could not get the Vise Mod + Custom Radio installer to remove it:  ||| نصب‌کنندهٔ Vise Mod + Custom Radio برای حذف آن دریافت نشد: 
+Could not read the Vise Mod + Custom Radio release page:  ||| صفحهٔ ریلیز Vise Mod + Custom Radio خوانده نشد: 
+Could not read the Vise Mod + Custom Radio releases:  ||| ریلیزهای Vise Mod + Custom Radio خوانده نشدند: 
+Could not start the Vise Mod + Custom Radio installer:  ||| نصب‌کنندهٔ Vise Mod + Custom Radio شروع نشد: 
+No Vise Mod + Custom Radio release with  ||| هیچ ریلیز Vise Mod + Custom Radio با 
+Welcome to Americas Launcher. This launcher automatically sets up, updates, builds, and launches Xbox Series X|S (GDK) compatibility layers. This project is intended only for games you legally own, unpacked on your own PC. Americas Launcher does not include, download, or distribute games, keys, or console SDK files. ||| به Americas Launcher خوش آمدید. این لانچر به‌طور خودکار لایه‌های سازگاری Xbox Series X|S (GDK) را راه‌اندازی، به‌روزرسانی، ساخت و اجرا می‌کند. این پروژه تنها برای بازی‌هایی در نظر گرفته شده که قانونی مالک آن‌ها هستید و روی رایانه شخصی خودتان از حالت فشرده خارج شده‌اند. Americas Launcher بازی، کلید یا فایل‌های SDK کنسول را شامل نمی‌شود، دانلود نمی‌کند و توزیع نمی‌کند.
+Lets Start: ||| شروع کنیم:
+Select Game folder and exe: ||| پوشه بازی و فایل exe را انتخاب کنید:
+Back up saves ||| پشتیبان‌گیری از ذخیره‌ها
+Keyboard controls ||| کلیدهای صفحه‌کلید
+Stop game ||| توقف بازی
+Use the rest of the launcher ||| استفاده از بقیه لانچر
+Game running ||| بازی در حال اجراست
+While you play ||| هنگام بازی
+Type here to answer a question from the runner, then press Enter. ||| برای پاسخ به پرسش رانر اینجا بنویسید و Enter را بزنید.
+Stopping… ||| در حال توقف…
+Return to game screen ||| بازگشت به صفحه بازی
+The game is not waiting for any input. ||| بازی منتظر هیچ ورودی‌ای نیست.
+Total play time ||| کل زمان بازی
+That folder does not exist yet. ||| آن پوشه هنوز وجود ندارد.
+Tip: inside the game, press F1 for the game's own menu. Settings changed here apply the next time the game starts. ||| نکته: داخل بازی، برای منوی خود بازی F1 را بزنید. تنظیماتی که اینجا تغییر می‌دهید از اجرای بعدی بازی اعمال می‌شوند.
+Install, update and start the other runners. ||| رانرهای دیگر را نصب، به‌روزرسانی و اجرا کنید.
+Change the game folder, the exe, the language and more. ||| پوشه بازی، فایل exe، زبان و موارد دیگر را تغییر دهید.
+Set folder and exe ||| پوشه و exe
+empty ||| خالی
+Welcome ||| خوش آمدید
+to ||| به
+Xbox console ||| کنسول Xbox
+Installing ||| در حال نصب
+Install Done ||| نصب انجام شد
+Building ||| در حال ساخت
+Build Done ||| ساخت انجام شد
+The install did not finish. Check the log. ||| نصب تمام نشد. گزارش را بررسی کنید.
+The build did not finish. Check the log. ||| ساخت تمام نشد. گزارش را بررسی کنید.
+Building can take 5 to 10 minutes. Please wait. ||| ساخت ممکن است ۵ تا ۱۰ دقیقه طول بکشد. لطفاً صبر کنید.
+MiniXS installs its latest stable release. Nothing needs to be built. ||| MiniXS آخرین نسخه پایدار را نصب می‌کند. نیازی به ساخت نیست.
+Click one of the runners below to set up your runner, or click Other runners to install other runners. ||| برای راه‌اندازی runner خود یکی از runnerهای زیر را انتخاب کنید، یا برای نصب runnerهای دیگر روی runnerهای دیگر کلیک کنید.
+Some files in this runner's source were changed on this PC, and the update changes them too: ||| برخی فایل‌های سورس این رانر روی این رایانه تغییر کرده‌اند و به‌روزرسانی هم آن‌ها را تغییر می‌دهد:
+Replace them with the new version? A copy of your files is saved first. ||| با نسخه جدید جایگزین شوند؟ ابتدا یک کپی از فایل‌های شما ذخیره می‌شود.
+Uninstall ||| حذف نصب
+Uninstall this recomp from your device. ||| این recomp را از دستگاه خود حذف کنید.
+Uninstall Darner from your device. ||| Darner را از دستگاه خود حذف کنید.
+Uninstall this CNF runner from your device. ||| این اجراکننده CNF را از دستگاه خود حذف کنید.
+Delete FoxHound's installed files? ||| فایل‌های نصب‌شده FoxHound حذف شوند؟
+The launcher did not download this copy, so it does not delete it. ||| لانچر این نسخه را دانلود نکرده است، بنابراین آن را حذف نمی‌کند.
+Stop the running game before starting another one. ||| پیش از اجرای بازی دیگر، بازی در حال اجرا را متوقف کنید.
+This game was already running, so its live log and input are not available here. ||| این بازی از قبل در حال اجرا بود، بنابراین گزارش زنده و ورودی آن اینجا در دسترس نیست.
+Could not stop the game. Close it from the game itself or Task Manager. ||| توقف بازی ممکن نشد. آن را از خود بازی یا Task Manager ببندید.
+Back up your progress, install saves and open the save folders. ||| از پیشرفت خود پشتیبان بگیرید، سیوها را نصب کنید و پوشه‌های سیو را باز کنید.
+Trainers, menus and add-ons for your runners. ||| ترینرها، منوها و افزونه‌ها برای اجراکننده‌های شما.
+Trainer ||| ترینر
+About ||| درباره
+Trainer and co-op menu ||| ترینر و منوی همکاری
+Radio ||| رادیو
+Gameplay ||| گیم‌پلی
+The version you have, and when the launcher looks for a new one. ||| نسخه‌ای که دارید و زمانی که لانچر دنبال نسخه جدید می‌گردد.
+Where your copy of the game is. Every runner reads it from here. ||| محل نسخه بازی شما. همه اجراکننده‌ها آن را از اینجا می‌خوانند.
+Your own runners, their addresses and their launch options. ||| اجراکننده‌های خودتان، نشانی‌ها و گزینه‌های اجرای آن‌ها.
+What the launcher keeps on this PC, and how to free space. ||| چیزهایی که لانچر روی این رایانه نگه می‌دارد و راه آزاد کردن فضا.
+Add the launcher to your Steam library. ||| لانچر را به کتابخانه Steam خود اضافه کنید.
+Language, size and how the launcher behaves. ||| زبان، اندازه و رفتار لانچر.
+Now playing ||| در حال بازی
+Back to launcher ||| بازگشت به لانچر
+Last save backup ||| آخرین پشتیبان سیو
+Play time by runner ||| زمان بازی به تفکیک اجراکننده
+Open game screen ||| باز کردن صفحه بازی
+Play is locked until this game is closed. ||| تا بسته شدن این بازی، دکمه بازی قفل است.
+None yet ||| هنوز نیست
+Backup history ||| تاریخچه پشتیبان‌ها
+No backups yet ||| هنوز پشتیبانی نیست
+The first one appears here after a runner has saved the game. ||| اولین مورد پس از ذخیره بازی توسط یک اجراکننده اینجا ظاهر می‌شود.
+Best save now ||| بهترین سیو فعلی
+Copy path ||| کپی مسیر
+Copied ||| کپی شد
+Installed: release {0} ||| نصب‌شده: انتشار {0}
+Keeps your best save in {0} backup slots. ||| بهترین سیو شما را در {0} جایگاه پشتیبان نگه می‌دارد.
+{0} of {1} ||| {0} از {1}
+Check ||| بررسی
+Back up ||| پشتیبان‌گیری
+Modmee Character Editor ||| ویرایشگر شخصیت Modmee
+Character editor ||| ویرایشگر شخصیت
+Downloads the newest release. ||| جدیدترین نسخه را دانلود می‌کند.
+Only works with the VISE mod. If VISE is not installed, it will not work. ||| فقط با مود VISE کار می‌کند. اگر VISE نصب نباشد کار نخواهد کرد.
+Edit your character in the game. Install asks which runner it is for. ||| شخصیت خود را در بازی ویرایش کنید. هنگام نصب، اجراکننده پرسیده می‌شود.
+Latest release: {0} ||| آخرین انتشار: {0}
+Could not read latest version. ||| خواندن آخرین نسخه ممکن نشد.
+VarIable Weather Everywhere ||| VarIable Weather Everywhere
+SixM ||| SixM
+More varied weather ||| آب‌وهوای متنوع‌تر
+When this mod runs, Vodka's own Weather fix setting is turned off. ||| وقتی این مود اجرا می‌شود، تنظیم Weather fix خود Vodka خاموش می‌شود.
+Weather Settings ||| تنظیمات آب‌وهوا
+Opens VarIableWeather.ini in the mods folder. ||| فایل VarIableWeather.ini را در پوشه مودها باز می‌کند.
+Weather comes in spells: fair weather from the game, then unsettled weather of clouds, rain, thunder and storms. Install asks which runner it is for. Weather Settings edits VarIableWeather.ini (spell lengths, variance, hurricanes). ||| آب‌وهوا در دوره‌ها می‌آید: ابتدا آب‌وهوای خود بازی، سپس آب‌وهوای ناپایدار با ابر، باران، رعد و توفان. نصب می‌پرسد برای کدام runner است. تنظیمات آب‌وهوا فایل VarIableWeather.ini را ویرایش می‌کند (طول دوره‌ها، تنوع، طوفان‌های گردبادی).
+Press F8 in the game to open the SixM menu. Choose a server to join and play together. ||| در بازی F8 را بزنید تا منوی SixM باز شود. یک سرور انتخاب کنید و با هم بازی کنید.
+Host server ||| میزبانی سرور
+Opens the hosting guide. ||| راهنمای میزبانی را باز می‌کند.
+Multiplayer for Larp: see each other, drive, fight and talk together. Install asks which runner it is for. Host server explains how to run a server. ||| چندنفره برای Larp: یکدیگر را ببینید، رانندگی کنید، بجنگید و با هم حرف بزنید. نصب می‌پرسد برای کدام runner است. میزبانی سرور توضیح می‌دهد چطور سرور را اجرا کنید.
+Vodka-RDNA ||| Vodka-RDNA
+Vodka - AMD Radeon ||| Vodka - AMD Radeon
+Theme ||| پوسته
+Dark ||| تیره
+Light ||| روشن (حالت روز)
+System ||| هماهنگ با سیستم
+Off by default. Turn it on to share one save folder between runners of the same game. Each runner keeps its own settings. ||| به‌طور پیش‌فرض خاموش است. روشنش کنید تا یک پوشهٔ ذخیره بین runnerهای همان بازی مشترک شود. هر runner تنظیمات خودش را نگه می‌دارد.
 """;
 }
