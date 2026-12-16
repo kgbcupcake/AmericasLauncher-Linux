@@ -259,6 +259,22 @@ Stability ||| ความเสถียร
 What changed ||| สิ่งที่เปลี่ยนแปลง
 Click any runner to open its GitHub repository in your browser. ||| คลิก Runner เพื่อเปิดคลังซอร์สโค้ด GitHub ในเบราว์เซอร์
 Open GitHub ↗ ||| เปิด GitHub ↗
+Built-in runners ||| รันเนอร์ในตัว
+No repository set ||| ยังไม่ได้ตั้งค่าที่เก็บ
+Broken ||| เสีย
+Remove from launcher ||| นำออกจากลันเชอร์
++ Add custom runner ||| + เพิ่มรันเนอร์แบบกำหนดเอง
+Add custom runner ||| เพิ่มรันเนอร์แบบกำหนดเอง
+Any runner on GitHub. Up to three. ||| รันเนอร์ใดก็ได้บน GitHub สูงสุดสามตัว
+No custom runners yet. Add one with the GitHub URL of any runner. ||| ยังไม่มีรันเนอร์แบบกำหนดเอง เพิ่มได้ด้วย URL GitHub ของรันเนอร์
+Removed ||| ที่นำออกแล้ว
+Restore ||| กู้คืน
+Add ||| เพิ่ม
+GitHub URL ||| URL GitHub
+Remove the Custom Runner "{0}"? Its GitHub URL and name are cleared and the slot is free again. Files it downloaded or built stay on disk. ||| นำรันเนอร์แบบกำหนดเอง "{0}" ออกหรือไม่? URL GitHub และชื่อจะถูกล้าง และช่องจะว่างอีกครั้ง ไฟล์ที่ดาวน์โหลดหรือบิลด์แล้วยังอยู่บนดิสก์
+Remove "{0}" from the launcher? It leaves the Launch list. Files it downloaded or built stay on disk, and you can restore it on this page. ||| นำ "{0}" ออกจากลันเชอร์หรือไม่? จะหายไปจากรายการเปิดเกม ไฟล์ที่ดาวน์โหลดหรือบิลด์แล้วยังอยู่บนดิสก์ และกู้คืนได้ที่หน้านี้
+All three Custom Runner slots are in use. Remove one first. ||| ช่องรันเนอร์แบบกำหนดเองทั้งสามช่องถูกใช้แล้ว นำออกหนึ่งช่องก่อน
+Enter a name and the repository's web address (https://...). ||| ใส่ชื่อและที่อยู่เว็บของที่เก็บ (https://...)
 Standalone program. Opens its GitHub repository. ||| โปรแกรมแยกต่างหาก เปิดคลังซอร์สโค้ด GitHub
 Report a test ||| รายงานผลทดสอบ
 Failed to load: {0} ||| โหลดไม่สำเร็จ: {0}

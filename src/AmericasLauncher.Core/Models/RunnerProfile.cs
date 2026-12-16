@@ -63,8 +63,25 @@ public sealed class RunnerProfile : INotifyPropertyChanged
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(HealthState)));
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(StatusColor)));
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsHealthInstalled)));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(StatusLabel)));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(BadgeColor)));
         }
     }
+
+    /// <summary>The health state in words, for the badge on the Runners page.</summary>
+    [JsonIgnore]
+    public string StatusLabel => HealthState switch
+    {
+        RunnerHealthState.UpToDate => "Up to date",
+        RunnerHealthState.UpdateAvailable => "Update available",
+        RunnerHealthState.Broken => "Broken",
+        RunnerHealthState.Installed => "Installed",
+        _ => "Not installed"
+    };
+
+    /// <summary><see cref="StatusColor"/>, but a grey that can be read on a dark card for Not Installed.</summary>
+    [JsonIgnore]
+    public string BadgeColor => HealthState == RunnerHealthState.NotInstalled ? "#64748B" : StatusColor;
 
     /// <summary>False while the runner is not installed (the card hides its launch-options button).</summary>
     [JsonIgnore]
@@ -133,7 +150,39 @@ public sealed class RunnerProfile : INotifyPropertyChanged
 
     /// <summary>Shows a "New" badge beside the name on the Launch page.</summary>
     [JsonPropertyName("isNew")] public bool IsNew { get; set; }
-    [JsonPropertyName("gitUrl")] public string GitUrl { get; set; } = "";
+    private string _gitUrl = "";
+
+    [JsonPropertyName("gitUrl")]
+    public string GitUrl
+    {
+        get => _gitUrl;
+        set
+        {
+            value ??= "";
+            if (_gitUrl == value) return;
+            _gitUrl = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(GitUrl)));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(HasGitUrl)));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(RepoLabel)));
+        }
+    }
+
+    [JsonIgnore] public bool HasGitUrl => !string.IsNullOrWhiteSpace(GitUrl);
+
+    /// <summary>The repository without scheme and ".git" ("github.com/owner/name"), shown on the Runners page.</summary>
+    [JsonIgnore]
+    public string RepoLabel
+    {
+        get
+        {
+            var url = (GitUrl ?? "").Trim();
+            if (url.Length == 0) return "";
+            var scheme = url.IndexOf("://", StringComparison.Ordinal);
+            if (scheme >= 0) url = url[(scheme + 3)..];
+            if (url.EndsWith(".git", StringComparison.OrdinalIgnoreCase)) url = url[..^4];
+            return url.TrimEnd('/');
+        }
+    }
     [JsonPropertyName("branch")] public string? Branch { get; set; }
     [JsonPropertyName("dependencies")] public List<Dependency> Dependencies { get; set; } = new();
 

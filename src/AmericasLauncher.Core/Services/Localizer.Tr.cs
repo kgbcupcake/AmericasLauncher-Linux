@@ -461,6 +461,22 @@ Stability ||| Kararlılık
 What changed ||| Neler değişti
 Click any runner to open its GitHub repository in your browser. ||| Tarayıcınızda GitHub deposunu açmak için herhangi bir runner'a tıklayın.
 Open GitHub ↗ ||| GitHub'ı aç ↗
+Built-in runners ||| Yerleşik çalıştırıcılar
+No repository set ||| Depo ayarlanmadı
+Broken ||| Bozuk
+Remove from launcher ||| Başlatıcıdan kaldır
++ Add custom runner ||| + Özel çalıştırıcı ekle
+Add custom runner ||| Özel çalıştırıcı ekle
+Any runner on GitHub. Up to three. ||| GitHub'daki herhangi bir çalıştırıcı. En fazla üç.
+No custom runners yet. Add one with the GitHub URL of any runner. ||| Henüz özel çalıştırıcı yok. Herhangi bir çalıştırıcının GitHub URL'siyle bir tane ekle.
+Removed ||| Kaldırılanlar
+Restore ||| Geri yükle
+Add ||| Ekle
+GitHub URL ||| GitHub URL'si
+Remove the Custom Runner "{0}"? Its GitHub URL and name are cleared and the slot is free again. Files it downloaded or built stay on disk. ||| "{0}" özel çalıştırıcısı kaldırılsın mı? GitHub URL'si ve adı silinir, yer yeniden boşalır. İndirilen veya derlenen dosyalar diskte kalır.
+Remove "{0}" from the launcher? It leaves the Launch list. Files it downloaded or built stay on disk, and you can restore it on this page. ||| "{0}" başlatıcıdan kaldırılsın mı? Başlat listesinden çıkar. İndirilen veya derlenen dosyalar diskte kalır ve bu sayfadan geri yükleyebilirsin.
+All three Custom Runner slots are in use. Remove one first. ||| Üç özel çalıştırıcı yerinin hepsi dolu. Önce birini kaldır.
+Enter a name and the repository's web address (https://...). ||| Bir ad ve deponun web adresini gir (https://...).
 Standalone program. Opens its GitHub repository. ||| Bağımsız program. GitHub deposunu açar.
 Report a test ||| Test bildir
 Failed to load: {0} ||| Yüklenemedi: {0}

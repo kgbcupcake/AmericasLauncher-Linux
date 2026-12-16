@@ -2,59 +2,200 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:controls="clr-namespace:AmericasLauncher.Controls"
              x:Class="AmericasLauncher.Pages.RunnersPage">
-    <Grid>
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="*"/>
-        </Grid.RowDefinitions>
-        <StackPanel Grid.Row="0" Margin="0,0,0,16">
+    <UserControl.Resources>
+        <!-- A whole card that is one button: quiet border, pink edge on hover. -->
+        <ControlTheme x:Key="RunnerCard" TargetType="Button">
+            <Setter Property="Background" Value="{StaticResource CardBrush}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource CardBorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="18,16"/>
+            <Setter Property="Margin" Value="0,0,12,12"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="VerticalAlignment" Value="Stretch"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="VerticalContentAlignment" Value="Stretch"/>
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="12" Padding="{TemplateBinding Padding}">
+                        <Border.Transitions>
+                            <Transitions>
+                                <BoxShadowsTransition Property="BoxShadow" Duration="0:0:0.18" Easing="CubicEaseOut"/>
+                            </Transitions>
+                        </Border.Transitions>
+                        <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}"
+                                          ContentTemplate="{TemplateBinding ContentTemplate}"
+                                          HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+            <Style Selector="^:pointerover /template/ Border#Bd">
+                <Setter Property="BorderBrush" Value="{StaticResource AccentDimBrush}"/>
+                <Setter Property="BoxShadow" Value="0 0 18 0 #26ff3d8b"/>
+            </Style>
+            <Style Selector="^:pressed /template/ Border#Bd">
+                <Setter Property="Background" Value="{StaticResource AccentFillBrush}"/>
+            </Style>
+        </ControlTheme>
+    </UserControl.Resources>
+
+    <UserControl.Styles>
+        <Style Selector="TextBlock.Section">
+            <Setter Property="FontFamily" Value="{StaticResource MonoFont}"/>
+            <Setter Property="FontSize" Value="10.5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="LetterSpacing" Value="2"/>
+            <Setter Property="Foreground" Value="{StaticResource MutedBrush}"/>
+            <Setter Property="Margin" Value="2,8,0,10"/>
+        </Style>
+        <Style Selector="TextBlock.Repo">
+            <Setter Property="FontFamily" Value="{StaticResource MonoFont}"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="Foreground" Value="{StaticResource MutedBrush}"/>
+            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style Selector="TextBlock.Open">
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{StaticResource AccentBrush}"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="12,0,0,0"/>
+        </Style>
+        <!-- The small ✕ on a card: quiet until the pointer is on it -->
+        <Style Selector="Button.Remove">
+            <Setter Property="Width" Value="22"/>
+            <Setter Property="Height" Value="22"/>
+            <Setter Property="Margin" Value="8,-4,-6,-4"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="HorizontalAlignment" Value="Right"/>
+            <Setter Property="Foreground" Value="{StaticResource MutedBrush}"/>
+        </Style>
+        <Style Selector="Button.Remove:pointerover">
+            <Setter Property="Foreground" Value="#F87171"/>
+        </Style>
+    </UserControl.Styles>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <!-- Right margin of the panel is negative so the cards' right margin lines up with the page edge. -->
+        <StackPanel MaxWidth="900" HorizontalAlignment="Left" Margin="0,0,-12,16">
             <TextBlock Text="Runners" FontSize="22" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}"/>
             <TextBlock Text="Click any runner to open its GitHub repository in your browser."
-                       FontSize="13" Foreground="{StaticResource TextDimBrush}" Margin="0,4,0,0"/>
-            <Button Tag="https://github.com/readmet3xt-lab/foxhound" Click="PortRepo_Click"
-                    HorizontalContentAlignment="Stretch" Background="{StaticResource CardBrush}" BorderBrush="{StaticResource CardBorderBrush}"
-                    BorderThickness="1" Padding="16,12" Margin="0,12,0,0" Cursor="Hand">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="Auto"/>
-                    </Grid.ColumnDefinitions>
-                    <StackPanel Grid.Column="0">
-                        <TextBlock Text="FoxHound" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}"/>
-                        <TextBlock Text="Standalone program. Opens its GitHub repository." FontSize="12" Foreground="{StaticResource TextDimBrush}" Margin="0,2,0,0"/>
-                    </StackPanel>
-                    <TextBlock Grid.Column="1" Text="Open GitHub ↗" FontSize="12.5" Foreground="{StaticResource AccentBrush}" VerticalAlignment="Center"/>
-                </Grid>
-            </Button>
-        </StackPanel>
-        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
-            <ItemsControl x:Name="RunnersDirectoryList">
+                       FontSize="13" Foreground="{StaticResource TextDimBrush}" Margin="0,4,0,18"/>
+
+            <!-- The runners that ship with the launcher (Darner too, though it has its own page) -->
+            <TextBlock Classes="Section" Text="BUILT-IN RUNNERS"/>
+            <ItemsControl x:Name="RunnersBuiltInList">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <UniformGrid Columns="2"/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                        <Button Tag="{Binding}"
-                                Click="OpenRunnerGithub_Click"
-                                HorizontalContentAlignment="Stretch"
-                                Background="{StaticResource CardBrush}"
-                                BorderBrush="{StaticResource CardBorderBrush}"
-                                BorderThickness="1"
-                                Padding="16,12"
-                                Margin="0,0,0,10"
-                                Cursor="Hand">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                </Grid.ColumnDefinitions>
-                                <StackPanel Grid.Column="0">
-                                    <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}"/>
-                                    <TextBlock Text="{Binding Notes}" FontSize="12" Foreground="{StaticResource TextDimBrush}" Margin="0,2,0,0"/>
-                                </StackPanel>
-                                <TextBlock Grid.Column="1" Text="Open GitHub ↗" FontSize="12.5" Foreground="{StaticResource AccentBrush}" VerticalAlignment="Center"/>
+                        <Button Theme="{StaticResource RunnerCard}" Tag="{Binding}" Click="OpenRunnerGithub_Click">
+                            <Grid RowDefinitions="Auto,*,Auto" ColumnDefinitions="*,Auto,Auto">
+                                <TextBlock Grid.Row="0" Grid.Column="0" Text="{Binding Name}" FontSize="15" FontWeight="Bold"
+                                           Foreground="{StaticResource TextBrightBrush}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                                <Border Grid.Row="0" Grid.Column="1" CornerRadius="99" Padding="8,2" Margin="10,0,0,0" VerticalAlignment="Center"
+                                        Background="#14ffffff">
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <Ellipse Width="7" Height="7" Fill="{Binding BadgeColor}" VerticalAlignment="Center"/>
+                                        <TextBlock Text="{Binding StatusLabel}" FontSize="11" Foreground="{StaticResource TextDimBrush}" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Border>
+                                <Button Grid.Column="2" Classes="Remove" Theme="{StaticResource CardIconButton}" Tag="{Binding}" Click="RemoveRunner_Click" ToolTip.Tip="Remove from launcher">
+                                    <TextBlock Text="✕" FontSize="11"/>
+                                </Button>
+                                <TextBlock Grid.Row="1" Grid.ColumnSpan="3" Text="{Binding Notes}" FontSize="12.5" TextWrapping="Wrap"
+                                           Foreground="{StaticResource TextDimBrush}" Margin="0,6,0,14"/>
+                                <Grid Grid.Row="2" Grid.ColumnSpan="3" ColumnDefinitions="*,Auto">
+                                    <TextBlock Classes="Repo" Text="{Binding RepoLabel}"/>
+                                    <TextBlock Grid.Column="1" Classes="Open" Text="Open GitHub ↗"/>
+                                </Grid>
                             </Grid>
                         </Button>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
-        </ScrollViewer>
-    </Grid>
+
+            <!-- The three Custom Runner slots: a repository is set for them on the Launch page -->
+            <Grid ColumnDefinitions="*,Auto" Margin="0,16,12,10">
+                <TextBlock Classes="Section" Text="CUSTOM RUNNERS" Margin="2,0,0,0" VerticalAlignment="Center"/>
+                <Button x:Name="AddCustomRunnerButton" Grid.Column="1" Theme="{StaticResource PatriotBlueButton}" Padding="14,6"
+                        Content="+ Add custom runner" ToolTip.Tip="Any runner on GitHub. Up to three." Click="AddCustomRunner_Click"/>
+            </Grid>
+            <TextBlock x:Name="CustomRunnersEmptyText" Text="No custom runners yet. Add one with the GitHub URL of any runner."
+                       FontSize="12.5" Foreground="{StaticResource MutedBrush}" Margin="2,0,0,12"/>
+            <ItemsControl x:Name="RunnersCustomList">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <UniformGrid Columns="3"/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Button Theme="{StaticResource RunnerCard}" Tag="{Binding}" Click="OpenRunnerGithub_Click" Padding="16,14">
+                            <StackPanel>
+                                <Grid ColumnDefinitions="Auto,*,Auto">
+                                    <Ellipse Width="7" Height="7" Fill="{Binding BadgeColor}" VerticalAlignment="Center" Margin="0,0,8,0"
+                                             ToolTip.Tip="{Binding StatusLabel}"/>
+                                    <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="14" FontWeight="Bold"
+                                               Foreground="{StaticResource TextBrightBrush}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                                    <Button Grid.Column="2" Classes="Remove" Theme="{StaticResource CardIconButton}" Tag="{Binding}" Click="RemoveRunner_Click" ToolTip.Tip="Remove from launcher">
+                                        <TextBlock Text="✕" FontSize="11"/>
+                                    </Button>
+                                </Grid>
+                                <TextBlock Classes="Repo" Text="{Binding RepoLabel}" IsVisible="{Binding HasGitUrl}" Margin="0,8,0,0"/>
+                                <TextBlock Text="No repository set" FontSize="12" FontStyle="Italic" Foreground="{StaticResource MutedBrush}"
+                                           IsVisible="{Binding !HasGitUrl}" Margin="0,8,0,0"/>
+                            </StackPanel>
+                        </Button>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- Runners taken off the launcher: one click brings each back -->
+            <StackPanel x:Name="RunnersRemovedSection" IsVisible="False">
+                <TextBlock Classes="Section" Text="REMOVED" Margin="2,16,0,10"/>
+                <ItemsControl x:Name="RunnersRemovedList">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Background="#0Dffffff" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="99"
+                                    Padding="14,6,6,6" Margin="0,0,8,8">
+                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <TextBlock Text="{Binding Name}" FontSize="12.5" Foreground="{StaticResource TextDimBrush}" VerticalAlignment="Center"/>
+                                    <Button Theme="{StaticResource SecondaryButton}" Padding="10,3" FontSize="12" Content="Restore"
+                                            Tag="{Binding}" Click="RestoreRunner_Click"/>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+
+            <!-- Programs of their own, outside the runner list -->
+            <TextBlock Classes="Section" Text="STANDALONE" Margin="2,16,0,10"/>
+            <UniformGrid Columns="2">
+                <Button Theme="{StaticResource RunnerCard}" Tag="https://github.com/readmet3xt-lab/foxhound" Click="PortRepo_Click">
+                    <Grid RowDefinitions="Auto,*,Auto">
+                        <TextBlock Text="FoxHound" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}"/>
+                        <TextBlock Grid.Row="1" Text="Standalone program. Opens its GitHub repository." FontSize="12.5" TextWrapping="Wrap"
+                                   Foreground="{StaticResource TextDimBrush}" Margin="0,6,0,14"/>
+                        <Grid Grid.Row="2" ColumnDefinitions="*,Auto">
+                            <TextBlock Classes="Repo" Text="github.com/readmet3xt-lab/foxhound"/>
+                            <TextBlock Grid.Column="1" Classes="Open" Text="Open GitHub ↗"/>
+                        </Grid>
+                    </Grid>
+                </Button>
+            </UniformGrid>
+        </StackPanel>
+    </ScrollViewer>
 </UserControl>

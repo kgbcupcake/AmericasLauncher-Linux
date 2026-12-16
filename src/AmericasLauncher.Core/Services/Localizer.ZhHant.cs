@@ -259,6 +259,22 @@ Stability ||| 穩定性
 What changed ||| 更新內容
 Click any runner to open its GitHub repository in your browser. ||| 點選任意執行器，在瀏覽器中開啟其 GitHub 存放庫。
 Open GitHub ↗ ||| 開啟 GitHub ↗
+Built-in runners ||| 內建執行器
+No repository set ||| 未設定儲存庫
+Broken ||| 已損壞
+Remove from launcher ||| 從啟動器移除
++ Add custom runner ||| + 新增自訂執行器
+Add custom runner ||| 新增自訂執行器
+Any runner on GitHub. Up to three. ||| GitHub 上的任何執行器。最多三個。
+No custom runners yet. Add one with the GitHub URL of any runner. ||| 還沒有自訂執行器。用任何執行器的 GitHub 網址新增一個。
+Removed ||| 已移除
+Restore ||| 還原
+Add ||| 新增
+GitHub URL ||| GitHub 網址
+Remove the Custom Runner "{0}"? Its GitHub URL and name are cleared and the slot is free again. Files it downloaded or built stay on disk. ||| 移除自訂執行器「{0}」？其 GitHub 網址和名稱將被清除，位置空出。已下載或建置的檔案仍保留在磁碟上。
+Remove "{0}" from the launcher? It leaves the Launch list. Files it downloaded or built stay on disk, and you can restore it on this page. ||| 從啟動器移除「{0}」？它將不再出現在啟動清單中。已下載或建置的檔案仍保留在磁碟上，可在此頁面還原。
+All three Custom Runner slots are in use. Remove one first. ||| 三個自訂執行器位置都已使用。請先移除一個。
+Enter a name and the repository's web address (https://...). ||| 請輸入名稱和儲存庫網址（https://...）。
 Standalone program. Opens its GitHub repository. ||| 獨立程式。開啟其 GitHub 存放庫。
 Report a test ||| 報告測試結果
 Failed to load: {0} ||| 載入失敗：{0}

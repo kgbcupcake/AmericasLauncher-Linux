@@ -469,6 +469,22 @@ Stability ||| Stabilność
 What changed ||| Co się zmieniło
 Click any runner to open its GitHub repository in your browser. ||| Kliknij dowolnego runnera, aby otworzyć jego repozytorium GitHub w przeglądarce.
 Open GitHub ↗ ||| Otwórz GitHub ↗
+Built-in runners ||| Wbudowane runnery
+No repository set ||| Nie ustawiono repozytorium
+Broken ||| Uszkodzony
+Remove from launcher ||| Usuń z launchera
++ Add custom runner ||| + Dodaj własny runner
+Add custom runner ||| Dodaj własny runner
+Any runner on GitHub. Up to three. ||| Dowolny runner z GitHuba. Maksymalnie trzy.
+No custom runners yet. Add one with the GitHub URL of any runner. ||| Brak własnych runnerów. Dodaj jeden, podając URL GitHub dowolnego runnera.
+Removed ||| Usunięte
+Restore ||| Przywróć
+Add ||| Dodaj
+GitHub URL ||| URL GitHub
+Remove the Custom Runner "{0}"? Its GitHub URL and name are cleared and the slot is free again. Files it downloaded or built stay on disk. ||| Usunąć własny runner "{0}"? Jego URL GitHub i nazwa zostaną wyczyszczone, a miejsce zwolnione. Pobrane lub zbudowane pliki zostaną na dysku.
+Remove "{0}" from the launcher? It leaves the Launch list. Files it downloaded or built stay on disk, and you can restore it on this page. ||| Usunąć "{0}" z launchera? Zniknie z listy Uruchom. Pobrane lub zbudowane pliki zostaną na dysku, a runner można przywrócić na tej stronie.
+All three Custom Runner slots are in use. Remove one first. ||| Wszystkie trzy miejsca na własne runnery są zajęte. Najpierw usuń jeden.
+Enter a name and the repository's web address (https://...). ||| Wpisz nazwę i adres repozytorium (https://...).
 Standalone program. Opens its GitHub repository. ||| Samodzielny program. Otwiera jego repozytorium GitHub.
 Report a test ||| Zgłoś test
 Failed to load: {0} ||| Nie udało się załadować: {0}

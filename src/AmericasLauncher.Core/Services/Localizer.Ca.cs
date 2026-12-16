@@ -259,6 +259,22 @@ Stability ||| Estabilitat
 What changed ||| Què ha canviat
 Click any runner to open its GitHub repository in your browser. ||| Fes clic en qualsevol executor per a obrir el seu repositori de GitHub en el navegador.
 Open GitHub ↗ ||| Obrir GitHub ↗
+Built-in runners ||| Runners integrats
+No repository set ||| Cap repositori definit
+Broken ||| Trencat
+Remove from launcher ||| Treu del launcher
++ Add custom runner ||| + Afegeix un runner personalitzat
+Add custom runner ||| Afegeix un runner personalitzat
+Any runner on GitHub. Up to three. ||| Qualsevol runner de GitHub. Fins a tres.
+No custom runners yet. Add one with the GitHub URL of any runner. ||| Encara no hi ha runners personalitzats. Afegeix-ne un amb l'URL de GitHub de qualsevol runner.
+Removed ||| Trets
+Restore ||| Restaura
+Add ||| Afegeix
+GitHub URL ||| URL de GitHub
+Remove the Custom Runner "{0}"? Its GitHub URL and name are cleared and the slot is free again. Files it downloaded or built stay on disk. ||| Vols treure el runner personalitzat "{0}"? Se n'esborren l'URL de GitHub i el nom, i l'espai queda lliure. Els fitxers baixats o compilats es queden al disc.
+Remove "{0}" from the launcher? It leaves the Launch list. Files it downloaded or built stay on disk, and you can restore it on this page. ||| Vols treure "{0}" del launcher? Surt de la llista d'Inicia. Els fitxers baixats o compilats es queden al disc i el pots restaurar en aquesta pàgina.
+All three Custom Runner slots are in use. Remove one first. ||| Els tres espais de runners personalitzats estan ocupats. Treu-ne un primer.
+Enter a name and the repository's web address (https://...). ||| Escriu un nom i l'adreça web del repositori (https://...).
 Standalone program. Opens its GitHub repository. ||| Programa independent. Obre el seu repositori de GitHub.
 Report a test ||| Informar d'una prova
 Failed to load: {0} ||| Error en carregar: {0}

@@ -261,6 +261,22 @@ Stability ||| Stabiliteit
 What changed ||| Wat er is veranderd
 Click any runner to open its GitHub repository in your browser. ||| Klik op een runner om de GitHub-repository in je browser te openen.
 Open GitHub ↗ ||| GitHub openen ↗
+Built-in runners ||| Ingebouwde runners
+No repository set ||| Geen repository ingesteld
+Broken ||| Defect
+Remove from launcher ||| Uit launcher verwijderen
++ Add custom runner ||| + Eigen runner toevoegen
+Add custom runner ||| Eigen runner toevoegen
+Any runner on GitHub. Up to three. ||| Elke runner op GitHub. Maximaal drie.
+No custom runners yet. Add one with the GitHub URL of any runner. ||| Nog geen eigen runners. Voeg er een toe met de GitHub-URL van een runner.
+Removed ||| Verwijderd
+Restore ||| Herstellen
+Add ||| Toevoegen
+GitHub URL ||| GitHub-URL
+Remove the Custom Runner "{0}"? Its GitHub URL and name are cleared and the slot is free again. Files it downloaded or built stay on disk. ||| Eigen runner "{0}" verwijderen? De GitHub-URL en naam worden gewist en de plek komt vrij. Gedownloade of gebouwde bestanden blijven op de schijf.
+Remove "{0}" from the launcher? It leaves the Launch list. Files it downloaded or built stay on disk, and you can restore it on this page. ||| "{0}" uit de launcher verwijderen? Hij verdwijnt uit de Starten-lijst. Gedownloade of gebouwde bestanden blijven op de schijf en je kunt hem op deze pagina herstellen.
+All three Custom Runner slots are in use. Remove one first. ||| Alle drie de plekken voor eigen runners zijn in gebruik. Verwijder er eerst een.
+Enter a name and the repository's web address (https://...). ||| Vul een naam en het webadres van de repository in (https://...).
 Standalone program. Opens its GitHub repository. ||| Zelfstandig programma. Opent de GitHub-repository.
 Report a test ||| Een test melden
 Failed to load: {0} ||| Laden mislukt: {0}

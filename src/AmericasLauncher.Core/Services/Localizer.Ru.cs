@@ -467,6 +467,22 @@ Stability ||| Стабильность
 What changed ||| Что изменилось
 Click any runner to open its GitHub repository in your browser. ||| Нажмите на любой раннер, чтобы открыть его репозиторий GitHub в браузере.
 Open GitHub ↗ ||| Открыть GitHub ↗
+Built-in runners ||| Встроенные раннеры
+No repository set ||| Репозиторий не задан
+Broken ||| Сломан
+Remove from launcher ||| Убрать из лаунчера
++ Add custom runner ||| + Добавить свой раннер
+Add custom runner ||| Добавить свой раннер
+Any runner on GitHub. Up to three. ||| Любой раннер с GitHub. До трёх.
+No custom runners yet. Add one with the GitHub URL of any runner. ||| Своих раннеров пока нет. Добавьте раннер по ссылке на GitHub.
+Removed ||| Убранные
+Restore ||| Вернуть
+Add ||| Добавить
+GitHub URL ||| Ссылка на GitHub
+Remove the Custom Runner "{0}"? Its GitHub URL and name are cleared and the slot is free again. Files it downloaded or built stay on disk. ||| Убрать свой раннер "{0}"? Ссылка на GitHub и имя будут удалены, слот освободится. Скачанные и собранные файлы останутся на диске.
+Remove "{0}" from the launcher? It leaves the Launch list. Files it downloaded or built stay on disk, and you can restore it on this page. ||| Убрать "{0}" из лаунчера? Он пропадёт из списка «Запуск». Скачанные и собранные файлы останутся на диске, вернуть его можно на этой странице.
+All three Custom Runner slots are in use. Remove one first. ||| Все три слота для своих раннеров заняты. Сначала уберите один.
+Enter a name and the repository's web address (https://...). ||| Введите имя и веб-адрес репозитория (https://...).
 Standalone program. Opens its GitHub repository. ||| Самостоятельная программа. Открывает её репозиторий GitHub.
 Report a test ||| Сообщить о тесте
 Failed to load: {0} ||| Не удалось загрузить: {0}

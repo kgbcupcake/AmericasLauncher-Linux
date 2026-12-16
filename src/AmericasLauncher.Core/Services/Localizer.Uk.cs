@@ -236,6 +236,22 @@ Stability ||| Стабільність
 What changed ||| Що змінилося
 Click any runner to open its GitHub repository in your browser. ||| Натисніть будь-який ранер, щоб відкрити його репозиторій GitHub у браузері.
 Open GitHub ↗ ||| Відкрити GitHub ↗
+Built-in runners ||| Вбудовані ранери
+No repository set ||| Репозиторій не задано
+Broken ||| Зламаний
+Remove from launcher ||| Прибрати з лаунчера
++ Add custom runner ||| + Додати свій ранер
+Add custom runner ||| Додати свій ранер
+Any runner on GitHub. Up to three. ||| Будь-який ранер з GitHub. До трьох.
+No custom runners yet. Add one with the GitHub URL of any runner. ||| Своїх ранерів поки немає. Додайте ранер за посиланням на GitHub.
+Removed ||| Прибрані
+Restore ||| Повернути
+Add ||| Додати
+GitHub URL ||| Посилання на GitHub
+Remove the Custom Runner "{0}"? Its GitHub URL and name are cleared and the slot is free again. Files it downloaded or built stay on disk. ||| Прибрати свій ранер "{0}"? Посилання на GitHub та назву буде видалено, слот звільниться. Завантажені й зібрані файли залишаться на диску.
+Remove "{0}" from the launcher? It leaves the Launch list. Files it downloaded or built stay on disk, and you can restore it on this page. ||| Прибрати "{0}" з лаунчера? Він зникне зі списку «Запуск». Завантажені й зібрані файли залишаться на диску, повернути його можна на цій сторінці.
+All three Custom Runner slots are in use. Remove one first. ||| Усі три слоти для своїх ранерів зайняті. Спершу приберіть один.
+Enter a name and the repository's web address (https://...). ||| Введіть назву та веб-адресу репозиторію (https://...).
 Standalone program. Opens its GitHub repository. ||| Окрема програма. Відкриває свій репозиторій GitHub.
 Report a test ||| Повідомити про тест
 Failed to load: {0} ||| Не вдалося завантажити: {0}

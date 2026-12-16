@@ -97,10 +97,8 @@ public partial class MainWindow : Window
 
         // Darner has its own page (Launch > Darner), not a card.
         ApplyCustomRunnerNames();
-        _launchProfiles = _profiles.Where(p => !IsNvidiaProfile(p)).ToList();
-        RunnerBox.ItemsSource = _launchProfiles;
-        if (RunnersDirectoryList != null)
-            RunnersDirectoryList.ItemsSource = _profiles;   // every runner, the Darner one too
+        _launchProfiles = new List<RunnerProfile>();
+        RefreshRunnerLists();   // the Launch list and the Runners page, without removed runners
         RunnerService.CustomRunnersRoot = _config.CustomRunnersDir;
         RunnerService.CustomCacheRoot = _config.CustomCacheDir;
 

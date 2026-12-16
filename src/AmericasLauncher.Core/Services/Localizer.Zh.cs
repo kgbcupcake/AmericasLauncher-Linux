@@ -460,6 +460,22 @@ Stability ||| 稳定性
 What changed ||| 更新内容
 Click any runner to open its GitHub repository in your browser. ||| 点击任意运行器，在浏览器中打开其 GitHub 仓库。
 Open GitHub ↗ ||| 打开 GitHub ↗
+Built-in runners ||| 内置运行器
+No repository set ||| 未设置仓库
+Broken ||| 已损坏
+Remove from launcher ||| 从启动器移除
++ Add custom runner ||| + 添加自定义运行器
+Add custom runner ||| 添加自定义运行器
+Any runner on GitHub. Up to three. ||| GitHub 上的任意运行器。最多三个。
+No custom runners yet. Add one with the GitHub URL of any runner. ||| 还没有自定义运行器。用任意运行器的 GitHub 地址添加一个。
+Removed ||| 已移除
+Restore ||| 恢复
+Add ||| 添加
+GitHub URL ||| GitHub 地址
+Remove the Custom Runner "{0}"? Its GitHub URL and name are cleared and the slot is free again. Files it downloaded or built stay on disk. ||| 移除自定义运行器“{0}”？其 GitHub 地址和名称将被清除，位置空出。已下载或构建的文件仍保留在磁盘上。
+Remove "{0}" from the launcher? It leaves the Launch list. Files it downloaded or built stay on disk, and you can restore it on this page. ||| 从启动器移除“{0}”？它将不再出现在启动列表中。已下载或构建的文件仍保留在磁盘上，可在此页面恢复。
+All three Custom Runner slots are in use. Remove one first. ||| 三个自定义运行器位置都已占用。请先移除一个。
+Enter a name and the repository's web address (https://...). ||| 请输入名称和仓库网址（https://...）。
 Standalone program. Opens its GitHub repository. ||| 独立程序。打开其 GitHub 仓库。
 Report a test ||| 报告测试结果
 Failed to load: {0} ||| 加载失败：{0}

@@ -236,6 +236,22 @@ Stability ||| الثبات
 What changed ||| ما الذي تغيّر
 Click any runner to open its GitHub repository in your browser. ||| اضغط على أي مشغّل لفتح مستودع GitHub الخاص به في المتصفح.
 Open GitHub ↗ ||| فتح GitHub ↗
+Built-in runners ||| مشغلات مدمجة
+No repository set ||| لم يتم تعيين مستودع
+Broken ||| معطل
+Remove from launcher ||| إزالة من المشغّل
++ Add custom runner ||| + إضافة مشغل مخصص
+Add custom runner ||| إضافة مشغل مخصص
+Any runner on GitHub. Up to three. ||| أي مشغل على GitHub. حتى ثلاثة.
+No custom runners yet. Add one with the GitHub URL of any runner. ||| لا توجد مشغلات مخصصة بعد. أضف واحدًا برابط GitHub لأي مشغل.
+Removed ||| المُزالة
+Restore ||| استعادة
+Add ||| إضافة
+GitHub URL ||| رابط GitHub
+Remove the Custom Runner "{0}"? Its GitHub URL and name are cleared and the slot is free again. Files it downloaded or built stay on disk. ||| إزالة المشغل المخصص "{0}"؟ يُمسح رابط GitHub والاسم وتصبح الخانة فارغة. تبقى الملفات التي نُزّلت أو بُنيت على القرص.
+Remove "{0}" from the launcher? It leaves the Launch list. Files it downloaded or built stay on disk, and you can restore it on this page. ||| إزالة "{0}" من المشغّل؟ سيختفي من قائمة التشغيل. تبقى الملفات التي نُزّلت أو بُنيت على القرص، ويمكنك استعادته من هذه الصفحة.
+All three Custom Runner slots are in use. Remove one first. ||| الخانات الثلاث للمشغلات المخصصة مستخدمة. أزل واحدة أولًا.
+Enter a name and the repository's web address (https://...). ||| أدخل اسمًا وعنوان المستودع على الويب (https://...).
 Standalone program. Opens its GitHub repository. ||| برنامج مستقل. يفتح مستودع GitHub الخاص به.
 Report a test ||| الإبلاغ عن تجربة
 Failed to load: {0} ||| فشل التحميل: {0}

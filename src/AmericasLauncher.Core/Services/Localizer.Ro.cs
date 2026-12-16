@@ -236,6 +236,22 @@ Stability ||| Stabilitate
 What changed ||| Ce s-a schimbat
 Click any runner to open its GitHub repository in your browser. ||| Faceți clic pe orice runner pentru a deschide depozitul său GitHub în browser.
 Open GitHub ↗ ||| Deschide GitHub ↗
+Built-in runners ||| Runnere incluse
+No repository set ||| Niciun depozit setat
+Broken ||| Defect
+Remove from launcher ||| Elimină din launcher
++ Add custom runner ||| + Adaugă runner personalizat
+Add custom runner ||| Adaugă runner personalizat
+Any runner on GitHub. Up to three. ||| Orice runner de pe GitHub. Până la trei.
+No custom runners yet. Add one with the GitHub URL of any runner. ||| Încă nu există runnere personalizate. Adaugă unul cu URL-ul GitHub al oricărui runner.
+Removed ||| Eliminate
+Restore ||| Restaurează
+Add ||| Adaugă
+GitHub URL ||| URL GitHub
+Remove the Custom Runner "{0}"? Its GitHub URL and name are cleared and the slot is free again. Files it downloaded or built stay on disk. ||| Elimini runnerul personalizat "{0}"? URL-ul GitHub și numele sunt șterse, iar locul se eliberează. Fișierele descărcate sau compilate rămân pe disc.
+Remove "{0}" from the launcher? It leaves the Launch list. Files it downloaded or built stay on disk, and you can restore it on this page. ||| Elimini "{0}" din launcher? Iese din lista Lansare. Fișierele descărcate sau compilate rămân pe disc și îl poți restaura pe această pagină.
+All three Custom Runner slots are in use. Remove one first. ||| Toate cele trei locuri pentru runnere personalizate sunt ocupate. Elimină mai întâi unul.
+Enter a name and the repository's web address (https://...). ||| Introdu un nume și adresa web a depozitului (https://...).
 Standalone program. Opens its GitHub repository. ||| Program independent. Deschide depozitul său GitHub.
 Report a test ||| Raportează un test
 Failed to load: {0} ||| Nu s-a putut încărca: {0}

@@ -17,5 +17,8 @@ public partial class RunnersPage : UserControl
     private static MainWindow? Host => MainWindow.Current;
 
     private void OpenRunnerGithub_Click(object? sender, RoutedEventArgs e) => Host?.OpenRunnerGithub_Click(sender!, e);
+    private void RemoveRunner_Click(object? sender, RoutedEventArgs e) => Host?.RemoveRunner_Click(sender!, e);
+    private void RestoreRunner_Click(object? sender, RoutedEventArgs e) => Host?.RestoreRunner_Click(sender!, e);
+    private void AddCustomRunner_Click(object? sender, RoutedEventArgs e) => Host?.AddCustomRunner_Click(sender!, e);
     private void PortRepo_Click(object? sender, RoutedEventArgs e) => Host?.PortRepo_Click(sender!, e);
 }

@@ -260,6 +260,22 @@ Stability ||| پایداری
 What changed ||| تغییرات
 Click any runner to open its GitHub repository in your browser. ||| برای بازکردن مخزن GitHub هر اجراکننده در مرورگر، روی آن کلیک کنید.
 Open GitHub ↗ ||| بازکردن GitHub ↗
+Built-in runners ||| اجراکننده‌های داخلی
+No repository set ||| هیچ مخزنی تنظیم نشده
+Broken ||| خراب
+Remove from launcher ||| حذف از لانچر
++ Add custom runner ||| + افزودن اجراکننده سفارشی
+Add custom runner ||| افزودن اجراکننده سفارشی
+Any runner on GitHub. Up to three. ||| هر اجراکننده‌ای در GitHub. حداکثر سه.
+No custom runners yet. Add one with the GitHub URL of any runner. ||| هنوز اجراکننده سفارشی ندارید. یکی را با نشانی GitHub آن اضافه کنید.
+Removed ||| حذف‌شده‌ها
+Restore ||| بازگردانی
+Add ||| افزودن
+GitHub URL ||| نشانی GitHub
+Remove the Custom Runner "{0}"? Its GitHub URL and name are cleared and the slot is free again. Files it downloaded or built stay on disk. ||| اجراکننده سفارشی "{0}" حذف شود؟ نشانی GitHub و نام آن پاک می‌شود و جای آن آزاد می‌شود. فایل‌های دانلود یا ساخته‌شده روی دیسک می‌مانند.
+Remove "{0}" from the launcher? It leaves the Launch list. Files it downloaded or built stay on disk, and you can restore it on this page. ||| "{0}" از لانچر حذف شود؟ از فهرست اجرا خارج می‌شود. فایل‌های دانلود یا ساخته‌شده روی دیسک می‌مانند و می‌توانید آن را در همین صفحه بازگردانید.
+All three Custom Runner slots are in use. Remove one first. ||| هر سه جای اجراکننده سفارشی پر است. اول یکی را حذف کنید.
+Enter a name and the repository's web address (https://...). ||| یک نام و نشانی وب مخزن را وارد کنید (https://...).
 Standalone program. Opens its GitHub repository. ||| برنامهٔ مستقل؛ مخزن GitHub آن را باز می‌کند.
 Report a test ||| گزارش آزمایش
 Failed to load: {0} ||| بارگذاری ناموفق بود: {0}

@@ -172,6 +172,7 @@ public partial class MainWindow
             status.Foreground = string.IsNullOrWhiteSpace(url) ? Brushes.Orange : Brushes.LimeGreen;
         }
 
+        RefreshRunnerLists();   // a Custom Runner slot that got a URL shows up on Launch and Runners
         UpdateRunnerLegendAndButtons(Selected);
     }
 

@@ -130,7 +130,7 @@ public partial class MainWindow
     private ItemsControl PortRaceList => PortStatusView?.PortRaceList!;
 
     // ---- RunnersPage (RunnersView)
-    private ItemsControl RunnersDirectoryList => RunnersView?.RunnersDirectoryList!;
+    // (its lists are filled in MainWindow.RunnerDirectory.cs)
 
     // ---- VodkaPage (VodkaView)
     private TextBlock VodkaStatusText => VodkaView?.VodkaStatusText!;
