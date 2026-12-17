@@ -6,3 +6,6 @@ obj/
 publish/
 *.log
 HANDOFF.md
+
+# Tests stay local only; they are not published to GitHub.
+tests/
