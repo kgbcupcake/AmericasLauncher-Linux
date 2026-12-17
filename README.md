@@ -60,8 +60,9 @@ It is a fork of [Americas Launcher](https://github.com/isaac-btw/AmericasLaunche
 **🧭 The pages**
 
 [Home](#home) · [Launch](#launch)<br>
+[Larp Based](#larp-based)<br>
 [Darner](#darner) · [FoxHound](#foxhound)<br>
-[Save and Mods](#save-and-mods)<br>
+[Save and Mods](#save-and-mods) · [Homestead](#homestead)<br>
 [Sessions](#sessions) · [Port Status](#port-status)<br>
 [Runners](#runners) · [Settings](#settings)
 
@@ -97,6 +98,9 @@ It is a fork of [Americas Launcher](https://github.com/isaac-btw/AmericasLaunche
 - **One-click install and update of runners:** the launcher downloads each runner's source with git and builds it with [cargo-xwin](https://github.com/rust-cross/cargo-xwin), without Visual Studio. Darner, Leila and FoxHound are downloaded ready-made.
 - **Runners start through Proton:** with [umu-launcher](https://github.com/Open-Wine-Components/umu-launcher), in the launcher's own Wine prefix. D3D12 comes from vkd3d-proton.
 - **Quick Play:** set a runner up once, then update, build and play from the Home page.
+- **Larp Based:** VODKA, Vodka-RDNA, Gimzzy, MiniXS, VIctory - Bogdy, LarpCity and Original CNF, installed from their releases and started through Proton.
+- **Mods:** one-click installers with update checks, the [Portwatch](https://portwatch-vi.xyz/mods/) mod catalog with install and remove, and, on every runner, **Install local mod** and **Build from source** for mods you have.
+- **Homestead** on Linux: the launcher downloads it from its creator and sets up what its Windows setup needs under Proton.
 - **Profiles:** a runner with its start tools, its Darner build and its Game Settings, started with one button or from a shortcut.
 - **Darner builds:** keep several builds, switch between them, roll back, and compare how each one ran.
 - **Shader preload in the background:** a new Darner build is preloaded without starting the game, with a progress bar and a notification when it is done.
@@ -178,7 +182,14 @@ The launcher adds Rust's Windows target and cargo-xwin by itself the first time 
 
 You also need a Vulkan driver that runs D3D12 games through Proton (current NVIDIA or Mesa drivers), and several GB of free disk space.
 
-MangoHud, GameMode and gamescope are optional.
+MangoHud, GameMode and gamescope are optional. So are these, for some mod features:
+
+| Tool | For | Fedora | Debian / Ubuntu | Arch |
+|---|---|---|---|---|
+| Rust's Windows GNU target, MinGW-w64 | **Build from source** (mods published only as Rust code) | `rustup target add x86_64-pc-windows-gnu` and `sudo dnf install mingw64-gcc` | `rustup target add x86_64-pc-windows-gnu` and `sudo apt install gcc-mingw-w64-x86-64` | `rustup target add x86_64-pc-windows-gnu` and `sudo pacman -S mingw-w64-gcc` |
+| cabextract (or 7z) | Homestead's WebView2 | `sudo dnf install cabextract` | `sudo apt install cabextract` | `sudo pacman -S cabextract` |
+
+The launcher says which one is missing when you need it.
 
 ## First start
 
@@ -229,6 +240,15 @@ A *runner* is the program that starts your game. Click a runner card to choose i
 
 **Session stats:** every run is written down: the runner, the build, how long it ran and how it ended. With MangoHud turned on, the frame rate is recorded too, and the log ends with a line like "Session: 42 min. Average 87 fps, 1% low 61 fps."
 
+### Larp Based
+
+The Larp Based page holds the runners that come as release builds: VODKA, Vodka-RDNA, Gimzzy, MiniXS, VIctory - Bogdy, LarpCity (Community) and Original CNF. The runners are listed on the left; click one to open it on the right. Stars put your favourites on top, and you can look at other runners while a game runs.
+
+- **Install** downloads the runner's release and checks it. VIctory - Bogdy's zip parts are joined and checked against its release's SHA-256 list; nothing is built.
+- **Play** starts it through Proton. VIctory - Bogdy starts through its own `linux/play.sh` (needs `umu-run`).
+- **VODKA:** **Pre-Settings** for AMD or NVIDIA downloads the missing runtime files and turns the right options on; **Performance** has VODKA's video memory, pipeline and processor options with profiles; **Runtime** installs DLSS, FSR, XeSS and Direct3D 12 beside it.
+- **Game Settings** shows the picture and launch options the runner keeps in its own files.
+
 ### Darner
 
 Darner (formerly Nvidia - VIctory) has its own page under **Launch**. It is best with NVIDIA cards.
@@ -278,15 +298,41 @@ FoxHound runs on its own, as a separate program. It also has its own page under 
 
 ### Save and Mods
 
-![The Mods Installer page: a card for each mod with Install, Update, GitHub and Delete](docs/images/mods-view.png)
+![The Mods page: a card for each mod with Install, Update, GitHub and Delete](docs/images/mods-view.png)
 
-For Darner and the VIctory based runners.
+**Save** shows the game's save folder, which the launcher finds for you, with **Open save folder**.
 
-- **Save** shows the game's save folder, which the launcher finds for you, with **Open save folder**.
-- **Mods Installer** has a card for each mod it can install for you (MFG Unlocker, World Smith Trainer VI, Truekeys, Menyoo DX12, Vice Mod + Custom Radio). Each card has **Install**, **Update** or **Check for updates**, **GitHub** and **Delete**, and says which runners it is installed for. **Browse Portwatch mods** opens the catalog of mods Portwatch lists, with a review before anything is installed.
-- **Mods** also shows the mods folder with **Open mods folder**. The launcher creates it if it is missing. Darner loads every `.dll` in it at the next start.
+**Mods** has a card for each mod the launcher installs for you (Kerosene, Menyoo DX12, World Smith Trainer VI, SumoNoir Achievements, Custom Radio, Truekeys, VarIable Weather Everywhere, SixM, Modmee Character Editor and [Homestead](#homestead)). Each card has **Install**, **Update**, **GitHub** and **Delete**, asks which runner, and says which runners it is installed for. **Check for updates** at the top reads the newest release of every mod, and **Update all** updates the ones that are behind.
 
-Both pages only open the folder. They cannot move it.
+**Browse Portwatch mods** opens the catalog of mods [Portwatch](https://portwatch-vi.xyz/mods/) lists, with search, categories and compatibility reports per runner.
+
+- **Install…** downloads the mod's release from its creator's GitHub page, checks it against the SHA-256 GitHub lists, and shows exactly which files it adds before anything is written. Existing files are never replaced. A mod whose creator publishes only pre-releases gets the newest one, marked as such.
+- **Installed** shows on every mod you have, however it got there: the page looks in each runner's mods, plugins and scripts folders. **Remove** deletes the files of that install (a file you changed since is kept).
+- **Install from file** installs a `.zip`, `.dll`, `.asi` or `.luau` you downloaded yourself, for mods the launcher cannot download.
+- **Build from source** builds a mod that is published only as Rust source code, on your PC (see [What you need](#what-you-need)).
+
+**Mods folders** has a card for each runner, with its mods folder and what is in it.
+
+- **Install local mod** adds a mod file you have: a `.dll` goes to the mods folder, an `.asi` to where its loader reads it, and a zip keeps its `mods`, `plugins` and `scripts` folders. Loader files such as `dinput8.dll` or `dxgi.dll` need the creator's own setup, and a zip with its own setup program is named as such.
+- **Build from source ▾** builds a mod from a source zip or folder you have. Only plain Rust libraries are built (no build script, no dependencies), so nothing from the project runs on your PC while it builds. Your folder is copied first and never written to.
+
+Both show the exact files before anything is written, and never replace an existing file.
+
+### Homestead
+
+[Homestead](https://git.gtahub.st/seven/homestead) by svnvs (buy, furnish and sell homes in free roam) has its own card on the Mods page. It installs itself with its own Windows setup, which does not run under Proton as it is, so the launcher prepares the prefix for it:
+
+1. **Install** asks which runner, downloads Homestead from its creator's releases (the launcher never ships it), checks it against the release's SHA-256 and unpacks it.
+2. The first time, it adds Microsoft's WebView2 runtime to the Wine prefix (about 450 MB), which the setup needs for its window.
+3. It writes the launcher settings Vodka's own launcher would (game, saves, native mods on), which the setup reads.
+4. It gives the game a path without links: a copy of the game folder on the prefix's `C:` drive made of hard links, so it takes no extra space.
+5. It opens Homestead's setup. Pick **Vodka**; if it is not listed, choose **Browse for a game** and paste the folder the launcher copied for you. Then **Install Homestead**.
+
+After that, start VODKA from the launcher as usual: it starts the game from the `C:` copy, the path Homestead checks. In free roam, pause and choose **Homestead** below Settings, or press **H**. **Open setup** on the card updates or removes it.
+
+- On Linux it works with **VODKA** and **Vodka-RDNA**.
+- The game must be on the same drive as `~/.local/share` (where the launcher keeps its Wine prefix): hard links cannot cross drives, and Homestead's setup refuses a game whose path goes through a link.
+- Homestead is a release candidate. Back up your saves first.
 
 ### Sessions
 
@@ -367,9 +413,12 @@ The launcher's entry in the application menu has the first two as right-click ac
 | VIctory - SandBar | VIctory fork | [SandBar-developer/VIctory-SandBar](https://github.com/SandBar-developer/VIctory-SandBar) |
 | Leila | Independent, downloaded ready-made | [tshadofr/Leila](https://github.com/tshadofr/Leila) |
 | FoxHound | Standalone program, downloaded ready-made | Its own page under Launch |
-| Original CNF, Larpcity (Community) | Release builds, installed from the CNF page | [CNF-Larp](https://git.gtahub.st/recklessfish/CNF-Larp), [larpcity/larp](https://git.larpcity.xyz/larpcity/larp) |
-| VODKA | Release build, installed from the CNF page, NVIDIA RTX only | [skuza-oss/vodka](https://github.com/skuza-oss/vodka) |
-| MiniXS | Single exe, installed from the CNF page | [Androtim/MiniXS](https://github.com/Androtim/MiniXS) |
+| Original CNF, Larpcity (Community) | Release builds, installed from the Larp Based page | [CNF-Larp](https://git.gtahub.st/recklessfish/CNF-Larp), [larpcity/larp](https://git.larpcity.xyz/larpcity/larp) |
+| VODKA | Release build, installed from the Larp Based page, NVIDIA RTX only | [skuza-oss/vodka](https://github.com/skuza-oss/vodka) |
+| Vodka-RDNA | VODKA for AMD Radeon (RDNA 2 and 3), installed from the Larp Based page | [VGLALALA/vodka-rdna](https://github.com/VGLALALA/vodka-rdna) |
+| Gimzzy | Larp build with its own fixes, installed from the Larp Based page | [gimzzy/GimzzyLarp](https://git.gtahub.st/gimzzy/GimzzyLarp) |
+| VIctory - Bogdy | Ready-made package, installed from the Larp Based page | [ByBogdy/victory-bogdy](https://git.gtahub.st/ByBogdy/victory-bogdy) |
+| MiniXS | Single exe, installed from the Larp Based page | [Androtim/MiniXS](https://github.com/Androtim/MiniXS) |
 | Custom Runner 1 / 2 / 3 | Your own repository | The URL you enter in Settings |
 
 Runners are other people's projects, and most are built from source on your PC. Review a runner's code before you run it.
@@ -384,7 +433,7 @@ What decides it:
 
 - **Your graphics card and driver.** The runners need a D3D12 game to run through Vulkan: a current NVIDIA driver, or a current Mesa driver for AMD and Intel, with Vulkan 1.3. A runner can be written for one vendor only (see the table).
 - **Proton.** A different Proton build can behave differently. If a runner fails, try another current GE-Proton in **Settings > Linux**.
-- **The runner's own files and settings.** For example, a runner set to an upscaler (DLSS, FSR, XeSS) or frame generation whose files are not installed can show a black screen. On the CNF page, **Runtime** installs these files, and the launcher warns before VODKA starts in that state.
+- **The runner's own files and settings.** For example, a runner set to an upscaler (DLSS, FSR, XeSS) or frame generation whose files are not installed can show a black screen. On the Larp Based page, **Runtime** installs these files, and the launcher warns before VODKA starts in that state.
 - **Memory.** The first start compiles the shaders and needs a lot of RAM and disk space.
 - **New releases.** The runners are other people's projects, updated often and written for Windows. A new release can stop working on Linux without the launcher changing.
 
@@ -393,13 +442,15 @@ What each runner says it needs (from its own page). "Linux reports" is for you: 
 | Runner | GPU, by its own documentation | Linux reports |
 |---|---|---|
 | VODKA | NVIDIA GeForce RTX only; AMD and Intel are not supported | Wanted |
+| Vodka-RDNA | AMD Radeon, RDNA 2 and 3 | Wanted |
+| Gimzzy, VIctory - Bogdy | See their pages | Wanted |
 | MiniXS | NVIDIA and AMD | Wanted |
 | Larpcity (Community) | NVIDIA and AMD builds (the launcher installs the NVIDIA build) | Wanted |
 | Original CNF | See its page | Wanted |
 | Darner | NVIDIA | Wanted |
 | VIctory forks (ReVIctory, SandBar), Leila | See their pages | Wanted |
 
-If it does not work for you, press **Save report** (on the CNF, Launch or Darner page) and attach the file to an issue. It lists your system with the graphics card and driver, the runner and its version, which settings are not at their defaults, which runtime files are there, and the end of the runner's log. Your user name and home folder are left out (shown as `~`), but read it before you share it.
+If it does not work for you, press **Save report** (on the Larp Based, Launch or Darner page) and attach the file to an issue. It lists your system with the graphics card and driver, the runner and its version, which settings are not at their defaults, which runtime files are there, and the end of the runner's log. Your user name and home folder are left out (shown as `~`), but read it before you share it.
 
 ## Where things are
 
@@ -409,6 +460,9 @@ If it does not work for you, press **Save report** (on the CNF, Launch or Darner
 | Settings, runners, logs | `~/.local/share/AmericasLauncher/` |
 | Game log | `~/.local/share/AmericasLauncher/logs/game.log` |
 | Wine prefix | `~/.local/share/AmericasLauncher/prefix/` |
+| Mod setup logs | `~/.local/share/AmericasLauncher/logs/mod-<name>.log` |
+| Mods installed by the launcher | `~/.local/share/AmericasLauncher/portwatch-installs.json` |
+| Homestead's download, WebView2, the game's copy on C: | In the Wine prefix: `drive_c/users/steamuser/Downloads/Homestead`, `drive_c/AmericasLauncher/WebView2`, `drive_c/Games` |
 
 ## Troubleshooting
 
@@ -416,12 +470,12 @@ Start with **Checks** on the Launch or Darner page: it names what is missing and
 
 - **The launcher ends at once with nothing on screen (Arch):** install `openssl-3`. See [Arch: install openssl-3](#arch-install-openssl-3).
 - **Black screen when the game starts:** the runner can't find DXC, which it needs to build the shader that shows the picture. Press **Settings > Linux > Download DXC** (the warning there shows when it is missing).
-- **Black screen with VODKA or another CNF runner:** the game's settings may ask for DLSS, FSR or XeSS (or frame generation) while its files are not installed. Open the runner's card on the CNF page, press **Runtime** and install what your card uses, or set Upscaler and Frame generation to Off under Game settings. If it stays black, press **Save report** and send it with a note of when the screen goes black.
+- **Black screen with VODKA or another Larp Based runner:** the game's settings may ask for DLSS, FSR or XeSS (or frame generation) while its files are not installed. Open the runner on the Larp Based page, press **Runtime** and install what your card uses, or set Upscaler and Frame generation to Off under Game settings. If it stays black, press **Save report** and send it with a note of when the screen goes black.
 - **Low frame rate:** known, being worked on. The first start of a game is also slow while the runner prepares its shaders; later starts reuse that cache.
 - **"no D3D12 device: WARP: Not implemented":** D3D12 is not coming from vkd3d-proton. Check your Vulkan driver (`vulkaninfo --summary`) and use a current GE-Proton.
 - **"Unable to find the specified file":** the launcher was open while it was reinstalled. Close it and start it again.
 - **The game exe is not found:** the game folder is probably a Wine prefix (it has `drive_c`). Use **Find game**.
-- **The game compiles its shaders again at a start (NVIDIA):** Wine's helper programs `explorer.exe` and `xalia.exe` each take one of the driver's shader cache files, so the game can get a different one than last time. **Checks > Shader cache of Wine's helper programs > Add the profile** switches the cache off for those two. By hand, add this to `~/.nv/nvidia-application-profiles-rc` (merge it with what is there):
+- **The game compiles its shaders again at a start (NVIDIA):** Wine's helper programs `explorer.exe` and `xalia.exe` (the launcher no longer starts xalia) each take one of the driver's shader cache files, so the game can get a different one than last time. **Checks > Shader cache of Wine's helper programs > Add the profile** switches the cache off for those two. By hand, add this to `~/.nv/nvidia-application-profiles-rc` (merge it with what is there):
 
   ```json
   {
@@ -436,6 +490,9 @@ Start with **Checks** on the Launch or Darner page: it names what is missing and
     ]
   }
   ```
+- **Homestead's menu does nothing:** Homestead opens only while the game has the focus. Click once inside the game window, then pause and choose it again. Its log is `homestead.log` in `drive_c/users/steamuser/AppData/Local/Homestead/Player`.
+- **Homestead's setup says "Choose a folder without links":** the game is on another drive than the launcher's Wine prefix, so it cannot get a path without links. Move the game to the same drive as `~/.local/share`, or wait for Homestead to support Wine's drives.
+- **A mod's menu ignores the mouse or the pad:** the launcher starts games without Proton's xalia helper, which took the focus from the game. If you set `PROTON_USE_XALIA` yourself, remove it.
 - **Missing tools:** **Settings > Linux** lists them, and **Install / Update** prints the command to install each.
 
 ## Status

@@ -59,7 +59,10 @@ public partial class MainWindow
         "Larpcity (Community)" when File.Exists(Path.Combine(t.RootDir, "BUILD.txt")) && File.Exists(Path.Combine(t.RootDir, "bin", "launch.ps1")) => "LarpCity",
         "VIctory - Bogdy" when File.Exists(Path.Combine(t.RootDir, BogdyPackage.Exe)) => "VIctory Bogdy",
         _ => null
-    })).Where(x => x.Item2 != null).Select(x => (x.t, x.Item2!)).ToList();
+    })).Where(x => x.Item2 != null).Select(x => (x.t, x.Item2!))
+        // On Linux only Vodka gets the game on C: (GameMirror) that Homestead's setup needs; LarpCity and Bogdy would stop
+        // at "Choose a folder without links" (and Bogdy lives outside the prefix, on Z:).
+        .Where(x => OperatingSystem.IsWindows() || HomesteadPackage.VodkaSettingsApp(x.Item2) != null).ToList();
 
     /// <summary>The runners whose mods folder has Homestead's start file.</summary>
     private List<ModTarget> HomesteadInstalled() =>
@@ -94,7 +97,10 @@ public partial class MainWindow
         var runners = HomesteadRunners();
         if (runners.Count == 0)
         {
-            await LocBox.Show(Localizer.T("Homestead runs on Vodka, Vodka RDNA, LarpCity and VIctory - Bogdy. Install one of them first."), HomesteadTitle, MessageBoxButton.OK, MessageBoxImage.Information);
+            await LocBox.Show(Localizer.T(OperatingSystem.IsWindows()
+                    ? "Homestead runs on Vodka, Vodka RDNA, LarpCity and VIctory - Bogdy. Install one of them first."
+                    : "On Linux, Homestead runs on VODKA and Vodka-RDNA. Install one of them on the Larp Based page first."),
+                HomesteadTitle, MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
         var choice = await AskModInstallAsync(HomesteadTitle, runners.Select(r => r.Target).ToList(), ask: "Which runner should Homestead be installed for?");
@@ -159,11 +165,13 @@ public partial class MainWindow
         if (runner is { } r)
         {
             // The setup cannot be told the folder, so the player gets it ready to paste.
-            // The setup lists the runner by itself (see HomesteadPackage.LinkRunners); the folder is copied only as a fallback.
+            // The setup searches only where the official launchers install, so it may not list the runner: the folder
+            // is copied for the player to paste in its Select Folder window (Wine's, so pasting is the easy way).
             var folder = Win(r.Target.RootDir);
             try { if (Clipboard != null) await Clipboard.SetTextAsync(folder); }
-            catch (Exception) { /* no clipboard: nothing else depends on it */ }
-            await LocBox.Show(string.Format(Localizer.T("Homestead's setup opens next. Choose Next, pick {0} from the list, check Your game saves and choose Install Homestead."), r.Kind),
+            catch (Exception) { /* no clipboard: the path is shown below */ }
+            await LocBox.Show(string.Format(Localizer.T("Homestead's setup opens next. Choose Next and pick {0} if it is listed. If not, choose Browse for a game, click File name in the Select Folder window, paste this folder (it is copied) and choose Open:"), r.Kind)
+                + "\n\n" + folder + "\n\n" + Localizer.T("Then choose Install Homestead. Start the game from this launcher afterwards, so it uses the game path Homestead checks."),
                 HomesteadTitle, MessageBoxButton.OK, MessageBoxImage.Information);
         }
         _homesteadBusy = true;
