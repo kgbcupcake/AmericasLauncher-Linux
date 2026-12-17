@@ -89,7 +89,8 @@
             </WrapPanel>
 
             <TextBlock Classes="ModSection" Text="Mods folders"/>
-            <WrapPanel ItemWidth="450">
+            <!-- VODKA, Vodka-RDNA, Gimzzy and MiniXS cards are built in code (MainWindow.LocalMods.cs) after these. -->
+            <WrapPanel x:Name="ModsFoldersPanel" ItemWidth="450">
                 <Border Classes="ModCard">
                     <StackPanel>
                         <TextBlock Classes="ModTitle" Text="Darner"/>
@@ -97,7 +98,9 @@
                                    ToolTip.Tip="%LOCALAPPDATA%\darner\mods. The launcher creates it if it is missing. The runner loads every .dll in it at the next start. The folder cannot be changed here."/>
                         <TextBox x:Name="ModsPathBox" Classes="ModPath" IsReadOnly="True" Theme="{StaticResource ModernTextBox}"/>
                         <WrapPanel>
-                            <Button x:Name="ModsOpenButton" Theme="{StaticResource PatriotBlueButton}" Content="Open mods folder" Click="ModsOpen_Click"/>
+                            <Button Theme="{StaticResource PatriotBlueButton}" Content="Install local mod" Tag="darner" Click="LocalModInstall_Click"/>
+                            <Button Theme="{StaticResource SecondaryButton}" Content="Build from source ▾" Tag="darner" Click="LocalModBuild_Click"/>
+                            <Button x:Name="ModsOpenButton" Theme="{StaticResource SecondaryButton}" Content="Open mods folder" Click="ModsOpen_Click"/>
                             <Button Theme="{StaticResource SecondaryButton}" Content="Refresh" Click="ModsRefresh_Click"/>
                         </WrapPanel>
                         <TextBlock x:Name="ModsInfoText" Classes="ModStatus"/>
@@ -132,6 +135,7 @@
                         <TextBox x:Name="BogdyModsPathBox" Classes="ModPath" IsReadOnly="True" Theme="{StaticResource ModernTextBox}"/>
                         <WrapPanel>
                             <Button x:Name="BogdyAddModButton" Theme="{StaticResource PatriotBlueButton}" Content="Add mod" Click="BogdyAddMod_Click"/>
+                            <Button Theme="{StaticResource SecondaryButton}" Content="Build from source ▾" Tag="victory-bogdy" Click="LocalModBuild_Click"/>
                             <Button x:Name="BogdyModsOpenButton" Theme="{StaticResource SecondaryButton}" Content="Open mods folder" Click="BogdyModsOpen_Click"/>
                         </WrapPanel>
                     </StackPanel>
@@ -144,7 +148,9 @@
                         <TextBox x:Name="CnfModsPathBox" Classes="ModPath" IsReadOnly="True" Theme="{StaticResource ModernTextBox}"
                                  ToolTip.Tip="%LOCALAPPDATA%\CNF-Larp\mods. The launcher creates it if it is missing. The folder cannot be changed here."/>
                         <WrapPanel>
-                            <Button x:Name="CnfModsOpenButton" Theme="{StaticResource PatriotBlueButton}" Content="Open mods folder" Click="CnfModsOpen_Click"/>
+                            <Button Theme="{StaticResource PatriotBlueButton}" Content="Install local mod" Tag="cnf-original" Click="LocalModInstall_Click"/>
+                            <Button Theme="{StaticResource SecondaryButton}" Content="Build from source ▾" Tag="cnf-original" Click="LocalModBuild_Click"/>
+                            <Button x:Name="CnfModsOpenButton" Theme="{StaticResource SecondaryButton}" Content="Open mods folder" Click="CnfModsOpen_Click"/>
                         </WrapPanel>
                     </StackPanel>
                 </Border>
@@ -156,7 +162,9 @@
                         <TextBox x:Name="CnfCommunityModsPathBox" Classes="ModPath" IsReadOnly="True" Theme="{StaticResource ModernTextBox}"
                                  ToolTip.Tip="%LOCALAPPDATA%\CNF-Larp-Community\mods. The launcher creates it if it is missing. The folder cannot be changed here."/>
                         <WrapPanel>
-                            <Button x:Name="CnfCommunityModsOpenButton" Theme="{StaticResource PatriotBlueButton}" Content="Open mods folder" Click="CnfCommunityModsOpen_Click"/>
+                            <Button Theme="{StaticResource PatriotBlueButton}" Content="Install local mod" Tag="cnf" Click="LocalModInstall_Click"/>
+                            <Button Theme="{StaticResource SecondaryButton}" Content="Build from source ▾" Tag="cnf" Click="LocalModBuild_Click"/>
+                            <Button x:Name="CnfCommunityModsOpenButton" Theme="{StaticResource SecondaryButton}" Content="Open mods folder" Click="CnfCommunityModsOpen_Click"/>
                         </WrapPanel>
                     </StackPanel>
                 </Border>

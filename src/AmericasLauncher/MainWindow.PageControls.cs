@@ -285,6 +285,7 @@ public partial class MainWindow
     private Button ModsVicOpenButton => ModsView?.ModsVicOpenButton!;
     private TextBlock ModsVicInfoText => ModsView?.ModsVicInfoText!;
     private TextBox ModsVicListBox => ModsView?.ModsVicListBox!;
+    private WrapPanel ModsFoldersPanel => ModsView?.ModsFoldersPanel!;
 
     // ---- SettingsPage (SettingsView)
     private Button CheckLauncherUpdateButton => SettingsView?.CheckLauncherUpdateButton!;

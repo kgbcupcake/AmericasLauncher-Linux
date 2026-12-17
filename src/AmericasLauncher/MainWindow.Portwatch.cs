@@ -17,7 +17,7 @@ public partial class MainWindow
 {
     private bool _portwatchOpen;
 
-    private bool ModInstallBusy => _keroseneBusy || _achBusy || _radioBusy || _menyooBusy || _trueKeysBusy || _wsBusy || _mfgBusy || SaveBackupGameRunning;
+    private bool ModInstallBusy => _keroseneBusy || _achBusy || _radioBusy || _menyooBusy || _trueKeysBusy || _wsBusy || _mfgBusy || _homesteadBusy || SaveBackupGameRunning;
 
     internal async void BrowsePortwatch_Click(object? sender, RoutedEventArgs e)
     {

@@ -25,6 +25,8 @@ public partial class ModsPage : UserControl
     private void ModsCheckUpdates_Click(object? sender, RoutedEventArgs e) => Host?.ModsCheckUpdates_Click(sender, e);
     private void ModsUpdateAll_Click(object? sender, RoutedEventArgs e) => Host?.ModsUpdateAll_Click(sender, e);
     private void BogdyAddMod_Click(object? sender, RoutedEventArgs e) => Host?.BogdyAddMod_Click(sender, e);
+    private void LocalModInstall_Click(object? sender, RoutedEventArgs e) => Host?.LocalModInstall_Click(sender, e);
+    private void LocalModBuild_Click(object? sender, RoutedEventArgs e) => Host?.LocalModBuild_Click(sender, e);
     private void BogdyModsOpen_Click(object? sender, RoutedEventArgs e) => Host?.BogdyModsOpen_Click(sender, e);
     private void ModsVicRefresh_Click(object? sender, RoutedEventArgs e) => Host?.ModsVicRefresh_Click(sender!, e);
     private void MfgInstallMenu_Click(object? sender, RoutedEventArgs e) => Host?.MfgInstallMenu_Click(sender!, e);

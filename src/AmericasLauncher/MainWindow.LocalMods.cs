@@ -1,0 +1,286 @@
+// SPDX-License-Identifier: GPL-2.0-only
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Interactivity;
+using Avalonia.Threading;
+using System.IO;
+using AmericasLauncher.Controls;
+using AmericasLauncher.Services;
+
+namespace AmericasLauncher;
+
+/// <summary>
+/// Mods page > Mods folders: on each runner, Install local mod (a mod file the player has) and Build from source (a source
+/// zip or folder the player has, built with the Rust toolchain on this PC). Both use the checks of a Portwatch install
+/// (<see cref="PortwatchPackage"/>): each file goes where the runner loads it, nothing existing is replaced, loader and
+/// proxy DLLs are refused, and the player sees the exact files before anything is written. Each install is recorded in
+/// <see cref="PortwatchInstalls"/>, so the Portwatch page and a later removal know it. A build accepts only a plain Rust
+/// library (<see cref="PortwatchSource.Check"/>), so nothing from the project runs on this PC while it builds.
+/// VODKA, Vodka-RDNA, Gimzzy and MiniXS have their cards built here; the other runners' cards are in ModsPage.axaml.
+/// </summary>
+public partial class MainWindow
+{
+    private sealed class RunnerModsCard
+    {
+        public required Border Card;
+        public required TextBox PathBox;
+        public required Button Install, Build, Open;
+        public required TextBlock Info;
+        public required TextBox List;
+    }
+
+    private static readonly (string Build, string Title)[] CodeRunnerCards =
+        [("vodka", "VODKA"), ("vodka-rdna", "Vodka-RDNA"), ("gimmzy", "Gimzzy"), ("minixs", "MiniXS")];
+
+    private readonly Dictionary<string, RunnerModsCard> _runnerModCards = new();
+    private readonly HashSet<string> _localModBusy = new();
+
+    private static string RunnerTitle(string build) => build switch
+    {
+        "darner" => "Darner", "victory-bogdy" => "VIctory - Bogdy", "cnf-original" => "Original CNF", "cnf" => "LarpCity (Community)",
+        _ => CodeRunnerCards.FirstOrDefault(c => c.Build == build).Title ?? build
+    };
+
+    // ---- The cards built in code ----------------------------------------------------------------------------------
+
+    private void RefreshRunnerModCards()
+    {
+        if (ModsFoldersPanel == null) return;
+        if (_runnerModCards.Count == 0)
+            foreach (var (build, title) in CodeRunnerCards)
+            {
+                var card = NewRunnerModsCard(build, title);
+                _runnerModCards[build] = card;
+                ModsFoldersPanel.Children.Add(card.Card);
+            }
+        var runners = PortwatchRunners();
+        foreach (var (build, card) in _runnerModCards)
+        {
+            var runner = runners.FirstOrDefault(r => r.Build == build);
+            // A runner that is not installed has nothing to show; its card comes back once it is installed.
+            card.Card.IsVisible = runner != null;
+            if (runner == null) continue;
+            var folder = runner.Mods ?? Path.Combine(Path.GetDirectoryName(runner.Exe)!, "plugins");
+            card.PathBox.Text = Win(folder);
+            var count = 0;
+            var text = Directory.Exists(folder) ? FileListText(folder, out count, filesOnly: false) : "";
+            card.Info.Text = count == 0 ? Localizer.T("No mods are installed.") : $"{Localizer.T("Installed in the mods folder:")} {count}";
+            card.List.Text = text;
+            ((Control)card.List.Parent!).IsVisible = count > 0;
+            card.Install.IsEnabled = card.Build.IsEnabled = !_localModBusy.Contains(build);
+        }
+    }
+
+    private RunnerModsCard NewRunnerModsCard(string build, string title)
+    {
+        static Button Btn(string text, bool primary) => new()
+        {
+            Content = Localizer.T(text), Theme = Dialogs.Theme(primary ? "PatriotBlueButton" : "SecondaryButton")
+        };
+        var desc = Localizer.T("Install local mod adds a mod file you have (.zip, .dll, .asi or .luau); Build from source builds a Rust mod from a source zip or folder you have. Each shows the files first and never replaces one.");
+        var install = Btn("Install local mod", true);
+        var buildButton = Btn("Build from source ▾", false);
+        var open = Btn("Open mods folder", false);
+        var refresh = Btn("Refresh", false);
+        install.Tag = buildButton.Tag = build;
+        install.Click += LocalModInstall_Click;
+        buildButton.Click += LocalModBuild_Click;
+        open.Click += (_, _) =>
+        {
+            if (PortwatchRunners().FirstOrDefault(r => r.Build == build) is not { } r) return;
+            var folder = r.Mods ?? Path.Combine(Path.GetDirectoryName(r.Exe)!, "plugins");
+            Directory.CreateDirectory(folder);
+            OpenFolder(folder);
+        };
+        refresh.Click += (_, _) => RefreshRunnerModCards();
+        var path = new TextBox { IsReadOnly = true, Theme = Dialogs.Theme("ModernTextBox") };
+        path.Classes.Add("ModPath");
+        var info = new TextBlock();
+        info.Classes.Add("ModStatus");
+        var list = new TextBox { IsReadOnly = true };
+        list.Classes.Add("ModList");
+        var listBorder = new Border { Child = list };
+        listBorder.Classes.Add("ModList");
+        var buttons = new WrapPanel();
+        foreach (var b in new[] { install, buildButton, open, refresh }) buttons.Children.Add(b);
+        var titleText = new TextBlock { Text = title };
+        titleText.Classes.Add("ModTitle");
+        var descText = new TextBlock { Text = desc };
+        descText.Classes.Add("ModDesc");
+        ToolTip.SetTip(descText, desc);
+        var stack = new StackPanel();
+        foreach (Control c in new Control[] { titleText, descText, path, buttons, info, listBorder }) stack.Children.Add(c);
+        var border = new Border { Child = stack };
+        border.Classes.Add("ModCard");
+        return new RunnerModsCard { Card = border, PathBox = path, Install = install, Build = buildButton, Open = open, Info = info, List = list };
+    }
+
+    // ---- Install local mod ----------------------------------------------------------------------------------------
+
+    /// <summary>The installed runner for <paramref name="build"/> when it is free; else says why not and returns null.</summary>
+    private async Task<PortwatchRunner?> LocalRunnerAsync(string build)
+    {
+        var title = RunnerTitle(build);
+        if (!PortwatchRunners().Any(r => r.Build == build))
+        {
+            await LocBox.Show(string.Format(Localizer.T("{0} is not installed, or its mods folder cannot be used. Install the runner first."), title),
+                title, MessageBoxButton.OK, MessageBoxImage.Information);
+            return null;
+        }
+        if (CheckPortwatchRunner(build) is { } runner) return runner;
+        await LocBox.Show(string.Format(Localizer.T("{0} is running or the launcher is busy. Close the game and try again."), title),
+            title, MessageBoxButton.OK, MessageBoxImage.Information);
+        return null;
+    }
+
+    internal async void LocalModInstall_Click(object? sender, RoutedEventArgs e)
+    {
+        if ((sender as Control)?.Tag is not string build || _localModBusy.Contains(build)) return;
+        if (await LocalRunnerAsync(build) == null) return;
+        var path = await Dialogs.PickFileAsync(this, "Choose a mod file", "Mods (zip, dll, asi, luau)", ["*.zip", "*.dll", "*.asi", "*.luau"]);
+        if (string.IsNullOrEmpty(path)) return;
+        await RunLocalModAsync(build, sender as Button, null, async runner =>
+        {
+            var name = Path.GetFileName(path);
+            if (Path.GetExtension(name).ToLowerInvariant() is not (".zip" or ".dll" or ".asi" or ".luau"))
+                throw new InvalidDataException(Localizer.T("Choose a .zip, .dll, .asi or .luau file."));
+            var package = await Task.Run(() =>
+            {
+                using var file = File.OpenRead(path);
+                if (file.Length is <= 0 or > 128L * 1024 * 1024) throw new InvalidDataException(Localizer.T("The file is empty or too large."));
+                return PortwatchPackage.Prepare(file, name, runner, CancellationToken.None);
+            });
+            return (package, name, Localizer.T("local file"), "");
+        });
+    }
+
+    // ---- Build from source ----------------------------------------------------------------------------------------
+
+    internal void LocalModBuild_Click(object? sender, RoutedEventArgs e)
+    {
+        if (sender is not Button button || button.Tag is not string build || _localModBusy.Contains(build)) return;
+        var zip = new MenuItem { Header = Localizer.T("From a source zip…") };
+        var folder = new MenuItem { Header = Localizer.T("From a source folder…") };
+        zip.Click += async (_, _) => await BuildLocalSourceAsync(build, button, fromZip: true);
+        folder.Click += async (_, _) => await BuildLocalSourceAsync(build, button, fromZip: false);
+        var menu = new MenuFlyout { Placement = PlacementMode.BottomEdgeAlignedLeft };
+        menu.Items.Add(zip);
+        menu.Items.Add(folder);
+        menu.ShowAt(button);
+    }
+
+    private async Task BuildLocalSourceAsync(string build, Button button, bool fromZip)
+    {
+        if (_localModBusy.Contains(build) || await LocalRunnerAsync(build) == null) return;
+        var title = RunnerTitle(build);
+        var tools = await Task.Run(PortwatchSource.FindToolchain);
+        if (!tools.Ready)
+        {
+            await LocBox.Show(Localizer.T("To build mods from source, install first:") + "\n\n• " + string.Join("\n• ", tools.Missing)
+                + "\n\n" + Localizer.T("Then try again."), "Build from source", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+        var source = fromZip
+            ? await Dialogs.PickFileAsync(this, "Choose the mod's source zip", "Source zip", ["*.zip"])
+            : await Dialogs.PickFolderAsync(this, "Choose the mod's source folder");
+        if (string.IsNullOrEmpty(source)) return;
+
+        await RunLocalModAsync(build, button, Localizer.T("Building…"), async runner =>
+        {
+            var work = Directory.CreateTempSubdirectory("al-build-").FullName;
+            try
+            {
+                var src = Path.Combine(work, "src");
+                await Task.Run(() =>
+                {
+                    if (fromZip)
+                    {
+                        using var archive = File.OpenRead(source);
+                        // Say what the zip is before anything else: a built release is the common mix-up.
+                        using (var look = new System.IO.Compression.ZipArchive(archive, System.IO.Compression.ZipArchiveMode.Read, leaveOpen: true))
+                            if (PortwatchSource.NotSourceReason(look) is { } why) throw new InvalidDataException(why);
+                        archive.Position = 0;
+                        if (archive.Length > PortwatchSource.ArchiveLimit) throw new InvalidDataException(Localizer.T("The source zip is too large (over 64 MB). Source code is usually much smaller: check it is the source and not a built release."));
+                        PortwatchSource.Extract(archive, src, CancellationToken.None);
+                    }
+                    else PortwatchSource.CopyFolder(source, src, CancellationToken.None);
+                });
+                var project = PortwatchSource.FindProject(src);
+                var crate = PortwatchSource.Check(project);
+                var dll = await PortwatchSource.BuildAsync(project, crate, tools, Path.Combine(work, "target"), CancellationToken.None);
+                var name = crate + ".dll";
+                var package = await Task.Run(() =>
+                {
+                    using var file = File.OpenRead(dll);
+                    return PortwatchPackage.Prepare(file, name, runner, CancellationToken.None);
+                });
+                return (package, name, Localizer.T("built from source"),
+                    Localizer.T("Built on this PC from the source you chose: there is no published SHA-256 to compare.") + "\n\n");
+            }
+            finally
+            {
+                try { Directory.Delete(work, recursive: true); }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { /* a temporary folder */ }
+            }
+        });
+    }
+
+    // ---- Shared: review, install, record --------------------------------------------------------------------------
+
+    /// <summary>
+    /// Runs <paramref name="prepare"/> (which stages the files) with the runner's buttons busy, then shows the files,
+    /// installs them on Yes and records the install. Errors are shown; nothing is written before the Yes.
+    /// </summary>
+    private async Task RunLocalModAsync(string build, Button? button, string? busyText,
+        Func<PortwatchRunner, Task<(PortwatchPackage Package, string Name, string Version, string Note)>> prepare)
+    {
+        var title = RunnerTitle(build);
+        if (await LocalRunnerAsync(build) is not { } runner) return;
+        _localModBusy.Add(build);
+        var content = button?.Content;
+        if (button != null)
+        {
+            button.IsEnabled = false;
+            if (busyText != null) button.Content = busyText;
+        }
+        PortwatchPackage? package = null;
+        try
+        {
+            (package, var name, var version, var note) = await prepare(runner);
+            var files = package.Paths.ToList();
+            var ask = string.Format(Localizer.T("Install {0} into {1}? These files are added:"), name, title) + "\n\n"
+                + string.Join("\n", files.Take(20)) + (files.Count > 20 ? "\n…" : "") + "\n\n" + note
+                + Localizer.T("Only install mods from creators you trust. Mods can run code when you start the runner.");
+            if (await LocBox.Show(ask, title, MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+
+            var ready = package;
+            var folders = await Task.Run(() => ready.Install(() => Dispatcher.UIThread.Invoke(() => CheckPortwatchRunner(build)), CancellationToken.None));
+            try
+            {
+                PortwatchInstalls.Add(new("local:" + Path.GetFileNameWithoutExtension(name), name, build, runner.Name,
+                    version, DateTimeOffset.Now, ready.Files.ToList(), folders.ToList()));
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { /* installed; only the record is missing */ }
+            CnfLog($"{title} local mod installed: {string.Join(", ", files)}");
+            await LocBox.Show(string.Format(Localizer.T("Installed into {0}:"), title) + "\n" + string.Join("\n", files.Take(12)) + (files.Count > 12 ? "\n…" : ""),
+                title, MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or TimeoutException
+                                      or InvalidOperationException or System.ComponentModel.Win32Exception)
+        {
+            await LocBox.Show(Localizer.T("The mod was not installed:") + " " + ex.Message, title, MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+        finally
+        {
+            package?.Dispose();
+            _localModBusy.Remove(build);
+            if (button != null)
+            {
+                button.Content = content;
+                button.IsEnabled = true;
+            }
+            RefreshRunnerModCards();
+            RefreshModsPage();
+        }
+    }
+}

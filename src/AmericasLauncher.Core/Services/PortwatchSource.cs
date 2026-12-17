@@ -65,6 +65,56 @@ internal static class PortwatchSource
         }
     }
 
+    /// <summary>
+    /// Copies a source folder the player has into <paramref name="dir"/> to build it there, so the build never writes into
+    /// the player's folder. Build output (target) and Git data are left out; links and huge folders are refused.
+    /// </summary>
+    internal static void CopyFolder(string source, string dir, CancellationToken token)
+    {
+        var from = new DirectoryInfo(Path.GetFullPath(source));
+        if (!from.Exists) throw new DirectoryNotFoundException("The source folder does not exist.");
+        long total = 0;
+        int count = 0;
+        void Copy(DirectoryInfo src, string dst)
+        {
+            Directory.CreateDirectory(dst);
+            foreach (var item in src.EnumerateFileSystemInfos())
+            {
+                token.ThrowIfCancellationRequested();
+                if (item.LinkTarget != null || (item.Attributes & FileAttributes.ReparsePoint) != 0)
+                    throw new InvalidDataException("The source folder contains a link: " + item.FullName);
+                if (item is DirectoryInfo sub)
+                {
+                    if (sub.Name is "target" or ".git" or "node_modules") continue;
+                    Copy(sub, Path.Combine(dst, sub.Name));
+                    continue;
+                }
+                var file = (FileInfo)item;
+                if (++count > EntryLimit) throw new InvalidDataException("The source folder has too many files.");
+                total += file.Length;
+                if (total > ExpandedLimit) throw new InvalidDataException("The source folder is too large.");
+                file.CopyTo(Path.Combine(dst, file.Name));
+            }
+        }
+        Copy(from, dir);
+    }
+
+    /// <summary>
+    /// Why a zip the player picked to build is not source code the launcher can build, or null when it may be: a built
+    /// release (programs or DLLs and no Cargo.toml) is named as such, with its setup program when it has one.
+    /// </summary>
+    internal static string? NotSourceReason(ZipArchive zip)
+    {
+        var names = zip.Entries.Select(e => e.FullName.Replace('\\', '/')).Where(n => !n.EndsWith('/')).ToList();
+        if (names.Any(n => Path.GetFileName(n).Equals("Cargo.toml", StringComparison.OrdinalIgnoreCase))) return null;
+        var setup = names.Where(n => n.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)).OrderBy(n => n.Count(c => c == '/')).FirstOrDefault();
+        if (setup != null)
+            return string.Format(Localizer.T("This zip is a built mod with its own setup program ({0}), not source code. Run that program as the creator describes; the launcher does not build or install it."), Path.GetFileName(setup));
+        if (names.Any(n => Path.GetExtension(n).ToLowerInvariant() is ".dll" or ".asi" or ".luau"))
+            return Localizer.T("This zip is a built mod, not source code. Use Install local mod instead.");
+        return null;
+    }
+
     /// <summary>The folder with Cargo.toml: the archive's top, or the one folder an archive of a repository wraps it in.</summary>
     internal static string FindProject(string dir)
     {

@@ -616,6 +616,10 @@ public sealed class LinuxPlatform : IPlatform
         psi.Environment["WINEPREFIX"] = Prefix;
         psi.Environment["GAMEID"] = "umu-0";
         psi.Environment["PROTONPATH"] = ProtonPath;
+        // xalia, the accessibility and controller helper Proton starts with each program, keeps windows of its own and
+        // takes Wine's foreground from the game: mods that check the game has focus (Homestead: "focused false") then
+        // ignore their menus. Games need nothing from it. The user's own value wins.
+        if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("PROTON_USE_XALIA"))) psi.Environment["PROTON_USE_XALIA"] = "0";
         // NVIDIA's shader cache on disk: under umu-run nothing gives it a folder or a size (Steam does, for its own
         // games), and the driver's default of about 1 GB is less than a runner's pipelines take: what a preload
         // compiled was dropped again and the next start compiled it anew, minutes of a black screen. The values are

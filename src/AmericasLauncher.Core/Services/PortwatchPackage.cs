@@ -161,8 +161,11 @@ internal sealed class PortwatchPackage : IDisposable
 
     private static List<(ZipArchiveEntry Entry, string Relative)> SelectFiles(ZipArchive zip)
     {
-        if (zip.Entries.Count > 512) throw new InvalidDataException("Too many files in the mod archive.");
         if (IsSourceArchive(zip)) throw new InvalidDataException(SourceArchive);
+        if (zip.Entries.Select(e => e.FullName.Replace('\\', '/')).Where(n => n.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
+                .OrderBy(n => n.Count(c => c == '/')).FirstOrDefault() is { } setup)
+            throw new InvalidDataException(string.Format(Localizer.T("This mod comes with its own setup program ({0}). Run it as the creator describes; the launcher installs only mod files."), Path.GetFileName(setup)));
+        if (zip.Entries.Count > 512) throw new InvalidDataException("Too many files in the mod archive.");
         var files = new List<(ZipArchiveEntry Entry, string Path)>();
         long total = 0;
         foreach (var entry in zip.Entries)

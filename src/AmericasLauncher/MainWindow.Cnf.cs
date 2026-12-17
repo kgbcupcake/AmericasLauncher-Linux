@@ -1106,6 +1106,16 @@ public partial class MainWindow
             if (!await Platforms.Current.PrepareAsync(CnfLog, cts.Token)) return;
             // game-dir.txt is written again, so a Game Folder changed in Settings is the one used.
             if (Directory.Exists(_config.GameFolder)) CnfWriteGameDir();
+            // Homestead refuses a game whose path goes through a link, and under Wine every drive but C: is one. With
+            // Homestead installed for this Vodka, the game starts from its hard-link copy on C: (GameMirror), the path
+            // Homestead's setup recorded, and game-dir.txt names that copy.
+            if (vodka && Linux is { } mirrorLinux && gameExe != null && File.Exists(Path.Combine(folder, "mods", HomesteadPackage.StartDll))
+                && GameMirror.Sync(mirrorLinux.Prefix, _config.GameFolder, CnfLog) is { } mirror)
+            {
+                gameExe = Path.Combine(mirror, Path.GetRelativePath(_config.GameFolder, gameExe));
+                File.WriteAllText(CnfGameDirFile, Win(mirror));
+                CnfLog("Homestead is installed: the game starts from its copy on C: (" + Win(mirror) + "), the path Homestead checks.");
+            }
 
             if (direct)
             {
@@ -1224,6 +1234,7 @@ public partial class MainWindow
     {
         if (CnfSavePathBox == null || CnfModsPathBox == null) return;
         RefreshBogdyMods();
+        RefreshRunnerModCards();
         SetCnfSaveBox(CnfSavePathBox, CnfSaveOpenButton, CnfOriginalFolder);
         SetCnfSaveBox(CnfCommunitySavePathBox, CnfCommunitySaveOpenButton, CnfCommunityFolder);
         SetCnfModsBox(CnfModsPathBox, CnfModsOpenButton, CnfOriginalFolder);

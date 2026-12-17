@@ -179,7 +179,13 @@ public partial class MainWindow
         var input = new TextBox { Watermark = "Type an answer and press Enter", FontSize = 12.5 };
         var send = new Button { Content = "Send", Theme = Dialogs.Theme("PatriotBlueButton"), Padding = new Thickness(14, 5), Margin = new Thickness(8, 0, 0, 0) };
         Action<string>? sendLine = null;
-        void Append(string line) => Dispatcher.UIThread.Post(() => { box.Text += line + "\n"; box.CaretIndex = box.Text.Length; });
+        // The same text also goes to logs/<title>.log, so a failure can be read after the window is closed.
+        var record = new System.Text.StringBuilder();
+        void Append(string line)
+        {
+            lock (record) record.AppendLine(line);
+            Dispatcher.UIThread.Post(() => { box.Text += line + "\n"; box.CaretIndex = box.Text.Length; });
+        }
         void Submit()
         {
             var text = input.Text ?? "";
@@ -213,7 +219,18 @@ public partial class MainWindow
             Append("ERROR: " + ex.Message);
             return -1;
         }
-        finally { sendLine = null; }
+        finally
+        {
+            sendLine = null;
+            try
+            {
+                var logs = System.IO.Path.Combine(Paths.Root, "logs");
+                Directory.CreateDirectory(logs);
+                var name = new string(title.Select(c => char.IsLetterOrDigit(c) ? char.ToLowerInvariant(c) : '-').ToArray()).Trim('-');
+                lock (record) File.WriteAllText(System.IO.Path.Combine(logs, "mod-" + name + ".log"), record.ToString());
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { /* the window still shows it */ }
+        }
     }
 
     // ---- The cards --------------------------------------------------------------------------------------------------
@@ -284,6 +301,7 @@ public partial class MainWindow
             EnsureAchievementsCard();
             BuildKeroseneCard();
             BuildReleaseModCards();   // upstream v3.4: VarIable Weather Everywhere, SixM, Modmee
+            BuildHomesteadCard();
         }
         else EnsureAchievementsCard();
         foreach (var refresh in _modRefreshers) refresh();
