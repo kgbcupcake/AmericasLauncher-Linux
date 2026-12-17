@@ -147,9 +147,22 @@ internal sealed class PortwatchPackage : IDisposable
             throw new InvalidDataException("The archive contains an unsafe file name.");
     }
 
+    internal const string SourceArchive = "This zip is the creator’s source code, not the mod. On the creator’s releases page, download the file listed under Assets (a .dll, .asi, .luau or .zip), not “Source code”.";
+
+    /// <summary>GitHub's "Source code (zip)" of a project: Git files or a build project rather than built mod files.</summary>
+    internal static bool IsSourceArchive(ZipArchive zip) => zip.Entries.Any(e =>
+    {
+        var parts = e.FullName.Replace('\\', '/').Split('/', StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Any(p => p.ToLowerInvariant() is ".git" or ".github" or ".gitignore" or ".gitattributes" or ".vscode")) return true;
+        // A build project at the top, or inside the one wrapper folder GitHub adds.
+        var name = parts.Length is 1 or 2 ? parts[^1].ToLowerInvariant() : "";
+        return name is "cargo.toml" or "cmakelists.txt" or "package.json" or "meson.build" || name.EndsWith(".sln") || name.EndsWith(".csproj") || name.EndsWith(".vcxproj");
+    });
+
     private static List<(ZipArchiveEntry Entry, string Relative)> SelectFiles(ZipArchive zip)
     {
         if (zip.Entries.Count > 512) throw new InvalidDataException("Too many files in the mod archive.");
+        if (IsSourceArchive(zip)) throw new InvalidDataException(SourceArchive);
         var files = new List<(ZipArchiveEntry Entry, string Path)>();
         long total = 0;
         foreach (var entry in zip.Entries)

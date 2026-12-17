@@ -47,6 +47,9 @@ internal sealed class PortwatchBrowser : UserControl
     private PortwatchMod? _previewMod;
     private string _previewVersion = "";
     private List<PortwatchInstall> _installs = PortwatchInstalls.Load();
+    private readonly Func<string, IReadOnlyList<string>> _builtInInstalled;
+    private readonly Func<string, Task>? _builtInRemove;
+    private List<PortwatchFound> _found = new();
     private bool _closing, _filtering;
 
     // The page
@@ -79,6 +82,9 @@ internal sealed class PortwatchBrowser : UserControl
     private readonly TextBlock _runnerNote = new() { FontSize = 12, Foreground = Hex("#94A3B8"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 9) };
     private readonly Button _review = Btn("Review install", true);
     private readonly Button _fromFile = Btn("Install from file…", false);
+    private readonly Button _build = Btn("Build from source", false);
+    /// <summary>Mods whose GitHub repository has no release file to install, so building from source is offered.</summary>
+    private readonly HashSet<string> _noRelease = new();
     // The review of an install
     private readonly Border _preview = new() { IsVisible = false, Background = Hex("#E0212838"), BorderBrush = Hex("#2E3A52"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(12), Padding = new Thickness(20, 16) };
     private readonly TextBlock _previewName = new() { FontSize = 18, FontWeight = FontWeight.SemiBold, Foreground = Hex("#F8FAFC"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 10, 0, 5) };
@@ -106,10 +112,13 @@ internal sealed class PortwatchBrowser : UserControl
         Padding = padding ?? new Thickness(8), Child = child
     };
 
-    internal PortwatchBrowser(Func<IReadOnlyList<PortwatchRunner>> runners, Func<string, PortwatchRunner?> current, PortwatchClient? client = null)
+    internal PortwatchBrowser(Func<IReadOnlyList<PortwatchRunner>> runners, Func<string, PortwatchRunner?> current,
+        Func<string, IReadOnlyList<string>>? builtInInstalled = null, Func<string, Task>? builtInRemove = null, PortwatchClient? client = null)
     {
         _runners = runners;
         _current = current;
+        _builtInInstalled = builtInInstalled ?? (_ => []);
+        _builtInRemove = builtInRemove;
         _client = client ?? new PortwatchClient();
 
         _category.Items.Add(new Choice(null, T("All categories")));
@@ -134,6 +143,8 @@ internal sealed class PortwatchBrowser : UserControl
         _files.SelectionChanged += (_, _) => { if (_files.IsVisible) _review.IsEnabled = _files.SelectedItem != null; };
         _review.Click += async (_, _) => await ReviewAsync();
         _fromFile.Click += async (_, _) => await ReviewFileAsync();
+        _build.Click += async (_, _) => await BuildFromSourceAsync();
+        ToolTip.SetTip(_build, "Downloads the creator’s source code and builds the DLL on this PC with Rust (plain Rust libraries only).");
         _install.Click += async (_, _) => await InstallAsync();
         _refresh.Click += async (_, _) => await ReloadAsync();
 
@@ -259,6 +270,7 @@ internal sealed class PortwatchBrowser : UserControl
         var buttonRow = new WrapPanel();
         buttonRow.Children.Add(_review);
         buttonRow.Children.Add(_fromFile);
+        buttonRow.Children.Add(_build);
         _actions.Children.Add(buttonRow);
         Grid.SetRow(_actions, 1);
         side.Children.Add(_actions);
@@ -358,6 +370,7 @@ internal sealed class PortwatchBrowser : UserControl
 
         var refreshing = _catalog != null;
         _catalog = fresh;
+        RescanRunners();
         Filter(refreshing);
         Notify(fresh.SnapshotOnly ? "Live reports are unavailable. Showing Portwatch’s published catalog." : "");
     }
@@ -376,7 +389,7 @@ internal sealed class PortwatchBrowser : UserControl
             2 => matches.OrderBy(m => m.Name, StringComparer.CurrentCultureIgnoreCase),
             _ => matches.OrderByDescending(m => m.Likes).ThenByDescending(m => m.Stars)
         };
-        var rows = sorted.Select(m => new Row(m, _installs.Any(i => i.ModId == m.Id))).ToList();
+        var rows = sorted.Select(m => new Row(m, IsInstalled(m))).ToList();
         _filtering = true;
         try
         {
@@ -415,13 +428,69 @@ internal sealed class PortwatchBrowser : UserControl
         _runnerNote.Text = mod.BuiltIn != null ? T("Choose a runner in the built-in installer.")
             : !mod.CanInstallFile ? T("Follow the creator’s setup instructions for this project.")
             : Build == null ? T(_runner.Items.Count == 1 ? "Install a supported runner, then refresh." : "Choose a runner to review the install.")
-            : (mod.CanCheckRelease ? "" : string.Format(T("The launcher cannot download from {0}. Get the mod file from the creator’s page, then use Install from file."), mod.Host) + "\n")
+            : (mod.CanCheckRelease ? "" : string.Format(T(PortwatchClient.CanBuildFrom(mod) ? "The launcher cannot download a release from {0}. Use Build from source, or get the mod file from the creator’s page and use Install from file." : "The launcher cannot download from {0}. Get the mod file from the creator’s page, then use Install from file."), mod.Host) + "\n")
               + T("Installs to") + " " + (_runner.SelectedItem as Choice)?.Label + "\n" + Compatibility(mod);
         _review.Content = T(mod.BuiltIn != null ? "Open installer" : mod.CanCheckRelease ? "Install…" : "Creator’s page ↗");
         _review.IsEnabled = !mod.CanCheckRelease || Build != null;
         _fromFile.IsVisible = mod.CanInstallFile;
         _fromFile.IsEnabled = Build != null;
+        _build.IsVisible = PortwatchClient.CanBuildFrom(mod) && (!mod.CanCheckRelease || _noRelease.Contains(mod.Id));
+        _build.IsEnabled = Build != null;
         ShowInstalled(mod);
+    }
+
+    private bool IsInstalled(PortwatchMod mod) =>
+        _installs.Any(i => i.ModId == mod.Id) || _found.Any(f => f.ModId == mod.Id)
+        || mod.BuiltIn is { } name && _builtInInstalled(name).Count > 0;
+
+    /// <summary>Looks in every runner for mod files, so a mod shows as installed however it got there.</summary>
+    private void RescanRunners()
+    {
+        if (_catalog == null) return;
+        var recorded = new HashSet<string>(_installs.SelectMany(i => i.Files.Select(f => f.Path)), StringComparer.OrdinalIgnoreCase);
+        try { _found = PortwatchDetect.Find(_catalog.Mods, _runners(), recorded); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { _found = new(); }
+    }
+
+    private async Task RemoveFoundAsync(PortwatchFound found, PortwatchMod mod)
+    {
+        if (_operation != null) return;
+        var question = string.Format(T("Remove {0} from {1}? These files are deleted:"), mod.Name, found.RunnerName)
+            + "\n\n" + string.Join("\n", found.Files);
+        if (await LocBox.Show(TopLevel.GetTopLevel(this) as Window, question, "Portwatch Mods", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+        await RunAsync("Removing…", async token =>
+        {
+            if (_runners().Any(r => r.Build == found.Build) && _current(found.Build) == null)
+                throw new IOException("The runner is running or the launcher is busy. Close it and try again.");
+            var kept = await Task.Run(() => PortwatchDetect.Remove(found), token);
+            RescanRunners();
+            Filter();
+            Notify(kept.Count == 0 ? T("Removed") + "  ·  " + mod.Name + "  ←  " + found.RunnerName
+                : T("Removed, except these files, which are in use:") + "\n" + string.Join("\n", kept));
+        });
+    }
+
+    /// <summary>Looks at what is installed again (after a mod's own card installed or removed it) and redraws.</summary>
+    internal void RefreshInstalled()
+    {
+        if (_operation != null || _package != null || _catalog == null) return;
+        _installs = PortwatchInstalls.Load();
+        RescanRunners();
+        Filter();
+    }
+
+    private Control InstalledLine(string text, Func<Task> remove, string tip)
+    {
+        var button = Btn("Remove", false);
+        button.Margin = new Thickness(10, 0, 0, 0);
+        button.Click += async (_, _) => await remove();
+        ToolTip.SetTip(button, tip);
+        var label = new TextBlock { Text = text, FontSize = 12.5, FontWeight = FontWeight.SemiBold, Foreground = Hex("#86EFAC"), TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center };
+        var row = new DockPanel();
+        DockPanel.SetDock(button, Dock.Right);
+        row.Children.Add(button);
+        row.Children.Add(label);
+        return new Border { Background = Hex("#0F2A1A"), BorderBrush = Hex("#166534"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(8), Padding = new Thickness(12, 7), Child = row };
     }
 
     /// <summary>One line per runner the mod is installed in, each with its own Remove button.</summary>
@@ -429,29 +498,34 @@ internal sealed class PortwatchBrowser : UserControl
     {
         _installed.Children.Clear();
         var mine = _installs.Where(i => i.ModId == mod.Id).ToList();
-        _installed.IsVisible = mine.Count > 0;
-        foreach (var install in mine)
+        var builtIn = mod.BuiltIn is { } name ? _builtInInstalled(name) : [];
+        _installed.IsVisible = mine.Count > 0 || builtIn.Count > 0;
+        if (builtIn.Count > 0)
         {
-            var remove = Btn("Remove", false);
-            remove.Margin = new Thickness(10, 0, 0, 0);
-            remove.Click += async (_, _) => await RemoveAsync(install);
-            ToolTip.SetTip(remove, string.Join("\n", install.Files.Select(f => f.Path)));
-            var text = new TextBlock
+            // Its own card removes it, from every runner it is in, as the card's Delete does.
+            _installed.Children.Add(InstalledLine("✓ " + T("Installed on") + " " + string.Join(", ", builtIn), async () =>
             {
-                Text = "✓ " + T("Installed on") + " " + install.RunnerName + "  ·  " + install.Version + "  ·  " + install.Installed.LocalDateTime.ToString("d"),
-                FontSize = 12.5, FontWeight = FontWeight.SemiBold, Foreground = Hex("#86EFAC"), TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center
-            };
-            var row = new DockPanel();
-            DockPanel.SetDock(remove, Dock.Right);
-            row.Children.Add(remove);
-            row.Children.Add(text);
-            _installed.Children.Add(new Border { Background = Hex("#0F2A1A"), BorderBrush = Hex("#166534"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(8), Padding = new Thickness(12, 7), Child = row });
+                if (_builtInRemove == null || _operation != null) return;
+                await _builtInRemove(mod.BuiltIn!);
+                RefreshInstalled();
+            }, T("Uses the Delete of this mod’s card on the Mods page.")));
         }
+        var detected = _found.Where(f => f.ModId == mod.Id && !mine.Any(i => i.Build == f.Build)).ToList();
+        _installed.IsVisible |= detected.Count > 0;
+        foreach (var f in detected)
+            _installed.Children.Add(InstalledLine(
+                "✓ " + T("Installed on") + " " + f.RunnerName + "  ·  " + string.Join(", ", f.Files.Select(Path.GetFileName)),
+                () => RemoveFoundAsync(f, mod), string.Join("\n", f.Files)));
+        foreach (var install in mine)
+            _installed.Children.Add(InstalledLine(
+                "✓ " + T("Installed on") + " " + install.RunnerName + "  ·  " + install.Version + "  ·  " + install.Installed.LocalDateTime.ToString("d"),
+                () => RemoveAsync(install), string.Join("\n", install.Files.Select(f => f.Path))));
         // The files are already there for this runner: installing again would only stop at the first existing file.
-        if (Build != null && mine.Any(i => i.Build == Build))
+        if (Build != null && (mine.Any(i => i.Build == Build) || detected.Any(f => f.Build == Build)))
         {
             _review.IsVisible = !mod.CanCheckRelease;
             _fromFile.IsVisible = false;
+            _build.IsVisible = false;
             _runnerNote.Text = T("Remove it first to install another version in this runner.");
         }
         else _review.IsVisible = true;
@@ -470,6 +544,7 @@ internal sealed class PortwatchBrowser : UserControl
                 throw new IOException("The runner is running or the launcher is busy. Close it and try again.");
             var kept = await Task.Run(() => PortwatchInstalls.Remove(install), token);
             _installs = PortwatchInstalls.Load();
+            RescanRunners();
             Filter();
             Notify(kept.Count == 0 ? T("Removed") + "  ·  " + install.ModName + "  ←  " + install.RunnerName
                 : T("Removed, except these files, which changed since the install or are in use:") + "\n" + string.Join("\n", kept));
@@ -497,9 +572,18 @@ internal sealed class PortwatchBrowser : UserControl
             if (runner == null) throw new IOException("The runner changed or is busy. Check the selection and try again.");
             if (_files.SelectedItem is not PortwatchAsset asset)
             {
-                var choices = await _client.ReleasesAsync(mod, token);
+                IReadOnlyList<PortwatchAsset> choices;
+                try { choices = await _client.ReleasesAsync(mod, token); }
+                catch (HttpRequestException ex) when (ex.StatusCode == HttpStatusCode.NotFound) { choices = []; }
                 token.ThrowIfCancellationRequested();
-                if (choices.Count == 0) { Notify("No supported release file with a SHA-256 was found. Open the creator’s page."); return; }
+                if (choices.Count == 0)
+                {
+                    _noRelease.Add(mod.Id);
+                    _build.IsVisible = PortwatchClient.CanBuildFrom(mod);
+                    Notify(_build.IsVisible ? "This mod has no release file to install. Use Build from source, or Install from file with a file you built."
+                        : "No supported release file with a SHA-256 was found. Open the creator’s page.");
+                    return;
+                }
                 if (choices.Count > 1)
                 {
                     _files.ItemsSource = choices;
@@ -571,6 +655,63 @@ internal sealed class PortwatchBrowser : UserControl
         });
     }
 
+    /// <summary>
+    /// Downloads the creator's source (newest release tag, else newest tag, else the default branch), checks it is a plain
+    /// Rust library, builds it with the Rust toolchain on this PC and shows the DLL in the usual review.
+    /// </summary>
+    private async Task BuildFromSourceAsync()
+    {
+        if (_operation != null || Selected is not { } mod || !PortwatchClient.CanBuildFrom(mod) || Build is not { } build) return;
+        var owner = TopLevel.GetTopLevel(this) as Window;
+        var tools = await Task.Run(PortwatchSource.FindToolchain);
+        if (!tools.Ready)
+        {
+            await LocBox.Show(owner, T("To build mods from source, install first:") + "\n\n• " + string.Join("\n• ", tools.Missing)
+                + "\n\n" + T("Then try again."), "Build from source", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+        var ask = string.Format(T("Build {0} from {1}?"), mod.Name, mod.RepoUrl) + "\n\n"
+            + T("The launcher downloads the creator’s source code and compiles it on this PC with Rust. Only plain Rust libraries are built, so nothing from the project runs while it builds. The DLL it makes runs in the game like any mod: only build mods from creators you trust.");
+        if (await LocBox.Show(owner, ask, "Build from source", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+
+        await RunAsync("Downloading the source code…", async token =>
+        {
+            var runner = _current(build) ?? throw new IOException("The runner changed or is busy. Check the selection and try again.");
+            var (reference, isTag) = await _client.SourceRefAsync(mod, token);
+            var work = Directory.CreateTempSubdirectory("al-build-").FullName;
+            try
+            {
+                await using (var archive = await _client.DownloadSourceAsync(mod, reference, null, token))
+                    await Task.Run(() => PortwatchSource.Extract(archive, Path.Combine(work, "src"), token), token);
+                var project = PortwatchSource.FindProject(Path.Combine(work, "src"));
+                var crate = PortwatchSource.Check(project);
+                _busyLabel.Text = T("Building…") + "  " + mod.Name + "  " + reference;
+                var dll = await PortwatchSource.BuildAsync(project, crate, tools, Path.Combine(work, "target"), token);
+                await using var file = new FileStream(dll, FileMode.Open, FileAccess.Read, FileShare.Read);
+                var hash = Convert.ToHexString(await System.Security.Cryptography.SHA256.HashDataAsync(file, token));
+                file.Position = 0;
+                var name = crate + ".dll";
+                var ready = await Task.Run(() => PortwatchPackage.Prepare(file, name, runner, token), token);
+                try
+                {
+                    token.ThrowIfCancellationRequested();
+                    if (mod != Selected || Build != build || _current(build) != runner)
+                        throw new IOException("The runner changed or is busy. Check the selection and try again.");
+                    var what = (isTag ? "" : T("branch") + " ") + reference;
+                    ShowPreview(mod, T("built from") + " " + what, runner, ready, $"{mod.Name}  {what}   →   {runner.Name}",
+                        $"{mod.RepoUrl}  ·  {T("built from source on this PC")}  ·  {name}",
+                        "SHA-256  " + hash + "\n" + T("Built on this PC from the creator’s source code: there is no published SHA-256 to compare."));
+                }
+                catch { ready.Dispose(); throw; }
+            }
+            finally
+            {
+                try { Directory.Delete(work, recursive: true); }
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException) { /* a temporary folder */ }
+            }
+        });
+    }
+
     private void ShowPreview(PortwatchMod mod, string version, PortwatchRunner runner, PortwatchPackage ready, string name, string source, string digest)
     {
         _previewName.Text = name;
@@ -613,6 +754,7 @@ internal sealed class PortwatchBrowser : UserControl
                         warning = T("Installed, but the launcher could not record it, so it cannot remove it later.") + "\n" + ex.Message;
                     }
                     _installs = PortwatchInstalls.Load();
+                    RescanRunners();
                 }
                 Notify(warning ?? T("Installed") + "  ·  " + _previewMod?.Name + "  →  " + runner.Name);
             }

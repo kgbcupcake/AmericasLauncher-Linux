@@ -23,7 +23,7 @@ public partial class MainWindow
     {
         if (_portwatchOpen) return;
         _portwatchOpen = true;
-        var browser = new PortwatchBrowser(PortwatchRunners, CheckPortwatchRunner);
+        var browser = new PortwatchBrowser(PortwatchRunners, CheckPortwatchRunner, BuiltInInstalled, BuiltInRemoveAsync);
         var win = NewDialog("Portwatch Mods", 1100, 740);
         win.Content = new Border { Padding = new Avalonia.Thickness(20), Child = browser };
         bool closeAfterCleanup = false;
@@ -33,6 +33,8 @@ public partial class MainWindow
             browser.Close();
         };
         browser.InstallingChanged += installing => win.IsEnabled = !installing;
+        // A mod's own card can install or remove it while the browser is open; look again when the browser comes back.
+        win.Activated += (_, _) => browser.RefreshInstalled();
         win.Show(this);
         try { await browser.BrowseAsync(); }
         finally { _portwatchOpen = false; }
@@ -55,6 +57,38 @@ public partial class MainWindow
             case "Custom Radio": await RadioRunAsync("/install"); break;
             case "MFG Unlocker": MfgInstallLatest_Click(sender, e); break;
         }
+    }
+
+    /// <summary>The runners a mod with its own installer in the launcher is installed in, found the way its Mods card finds them.</summary>
+    private IReadOnlyList<string> BuiltInInstalled(string name) => name switch
+    {
+        "Menyoo DX12" => MenyooInstalled().Select(t => t.Name).ToList(),
+        "Kerosene" => KeroseneInstalled().Select(t => t.Name).ToList(),
+        "Custom Radio" => RadioInstalled().Select(t => t.Name).ToList(),
+        "World Smith" => WsInstalledRunners().Select(WsRunnerName).ToList(),
+        "SumoNoir Achievements" => AchievementsInstalledRunners().Select(AchievementsRunnerName).ToList(),
+        "MFG Unlocker" => MfgInstalledRunners().Select(MfgRunnerName).ToList(),
+        _ => []
+    };
+
+    /// <summary>Runs the Delete of that mod's own card (it asks first and says what it removes).</summary>
+    private async Task BuiltInRemoveAsync(string name)
+    {
+        if (ModInstallBusy)
+        {
+            await LocBox.Show("Wait for the current operation or game to finish.", "Mods", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+        switch (name)
+        {
+            case "Menyoo DX12": await MenyooRunAsync("uninstall"); break;
+            case "Kerosene": await KeroseneDeleteAsync(); break;
+            case "Custom Radio": await RadioRunAsync("/uninstall"); break;
+            case "World Smith": WsDelete_Click(null, new RoutedEventArgs()); break;
+            case "SumoNoir Achievements": await AchievementsDeleteAsync(); break;
+            case "MFG Unlocker": MfgDelete_Click(null, new RoutedEventArgs()); break;
+        }
+        RefreshCnfPaths();
     }
 
     /// <summary>The runner for a Portwatch build when nothing is busy and no copy of it runs, else null.</summary>
