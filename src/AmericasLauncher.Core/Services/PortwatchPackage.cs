@@ -70,11 +70,16 @@ internal sealed record PortwatchRunner(string Build, string Name, string Exe, st
 /// <summary>Inspect the entire release in temporary files before asking to create anything under a runner.</summary>
 internal sealed class PortwatchPackage : IDisposable
 {
-    private sealed record Part(string Relative, string Target, FileStream Content);
+    private sealed record Part(string Relative, string Target, FileStream Content)
+    {
+        public string Sha256 { get; set; } = "";
+    }
     private readonly List<Part> _parts = new();
     private readonly PortwatchRunner _runner;
     private PortwatchPackage(PortwatchRunner runner) => _runner = runner;
     internal IEnumerable<string> Paths => _parts.Select(p => p.Target);
+    /// <summary>Every file an install writes, with the SHA-256 of what is written, for <see cref="PortwatchInstalls"/>.</summary>
+    internal IReadOnlyList<PortwatchInstalledFile> Files => _parts.Select(p => new PortwatchInstalledFile(p.Target, p.Sha256)).ToList();
     internal bool UsesModsFolder => _runner.Mods != null &&
         Paths.Any(path => path.StartsWith(_runner.Mods + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase));
     private const long ExpandedLimit = 192L * 1024 * 1024;
@@ -202,6 +207,8 @@ internal sealed class PortwatchPackage : IDisposable
         extract(file);
         if (file.Length == 0) throw new InvalidDataException("A mod file is empty.");
         file.Position = 0;
+        _parts[^1].Sha256 = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(file));
+        file.Position = 0;
         switch (Path.GetExtension(relative).ToLowerInvariant())
         {
             case ".dll":
@@ -226,7 +233,7 @@ internal sealed class PortwatchPackage : IDisposable
             throw new IOException("This file already exists. No existing files will be replaced.\n" + path);
     }
 
-    private static void CheckLinks(string path)
+    internal static void CheckLinks(string path)
     {
         if (!Path.IsPathFullyQualified(path) || path.StartsWith(@"\\", StringComparison.Ordinal))
             throw new IOException("Select a local runner folder.");
@@ -240,7 +247,8 @@ internal sealed class PortwatchPackage : IDisposable
     }
 
     // The launcher re-resolves the selected runner both after confirmation and before publishing the staged files.
-    internal void Install(Func<PortwatchRunner?> current, CancellationToken token)
+    /// <returns>The folders the install created, innermost first, so a removal can take them away again when empty.</returns>
+    internal IReadOnlyList<string> Install(Func<PortwatchRunner?> current, CancellationToken token)
     {
         var staged = new List<(string Temp, string Target)>();
         var added = new Stack<string>();
@@ -288,6 +296,7 @@ internal sealed class PortwatchPackage : IDisposable
                 File.Move(temp, target); // No overwrite, including files created after the preview.
                 added.Push(target);
             }
+            return created.ToList();
         }
         catch (Exception failure)
         {

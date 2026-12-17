@@ -30,8 +30,12 @@ internal sealed record PortwatchMod(string Id, string Name, string Repo, string 
         _ => null
     };
 
-    public bool CanCheckRelease => Host == "github.com" && Category != "launchers" && BuiltIn == null
+    /// <summary>A mod file the player has (a .zip, .dll, .asi or .luau) can be installed through the same review.</summary>
+    public bool CanInstallFile => Category != "launchers" && BuiltIn == null
         && !Repo.Equals("letilav0/VISE", StringComparison.OrdinalIgnoreCase); // Loader setup replaces files beside the executable.
+
+    /// <summary>Only GitHub lists a SHA-256 for each release file, so only GitHub releases are downloaded.</summary>
+    public bool CanCheckRelease => Host == "github.com" && CanInstallFile;
 
     public bool Matches(string search, string? category, string? build)
     {
