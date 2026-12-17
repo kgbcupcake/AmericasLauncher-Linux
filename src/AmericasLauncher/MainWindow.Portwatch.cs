@@ -122,6 +122,10 @@ public partial class MainWindow
             {
                 case "Larpcity (Community)": Add("cnf", "LarpCity (Community)", exe, t.ModsDir); break;
                 case "VODKA": Add("vodka", t.Name, exe, t.ModsDir); break;
+                case "Vodka-RDNA": Add("vodka-rdna", t.Name, exe, t.ModsDir); break;
+                // Portwatch spells Gimzzy's build "gimmzy".
+                case "Gimzzy": Add("gimmzy", t.Name, exe, t.ModsDir); break;
+                case "VIctory - Bogdy": Add("victory-bogdy", t.Name, exe, t.ModsDir); break;
                 case "MiniXS": Add("minixs", t.Name, exe, t.ModsDir); break;
                 case "Darner": Add("darner", t.Name, exe, t.ModsDir); break;
                 // Original CNF does not load a generic mods folder: it needs a working plugin loader.

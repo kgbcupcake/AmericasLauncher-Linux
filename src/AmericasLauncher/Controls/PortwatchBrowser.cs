@@ -327,7 +327,9 @@ internal sealed class PortwatchBrowser : UserControl
             _runner.Items.Clear();
             _runner.Items.Add(new Choice(null, T(runners.Count == 0 ? "No eligible runners" : "Choose a runner")));
             foreach (var runner in runners) _runner.Items.Add(new Choice(runner.Build, runner.Name));
-            _runner.SelectedIndex = runners.ToList().FindIndex(r => r.Build == previous) + 1;
+            // Pick a runner up front so Install works straight away; the player can still switch it.
+            var keep = runners.ToList().FindIndex(r => r.Build == previous);
+            _runner.SelectedIndex = keep >= 0 ? keep + 1 : runners.Count > 0 ? 1 : 0;
             _runner.IsEnabled = runners.Count > 0;
             _compatible.IsEnabled = Build != null;
             _compatible.IsChecked = onlyWorking && Build != null;
@@ -393,8 +395,8 @@ internal sealed class PortwatchBrowser : UserControl
         _runnerNote.Text = mod.BuiltIn != null ? T("Choose a runner in the built-in installer.")
             : !mod.CanCheckRelease ? T("Follow the creator’s setup instructions for this project.")
             : Build == null ? T(_runner.Items.Count == 1 ? "Install a supported runner, then refresh." : "Choose a runner to review the install.")
-            : Compatibility(mod);
-        _review.Content = T(mod.BuiltIn != null ? "Open installer" : mod.CanCheckRelease ? "Review install" : "View project");
+            : T("Installs to") + " " + (_runner.SelectedItem as Choice)?.Label + "\n" + Compatibility(mod);
+        _review.Content = T(mod.BuiltIn != null ? "Open installer" : mod.CanCheckRelease ? "Install…" : "View project");
         _review.IsEnabled = !mod.CanCheckRelease || Build != null;
     }
 
