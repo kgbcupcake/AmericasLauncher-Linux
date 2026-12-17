@@ -9,52 +9,6 @@ permissions:
   contents: write
 
 jobs:
-  build-windows:
-    name: Build Windows Release
-    runs-on: windows-latest
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup .NET 10
-        uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: "10.0.x"
-
-      # The tag (e.g. v1.7.0) is the single source of truth for the version shown in the app.
-      - name: Resolve version from tag
-        id: ver
-        shell: pwsh
-        run: |
-          $v = "${{ github.ref_name }}".TrimStart('v', 'V')
-          "version=$v" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
-
-      - name: Restore dependencies
-        run: dotnet restore src/AmericasLauncher/AmericasLauncher.csproj
-
-      - name: Publish (self-contained, single-file)
-        run: >
-          dotnet publish src/AmericasLauncher/AmericasLauncher.csproj
-          -c Release
-          -r win-x64
-          --self-contained true
-          -p:Version=${{ steps.ver.outputs.version }}
-          -p:UpdateRepository=${{ github.repository }}
-          -p:PublishSingleFile=true
-          -p:IncludeNativeLibrariesForSelfExtract=true
-          -p:DebugType=none
-          -o publish
-
-      - name: Zip output
-        run: Compress-Archive -Path publish\* -DestinationPath AmericasLauncher-${{ github.ref_name }}-win-x64.zip
-
-      - name: Upload Windows build
-        uses: actions/upload-artifact@v4
-        with:
-          name: windows
-          path: AmericasLauncher-${{ github.ref_name }}-win-x64.zip
-
   # Linux: the same launcher (Avalonia), self-contained. A .tar.gz keeps the executable bit, which the
   # self-updater and scripts/install-linux.sh rely on. Runners are built and started through Proton by the app.
   build-linux:
@@ -109,7 +63,7 @@ jobs:
 
   release:
     name: Create GitHub Release
-    needs: [build-windows, build-linux]
+    needs: [build-linux]
     runs-on: ubuntu-latest
 
     steps:
@@ -138,7 +92,6 @@ jobs:
           name: Americas Launcher ${{ github.ref_name }}
           body_path: notes.md
           files: |
-            dist/AmericasLauncher-${{ github.ref_name }}-win-x64.zip
             dist/AmericasLauncher-${{ github.ref_name }}-linux-x64.tar.gz
             dist/AmericasLauncher-${{ github.ref_name }}-x86_64.AppImage
           draft: false
