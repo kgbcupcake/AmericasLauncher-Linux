@@ -1169,7 +1169,7 @@ Choose data folder ||| Alege folderul de date
 Larp-AMD save folder ||| Folderul de salvări Larp-AMD
 Found automatically in the CNF-Larp-Community folder: data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| Găsit automat în folderul CNF-Larp-Community: data\<TITLE_ID>\saves. ID-ul titlului este diferit pe fiecare computer, așa că launcherul îl caută pentru dumneavoastră. Folderul nu poate fi modificat aici.
 Found automatically in the CNF-Larp-AMD folder: data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| Găsit automat în folderul CNF-Larp-AMD: data\<TITLE_ID>\saves. ID-ul titlului este diferit pe fiecare computer, așa că launcherul îl caută pentru dumneavoastră. Folderul nu poate fi modificat aici.
-Install downloads the zip release from github.com/iceboerg00/larp-amd, then runs configure.cmd in the log below. Play runs series-s.cmd or series-x.cmd. ||| „Instalează” descarcă versiunea zip de pe github.com/iceboerg00/larp-amd, apoi rulează configure.cmd în jurnalul de mai jos. „Joacă” rulează series-s.cmd sau series-x.cmd.
+Install downloads the zip release from git.gtahub.st/github/iceboerg00--larp-amd, then runs configure.cmd in the log below. Play runs series-s.cmd or series-x.cmd. ||| „Instalează” descarcă versiunea zip de pe git.gtahub.st/github/iceboerg00--larp-amd, apoi rulează configure.cmd în jurnalul de mai jos. „Joacă” rulează series-s.cmd sau series-x.cmd.
 Original CNF ||| Original CNF
 original CNF build ||| versiune originală CNF
 Community CNF-Larp ||| Community CNF-Larp
@@ -1881,7 +1881,7 @@ Async compute ||| Calcul asincron
 Rain fix ||| Remediere ploaie
 Skip intro ||| Sari peste intro
 VODKA options ||| Opțiuni VODKA
-# ---- VarIable Weather Everywhere, SixM
+# ---- VarIable Weather Everywhere, FasterMP
 Weather settings ||| Setări vreme
 Hosting guide ||| Ghid de găzduire
 Turned off while VarIable Weather Everywhere is installed for this runner (Mods page). ||| Oprit cât timp VarIable Weather Everywhere este instalat pentru acest runner (pagina Mods).
@@ -2023,13 +2023,13 @@ Uninstall this CNF runner from your device. ||| Dezinstalează acest runner CNF 
 Delete FoxHound's installed files? ||| Ștergi fișierele instalate ale FoxHound?
 The launcher did not download this copy, so it does not delete it. ||| Lansatorul nu a descărcat această copie, așa că nu o șterge.
 VarIable Weather Everywhere ||| VarIable Weather Everywhere
-SixM ||| SixM
+FasterMP ||| FasterMP
 More varied weather ||| Vreme mai variată
 When this mod runs, Vodka's own Weather fix setting is turned off. ||| Când rulează acest mod, setarea proprie Weather fix a Vodka este dezactivată.
 Weather Settings ||| Setări vreme
 Opens VarIableWeather.ini in the mods folder. ||| Deschide VarIableWeather.ini din folderul de moduri.
 Weather comes in spells: fair weather from the game, then unsettled weather of clouds, rain, thunder and storms. Install asks which runner it is for. Weather Settings edits VarIableWeather.ini (spell lengths, variance, hurricanes). ||| Vremea vine în perioade: întâi vremea jocului, apoi vreme instabilă, cu nori, ploaie, tunete și furtuni. Instalarea întreabă pentru ce runner este. Setări vreme editează VarIableWeather.ini (durata perioadelor, variație, uragane).
-Press F8 in the game to open the SixM menu. Choose a server to join and play together. ||| Apasă F8 în joc ca să deschizi meniul SixM. Alege un server și jucați împreună.
+Press F8 in the game to open the FasterMP menu. Choose a server to join and play together. ||| Apasă F8 în joc ca să deschizi meniul FasterMP. Alege un server și jucați împreună.
 Host server ||| Găzduiește un server
 Opens the hosting guide. ||| Deschide ghidul de găzduire.
 Multiplayer for Larp: see each other, drive, fight and talk together. Install asks which runner it is for. Host server explains how to run a server. ||| Multiplayer pentru Larp: vă vedeți, conduceți, luptați și vorbiți împreună. Instalarea întreabă pentru ce runner este. Găzduiește un server explică cum rulezi unul.

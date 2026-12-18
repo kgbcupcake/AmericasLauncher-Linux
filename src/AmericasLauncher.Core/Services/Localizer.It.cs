@@ -1251,7 +1251,7 @@ Choose data folder ||| Scegli cartella dati
 Larp-AMD save folder ||| Cartella dei salvataggi di Larp-AMD
 Found automatically in the CNF-Larp-Community folder: data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| Trovata automaticamente nella cartella CNF-Larp-Community: data\<TITLE_ID>\saves. L'ID del titolo cambia su ogni computer, quindi il launcher lo cerca per te. La cartella non può essere modificata qui.
 Found automatically in the CNF-Larp-AMD folder: data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| Trovata automaticamente nella cartella CNF-Larp-AMD: data\<TITLE_ID>\saves. L'ID del titolo cambia su ogni computer, quindi il launcher lo cerca per te. La cartella non può essere modificata qui.
-Install downloads the zip release from github.com/iceboerg00/larp-amd, then runs configure.cmd in the log below. Play runs series-s.cmd or series-x.cmd. ||| Install scarica la versione zip da github.com/iceboerg00/larp-amd, poi esegue configure.cmd nel log qui sotto. Play esegue series-s.cmd o series-x.cmd.
+Install downloads the zip release from git.gtahub.st/github/iceboerg00--larp-amd, then runs configure.cmd in the log below. Play runs series-s.cmd or series-x.cmd. ||| Install scarica la versione zip da git.gtahub.st/github/iceboerg00--larp-amd, poi esegue configure.cmd nel log qui sotto. Play esegue series-s.cmd o series-x.cmd.
 Original CNF ||| CNF originale
 original CNF build ||| build CNF originale
 Community CNF-Larp ||| CNF-Larp della community
@@ -1652,7 +1652,7 @@ Async compute ||| Calcolo asincrono
 Rain fix ||| Correzione pioggia
 Skip intro ||| Salta l'intro
 VODKA options ||| Opzioni di VODKA
-# ---- VarIable Weather Everywhere, SixM
+# ---- VarIable Weather Everywhere, FasterMP
 Weather settings ||| Impostazioni meteo
 Hosting guide ||| Guida all'hosting
 Turned off while VarIable Weather Everywhere is installed for this runner (Mods page). ||| Disattivato finché VarIable Weather Everywhere è installato per questo runner (pagina Mods).
@@ -1794,13 +1794,13 @@ Uninstall this CNF runner from your device. ||| Disinstalla questo runner CNF da
 Delete FoxHound's installed files? ||| Eliminare i file installati di FoxHound?
 The launcher did not download this copy, so it does not delete it. ||| Il launcher non ha scaricato questa copia, quindi non la elimina.
 VarIable Weather Everywhere ||| VarIable Weather Everywhere
-SixM ||| SixM
+FasterMP ||| FasterMP
 More varied weather ||| Meteo più variato
 When this mod runs, Vodka's own Weather fix setting is turned off. ||| Quando questa mod è in esecuzione, l'impostazione Weather fix di Vodka viene disattivata.
 Weather Settings ||| Impostazioni meteo
 Opens VarIableWeather.ini in the mods folder. ||| Apre VarIableWeather.ini nella cartella dei mod.
 Weather comes in spells: fair weather from the game, then unsettled weather of clouds, rain, thunder and storms. Install asks which runner it is for. Weather Settings edits VarIableWeather.ini (spell lengths, variance, hurricanes). ||| Il meteo arriva a periodi: prima il meteo del gioco, poi un meteo instabile di nuvole, pioggia, tuoni e tempeste. L'installazione chiede per quale runner è. Impostazioni meteo modifica VarIableWeather.ini (durata dei periodi, variabilità, uragani).
-Press F8 in the game to open the SixM menu. Choose a server to join and play together. ||| Premi F8 nel gioco per aprire il menu di SixM. Scegli un server per giocare insieme.
+Press F8 in the game to open the FasterMP menu. Choose a server to join and play together. ||| Premi F8 nel gioco per aprire il menu di FasterMP. Scegli un server per giocare insieme.
 Host server ||| Ospita un server
 Opens the hosting guide. ||| Apre la guida all'hosting.
 Multiplayer for Larp: see each other, drive, fight and talk together. Install asks which runner it is for. Host server explains how to run a server. ||| Multiplayer per Larp: vedersi, guidare, combattere e parlare insieme. L'installazione chiede per quale runner è. Ospita un server spiega come avviarne uno.

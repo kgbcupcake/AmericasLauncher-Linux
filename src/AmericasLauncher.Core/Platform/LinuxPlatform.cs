@@ -498,6 +498,10 @@ public sealed class LinuxPlatform : IPlatform
         psi.ArgumentList.Add(exe);
         foreach (var arg in CommandLine.Split(args)) psi.ArgumentList.Add(arg);
         ApplyProtonEnvironment(psi);
+        // VISE (Leonida Exchange, Vice Mod) starts from its xinput1_4.dll beside the runner's exe. Wine hands the game
+        // its own xinput1_4 first, so without this VISE never loads: the one beside the exe first, then Wine's.
+        if (Path.GetDirectoryName(exe) is { Length: > 0 } exeDir && LeonidaPackage.HasViseLoader(exeDir))
+            psi.Environment["WINEDLLOVERRIDES"] = psi.Environment["WINEDLLOVERRIDES"] + ";" + ViseDllOverride;
         return psi;
     }
 
@@ -597,6 +601,8 @@ public sealed class LinuxPlatform : IPlatform
         ("__GL_SHADER_DISK_CACHE_SIZE", "4294967295"),
         ("__GL_SHADER_DISK_CACHE_SKIP_CLEANUP", "1"),
     ];
+
+    internal const string ViseDllOverride = "xinput1_4=n,b";
 
     private void ApplyProtonEnvironment(ProcessStartInfo psi)
     {

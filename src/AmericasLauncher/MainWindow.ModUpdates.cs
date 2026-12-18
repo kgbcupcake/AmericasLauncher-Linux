@@ -83,6 +83,12 @@ public partial class MainWindow
                 () => _trueKeysLatest,
                 () => TrueKeysRunAsync(true),
                 () => _trueKeys?.Status),
+            new(LeonidaTitle,
+                () => LeonidaInstalled().Select(m => (m.Runner, (string?)m.Tag)).ToList(),
+                async () => _leonidaLatest = (await LeonidaPackage.LatestAsync(NvidiaHttp)).Tag,
+                () => _leonidaLatest,
+                () => LeonidaInstallAsync(LeonidaInstalled().Select(m => m.Runner).ToList()),
+                () => _leonida?.Status),
         };
         foreach (var s in _releaseMods)
         {

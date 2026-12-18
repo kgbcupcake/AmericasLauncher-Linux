@@ -236,13 +236,13 @@ public partial class MainWindow
     private static string CnfDisplayName(CnfRunner runner) => runner switch
     {
         CnfRunner.Community => "Larpcity (Community)", CnfRunner.Vodka => "VODKA", CnfRunner.VodkaRdna => "Vodka-RDNA",
-        CnfRunner.Gimzzy => "Gimzzy", CnfRunner.Bogdy => "VIctory - Bogdy", CnfRunner.MiniXs => "MiniXS", _ => "Original CNF",
+        CnfRunner.Gimzzy => "Gimzzy", CnfRunner.Bogdy => "VIctory - Bogdy", CnfRunner.MiniXs => "MiniXS", CnfRunner.Lmb => "Larp More Better", _ => "Original CNF",
     };
 
     private string CnfTagFor(CnfRunner runner) => runner switch
     {
         CnfRunner.Community => _config.CnfCommunityTag, CnfRunner.Vodka => VodkaInstalledTag, CnfRunner.VodkaRdna => _config.CnfVodkaRdnaTag,
-        CnfRunner.Gimzzy => _config.CnfGimzzyTag, CnfRunner.Bogdy => BogdyPackage.InstalledTag ?? "", CnfRunner.MiniXs => _config.CnfMiniXsTag, _ => _config.CnfTag,
+        CnfRunner.Gimzzy => _config.CnfGimzzyTag, CnfRunner.Bogdy => BogdyPackage.InstalledTag ?? "", CnfRunner.MiniXs => _config.CnfMiniXsTag, CnfRunner.Lmb => _config.CnfLmbTag, _ => _config.CnfTag,
     } ?? "";
 
     private string CnfExeFor(CnfRunner runner)

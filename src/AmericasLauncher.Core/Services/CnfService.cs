@@ -6,7 +6,7 @@ using System.Text.RegularExpressions;
 namespace AmericasLauncher.Services;
 
 /// <summary>The runners the Larp Based page installs and plays.</summary>
-public enum CnfRunner { Original, Community, Vodka, MiniXs, VodkaRdna, Gimzzy, Bogdy }
+public enum CnfRunner { Original, Community, Vodka, MiniXs, VodkaRdna, Gimzzy, Bogdy, Lmb }
 
 /// <summary>
 /// One downloadable build of a runner. Label: what Install old shows (the tag, and for Larpcity the platform and the zip

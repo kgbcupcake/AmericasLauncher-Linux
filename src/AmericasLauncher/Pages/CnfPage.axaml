@@ -110,6 +110,22 @@
                     </Grid>
                 </Border>
 
+                <Border x:Name="CnfCardLmb" Classes="LarpRow" Tapped="CnfCardLmb_Tapped">
+                    <Grid ColumnDefinitions="Auto,*">
+                        <Grid Width="44" Height="44">
+                            <Border x:Name="CnfCardLmbArt" CornerRadius="10" Background="{StaticResource AccentSubtleBrush}">
+                                <TextBlock Text="L" FontWeight="Bold" FontSize="18" Foreground="{StaticResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <Ellipse x:Name="CnfCardLmbDot" Classes="LarpDot"/>
+                        </Grid>
+                        <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="Larp More Better" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource TextBrightBrush}"/>
+                            <TextBlock Text="larp with its own fixes and presets" FontSize="11.5" Foreground="{StaticResource TextDimBrush}" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock x:Name="CnfCardLmbUpdate" IsVisible="False" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource WarningBrush}" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
                 <Border x:Name="CnfCardOriginal" Classes="LarpRow" Tapped="CnfCardOriginal_Tapped">
                     <Grid ColumnDefinitions="Auto,*">
                         <Grid Width="44" Height="44">

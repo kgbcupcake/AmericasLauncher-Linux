@@ -1632,7 +1632,7 @@ Choose data folder ||| 选择数据文件夹
 Larp-AMD save folder ||| Larp-AMD 存档文件夹
 Found automatically in the CNF-Larp-Community folder: data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| 自动位于 CNF-Larp-Community 文件夹中：data\<TITLE_ID>\saves。每台电脑的标题 ID 都不同，因此启动器会为您查找。此处无法更改该文件夹。
 Found automatically in the CNF-Larp-AMD folder: data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| 自动位于 CNF-Larp-AMD 文件夹中：data\<TITLE_ID>\saves。每台电脑的标题 ID 都不同，因此启动器会为您查找。此处无法更改该文件夹。
-Install downloads the zip release from github.com/iceboerg00/larp-amd, then runs configure.cmd in the log below. Play runs series-s.cmd or series-x.cmd. ||| 安装会从 github.com/iceboerg00/larp-amd 下载 zip 版本，然后在下方日志中运行 configure.cmd。Play 运行 series-s.cmd 或 series-x.cmd。
+Install downloads the zip release from git.gtahub.st/github/iceboerg00--larp-amd, then runs configure.cmd in the log below. Play runs series-s.cmd or series-x.cmd. ||| 安装会从 git.gtahub.st/github/iceboerg00--larp-amd 下载 zip 版本，然后在下方日志中运行 configure.cmd。Play 运行 series-s.cmd 或 series-x.cmd。
 Original CNF ||| 原版 CNF
 original CNF build ||| 原版 CNF 构建
 Community CNF-Larp ||| 社区 CNF-Larp
@@ -2033,7 +2033,7 @@ Async compute ||| 异步计算
 Rain fix ||| 雨水修复
 Skip intro ||| 跳过片头
 VODKA options ||| VODKA 选项
-# ---- VarIable Weather Everywhere, SixM
+# ---- VarIable Weather Everywhere, FasterMP
 Weather settings ||| 天气设置
 Hosting guide ||| 架设服务器指南
 Turned off while VarIable Weather Everywhere is installed for this runner (Mods page). ||| 为此运行器安装了 VarIable Weather Everywhere 时关闭（模组页面）。
@@ -2170,13 +2170,13 @@ Uninstall this CNF runner from your device. ||| 从你的设备上卸载此 CNF 
 Delete FoxHound's installed files? ||| 删除 FoxHound 的已安装文件？
 The launcher did not download this copy, so it does not delete it. ||| 此副本不是启动器下载的，因此不会删除。
 VarIable Weather Everywhere ||| VarIable Weather Everywhere
-SixM ||| SixM
+FasterMP ||| FasterMP
 More varied weather ||| 更多样的天气
 When this mod runs, Vodka's own Weather fix setting is turned off. ||| 运行此模组时，Vodka 自带的 Weather fix 设置会被关闭。
 Weather Settings ||| 天气设置
 Opens VarIableWeather.ini in the mods folder. ||| 在模组文件夹中打开 VarIableWeather.ini。
 Weather comes in spells: fair weather from the game, then unsettled weather of clouds, rain, thunder and storms. Install asks which runner it is for. Weather Settings edits VarIableWeather.ini (spell lengths, variance, hurricanes). ||| 天气以时段出现：先是游戏自带的天气，然后是多云、降雨、雷暴和风暴的多变天气。安装时会询问用于哪个运行器。天气设置用于编辑 VarIableWeather.ini（时段长度、变化程度、飓风）。
-Press F8 in the game to open the SixM menu. Choose a server to join and play together. ||| 在游戏中按 F8 打开 SixM 菜单。选择一个服务器一起游戏。
+Press F8 in the game to open the FasterMP menu. Choose a server to join and play together. ||| 在游戏中按 F8 打开 FasterMP 菜单。选择一个服务器一起游戏。
 Host server ||| 托管服务器
 Opens the hosting guide. ||| 打开托管指南。
 Multiplayer for Larp: see each other, drive, fight and talk together. Install asks which runner it is for. Host server explains how to run a server. ||| Larp 多人游戏：彼此可见，一起驾驶、战斗和语音聊天。安装时会询问用于哪个运行器。托管服务器说明如何运行服务器。

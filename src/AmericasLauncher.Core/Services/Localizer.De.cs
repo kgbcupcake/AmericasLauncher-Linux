@@ -1242,7 +1242,7 @@ Choose data folder ||| Datenordner wählen
 Larp-AMD save folder ||| Speicherordner von Larp-AMD
 Found automatically in the CNF-Larp-Community folder: data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| Automatisch gefunden im Ordner CNF-Larp-Community: data\<TITLE_ID>\saves. Die Title-ID ist auf jedem Computer anders, daher sucht der Launcher sie für dich. Der Ordner kann hier nicht geändert werden.
 Found automatically in the CNF-Larp-AMD folder: data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| Automatisch gefunden im Ordner CNF-Larp-AMD: data\<TITLE_ID>\saves. Die Title-ID ist auf jedem Computer anders, daher sucht der Launcher sie für dich. Der Ordner kann hier nicht geändert werden.
-Install downloads the zip release from github.com/iceboerg00/larp-amd, then runs configure.cmd in the log below. Play runs series-s.cmd or series-x.cmd. ||| Installieren lädt die ZIP-Version von github.com/iceboerg00/larp-amd herunter und führt danach configure.cmd im Log unten aus. Spielen startet series-s.cmd oder series-x.cmd.
+Install downloads the zip release from git.gtahub.st/github/iceboerg00--larp-amd, then runs configure.cmd in the log below. Play runs series-s.cmd or series-x.cmd. ||| Installieren lädt die ZIP-Version von git.gtahub.st/github/iceboerg00--larp-amd herunter und führt danach configure.cmd im Log unten aus. Spielen startet series-s.cmd oder series-x.cmd.
 Original CNF ||| Original CNF
 original CNF build ||| Original-CNF-Build
 Community CNF-Larp ||| Community CNF-Larp
@@ -1634,7 +1634,7 @@ Async compute ||| Asynchrones Rechnen
 Rain fix ||| Regen-Fix
 Skip intro ||| Intro überspringen
 VODKA options ||| VODKA-Optionen
-# ---- VarIable Weather Everywhere, SixM
+# ---- VarIable Weather Everywhere, FasterMP
 Weather settings ||| Wettereinstellungen
 Hosting guide ||| Anleitung zum Hosten
 Turned off while VarIable Weather Everywhere is installed for this runner (Mods page). ||| Aus, solange VarIable Weather Everywhere für diesen Runner installiert ist (Seite Mods).
@@ -1776,13 +1776,13 @@ Uninstall this CNF runner from your device. ||| Diesen CNF-Runner von deinem Ger
 Delete FoxHound's installed files? ||| Die installierten Dateien von FoxHound löschen?
 The launcher did not download this copy, so it does not delete it. ||| Diese Kopie wurde nicht vom Launcher heruntergeladen, deshalb löscht er sie nicht.
 VarIable Weather Everywhere ||| VarIable Weather Everywhere
-SixM ||| SixM
+FasterMP ||| FasterMP
 More varied weather ||| Abwechslungsreicheres Wetter
 When this mod runs, Vodka's own Weather fix setting is turned off. ||| Wenn dieser Mod läuft, wird die eigene Weather-fix-Einstellung von Vodka ausgeschaltet.
 Weather Settings ||| Wettereinstellungen
 Opens VarIableWeather.ini in the mods folder. ||| Öffnet VarIableWeather.ini im Mod-Ordner.
 Weather comes in spells: fair weather from the game, then unsettled weather of clouds, rain, thunder and storms. Install asks which runner it is for. Weather Settings edits VarIableWeather.ini (spell lengths, variance, hurricanes). ||| Das Wetter kommt in Phasen: zuerst das Wetter des Spiels, dann unbeständiges Wetter mit Wolken, Regen, Donner und Stürmen. Die Installation fragt, für welchen Runner sie ist. Wettereinstellungen bearbeitet VarIableWeather.ini (Phasenlänge, Varianz, Hurrikane).
-Press F8 in the game to open the SixM menu. Choose a server to join and play together. ||| Drücke im Spiel F8, um das SixM-Menü zu öffnen. Wähle einen Server, um gemeinsam zu spielen.
+Press F8 in the game to open the FasterMP menu. Choose a server to join and play together. ||| Drücke im Spiel F8, um das FasterMP-Menü zu öffnen. Wähle einen Server, um gemeinsam zu spielen.
 Host server ||| Server hosten
 Opens the hosting guide. ||| Öffnet die Anleitung zum Hosten.
 Multiplayer for Larp: see each other, drive, fight and talk together. Install asks which runner it is for. Host server explains how to run a server. ||| Mehrspieler für Larp: einander sehen, fahren, kämpfen und zusammen reden. Die Installation fragt, für welchen Runner sie ist. Server hosten erklärt, wie man einen Server betreibt.

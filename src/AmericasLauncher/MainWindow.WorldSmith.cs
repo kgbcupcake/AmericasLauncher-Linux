@@ -27,7 +27,8 @@ public partial class MainWindow
     private const string WsKeyCommunity = "community";
     private const string WsKeyVodka = "vodka";
     private const string WsKeyVodkaRdna = "vodka-rdna";
-    private static readonly string[] WsKeys = [WsKeyDarner, WsKeyVictory, WsKeyVodka, WsKeyVodkaRdna, WsKeyCommunity];
+    private const string WsKeyBogdy = "victory-bogdy";   // upstream v3.4.8
+    private static readonly string[] WsKeys = [WsKeyDarner, WsKeyVictory, WsKeyBogdy, WsKeyVodka, WsKeyVodkaRdna, WsKeyCommunity];
 
     private string? _wsLatestTag;   // null until "Check for updates" (or Install) has read the release
     private string? _wsLatestUrl;
@@ -39,6 +40,7 @@ public partial class MainWindow
         WsKeyVictory => "VIctory Based Runners",
         WsKeyVodka => "VODKA",
         WsKeyVodkaRdna => "Vodka-RDNA",
+        WsKeyBogdy => "VIctory - Bogdy",
         _ => "Larpcity (Community)"
     };
 
@@ -49,6 +51,7 @@ public partial class MainWindow
         // upstream v3.4.5: each VODKA-family runner's own mods folder
         WsKeyVodka => Path.Combine(CnfVodkaFolder, "mods"),
         WsKeyVodkaRdna => Path.Combine(CnfVodkaRdnaFolder, "mods"),
+        WsKeyBogdy => Path.Combine(BogdyPackage.Root, "mods"),
         _ => Path.Combine(CnfCommunityFolder, "mods")
     };
 

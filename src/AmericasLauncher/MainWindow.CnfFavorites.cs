@@ -22,6 +22,7 @@ public partial class MainWindow
         (CnfCardMiniXs, "cnf:minixs"),
         (CnfCardGimzzy, "cnf:gimzzy"),
         (CnfCardBogdy, "victory-bogdy"),
+        (CnfCardLmb, "cnf:lmb"),
         (CnfCardOriginal, "cnf:original"),
     ];
 

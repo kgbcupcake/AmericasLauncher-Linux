@@ -1641,7 +1641,7 @@ Choose data folder ||| Choisir le dossier de données
 Larp-AMD save folder ||| Dossier des sauvegardes de Larp-AMD
 Found automatically in the CNF-Larp-Community folder: data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| Trouvé automatiquement dans le dossier CNF-Larp-Community : data\<TITLE_ID>\saves. L'ID du titre diffère selon l'ordinateur, le launcher le recherche donc pour vous. Le dossier ne peut pas être modifié ici.
 Found automatically in the CNF-Larp-AMD folder: data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| Trouvé automatiquement dans le dossier CNF-Larp-AMD : data\<TITLE_ID>\saves. L'ID du titre diffère selon l'ordinateur, le launcher le recherche donc pour vous. Le dossier ne peut pas être modifié ici.
-Install downloads the zip release from github.com/iceboerg00/larp-amd, then runs configure.cmd in the log below. Play runs series-s.cmd or series-x.cmd. ||| Install télécharge la version zip depuis github.com/iceboerg00/larp-amd, puis lance configure.cmd dans le journal ci-dessous. Play lance series-s.cmd ou series-x.cmd.
+Install downloads the zip release from git.gtahub.st/github/iceboerg00--larp-amd, then runs configure.cmd in the log below. Play runs series-s.cmd or series-x.cmd. ||| Install télécharge la version zip depuis git.gtahub.st/github/iceboerg00--larp-amd, puis lance configure.cmd dans le journal ci-dessous. Play lance series-s.cmd ou series-x.cmd.
 Original CNF ||| CNF original
 original CNF build ||| build CNF original
 Community CNF-Larp ||| CNF-Larp communautaire
@@ -2042,7 +2042,7 @@ Async compute ||| Calcul asynchrone
 Rain fix ||| Correctif de pluie
 Skip intro ||| Passer l'intro
 VODKA options ||| Options de VODKA
-# ---- VarIable Weather Everywhere, SixM
+# ---- VarIable Weather Everywhere, FasterMP
 Weather settings ||| Réglages météo
 Hosting guide ||| Guide d'hébergement
 Turned off while VarIable Weather Everywhere is installed for this runner (Mods page). ||| Désactivé tant que VarIable Weather Everywhere est installé pour ce runner (page Mods).
@@ -2437,7 +2437,7 @@ Installed {0} to {1}. ||| {0} installé dans {1}.
 Removed from {0}. ||| Retiré de {0}.
 Keeps your best save in {0} backup slots. ||| Garde votre meilleure sauvegarde dans {0} emplacements.
 No {0} in {1}. ||| Pas de {0} dans {1}.
-Delete SixM from {0}? ||| Supprimer SixM de {0} ?
+Delete FasterMP from {0}? ||| Supprimer FasterMP de {0} ?
 Delete VarIable Weather Everywhere from {0}? Its VarIableWeather.ini settings are deleted too. ||| Supprimer VarIable Weather Everywhere de {0} ? Ses réglages VarIableWeather.ini sont supprimés aussi.
 New Setup: {0} ||| Nouvelle configuration : {0}
 Runner: {0}. Check Update, then Play Series S or Series X. ||| Runner : {0}. Vérifier les mises à jour, puis Jouer en Series S ou Series X.
@@ -2475,13 +2475,13 @@ Uninstall this CNF runner from your device. ||| Désinstaller ce runner CNF de v
 Delete FoxHound's installed files? ||| Supprimer les fichiers installés de FoxHound ?
 The launcher did not download this copy, so it does not delete it. ||| Le lanceur n'a pas téléchargé cette copie, il ne la supprime donc pas.
 VarIable Weather Everywhere ||| VarIable Weather Everywhere
-SixM ||| SixM
+FasterMP ||| FasterMP
 More varied weather ||| Une météo plus variée
 When this mod runs, Vodka's own Weather fix setting is turned off. ||| Quand ce mod tourne, l'option Weather fix propre à Vodka est désactivée.
 Weather Settings ||| Paramètres météo
 Opens VarIableWeather.ini in the mods folder. ||| Ouvre VarIableWeather.ini dans le dossier des mods.
 Weather comes in spells: fair weather from the game, then unsettled weather of clouds, rain, thunder and storms. Install asks which runner it is for. Weather Settings edits VarIableWeather.ini (spell lengths, variance, hurricanes). ||| La météo vient par périodes : d'abord la météo du jeu, puis une météo instable faite de nuages, pluie, tonnerre et orages. L'installation demande pour quel runner elle est. Paramètres météo modifie VarIableWeather.ini (durée des périodes, variance, ouragans).
-Press F8 in the game to open the SixM menu. Choose a server to join and play together. ||| Appuyez sur F8 dans le jeu pour ouvrir le menu SixM. Choisissez un serveur pour jouer ensemble.
+Press F8 in the game to open the FasterMP menu. Choose a server to join and play together. ||| Appuyez sur F8 dans le jeu pour ouvrir le menu FasterMP. Choisissez un serveur pour jouer ensemble.
 Host server ||| Héberger un serveur
 Opens the hosting guide. ||| Ouvre le guide d'hébergement.
 Multiplayer for Larp: see each other, drive, fight and talk together. Install asks which runner it is for. Host server explains how to run a server. ||| Multijoueur pour Larp : se voir, conduire, combattre et discuter ensemble. L'installation demande pour quel runner elle est. Héberger un serveur explique comment en lancer un.

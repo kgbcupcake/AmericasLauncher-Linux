@@ -1639,7 +1639,7 @@ Choose data folder ||| Escolher pasta de dados
 Larp-AMD save folder ||| Pasta de saves do Larp-AMD
 Found automatically in the CNF-Larp-Community folder: data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| Encontrada automaticamente na pasta CNF-Larp-Community: data\<TITLE_ID>\saves. O ID do título é diferente em cada computador, então o launcher o procura para você. A pasta não pode ser alterada aqui.
 Found automatically in the CNF-Larp-AMD folder: data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| Encontrada automaticamente na pasta CNF-Larp-AMD: data\<TITLE_ID>\saves. O ID do título é diferente em cada computador, então o launcher o procura para você. A pasta não pode ser alterada aqui.
-Install downloads the zip release from github.com/iceboerg00/larp-amd, then runs configure.cmd in the log below. Play runs series-s.cmd or series-x.cmd. ||| Install baixa a versão zip de github.com/iceboerg00/larp-amd e depois executa configure.cmd no log abaixo. Play executa series-s.cmd ou series-x.cmd.
+Install downloads the zip release from git.gtahub.st/github/iceboerg00--larp-amd, then runs configure.cmd in the log below. Play runs series-s.cmd or series-x.cmd. ||| Install baixa a versão zip de git.gtahub.st/github/iceboerg00--larp-amd e depois executa configure.cmd no log abaixo. Play executa series-s.cmd ou series-x.cmd.
 Original CNF ||| CNF original
 original CNF build ||| build original do CNF
 Community CNF-Larp ||| CNF-Larp da comunidade
@@ -2040,7 +2040,7 @@ Async compute ||| Computação assíncrona
 Rain fix ||| Correção da chuva
 Skip intro ||| Saltar a introdução
 VODKA options ||| Opções do VODKA
-# ---- VarIable Weather Everywhere, SixM
+# ---- VarIable Weather Everywhere, FasterMP
 Weather settings ||| Definições do clima
 Hosting guide ||| Guia de alojamento
 Turned off while VarIable Weather Everywhere is installed for this runner (Mods page). ||| Desligado enquanto o VarIable Weather Everywhere estiver instalado para este runner (página Mods).
@@ -2177,13 +2177,13 @@ Uninstall this CNF runner from your device. ||| Desinstalar este runner CNF do s
 Delete FoxHound's installed files? ||| Eliminar os ficheiros instalados do FoxHound?
 The launcher did not download this copy, so it does not delete it. ||| O launcher não transferiu esta cópia, por isso não a elimina.
 VarIable Weather Everywhere ||| VarIable Weather Everywhere
-SixM ||| SixM
+FasterMP ||| FasterMP
 More varied weather ||| Clima mais variado
 When this mod runs, Vodka's own Weather fix setting is turned off. ||| Quando este mod é executado, a opção Weather fix própria do Vodka é desligada.
 Weather Settings ||| Configurações do clima
 Opens VarIableWeather.ini in the mods folder. ||| Abre o VarIableWeather.ini na pasta de mods.
 Weather comes in spells: fair weather from the game, then unsettled weather of clouds, rain, thunder and storms. Install asks which runner it is for. Weather Settings edits VarIableWeather.ini (spell lengths, variance, hurricanes). ||| O clima vem em períodos: primeiro o clima do jogo, depois um clima instável de nuvens, chuva, trovões e tempestades. A instalação pergunta para qual runner é. Configurações do clima edita o VarIableWeather.ini (duração dos períodos, variação, furacões).
-Press F8 in the game to open the SixM menu. Choose a server to join and play together. ||| Pressione F8 no jogo para abrir o menu do SixM. Escolha um servidor para jogar juntos.
+Press F8 in the game to open the FasterMP menu. Choose a server to join and play together. ||| Pressione F8 no jogo para abrir o menu do FasterMP. Escolha um servidor para jogar juntos.
 Host server ||| Hospedar servidor
 Opens the hosting guide. ||| Abre o guia de hospedagem.
 Multiplayer for Larp: see each other, drive, fight and talk together. Install asks which runner it is for. Host server explains how to run a server. ||| Multijogador para Larp: ver uns aos outros, dirigir, lutar e conversar juntos. A instalação pergunta para qual runner é. Hospedar servidor explica como executar um.

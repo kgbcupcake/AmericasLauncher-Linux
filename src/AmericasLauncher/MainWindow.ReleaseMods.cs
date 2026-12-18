@@ -9,7 +9,7 @@ namespace AmericasLauncher;
 
 /// <summary>
 /// Mods Installer: the mods upstream v3.4 added whose release is plain files for one folder of the runner, so no
-/// installer script is run: VarIable Weather Everywhere and SixM (the runner's mods folder) and the Modmee Character
+/// installer script is run: VarIable Weather Everywhere and FasterMP (the runner's mods folder) and the Modmee Character
 /// Editor (the plugins folder beside the game exe, which the VICE mod loads). One flow serves all three: pick the
 /// runner, read the newest GitHub release, download its file, put what the mod needs in place. Update does the same
 /// for every runner it is installed for; Delete removes only the mod's own files.
@@ -49,6 +49,13 @@ public partial class MainWindow
 
     private void BuildReleaseModCards()
     {
+        // upstream v3.4.8 renamed SixM to FasterMP: keep the versions it was installed with.
+        foreach (var key in _config.ModVersions.Keys.Where(k => k.StartsWith("SixM|", StringComparison.Ordinal)).ToList())
+        {
+            _config.ModVersions.TryAdd(ModVersionKey("FasterMP", key[5..]), _config.ModVersions[key]);
+            _config.ModVersions.Remove(key);
+        }
+
         AddReleaseMod(new ReleaseMod(
             "VarIable Weather Everywhere",
             "Weather that changes everywhere in the world. Install puts VarIableWeather.dll and its VarIableWeather.ini into the mods folder of the runner you pick; an ini you already have is kept. While it is installed for VODKA or Vodka-RDNA, that runner's own Weather fix is turned off, as the two would fight over the weather. Delete removes both files.",
@@ -81,8 +88,8 @@ public partial class MainWindow
             })));
 
         AddReleaseMod(new ReleaseMod(
-            "SixM",
-            "Multiplayer for larp: press F8 in the game to open the SixM menu, choose a server and play together. Install puts sixm.dll and sixm_host.dll from the release into the mods folder of the runner you pick. Delete removes those two files.",
+            "FasterMP",
+            "Multiplayer for larp: press F8 in the game to open the FasterMP menu, choose a server and play together. Install puts sixm.dll and sixm_host.dll from the release into the mods folder of the runner you pick. Delete removes those two files.",
             "https://github.com/traidy2222/sixm",
             "https://api.github.com/repos/traidy2222/sixm/releases/latest",
             t => t.ModsDir, ["sixm.dll", "sixm_host.dll"], [],
@@ -236,7 +243,7 @@ public partial class MainWindow
     }
 
     /// <summary>
-    /// When the release has a SHA256SUMS.txt that lists the file, the download must match it (VarIable and SixM publish
+    /// When the release has a SHA256SUMS.txt that lists the file, the download must match it (VarIable and FasterMP publish
     /// one). A release without one, or a list without the file, is taken as it is.
     /// </summary>
     private static async Task CheckReleaseSumAsync(JsonElement release, string file, string name)

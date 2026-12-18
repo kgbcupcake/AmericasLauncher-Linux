@@ -22,6 +22,8 @@ public sealed class AppConfig
     public LarpCityHdr? CommunityHdr { get; set; }
     public string CnfAmdTag { get; set; } = "";
     public string CnfGimzzyTag { get; set; } = "";
+    /// <summary>The Larp More Better release installed (upstream v3.4.8).</summary>
+    public string CnfLmbTag { get; set; } = "";
     /// <summary>
     /// CNF runners (Original, Community, Amd, Gimzzy) whose configure was started and did not finish. Their files are
     /// in place, but the runner is not set up: Quick Play runs configure again before it calls the setup completed.
@@ -298,7 +300,7 @@ public sealed class AppConfig
     /// <summary>GTA6 Custom Radio: runner key -> installed release tag.</summary>
     public Dictionary<string, string> RadioInstalled { get; set; } = new();
 
-    /// <summary>The release tag each Mods page mod was installed with, by "mod title|runner name" (VarIable, SixM, Modmee ...).</summary>
+    /// <summary>The release tag each Mods page mod was installed with, by "mod title|runner name" (VarIable, FasterMP, Modmee ...).</summary>
     public Dictionary<string, string> ModVersions { get; set; } = new();
 
     /// <summary>Play time: runner key (a runner id, or "cnf:community" ...) -> the time it has run (MainWindow.PlayTime.cs).</summary>

@@ -23,6 +23,7 @@ public partial class CnfPage : UserControl
     private void CnfCardVodkaRdna_Tapped(object? sender, TappedEventArgs e) => Host?.CnfCardVodkaRdna_Click(sender, e);
     private void CnfCardGimzzy_Tapped(object? sender, TappedEventArgs e) => Host?.CnfCardGimzzy_Click(sender, e);
     private void CnfCardBogdy_Tapped(object? sender, TappedEventArgs e) => Host?.CnfCardBogdy_Click(sender, e);
+    private void CnfCardLmb_Tapped(object? sender, TappedEventArgs e) => Host?.CnfCardLmb_Click(sender, e);
     private void CnfCardMiniXs_Tapped(object? sender, TappedEventArgs e) => Host?.CnfCardMiniXs_Click(sender, e);
     private void CnfResolution_Changed(object? sender, SelectionChangedEventArgs e) => Host?.CnfResolution_Changed(sender, e);
     private void CnfWatchdogOff_Changed(object? sender, RoutedEventArgs e) => Host?.CnfWatchdogOff_Changed(sender, e);

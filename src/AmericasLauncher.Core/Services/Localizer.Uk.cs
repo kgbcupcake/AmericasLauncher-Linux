@@ -1169,7 +1169,7 @@ Choose data folder ||| Вибрати папку даних
 Larp-AMD save folder ||| Папка збережень Larp-AMD
 Found automatically in the CNF-Larp-Community folder: data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| Знаходиться автоматично в папці CNF-Larp-Community: data\<TITLE_ID>\saves. Ідентифікатор гри (title ID) різний на кожному комп’ютері, тому лаунчер шукає його за вас. Папку тут змінити не можна.
 Found automatically in the CNF-Larp-AMD folder: data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| Знаходиться автоматично в папці CNF-Larp-AMD: data\<TITLE_ID>\saves. Ідентифікатор гри (title ID) різний на кожному комп’ютері, тому лаунчер шукає його за вас. Папку тут змінити не можна.
-Install downloads the zip release from github.com/iceboerg00/larp-amd, then runs configure.cmd in the log below. Play runs series-s.cmd or series-x.cmd. ||| «Встановити» завантажує zip-реліз з github.com/iceboerg00/larp-amd, потім запускає configure.cmd у журналі нижче. «Грати» запускає series-s.cmd або series-x.cmd.
+Install downloads the zip release from git.gtahub.st/github/iceboerg00--larp-amd, then runs configure.cmd in the log below. Play runs series-s.cmd or series-x.cmd. ||| «Встановити» завантажує zip-реліз з git.gtahub.st/github/iceboerg00--larp-amd, потім запускає configure.cmd у журналі нижче. «Грати» запускає series-s.cmd або series-x.cmd.
 Original CNF ||| Original CNF
 original CNF build ||| оригінальна збірка CNF
 Community CNF-Larp ||| Community CNF-Larp
@@ -2077,7 +2077,7 @@ Async compute ||| Асинхронні обчислення
 Rain fix ||| Виправлення дощу
 Skip intro ||| Пропустити заставку
 VODKA options ||| Параметри VODKA
-# ---- VarIable Weather Everywhere, SixM
+# ---- VarIable Weather Everywhere, FasterMP
 Weather settings ||| Налаштування погоди
 Hosting guide ||| Посібник із хостингу
 Turned off while VarIable Weather Everywhere is installed for this runner (Mods page). ||| Вимкнено, поки для цього раннера встановлено VarIable Weather Everywhere (сторінка Mods).
@@ -2290,13 +2290,13 @@ Edit your character in the game. Install asks which runner it is for. ||| Змі
 Latest release: {0} ||| Останній реліз: {0}
 Could not read latest version. ||| Не вдалося прочитати останню версію.
 VarIable Weather Everywhere ||| VarIable Weather Everywhere
-SixM ||| SixM
+FasterMP ||| FasterMP
 More varied weather ||| Різноманітніша погода
 When this mod runs, Vodka's own Weather fix setting is turned off. ||| Поки цей мод запущено, власне налаштування Weather fix у Vodka вимкнено.
 Weather Settings ||| Налаштування погоди
 Opens VarIableWeather.ini in the mods folder. ||| Відкриває VarIableWeather.ini у папці модів.
 Weather comes in spells: fair weather from the game, then unsettled weather of clouds, rain, thunder and storms. Install asks which runner it is for. Weather Settings edits VarIableWeather.ini (spell lengths, variance, hurricanes). ||| Погода йде періодами: спочатку погода самої гри, потім нестабільна з хмарами, дощем, грозою та штормами. Встановлення питає, для якого раннера. Налаштування погоди редагують VarIableWeather.ini (тривалість періодів, мінливість, урагани).
-Press F8 in the game to open the SixM menu. Choose a server to join and play together. ||| Натисніть F8 у грі, щоб відкрити меню SixM. Оберіть сервер і грайте разом.
+Press F8 in the game to open the FasterMP menu. Choose a server to join and play together. ||| Натисніть F8 у грі, щоб відкрити меню FasterMP. Оберіть сервер і грайте разом.
 Host server ||| Розмістити сервер
 Opens the hosting guide. ||| Відкриває посібник з розміщення.
 Multiplayer for Larp: see each other, drive, fight and talk together. Install asks which runner it is for. Host server explains how to run a server. ||| Мультиплеєр для Larp: бачити одне одного, їздити, битися й розмовляти разом. Встановлення питає, для якого раннера. Розміщення сервера пояснює, як його запустити.

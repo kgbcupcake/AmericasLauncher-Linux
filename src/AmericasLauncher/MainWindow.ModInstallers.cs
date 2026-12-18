@@ -300,7 +300,8 @@ public partial class MainWindow
             BuildRadioCard();
             EnsureAchievementsCard();
             BuildKeroseneCard();
-            BuildReleaseModCards();   // upstream v3.4: VarIable Weather Everywhere, SixM, Modmee
+            BuildReleaseModCards();   // upstream v3.4: VarIable Weather Everywhere, FasterMP, Modmee
+            BuildLeonidaCard();       // upstream v3.4.8
             BuildHomesteadCard();
         }
         else EnsureAchievementsCard();
@@ -394,8 +395,16 @@ public partial class MainWindow
             var package = await KeroseneService.PrepareAsync(release, target.Larp ? KeroseneService.Kind.Larp : KeroseneService.Kind.Victory);
             // The author's installer: it is given the runner's folder ("minixs" for MiniXS, which loads its mods by itself).
             var folder = target.ByName ? "minixs" : target.RootDir;
+            // The author's installer may put its own loader over VISE's: VISE's is put back afterwards.
+            var viseLoader = Path.Combine(target.ExeDir, "xinput1_4.dll");
+            var keptLoader = LeonidaPackage.HasViseLoader(target.ExeDir) ? await File.ReadAllBytesAsync(viseLoader) : null;
             var code = await RunModScriptAsync($"Install Kerosene {release.Tag} for {target.Name}",
                 new ModScript(Path.Combine(package, "install.bat"), [folder, "/y", "/nopause"], package));
+            if (keptLoader != null && (!File.Exists(viseLoader) || !(await File.ReadAllBytesAsync(viseLoader)).AsSpan().SequenceEqual(keptLoader)))
+            {
+                await File.WriteAllBytesAsync(viseLoader, keptLoader);
+                Log($"[Kerosene] VISE's xinput1_4.dll was put back beside {target.Exe}: {target.Name} loads ViceHook from its mods folder itself.");
+            }
             if (code != 0 || !File.Exists(Path.Combine(target.ModsDir, "Kerosene.asi")))
             {
                 Log($"[Kerosene] The installer did not finish (exit {code}). Copying the files without it.");
@@ -437,7 +446,8 @@ public partial class MainWindow
             }
         Directory.CreateDirectory(dest);
         File.WriteAllText(Path.Combine(dest, "version.txt"), tag);
-        if (!target.ByName && Find("xinput1_4.dll") is { } loader && target.HasExe)
+        // VISE's loader (Leonida Exchange, Vice Mod) is kept: VODKA and Vodka-RDNA load ViceHook from mods themselves.
+        if (!target.ByName && Find("xinput1_4.dll") is { } loader && target.HasExe && !LeonidaPackage.HasViseLoader(target.ExeDir))
             File.Copy(loader, Path.Combine(target.ExeDir, "xinput1_4.dll"), true);
     }
 

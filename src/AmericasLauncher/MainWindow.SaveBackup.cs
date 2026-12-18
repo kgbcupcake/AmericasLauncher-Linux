@@ -68,6 +68,7 @@ public partial class MainWindow
             new("Gimzzy", CnfSavesIn(CnfGimzzyFolder), Path.Combine(CnfGimzzyFolder, "data"), false, AutoSaveGimzzy),
             new("VIctory - Bogdy", CnfSavesIn(BogdyPackage.Root), Path.Combine(BogdyPackage.Root, "data"), false, AutoSaveBogdy),
             new("MiniXS", CnfSavesIn(CnfMiniXsFolder), Path.Combine(CnfMiniXsFolder, "data"), false, AutoSaveMiniXs),
+            new("Larp More Better", CnfSavesIn(CnfLmbFolder), Path.Combine(CnfLmbFolder, "data"), false, null),   // upstream v3.4.8
         };
         foreach (var folder in _config.SaveBackupFolders)
             list.Add(new BackupSource(CustomFolderLabel(folder), ResolveSavesFolder(folder), folder, true, null, folder));

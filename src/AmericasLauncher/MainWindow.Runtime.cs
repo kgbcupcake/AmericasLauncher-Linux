@@ -34,7 +34,7 @@ public partial class MainWindow
     /// <summary>The key the active runner's watchdog choice is kept under in the config.</summary>
     private string CnfRunnerKey => CnfActive switch
     {
-        CnfRunner.Community => "community", CnfRunner.Vodka => "vodka", CnfRunner.VodkaRdna => "vodka-rdna", CnfRunner.Gimzzy => "gimzzy", CnfRunner.Bogdy => "victory-bogdy", CnfRunner.MiniXs => "minixs", _ => "original",
+        CnfRunner.Community => "community", CnfRunner.Vodka => "vodka", CnfRunner.VodkaRdna => "vodka-rdna", CnfRunner.Gimzzy => "gimzzy", CnfRunner.Bogdy => "victory-bogdy", CnfRunner.MiniXs => "minixs", CnfRunner.Lmb => "lmb", _ => "original",
     };
 
     /// <summary>Whether the player turned the title's 30-second watchdog off for the active runner (default: left on).</summary>

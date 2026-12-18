@@ -1196,7 +1196,7 @@ Choose data folder ||| Tria la carpeta de dades
 Larp-AMD save folder ||| Carpeta de guardats de Larp-AMD
 Found automatically in the CNF-Larp-Community folder: data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| Es troba automàticament en la carpeta CNF-Larp-Community: data\<TITLE_ID>\saves. El ID del títol és diferent en cada equip, així que el llançador el busca per tu. La carpeta no es pot canviar aquí.
 Found automatically in the CNF-Larp-AMD folder: data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| Es troba automàticament en la carpeta CNF-Larp-AMD: data\<TITLE_ID>\saves. El ID del títol és diferent en cada equip, així que el llançador el busca per tu. La carpeta no es pot canviar aquí.
-Install downloads the zip release from github.com/iceboerg00/larp-amd, then runs configure.cmd in the log below. Play runs series-s.cmd or series-x.cmd. ||| Install descàrrega la versió zip de github.com/iceboerg00/larp-amd, després executa configure.cmd en el registre de baix. Play executa series-s.cmd o series-x.cmd.
+Install downloads the zip release from git.gtahub.st/github/iceboerg00--larp-amd, then runs configure.cmd in the log below. Play runs series-s.cmd or series-x.cmd. ||| Install descàrrega la versió zip de git.gtahub.st/github/iceboerg00--larp-amd, després executa configure.cmd en el registre de baix. Play executa series-s.cmd o series-x.cmd.
 Original CNF ||| CNF original
 original CNF build ||| compilació original de CNF
 Community CNF-Larp ||| CNF-Larp de la comunitat
@@ -1648,7 +1648,7 @@ Async compute ||| Càlcul asíncron
 Rain fix ||| Correcció de la pluja
 Skip intro ||| Salta la intro
 VODKA options ||| Opcions de VODKA
-# ---- VarIable Weather Everywhere, SixM
+# ---- VarIable Weather Everywhere, FasterMP
 Weather settings ||| Configuració del temps
 Hosting guide ||| Guia d'allotjament
 Turned off while VarIable Weather Everywhere is installed for this runner (Mods page). ||| Desactivat mentre VarIable Weather Everywhere estigui instal·lat per a aquest runner (pàgina Mods).
@@ -1790,13 +1790,13 @@ Uninstall this CNF runner from your device. ||| Desinstal·la aquest runner CNF 
 Delete FoxHound's installed files? ||| Voleu suprimir els fitxers instal·lats de FoxHound?
 The launcher did not download this copy, so it does not delete it. ||| El llançador no ha baixat aquesta còpia, per això no la suprimeix.
 VarIable Weather Everywhere ||| VarIable Weather Everywhere
-SixM ||| SixM
+FasterMP ||| FasterMP
 More varied weather ||| Un temps més variat
 When this mod runs, Vodka's own Weather fix setting is turned off. ||| Quan s'executa aquest mod, la configuració Weather fix pròpia de Vodka es desactiva.
 Weather Settings ||| Configuració del temps
 Opens VarIableWeather.ini in the mods folder. ||| Obre VarIableWeather.ini a la carpeta de mods.
 Weather comes in spells: fair weather from the game, then unsettled weather of clouds, rain, thunder and storms. Install asks which runner it is for. Weather Settings edits VarIableWeather.ini (spell lengths, variance, hurricanes). ||| El temps arriba en períodes: temps bo del joc, i després temps inestable amb núvols, pluja, trons i tempestes. La instal·lació pregunta per a quin runner és. Weather Settings edita VarIableWeather.ini (durada dels períodes, variància, huracans).
-Press F8 in the game to open the SixM menu. Choose a server to join and play together. ||| Prem F8 al joc per obrir el menú de SixM. Tria un servidor per unir-te i jugar junts.
+Press F8 in the game to open the FasterMP menu. Choose a server to join and play together. ||| Prem F8 al joc per obrir el menú de FasterMP. Tria un servidor per unir-te i jugar junts.
 Host server ||| Allotja un servidor
 Opens the hosting guide. ||| Obre la guia d'allotjament.
 Multiplayer for Larp: see each other, drive, fight and talk together. Install asks which runner it is for. Host server explains how to run a server. ||| Multijugador per a Larp: veuràs els altres, conduiràs, lluitaràs i parlaràs junts. La instal·lació pregunta per a quin runner és. Allotjar un servidor explica com n'executes un.

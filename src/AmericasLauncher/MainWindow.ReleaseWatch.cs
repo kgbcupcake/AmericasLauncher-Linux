@@ -24,6 +24,7 @@ public partial class MainWindow
     private const string CnfGimzzyReleaseKey = "cnf-gimzzy";
     private const string CnfBogdyReleaseKey = "cnf-bogdy";
     private const string CnfMiniXsReleaseKey = "cnf-minixs";
+    private const string CnfLmbReleaseKey = "cnf-lmb";
 
     /// <summary>The newest release tag seen for each runner (key as above).</summary>
     private readonly Dictionary<string, string> _latestRelease = new();
@@ -39,6 +40,7 @@ public partial class MainWindow
         (CnfGimzzyReleaseKey, "Gimzzy", _config.CnfGimzzyTag),
         (CnfBogdyReleaseKey, "VIctory - Bogdy", BogdyPackage.InstalledTag ?? ""),
         (CnfMiniXsReleaseKey, "MiniXS", _config.CnfMiniXsTag),
+        (CnfLmbReleaseKey, "Larp More Better", _config.CnfLmbTag),
     ];
 
     /// <summary>Notes the newest release a page found with its own "Check for updates".</summary>
@@ -59,6 +61,7 @@ public partial class MainWindow
         CnfGimzzyReleaseKey => JsonText(await GetGiteaAsync(GimzzyRepo, "releases/latest"), "tag_name"),
         CnfBogdyReleaseKey => BogdyPackage.Parse(await GetJsonAsync(BogdyPackage.ReleasesApi)).FirstOrDefault(r => !r.Prerelease)?.Tag ?? "",
         CnfMiniXsReleaseKey => JsonText(await GetJsonAsync($"{MiniXsApi}/releases/latest"), "tag_name"),
+        CnfLmbReleaseKey => JsonText(await GetJsonAsync($"{LmbPackage.Api}/releases/latest"), "tag_name"),
         _ => CnfService.PickCommunityLatest(await GetCommunityReleasesAsync(), linux: !OperatingSystem.IsWindows())?.Tag ?? "",
     };
 
@@ -108,6 +111,7 @@ public partial class MainWindow
         var gimzzy = NewerRelease(CnfGimzzyReleaseKey, _config.CnfGimzzyTag);
         var bogdy = NewerRelease(CnfBogdyReleaseKey, BogdyPackage.InstalledTag ?? "");
         var miniXs = NewerRelease(CnfMiniXsReleaseKey, _config.CnfMiniXsTag);
+        var lmb = NewerRelease(CnfLmbReleaseKey, _config.CnfLmbTag);
 
         SetUpdateBadge(DarnerUpdateBadge, darner == null ? null : $"Darner: {_config.NvidiaTag} -> {darner}");
         SetUpdateBadge(FoxHoundUpdateBadge, fox == null ? null : $"FoxHound: {_config.FoxHoundTag} -> {fox}");
@@ -119,6 +123,7 @@ public partial class MainWindow
         if (gimzzy != null) cnfLines.Add($"Gimzzy: {_config.CnfGimzzyTag} -> {gimzzy}");
         if (bogdy != null) cnfLines.Add($"VIctory - Bogdy: {BogdyPackage.InstalledTag} -> {bogdy}");
         if (miniXs != null) cnfLines.Add($"MiniXS: {_config.CnfMiniXsTag} -> {miniXs}");
+        if (lmb != null) cnfLines.Add($"Larp More Better: {_config.CnfLmbTag} -> {lmb}");
         SetUpdateBadge(CnfUpdateBadge, cnfLines.Count == 0 ? null : string.Join("\n", cnfLines));
 
         var victory = (_launchProfiles ?? []).Where(p => p.HealthState == RunnerHealthState.UpdateAvailable).Select(p => p.Name).ToList();
@@ -132,6 +137,7 @@ public partial class MainWindow
         SetCardUpdate(CnfCardGimzzyUpdate, gimzzy);
         SetCardUpdate(CnfCardBogdyUpdate, bogdy);
         SetCardUpdate(CnfCardMiniXsUpdate, miniXs);
+        SetCardUpdate(CnfCardLmbUpdate, lmb);
     }
 
     private static void SetUpdateBadge(Control badge, string? tip)

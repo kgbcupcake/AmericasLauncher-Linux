@@ -26,8 +26,9 @@ public partial class MainWindow
     private static readonly string[] PreSettingsNvidiaRuntimes =
         ["D3D12", "DLSS", "DLSSRR", "DLSSINT8", "Streamline", "MFG", "FSR", "XeSS", "DLSSLATEWARP"];
 
-    // Ultrawide, VSync and Fix road loading are the player's own (as upstream); the rest of VODKA's options are turned on.
-    private static readonly string[] PreSettingsLeftAlone = ["LARP_ULTRAWIDE", "LARP_VSYNC", "LARP_DSTORAGE_WORKERS"];
+    // Ultrawide and VSync are the player's own (as upstream); the rest of VODKA's options are turned on, Fix road
+    // loading included for AMD and NVIDIA alike (upstream v3.4.8).
+    private static readonly string[] PreSettingsLeftAlone = ["LARP_ULTRAWIDE", "LARP_VSYNC"];
 
     internal async void CnfPreSettings_Click(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
     {
