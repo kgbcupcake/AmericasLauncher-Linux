@@ -95,6 +95,9 @@ public sealed class AppConfig
     /// <summary>Runner ids starred on the Launch page. Starred runners are listed first.</summary>
     public List<string> FavoriteRunnerIds { get; set; } = new();
 
+    /// <summary>The Portwatch mods the player starred, by their Portwatch id.</summary>
+    public List<string> PortwatchFavourites { get; set; } = new();
+
     /// <summary>Home > Quick Play: the runner of the finished setup ("" = no setup).</summary>
     public string OneClickRunnerId { get; set; } = "";
 

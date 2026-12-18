@@ -24,7 +24,8 @@ public partial class MainWindow
         if (_portwatchOpen) return;
         _portwatchOpen = true;
         var browser = new PortwatchBrowser(PortwatchRunners, CheckPortwatchRunner, BuiltInInstalled, BuiltInRemoveAsync,
-            installVise: runner => InstallViseAsync(runner.Name, Path.GetDirectoryName(runner.Exe)!));
+            installVise: runner => InstallViseAsync(runner.Name, Path.GetDirectoryName(runner.Exe)!),
+            favourites: _config.PortwatchFavourites, saveFavourites: () => _configService.Save(_config));
         var win = NewDialog("Portwatch Mods", 1100, 740);
         win.Content = new Border { Padding = new Avalonia.Thickness(20), Child = browser };
         bool closeAfterCleanup = false;

@@ -28,7 +28,7 @@ internal sealed class PortwatchBrowser : UserControl
         public override string ToString() => Label;
     }
 
-    private sealed record Row(PortwatchMod Item, bool Installed)
+    private sealed record Row(PortwatchMod Item, bool Installed, bool Favourite = false)
     {
         public string Subtitle => T(PortwatchCatalog.Categories[Item.Category]) + "  ·  " + Item.Author;
         public override string ToString() => Item.Name;
@@ -39,6 +39,14 @@ internal sealed class PortwatchBrowser : UserControl
     private readonly TaskCompletionSource _closed = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly Func<IReadOnlyList<PortwatchRunner>> _runners;
     private readonly Func<PortwatchRunner, Task<bool>>? _installVise;
+    private readonly List<string> _favourites;
+    private readonly Action _saveFavourites;
+    private readonly Button _favourite = Btn("☆ Add to favourites", false);
+
+    /// <summary>The category entry that lists the starred mods.</summary>
+    private const string FavouritesKey = "favourites";
+
+    private bool IsFavourite(PortwatchMod mod) => _favourites.Contains(mod.Id, StringComparer.OrdinalIgnoreCase);
     private readonly Func<string, PortwatchRunner?> _current;
     private readonly PortwatchClient _client;
     private PortwatchCatalog? _catalog;
@@ -115,9 +123,11 @@ internal sealed class PortwatchBrowser : UserControl
 
     internal PortwatchBrowser(Func<IReadOnlyList<PortwatchRunner>> runners, Func<string, PortwatchRunner?> current,
         Func<string, IReadOnlyList<string>>? builtInInstalled = null, Func<string, Task>? builtInRemove = null, PortwatchClient? client = null,
-        Func<PortwatchRunner, Task<bool>>? installVise = null)
+        Func<PortwatchRunner, Task<bool>>? installVise = null, List<string>? favourites = null, Action? saveFavourites = null)
     {
         _installVise = installVise;
+        _favourites = favourites ?? [];
+        _saveFavourites = saveFavourites ?? (() => { });
         _runners = runners;
         _current = current;
         _builtInInstalled = builtInInstalled ?? (_ => []);
@@ -125,6 +135,7 @@ internal sealed class PortwatchBrowser : UserControl
         _client = client ?? new PortwatchClient();
 
         _category.Items.Add(new Choice(null, T("All categories")));
+        _category.Items.Add(new Choice(FavouritesKey, "★ " + T("Favourites")));
         foreach (var pair in PortwatchCatalog.Categories) _category.Items.Add(new Choice(pair.Key, T(pair.Value)));
         _category.SelectedIndex = 0;
         foreach (var s in new[] { T("Most liked"), T("Newest"), T("Name") }) _sort.Items.Add(s);
@@ -147,6 +158,7 @@ internal sealed class PortwatchBrowser : UserControl
         _review.Click += async (_, _) => await ReviewAsync();
         _fromFile.Click += async (_, _) => await ReviewFileAsync();
         _build.Click += async (_, _) => await BuildFromSourceAsync();
+        _favourite.Click += (_, _) => ToggleFavourite();
         ToolTip.SetTip(_build, "Downloads the creator’s source code and builds the DLL on this PC with Rust (plain Rust libraries only).");
         _install.Click += async (_, _) => await InstallAsync();
         _refresh.Click += async (_, _) => await ReloadAsync();
@@ -169,7 +181,7 @@ internal sealed class PortwatchBrowser : UserControl
             Background = Hex("#0F131C"), CornerRadius = new CornerRadius(9), Width = 36, Height = 36, Margin = new Thickness(0, 0, 11, 0), VerticalAlignment = VerticalAlignment.Center,
             Child = new TextBlock { Text = row.Item.Name.Length > 0 ? row.Item.Name[..1].ToUpperInvariant() : "?", FontSize = 16, FontWeight = FontWeight.Bold, Foreground = Hex("#93C5FD"), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }
         };
-        var likes = new TextBlock { Text = "♥ " + row.Item.Likes, FontSize = 12, Foreground = Hex("#94A3B8"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 0) };
+        var likes = new TextBlock { Text = (row.Favourite ? "★  " : "") + "♥ " + row.Item.Likes, FontSize = 12, Foreground = Hex("#94A3B8"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 0) };
         var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
         text.Children.Add(new TextBlock { Text = row.Item.Name, FontSize = 14, FontWeight = FontWeight.SemiBold, Foreground = Hex("#F8FAFC"), TextTrimming = TextTrimming.CharacterEllipsis });
         text.Children.Add(new TextBlock { Text = row.Subtitle, FontSize = 12, Foreground = Hex("#94A3B8"), TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(0, 3, 0, 0) });
@@ -274,6 +286,7 @@ internal sealed class PortwatchBrowser : UserControl
         buttonRow.Children.Add(_review);
         buttonRow.Children.Add(_fromFile);
         buttonRow.Children.Add(_build);
+        buttonRow.Children.Add(_favourite);
         _actions.Children.Add(buttonRow);
         Grid.SetRow(_actions, 1);
         side.Children.Add(_actions);
@@ -385,14 +398,15 @@ internal sealed class PortwatchBrowser : UserControl
         var search = (_search.Text ?? "").Trim();
         var category = (_category.SelectedItem as Choice)?.Key;
         var build = _compatible.IsChecked == true ? Build : null;
-        var matches = _catalog.Mods.Where(m => m.Matches(search, category, build));
+        var favourites = category == FavouritesKey;
+        var matches = _catalog.Mods.Where(m => m.Matches(search, favourites ? null : category, build) && (!favourites || IsFavourite(m)));
         var sorted = _sort.SelectedIndex switch
         {
             1 => matches.OrderByDescending(m => m.Listed),
             2 => matches.OrderBy(m => m.Name, StringComparer.CurrentCultureIgnoreCase),
             _ => matches.OrderByDescending(m => m.Likes).ThenByDescending(m => m.Stars)
         };
-        var rows = sorted.Select(m => new Row(m, IsInstalled(m))).ToList();
+        var rows = sorted.Select(m => new Row(m, IsInstalled(m), IsFavourite(m))).ToList();
         _filtering = true;
         try
         {
@@ -403,7 +417,9 @@ internal sealed class PortwatchBrowser : UserControl
         finally { _filtering = false; }
         ShowDetails();
         _count.Text = $"{rows.Count} / {_catalog.Mods.Count}";
-        _empty.Text = rows.Count == 0 ? T("No matching mods. Try a different search or filter.") : "";
+        _empty.Text = rows.Count > 0 ? "" : favourites && _favourites.Count == 0
+            ? T("No favourites yet. Pick a mod and press Add to favourites.")
+            : T("No matching mods. Try a different search or filter.");
         _empty.IsVisible = rows.Count == 0;
     }
 
@@ -439,7 +455,19 @@ internal sealed class PortwatchBrowser : UserControl
         _fromFile.IsEnabled = Build != null;
         _build.IsVisible = PortwatchClient.CanBuildFrom(mod) && (!mod.CanCheckRelease || _noRelease.Contains(mod.Id));
         _build.IsEnabled = Build != null;
+        _favourite.Content = T(IsFavourite(mod) ? "★ Remove from favourites" : "☆ Add to favourites");
         ShowInstalled(mod);
+    }
+
+    /// <summary>Stars or unstars the selected mod. It is saved at once; the list shows the star (and, on Favourites, drops an unstarred mod).</summary>
+    private void ToggleFavourite()
+    {
+        if (Selected is not { } mod) return;
+        var known = _favourites.FindIndex(id => id.Equals(mod.Id, StringComparison.OrdinalIgnoreCase));
+        if (known >= 0) _favourites.RemoveAt(known);
+        else _favourites.Add(mod.Id);
+        _saveFavourites();
+        Filter();
     }
 
     private bool IsInstalled(PortwatchMod mod) =>
