@@ -119,11 +119,15 @@ public static class LeonidaPackage
     /// Puts the package into <paramref name="runnerDir"/> (the folder of the runner's exe) as Install.ps1 does and records
     /// what was written. Throws, with nothing changed, when another loader or VISE runtime is there.
     /// </summary>
-    /// <param name="replaceLoader">The runner loads its mods folder itself (VODKA, Vodka-RDNA), so a Kerosene loader
-    /// (xinput1_4.dll) beside its exe starts nothing and VISE's may take its place. It is backed up and put back by Delete.</param>
-    public static void Install(string package, string runner, string runnerDir, string tag, Action<string> log, bool replaceLoader = false)
+    /// <remarks>
+    /// With a newer VISE in the runner (the official one the launcher installs first), only Leonida's own files go in:
+    /// its plugin, its scripts and its icon. VISE's runtime is VISE's, and stays as VISE's installer put it.
+    /// </remarks>
+    public static void Install(string package, string runner, string runnerDir, string tag, Action<string> log)
     {
-        var plan = Plan(package, runnerDir, replaceLoader);
+        var pluginOnly = ViseBundle.InstalledVersion(runnerDir) is { } vise && vise > new Version(0, 6, 0);
+        if (pluginOnly) log($"VISE {ViseBundle.InstalledVersion(runnerDir)} is in {runnerDir}: only Leonida Exchange's own files are installed.");
+        var plan = Plan(package, runnerDir, pluginOnly);
         var existing = LoadManifest(runner);
         // Whether each file was there before the launcher first installed Leonida (the first manifest knows it).
         bool Existed(string rel) => existing?.Files.FirstOrDefault(f => f.Path.Equals(rel, StringComparison.OrdinalIgnoreCase)) is { } f
@@ -186,7 +190,7 @@ public static class LeonidaPackage
     /// The files Install.ps1 writes, by their path in the runner folder, with their source in the package. The runtime
     /// files are checked against SHA256SUMS.txt, and the same refusals apply as in the script.
     /// </summary>
-    internal static Dictionary<string, string> Plan(string package, string runnerDir, bool replaceLoader = false)
+    internal static Dictionary<string, string> Plan(string package, string runnerDir, bool pluginOnly = false)
     {
         var runtime = Path.Combine(package, "runtime");
         var sums = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -199,7 +203,7 @@ public static class LeonidaPackage
         // VISE 0.5.2 (an upgrade) or 0.6.0 for the game's build 1.0.2.1 can be there; another version cannot.
         var upgrade = false;
         var bundle = Path.Combine(runnerDir, "vise-bundle.json");
-        if (File.Exists(bundle))
+        if (File.Exists(bundle) && !pluginOnly)
         {
             using var doc = JsonDocument.Parse(File.ReadAllText(bundle));
             var version = doc.RootElement.TryGetProperty("version", out var v) ? (v.GetString() ?? "").TrimStart('v') : "";
@@ -212,6 +216,7 @@ public static class LeonidaPackage
         var files = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         foreach (var (rel, target) in RuntimeFiles)
         {
+            if (pluginOnly && !IsOwn(target)) continue;
             var source = Path.Combine(runtime, rel);
             if (!sums.TryGetValue(rel, out var sum) || HashOf(source) != sum) throw new InvalidDataException($"The package's {rel} does not match its SHA256SUMS.txt.");
             var dest = Path.Combine(runnerDir, target);
@@ -223,7 +228,7 @@ public static class LeonidaPackage
                 if (current == sum) continue;
                 if (rel is "vise_core.dll" or "vise-luau.asi" && !upgrade && !File.Exists(Path.Combine(runnerDir, "scripts", "leonida_exchange.luau")))
                     throw new InvalidOperationException($"Another VISE runtime is in {dest}. Install the official VISE 0.6.0 first. Nothing was changed.");
-                if (rel == "xinput1_4.dll" && !(upgrade && current == Vise052Loader) && !replaceLoader)
+                if (rel == "xinput1_4.dll" && !(upgrade && current == Vise052Loader))
                     throw new InvalidOperationException($"Another loader owns {dest}. Nothing was changed.");
             }
             files[target] = source;
@@ -240,13 +245,22 @@ public static class LeonidaPackage
         return files;
     }
 
-    /// <summary>Removes the files the launcher installed and puts back the ones it replaced. Saves and history stay.</summary>
+    /// <summary>Leonida Exchange's own files: its plugin, its scripts folder and its icon. Everything else is VISE's.</summary>
+    internal static bool IsOwn(string path) =>
+        path.Equals("plugins/LeonidaExchange.asi", StringComparison.OrdinalIgnoreCase)
+        || path.StartsWith("LeonidaExchange/", StringComparison.OrdinalIgnoreCase)
+        || path.StartsWith("scripts/leonida_exchange/", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// Removes Leonida Exchange's own files and puts back the ones it replaced. VISE's files stay, shared with the other
+    /// VISE mods (as Leonida's own guide says); saves and LeonidaExchange.history stay too.
+    /// </summary>
     public static string Delete(string runner)
     {
         var m = LoadManifest(runner);
         if (m == null) return $"{runner}: nothing installed by the launcher.";
         var removed = 0;
-        foreach (var f in m.Files)
+        foreach (var f in m.Files.Where(f => IsOwn(f.Path)))
         {
             var target = Path.Combine(m.ExeDir, f.Path);
             if (!f.Existed)
@@ -257,7 +271,7 @@ public static class LeonidaPackage
                 File.Copy(f.Backup, target, overwrite: true);
         }
         File.Delete(ManifestPath(runner));
-        return $"{runner}: {removed} file(s) removed; the files it replaced were put back.";
+        return $"{runner}: {removed} file(s) removed; the files it replaced were put back. VISE stays for the other mods.";
     }
 
     /// <summary>VISE's loader is beside the runner's exe (with vise_core.dll, which it starts).</summary>

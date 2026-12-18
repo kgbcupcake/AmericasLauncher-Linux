@@ -38,6 +38,7 @@ internal sealed class PortwatchBrowser : UserControl
 
     private readonly TaskCompletionSource _closed = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly Func<IReadOnlyList<PortwatchRunner>> _runners;
+    private readonly Func<PortwatchRunner, Task<bool>>? _installVise;
     private readonly Func<string, PortwatchRunner?> _current;
     private readonly PortwatchClient _client;
     private PortwatchCatalog? _catalog;
@@ -113,8 +114,10 @@ internal sealed class PortwatchBrowser : UserControl
     };
 
     internal PortwatchBrowser(Func<IReadOnlyList<PortwatchRunner>> runners, Func<string, PortwatchRunner?> current,
-        Func<string, IReadOnlyList<string>>? builtInInstalled = null, Func<string, Task>? builtInRemove = null, PortwatchClient? client = null)
+        Func<string, IReadOnlyList<string>>? builtInInstalled = null, Func<string, Task>? builtInRemove = null, PortwatchClient? client = null,
+        Func<PortwatchRunner, Task<bool>>? installVise = null)
     {
+        _installVise = installVise;
         _runners = runners;
         _current = current;
         _builtInInstalled = builtInInstalled ?? (_ => []);
@@ -603,7 +606,7 @@ internal sealed class PortwatchBrowser : UserControl
                 if (_operation?.Token == token) _progress.Value = (double)bytes / asset.Size;
             });
             using var file = await _client.DownloadAsync(asset, progress, token);
-            var ready = await Task.Run(() => PortwatchPackage.Prepare(file, asset.Name, runner, token), token);
+            var ready = await PrepareAsync(file, asset.Name, runner, build, token);
             try
             {
                 token.ThrowIfCancellationRequested();
@@ -641,7 +644,7 @@ internal sealed class PortwatchBrowser : UserControl
             if (file.Length is <= 0 or > 128L * 1024 * 1024) throw new InvalidDataException(T("The file is empty or too large."));
             var hash = Convert.ToHexString(await System.Security.Cryptography.SHA256.HashDataAsync(file, token));
             file.Position = 0;
-            var ready = await Task.Run(() => PortwatchPackage.Prepare(file, name, runner, token), token);
+            var ready = await PrepareAsync(file, name, runner, build, token);
             try
             {
                 token.ThrowIfCancellationRequested();
@@ -691,7 +694,7 @@ internal sealed class PortwatchBrowser : UserControl
                 var hash = Convert.ToHexString(await System.Security.Cryptography.SHA256.HashDataAsync(file, token));
                 file.Position = 0;
                 var name = crate + ".dll";
-                var ready = await Task.Run(() => PortwatchPackage.Prepare(file, name, runner, token), token);
+                var ready = await PrepareAsync(file, name, runner, build, token);
                 try
                 {
                     token.ThrowIfCancellationRequested();
@@ -710,6 +713,27 @@ internal sealed class PortwatchBrowser : UserControl
                 catch (Exception e) when (e is IOException or UnauthorizedAccessException) { /* a temporary folder */ }
             }
         });
+    }
+
+    /// <summary>
+    /// Checks the mod for the runner. A mod that needs VISE on a runner without it asks to install VISE there (the
+    /// official release, by VISE's own installer), then is checked again.
+    /// </summary>
+    private async Task<PortwatchPackage> PrepareAsync(Stream file, string name, PortwatchRunner runner, string build, CancellationToken token)
+    {
+        try { return await Task.Run(() => PortwatchPackage.Prepare(file, name, runner, token), token); }
+        catch (ViseMissingException) when (_installVise != null && file.CanSeek)
+        {
+            var owner = TopLevel.GetTopLevel(this) as Window;
+            var ask = string.Format(T("This mod runs on VISE, which {0} does not have yet. Install VISE into {0} now?"), runner.Name) + "\n\n"
+                + T("The launcher downloads the official VISE release, checks its SHA-256 and runs VISE's own installer. It backs up every file it replaces (another loader's xinput1_4.dll too), and Kerosene keeps working.");
+            if (await LocBox.Show(owner, ask, "VISE", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) throw;
+            _busyLabel.Text = T("Installing VISE…") + "  " + runner.Name;
+            if (!await _installVise(runner)) throw new IOException(T("VISE was not installed. The launcher log says why."));
+            var fresh = _current(build) ?? throw new IOException("The runner changed or is busy. Check the selection and try again.");
+            file.Position = 0;
+            return await Task.Run(() => PortwatchPackage.Prepare(file, name, fresh, token), token);
+        }
     }
 
     private void ShowPreview(PortwatchMod mod, string version, PortwatchRunner runner, PortwatchPackage ready, string name, string source, string digest)

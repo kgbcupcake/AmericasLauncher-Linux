@@ -53,7 +53,7 @@ internal sealed record PortwatchRunner(string Build, string Name, string Exe, st
         {
             if (!AllowPlugins) throw Manual();
             if (!vise || ext == ".luau" && !File.Exists(Path.Combine(bin, "plugins", "vise-luau.asi")))
-                throw new InvalidDataException("Install VISE with the required plugins in this runner first.");
+                throw new ViseMissingException("Install VISE with the required plugins in this runner first.");
             folder = Path.Combine(bin, area);
         }
         else throw Manual();
@@ -162,8 +162,10 @@ internal sealed class PortwatchPackage : IDisposable
     private static List<(ZipArchiveEntry Entry, string Relative)> SelectFiles(ZipArchive zip)
     {
         if (IsSourceArchive(zip)) throw new InvalidDataException(SourceArchive);
-        if (zip.Entries.Select(e => e.FullName.Replace('\\', '/')).Where(n => n.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
-                .OrderBy(n => n.Count(c => c == '/')).FirstOrDefault() is { } setup)
+        var setup = zip.Entries.Select(e => e.FullName.Replace('\\', '/')).Where(n => n.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
+            .OrderBy(n => n.Count(c => c == '/')).FirstOrDefault();
+        // Only a setup program (and nothing the launcher can place): the creator's installer is the way.
+        if (setup != null && !zip.Entries.Any(e => IsCode(e.FullName)))
             throw new InvalidDataException(string.Format(Localizer.T("This mod comes with its own setup program ({0}). Run it as the creator describes; the launcher installs only mod files."), Path.GetFileName(setup)));
         if (zip.Entries.Count > 512) throw new InvalidDataException("Too many files in the mod archive.");
         var files = new List<(ZipArchiveEntry Entry, string Path)>();
@@ -203,6 +205,18 @@ internal sealed class PortwatchPackage : IDisposable
                 relative = relative[4..];
             }
             if (relative.StartsWith("larp/mods/", StringComparison.OrdinalIgnoreCase)) relative = relative[5..];
+            if (relative.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
+            {
+                // A setup program at the top (ExtendedShops-Setup-1.2.1.exe beside bin) is the creator's installer for
+                // the same files: left out. A helper in the mod's own folder (plugins/ExtendedShops/converter/
+                // esconvert.exe, run by ExtendedShops.asi) is part of the mod and goes with it.
+                var helper = IsModHelper(relative, files.Select(f => f.Path[prefix.Length..]));
+                if (!helper && path.Count(c => c == '/') <= 1) continue;
+                if (!helper) throw PortwatchRunner.Manual();
+                if (result.Count >= 256) throw new InvalidDataException("Too many files to install.");
+                result.Add((entry, relative));
+                continue;
+            }
             if (!IsCode(relative) && Path.GetExtension(relative).ToLowerInvariant() is not
                 (".ini" or ".json" or ".toml" or ".cfg" or ".txt" or ".png" or ".dds" or ".wav"))
                 throw PortwatchRunner.Manual();
@@ -210,6 +224,20 @@ internal sealed class PortwatchPackage : IDisposable
             result.Add((entry, relative));
         }
         return result;
+    }
+
+    /// <summary>
+    /// plugins/NAME/…/x.exe of a package that also has plugins/NAME.asi (or .dll): a program the mod itself runs, kept
+    /// in the mod's own folder. Any other .exe is not installed by the launcher.
+    /// </summary>
+    internal static bool IsModHelper(string relative, IEnumerable<string> paths)
+    {
+        var bin = relative.StartsWith("bin/", StringComparison.OrdinalIgnoreCase) ? relative[4..] : relative;
+        var parts = bin.Split('/');
+        if (parts.Length < 3 || !parts[0].Equals("plugins", StringComparison.OrdinalIgnoreCase)) return false;
+        var name = parts[1];
+        return paths.Select(p => p.StartsWith("bin/", StringComparison.OrdinalIgnoreCase) ? p[4..] : p).Any(p =>
+            p.Equals($"plugins/{name}.asi", StringComparison.OrdinalIgnoreCase) || p.Equals($"plugins/{name}.dll", StringComparison.OrdinalIgnoreCase));
     }
 
     private void Add(string relative, Action<Stream> extract)
@@ -230,6 +258,12 @@ internal sealed class PortwatchPackage : IDisposable
             case ".dll":
             case ".asi":
                 ModPackage.CheckDll(file, requireX64: true);
+                break;
+            case ".exe":
+                // A mod's helper program: a Windows program, nothing else under that name.
+                Span<byte> mz = stackalloc byte[2];
+                if (file.Read(mz) != 2 || mz[0] != (byte)'M' || mz[1] != (byte)'Z') throw PortwatchRunner.Manual();
+                file.Position = 0;
                 break;
             case ".luau":
                 if (file.Length > 4 * 1024 * 1024) throw PortwatchRunner.Manual();
@@ -334,3 +368,6 @@ internal sealed class PortwatchPackage : IDisposable
         }
     }
 }
+
+/// <summary>A mod needs VISE (its plugins or scripts) and the runner does not have it: the launcher can install VISE first.</summary>
+public sealed class ViseMissingException(string message) : InvalidOperationException(message);

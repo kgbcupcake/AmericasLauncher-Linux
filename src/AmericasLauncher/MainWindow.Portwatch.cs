@@ -23,7 +23,8 @@ public partial class MainWindow
     {
         if (_portwatchOpen) return;
         _portwatchOpen = true;
-        var browser = new PortwatchBrowser(PortwatchRunners, CheckPortwatchRunner, BuiltInInstalled, BuiltInRemoveAsync);
+        var browser = new PortwatchBrowser(PortwatchRunners, CheckPortwatchRunner, BuiltInInstalled, BuiltInRemoveAsync,
+            installVise: runner => InstallViseAsync(runner.Name, Path.GetDirectoryName(runner.Exe)!));
         var win = NewDialog("Portwatch Mods", 1100, 740);
         win.Content = new Border { Padding = new Avalonia.Thickness(20), Child = browser };
         bool closeAfterCleanup = false;
@@ -144,7 +145,8 @@ public partial class MainWindow
             // Plugins load from beside the executable; they need VISE there.
             var plugins = !Protected(Path.Combine(bin, "plugins")) && !Protected(Path.Combine(bin, "scripts"));
             if (folder != null && Protected(folder)) folder = null;
-            if (folder == null && (!plugins || !File.Exists(Path.Combine(bin, "vise.ini")) || !File.Exists(Path.Combine(bin, "vise_core.dll")))) return;
+            // A runner without VISE is listed too: a mod that needs VISE offers to install it there first.
+            if (folder == null && !plugins) return;
             runners.Add(new(build, name, exe, folder, plugins));
         }
 

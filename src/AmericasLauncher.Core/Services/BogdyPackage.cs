@@ -329,12 +329,20 @@ public static partial class BogdyPackage
     /// What linux/play.sh is told, as Bogdy's own launcher does: its data (with data and the Proton prefix under it) and cache
     /// in <see cref="Root"/>, its logs in amd-preload-v1\logs. Proton is the script's own choice unless PROTONPATH is set.
     /// </summary>
-    public static Dictionary<string, string?> PlayEnvironment() => new()
+    public static Dictionary<string, string?> PlayEnvironment()
     {
-        ["VICTORY_LINUX_DATA"] = Root,
-        ["VICTORY_LINUX_CACHE"] = Root,
-        ["VICTORY_LINUX_LOGS"] = Path.Combine(Root, "amd-preload-v1", "logs"),
-    };
+        var environment = new Dictionary<string, string?>
+        {
+            ["VICTORY_LINUX_DATA"] = Root,
+            ["VICTORY_LINUX_CACHE"] = Root,
+            ["VICTORY_LINUX_LOGS"] = Path.Combine(Root, "amd-preload-v1", "logs"),
+        };
+        // VISE beside victory-amd.exe: Wine must take its xinput1_4.dll over its own. linux/play.sh adds its overrides to these.
+        if (LeonidaPackage.HasViseLoader(Root))
+            environment["WINEDLLOVERRIDES"] = string.Join(';', new[] { Environment.GetEnvironmentVariable("WINEDLLOVERRIDES"), "xinput1_4=n,b" }
+                .Where(v => !string.IsNullOrEmpty(v)));
+        return environment;
+    }
 
     /// <summary>The start of the installed package: bash linux/play.sh on Linux, PLAY.cmd on Windows (as upstream).</summary>
     public static ProcessStartInfo PlayStartInfo(string gameFolder, bool seriesS)

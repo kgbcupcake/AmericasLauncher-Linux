@@ -13,7 +13,8 @@ namespace AmericasLauncher;
 public partial class MainWindow
 {
     private const string LeonidaTitle = "Leonida Exchange";
-    private static readonly string[] LeonidaRunnerNames = ["VODKA", "Vodka-RDNA", "VIctory - Bogdy", "Larpcity (Community)"];
+    /// <summary>Every runner it can be installed for: each one gets VISE first when it does not have it.</summary>
+    private string[] LeonidaRunnerNames => ModTargets().Select(t => t.Name).ToArray();
 
     private bool _leonidaBusy;
     private string? _leonidaLatest;
@@ -21,13 +22,13 @@ public partial class MainWindow
 
     private List<ModTarget> LeonidaTargets() => ModTargetsWithExe().Where(t => LeonidaRunnerNames.Contains(t.Name)).ToList();
 
-    private static List<LeonidaPackage.Manifest> LeonidaInstalled() =>
+    private List<LeonidaPackage.Manifest> LeonidaInstalled() =>
         LeonidaRunnerNames.Select(LeonidaPackage.LoadManifest).OfType<LeonidaPackage.Manifest>().ToList();
 
     private void BuildLeonidaCard()
     {
         _leonida = BuildModCard(LeonidaTitle,
-            "A stock market on the phone: buy and sell shares of the city's companies, follow the news and the charts. Built on VISE 0.6.0, which comes with it. Install asks which runner it is for, checks the download's SHA-256 and puts the files beside the runner's exe, as the author's installer does. Delete removes the files it added and puts back the ones it replaced; saves and LeonidaExchange.history are kept.",
+            "A stock market on the phone: buy and sell shares of the city's companies, follow the news and the charts. Runs on VISE: Install asks which runner it is for and puts the official VISE there first when the runner does not have it (Kerosene keeps working), then Leonida's own files, checked against their SHA-256. Delete removes Leonida's files and keeps VISE for your other mods; saves and LeonidaExchange.history are kept.",
             LeonidaPackage.PageUrl, () => LeonidaInstallAsync(null), () => LeonidaInstallAsync(LeonidaInstalled().Select(m => m.Runner).ToList()),
             LeonidaDeleteAsync);
         _modRefreshers.Add(RefreshLeonida);
@@ -65,12 +66,6 @@ public partial class MainWindow
             await LocBox.Show("Close the game first.", LeonidaTitle, MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
-        if (targets.Select(LeonidaConflict).FirstOrDefault(c => c != null) is { } conflict)
-        {
-            Log($"[{LeonidaTitle}] {conflict}");
-            await LocBox.Show(conflict, LeonidaTitle, MessageBoxButton.OK, MessageBoxImage.Warning);
-            return;
-        }
 
         _leonidaBusy = true;
         RefreshLeonida();
@@ -87,7 +82,12 @@ public partial class MainWindow
             {
                 try
                 {
-                    await Task.Run(() => LeonidaPackage.Install(package, t.Name, t.ExeDir, release.Tag, line => Log($"[{LeonidaTitle}] {line}"), LeonidaLoadsModsItself(t)));
+                    if (ViseBundle.InstalledVersion(t.ExeDir) is not { } vise || vise < new Version(0, 8, 0))
+                    {
+                        Log($"[{LeonidaTitle}] {t.Name} needs VISE 0.8 or newer: installing the official VISE first.");
+                        if (!await InstallViseAsync(t.Name, t.ExeDir)) throw new InvalidOperationException("VISE was not installed. The log says why.");
+                    }
+                    await Task.Run(() => LeonidaPackage.Install(package, t.Name, t.ExeDir, release.Tag, line => Log($"[{LeonidaTitle}] {line}")));
                     Log($"[{LeonidaTitle}] {release.Tag} installed for {t.Name}. Start Story Mode and open the phone.");
                 }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException or InvalidDataException or System.Text.Json.JsonException)
@@ -110,25 +110,6 @@ public partial class MainWindow
         if (failures.Count > 0)
             await LocBox.Show(LeonidaTitle + " could not be installed:\n\n" + string.Join("\n\n", failures), LeonidaTitle, MessageBoxButton.OK, MessageBoxImage.Warning);
     }
-
-    /// <summary>
-    /// Kerosene (its ViceHook) is started by its own xinput1_4.dll beside the runner's exe, the file VISE's loader needs
-    /// too: only one of them can be there, so Leonida is not installed over it (as its own installer refuses).
-    /// </summary>
-    private static string? LeonidaConflict(ModTarget t)
-    {
-        if (!File.Exists(Path.Combine(t.ExeDir, "xinput1_4.dll")) || LeonidaLoadsModsItself(t)) return null;
-        if (!File.Exists(Path.Combine(t.ModsDir, "Kerosene.asi")) && !File.Exists(Path.Combine(t.ModsDir, "ViceHook.dll"))) return null;
-        return $"Kerosene is installed for {t.Name}, and its loader (xinput1_4.dll beside {t.Exe}) is the file {LeonidaTitle}'s VISE needs too. " +
-               "The two cannot be installed for the same runner. Delete Kerosene from its card first, or install " + LeonidaTitle + " for another runner.";
-    }
-
-    /// <summary>
-    /// VODKA and Vodka-RDNA load the dlls of their mods folder themselves (LARP_MODS_DIR), ViceHook.dll included, so a
-    /// Kerosene loader beside vodka.exe is not needed there (under Wine it does not even run: no ViceHookLoader.log).
-    /// VISE's loader takes its place; VISE leaves ViceHook to the external one it finds in mods.
-    /// </summary>
-    private static bool LeonidaLoadsModsItself(ModTarget t) => t.Name is "VODKA" or "Vodka-RDNA";
 
     private async Task LeonidaDeleteAsync()
     {
