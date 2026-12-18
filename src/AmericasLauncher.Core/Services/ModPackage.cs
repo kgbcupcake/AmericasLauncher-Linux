@@ -70,7 +70,8 @@ internal static class ModPackage
 
     private static string Target(string folder, string name)
     {
-        if (!Path.IsPathFullyQualified(folder) || !Path.GetFileName(folder).Equals("mods", StringComparison.OrdinalIgnoreCase)
+        // A runner's mods folder, or the plugins folder beside its exe (Modmee, which VICE / VISE loads from there).
+        if (!Path.IsPathFullyQualified(folder) || Path.GetFileName(folder).ToLowerInvariant() is not ("mods" or "plugins")
             || Path.GetFileName(name) != name)
             throw new IOException("Invalid mods folder or file name.");
         var file = new FileInfo(Path.Combine(folder, name));
