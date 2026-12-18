@@ -116,14 +116,28 @@ public partial class MainWindow
         if (SixMExe is { } exe) OpenFolder(Path.GetDirectoryName(exe)!);
     }
 
+    /// <summary>
+    /// The setup to install: the one sixm.win/download links, with the checksum it shows, else the newest GitHub
+    /// release's (with its .sha256), or null when neither has one.
+    /// </summary>
+    private static async Task<SixMPackage.Release?> SixMLatestAsync()
+    {
+        try
+        {
+            if (SixMPackage.FromDownloadPage(await NvidiaHttp.GetStringAsync(SixMPackage.DownloadPage)) is { } page) return page;
+        }
+        catch (Exception e) when (e is System.Net.Http.HttpRequestException or TaskCanceledException) { /* GitHub then */ }
+        return SixMPackage.FromLatest(await GetJsonAsync(SixMPackage.ReleasesApi));
+    }
+
     internal async void SixMCheck_Click(object? sender, RoutedEventArgs e)
     {
         if (_sixmBusy) return;
         try
         {
-            var release = SixMPackage.FromLatest(await GetJsonAsync(SixMPackage.ReleasesApi));
+            var release = await SixMLatestAsync();
             _sixmLatest = release?.Tag;
-            SixMNote(release == null ? Localizer.T("SixM's latest release has no setup with a .sha256 file.")
+            SixMNote(release == null ? Localizer.T("Neither sixm.win/download nor SixM's GitHub release offers a setup with a checksum.")
                 : SixMExe != null ? Localizer.T("SixM updates itself when you open it.") : null);
         }
         catch (Exception ex) when (ex is System.Net.Http.HttpRequestException or TaskCanceledException or InvalidOperationException or System.Text.Json.JsonException)
@@ -145,11 +159,11 @@ public partial class MainWindow
         string? setup = null;
         try
         {
-            var release = SixMPackage.FromLatest(await GetJsonAsync(SixMPackage.ReleasesApi))
-                          ?? throw new InvalidDataException(Localizer.T("SixM's latest release has no setup with a .sha256 file."));
+            var release = await SixMLatestAsync()
+                          ?? throw new InvalidDataException(Localizer.T("Neither sixm.win/download nor SixM's GitHub release offers a setup with a checksum."));
             _sixmLatest = release.Tag;
-            var ask = string.Format(Localizer.T("Download SixM {0} ({1} MB) from {2} and install it?"), release.Tag, release.Size / (1024 * 1024), SixMPackage.ReleasesUrl)
-                + "\n\n" + Localizer.T("SixM is alpha software by its own creators. Its setup is not signed; the launcher checks it against the release's SHA-256 before running it.")
+            var ask = string.Format(Localizer.T("Download SixM {0} (about 270 MB) from {1} and install it?"), release.Tag, release.Source)
+                + "\n\n" + Localizer.T("SixM is alpha software by its own creators. Its setup is not signed; the launcher checks it against the SHA-256 SixM publishes for it before running it.")
                 + (SixMPrefix != null ? "\n\n" + Localizer.T("It is installed in the runners' Wine prefix, so it finds them there. SixM's window needs Microsoft WebView2, which the launcher offers to add.") : "");
             if (await LocBox.Show(ask, SixMTitle, MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
             {
@@ -307,25 +321,69 @@ public partial class MainWindow
                 await WineRegAsync($@"add ""HKLM\{SixMPackage.WebView2PolicyKey}\{policy}"" /v {SixMPackage.LauncherExe} /d ""{value}"" /f /reg:64", Path.GetDirectoryName(runtime)!);
         }
         await HomesteadWine7Async(Path.GetDirectoryName(SixMPackage.DownloadDir)!);
+        // SixM's Prepare and Join are PowerShell scripts.
+        if (!await WinePowerShellAsync(prefix, SixMTitle, text => Avalonia.Threading.Dispatcher.UIThread.Post(() => SixMNote(text))))
+            CnfLog("SixM: no PowerShell in the Wine prefix, so its Prepare and Join cannot run.");
         return env;
     }
 
+    /// <summary>
+    /// Windows PowerShell in the runners' Wine prefix (WinePowerShell): PowerShell 7 (asked first: Microsoft's MSI,
+    /// about 100 MB, from GitHub), powershell.exe and Get-CimInstance through Wine's WMI. Returns true when it is ready.
+    /// </summary>
+    private async Task<bool> WinePowerShellAsync(string prefix, string title, Action<string> note)
+    {
+        if (WinePowerShell.Ready(prefix)) return true;
+        try
+        {
+            if (!WinePowerShell.PwshInstalled(prefix))
+            {
+                var ask = string.Format(Localizer.T("{0} runs its setup steps as Windows PowerShell scripts, and the runners' Wine prefix has no PowerShell. Add it now? The launcher downloads Microsoft's PowerShell {1} ({2} MB, once) from GitHub and installs it into the prefix."),
+                    title, WinePowerShell.Version, WinePowerShell.MsiMegabytes);
+                if (await LocBox.Show(ask, title, MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return false;
+                note(Localizer.T("Downloading PowerShell..."));
+                var msi = await WinePowerShell.DownloadMsiAsync(NvidiaHttp, Path.Combine(Paths.Root, "powershell"),
+                    (done, total) => note(Localizer.T("Downloading PowerShell...") + "  " + (total is > 0 ? $"{done * 100 / total}%" : $"{done / 1048576} MB")));
+                note(Localizer.T("Installing PowerShell into the Wine prefix..."));
+                CnfLog($"Installing PowerShell {WinePowerShell.Version} into the Wine prefix from {msi}");
+                await WineRunAsync("msiexec.exe", $@"/quiet /i ""{Win(msi)}"" ENABLE_PSREMOTING=1 REGISTER_MANIFEST=1", Path.GetDirectoryName(msi)!, TimeSpan.FromMinutes(10));
+                if (!WinePowerShell.PwshInstalled(prefix))
+                    throw new InvalidOperationException(Localizer.T("PowerShell's installer finished, but pwsh.exe is not in the prefix."));
+            }
+            WinePowerShell.InstallFiles(prefix);
+            await WineRegAsync(@"add ""HKCU\Software\Wine\DllOverrides"" /v powershell.exe /d native /f", Paths.Root);
+            CnfLog("PowerShell is ready in the Wine prefix (powershell.exe and Get-CimInstance through Wine's WMI).");
+            note("");
+            return WinePowerShell.Ready(prefix);
+        }
+        catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or InvalidOperationException
+                                      or System.Net.Http.HttpRequestException or TaskCanceledException)
+        {
+            note("");
+            await LocBox.Show(Localizer.T("PowerShell was not added to the Wine prefix:") + " " + ex.Message, title, MessageBoxButton.OK, MessageBoxImage.Warning);
+            return false;
+        }
+    }
+
     /// <summary>Runs Wine's reg.exe in the prefix with <paramref name="args"/>; a failure is only logged.</summary>
-    private async Task WineRegAsync(string args, string workDir)
+    private Task WineRegAsync(string args, string workDir) => WineRunAsync("reg.exe", args, workDir, TimeSpan.FromMinutes(2));
+
+    /// <summary>Runs a Windows program in the prefix and waits for it (at most <paramref name="limit"/>); a failure is only logged.</summary>
+    private async Task WineRunAsync(string exe, string args, string workDir, TimeSpan limit)
     {
         try
         {
-            var psi = Platforms.Current.ExeStartInfo("reg.exe", args, workDir);
+            var psi = Platforms.Current.ExeStartInfo(exe, args, workDir);
             psi.RedirectStandardOutput = psi.RedirectStandardError = true;
             using var p = Process.Start(psi)!;
             var output = Task.WhenAll(p.StandardOutput.ReadToEndAsync(), p.StandardError.ReadToEndAsync());
-            using var limit = new CancellationTokenSource(TimeSpan.FromMinutes(2));
-            await p.WaitForExitAsync(limit.Token);
+            using var timeout = new CancellationTokenSource(limit);
+            await p.WaitForExitAsync(timeout.Token);
             await output;
         }
         catch (Exception e) when (e is OperationCanceledException or System.ComponentModel.Win32Exception or InvalidOperationException)
         {
-            CnfLog("reg.exe in the Wine prefix failed: " + e.Message);
+            CnfLog($"{exe} in the Wine prefix failed: " + e.Message);
         }
     }
 }

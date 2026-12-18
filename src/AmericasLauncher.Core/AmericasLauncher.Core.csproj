@@ -20,6 +20,15 @@
     </Content>
   </ItemGroup>
 
+  <!-- Windows PowerShell for a Wine prefix (WinePowerShell): powershell.exe (built from powershell-shim.c with
+       scripts/build-powershell-shim.sh) and Get-CimInstance through Wine's WMI. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Data\WinePowerShell\powershell.exe" LogicalName="WinePowerShell/powershell.exe" />
+    <EmbeddedResource Include="Data\WinePowerShell\WineWmi.psm1" LogicalName="WinePowerShell/WineWmi.psm1" />
+    <EmbeddedResource Include="Data\WinePowerShell\CimCmdlets.psd1" LogicalName="WinePowerShell/CimCmdlets.psd1" />
+    <None Include="Data\WinePowerShell\powershell-shim.c" />
+  </ItemGroup>
+
   <ItemGroup>
     <PackageReference Include="DiscordRichPresence" Version="1.2.1.24" />
   </ItemGroup>

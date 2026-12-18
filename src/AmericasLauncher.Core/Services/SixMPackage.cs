@@ -7,8 +7,11 @@ namespace AmericasLauncher.Services;
 /// <summary>
 /// SixM (github.com/PlaySixM/launcher, sixm.win): a multiplayer platform with its own Windows launcher. Its setup and
 /// launcher are distributed by the project as binaries only, so this launcher never ships or re-hosts them: at the
-/// player's request it downloads SixM-Setup-vX.exe from the project's GitHub release, checks it against the release's
-/// .sha256 file and runs it (silently: /S). The setup installs SixM.exe into %LOCALAPPDATA%\Programs, which then
+/// player's request it downloads the setup the project's download page (sixm.win/download) links, from
+/// downloads.sixm.win, checks it against the SHA-256 that page shows, and runs it (silently: /S). When the page cannot
+/// be read, the GitHub release's SixM-Setup-vX.exe and its .sha256 are used. The page's build comes first: the GitHub
+/// setup can lag behind it, and SixM's launcher before 0.2.43.1 cannot open its window under Wine, so it cannot update
+/// itself there either. The setup installs SixM.exe into %LOCALAPPDATA%\Programs, which then
 /// keeps itself up to date. It installs as "SixM Launcher": %LOCALAPPDATA%\Programs\SixM Launcher\SixM.exe. On Linux all of it runs in the runners' Wine prefix, so SixM finds the runners there.
 /// </summary>
 internal static class SixMPackage
@@ -18,6 +21,8 @@ internal static class SixMPackage
     public const string ReleasesUrl = PageUrl + "/releases";
     public const string ReleasesApi = "https://api.github.com/repos/" + Repo + "/releases/latest";
     public const string Website = "https://sixm.win";
+    public const string DownloadPage = Website + "/download/";
+    private const string DownloadHost = "https://downloads.sixm.win/releases/";
     public const string Exe = "SixM.exe";
 
     /// <summary>The WebView2 runtime's id, under which SixM's setup looks for its version ("pv") in EdgeUpdate\Clients.</summary>
@@ -84,7 +89,28 @@ internal static class SixMPackage
         return ids;
     }
 
-    public sealed record Release(string Tag, string SetupName, string SetupUrl, long Size, string SumUrl);
+    /// <summary>A setup to download: from a GitHub release (its .sha256 at <paramref name="SumUrl"/>) or from the download
+    /// page (its checksum in <paramref name="Sha256"/>). <paramref name="Size"/> is 0 when not known.</summary>
+    public sealed record Release(string Tag, string SetupName, string SetupUrl, long Size, string SumUrl, string? Sha256 = null)
+    {
+        public string Source => Sha256 != null ? DownloadPage : ReleasesUrl;
+    }
+
+    /// <summary>
+    /// The setup sixm.win/download links (https://downloads.sixm.win/releases/VERSION/SixM%20Setup.exe) with the SHA-256
+    /// the page shows beside it (code class "installer-checksum"), or null when the page has not exactly one of each.
+    /// </summary>
+    public static Release? FromDownloadPage(string html)
+    {
+        var links = System.Text.RegularExpressions.Regex.Matches(html,
+                @"href=""(https://downloads\.sixm\.win/releases/(\d+(?:\.\d+){2,3})/SixM%20Setup\.exe)""")
+            .Select(m => (Url: m.Groups[1].Value, Version: m.Groups[2].Value)).Distinct().ToList();
+        var sums = System.Text.RegularExpressions.Regex.Matches(html, @"installer-checksum[^>]*>\s*([0-9A-Fa-f]{64})\s*<")
+            .Select(m => m.Groups[1].Value.ToLowerInvariant()).Distinct().ToList();
+        if (links.Count != 1 || sums.Count != 1 || !links[0].Url.StartsWith(DownloadHost, StringComparison.Ordinal)) return null;
+        var (url, version) = links[0];
+        return new Release("v" + version, $"SixM-Setup-v{version}.exe", url, 0, "", sums[0]);
+    }
 
     /// <summary>Where the setup is downloaded to (and removed from once it has installed SixM).</summary>
     public static string DownloadDir => Path.Combine(Paths.Root, "sixm");
@@ -139,14 +165,14 @@ internal static class SixMPackage
         Directory.CreateDirectory(DownloadDir);
         var file = Path.Combine(DownloadDir, release.SetupName);
         var part = file + ".part";
-        var expected = ParseSum(await http.GetStringAsync(release.SumUrl, ct), release.SetupName);
+        var expected = release.Sha256 ?? ParseSum(await http.GetStringAsync(release.SumUrl, ct), release.SetupName);
         if (expected.Length == 0) throw new InvalidDataException($"The release's {release.SetupName}.sha256 has no checksum, so the setup was not downloaded.");
         if (File.Exists(file) && await HashAsync(file, ct) == expected)
         {
             log($"{release.SetupName} is already downloaded and matches its SHA-256.");
             return file;
         }
-        log($"Downloading {release.SetupName} ({release.Size / (1024 * 1024)} MB) from {ReleasesUrl}...");
+        log($"Downloading {release.SetupName} from {release.SetupUrl}...");
         await ReleaseDownload.DownloadAsync(http, release.SetupUrl, part,
             (done, total) => progress?.Invoke(total is > 0 ? $"{done * 100 / total}%" : $"{done / 1048576} MB"), ct);
         progress?.Invoke("Checking the download...");
@@ -154,7 +180,7 @@ internal static class SixMPackage
         if (actual != expected)
         {
             try { File.Delete(part); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
-            throw new InvalidDataException($"The SHA-256 of {release.SetupName} does not match its release's .sha256 file, so it was not used.");
+            throw new InvalidDataException($"The SHA-256 of {release.SetupName} does not match the one {release.Source} gives, so it was not used.");
         }
         File.Move(part, file, overwrite: true);
         log($"{release.SetupName} SHA-256 matches its release: {expected}");
