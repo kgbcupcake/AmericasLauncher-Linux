@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:controls="clr-namespace:AmericasLauncher.Controls"
+             xmlns:pages="clr-namespace:AmericasLauncher.Pages"
              x:Class="AmericasLauncher.Pages.CnfPage">
     <!-- Larp Based, laid out as upstream's v3.3 page: the runners in a list on the left, the chosen one on the right
          (a banner with its state, name, Play and install buttons beside the cover art, then its options, game settings
@@ -141,11 +142,32 @@
                         </StackPanel>
                     </Grid>
                 </Border>
+
+                <!-- Editions that come with their own launcher: not runners (no Play here), so the favourites leave them be.
+                     MainWindow.Suspect.cs shows the panel beside the list in place of the runner. -->
+                <TextBlock Text="WITH THEIR OWN LAUNCHER" FontSize="10.5" FontWeight="Bold" Foreground="{StaticResource MutedBrush}" Margin="8,10,8,2"/>
+                <Border x:Name="CnfCardSuspect" Classes="LarpRow" Tapped="CnfCardSuspect_Tapped">
+                    <Grid ColumnDefinitions="Auto,*">
+                        <Grid Width="44" Height="44">
+                            <Border CornerRadius="10" Background="{StaticResource AccentSubtleBrush}">
+                                <TextBlock Text="S" FontWeight="Bold" FontSize="18" Foreground="{StaticResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <Ellipse x:Name="CnfCardSuspectDot" Classes="LarpDot"/>
+                        </Grid>
+                        <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="VIctory Suspect" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource TextBrightBrush}"/>
+                            <TextBlock Text="VIctory - Bogdy for NVIDIA, DLSS" FontSize="11.5" Foreground="{StaticResource TextDimBrush}" TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
             </StackPanel>
         </Border>
 
+        <!-- VIctory Suspect, in place of the chosen runner while its row is open (MainWindow.Suspect.cs) -->
+        <pages:SuspectPage x:Name="SuspectView" Grid.Column="1" IsVisible="False"/>
+
         <!-- ═════════════ The chosen runner ═════════════ -->
-        <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
+        <ScrollViewer x:Name="CnfDetailScroll" Grid.Column="1" VerticalScrollBarVisibility="Auto">
             <StackPanel x:Name="CnfDetailPanel" Spacing="10">
 
                 <!-- Banner: text on a solid ground at the left, the cover art at the right fading into it -->

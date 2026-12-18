@@ -105,13 +105,16 @@ public partial class MainWindow
             : "This processor has one kind of core: Performance cores only changes nothing here.";
         PerformanceText.Foreground = _config.UsePerformanceCores && cores == null ? Brushes.Orange : Brushes.LightSlateGray;
         var lsfg = NvidiaGraphics.LsfgInstalled();
-        var lossless = lsfg && LsfgInstaller.FindLosslessDll() != null;
+        var losslessDll = lsfg ? LsfgInstaller.FindLosslessDll() : null;
+        var lossless = losslessDll != null;
         LsfgText.Text = lsfg && !lossless
             ? "lsfg-vk is installed, but Lossless Scaling was not found in a Steam library. Frame generation is left out of the start until it is installed from Steam."
+            : lsfg && LsfgInstaller.NeedsLsfgBranch(losslessDll)
+            ? "Lossless Scaling is installed, but not its lsfg-vk files: with them missing the game shows a white picture. In Steam, open Lossless Scaling's Properties > Betas, choose \"lsfg-vk\", and let Steam update it."
             : lsfg
             ? "lsfg-vk is installed. It turns vertical sync on for the game, and an overlay such as MangoHud may show the wrong frame rate with it."
             : "lsfg-vk is not installed on this PC, so this switch does nothing yet. Get it from lsfg-vk.dev, and Lossless Scaling from Steam.";
-        LsfgText.Foreground = _config.UseLsfg && !lossless ? Brushes.Orange : Brushes.LightSlateGray;
+        LsfgText.Foreground = _config.UseLsfg && (!lossless || LsfgInstaller.NeedsLsfgBranch(losslessDll)) ? Brushes.Orange : Brushes.LightSlateGray;
         // Install when it is not there; Remove when the launcher put it there; neither for one from a package.
         LsfgInstallButton.Content = LsfgInstaller.InstalledByLauncher && lsfg ? "Remove lsfg-vk" : "Install lsfg-vk";
         LsfgInstallButton.IsVisible = !lsfg || LsfgInstaller.InstalledByLauncher;

@@ -29,6 +29,13 @@ public static partial class LsfgInstaller
     /// <summary>True when the launcher installed it, so it can remove it.</summary>
     public static bool InstalledByLauncher => File.Exists(ManifestPath);
 
+    /// <summary>
+    /// True when <paramref name="dll"/> is only the normal branch's Lossless.dll: from Lossless Scaling 3.2 on lsfg-vk
+    /// needs the "lsfg-vk" beta branch (Steam > Lossless Scaling > Properties > Betas), whose lsfg-vk.dll it reads.
+    /// </summary>
+    public static bool NeedsLsfgBranch(string? dll) =>
+        dll != null && Path.GetFileName(dll).Equals("Lossless.dll", StringComparison.OrdinalIgnoreCase);
+
     [GeneratedRegex("\"path\"\\s+\"((?:[^\"\\\\]|\\\\.)*)\"", RegexOptions.CultureInvariant)]
     private static partial Regex LibraryPath();
 
@@ -42,9 +49,11 @@ public static partial class LsfgInstaller
     }
 
     /// <summary>
-    /// The frame generation file of Lossless Scaling (Lossless.dll, or lsfg-vk.dll as lsfg-vk's own guide calls it)
-    /// in one of Steam's libraries, or null. lsfg-vk takes its frame generation from it: without it, lsfg-vk fails
-    /// when the game makes its picture ("The specified shader DLL does not exist"), and the game then gets no picture.
+    /// The frame generation file of Lossless Scaling in one of Steam's libraries, or null. lsfg-vk takes its frame
+    /// generation from it: without it, lsfg-vk fails when the game makes its picture ("The specified shader DLL does
+    /// not exist"), and the game then gets no picture. lsfg-vk.dll comes first: Lossless Scaling's "lsfg-vk" beta
+    /// branch on Steam adds it, and from Lossless Scaling 3.2 on the Lossless.dll of its normal branch no longer holds
+    /// the shaders lsfg-vk reads, so with that one lsfg-vk 2.0 fails the same way (a white picture).
     /// </summary>
     public static string? FindLosslessDll(IEnumerable<string>? steamRoots = null)
     {
@@ -63,7 +72,7 @@ public static partial class LsfgInstaller
         }
         foreach (var library in libraries.Distinct())
         {
-            foreach (var name in new[] { "Lossless.dll", "lsfg-vk.dll" })
+            foreach (var name in new[] { "lsfg-vk.dll", "Lossless.dll" })
             {
                 var dll = Path.Combine(library, "steamapps", "common", "Lossless Scaling", name);
                 if (File.Exists(dll)) return dll;

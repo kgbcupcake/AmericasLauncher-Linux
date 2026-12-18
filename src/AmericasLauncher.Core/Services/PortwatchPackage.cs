@@ -9,7 +9,8 @@ namespace AmericasLauncher.Services;
 internal sealed record PortwatchRunner(string Build, string Name, string Exe, string? Mods, bool AllowPlugins = true)
 {
     // VISE loads plugins/scripts next to the executable. A runner's mods directory may be elsewhere.
-    internal string Destination(string relative)
+    /// <param name="asi">For a lone .asi: the loader the file itself was built for (<see cref="AsiLoader"/>).</param>
+    internal string Destination(string relative, AsiLoaderKind asi = AsiLoaderKind.Standalone)
     {
         if (!Path.IsPathFullyQualified(Exe) || !File.Exists(Exe))
             throw new IOException("The selected runner is no longer installed.");
@@ -31,8 +32,14 @@ internal sealed record PortwatchRunner(string Build, string Name, string Exe, st
             area = ext switch
             {
                 ".dll" => "mods",
+                // A VISE plugin goes to plugins, a ViceHook script to mods, whatever else the runner has.
+                ".asi" when asi == AsiLoaderKind.Vise => vise ? "plugins"
+                    : throw new ViseMissingException("This mod is a VISE plugin. Install VISE in this runner first."),
+                ".asi" when asi == AsiLoaderKind.ViceHook => "mods",
                 ".asi" when vise && !viceHook => "plugins",
                 ".asi" when viceHook && !vise => "mods",
+                // A standalone .asi with both loaders: ViceHook starts any .asi in mods.
+                ".asi" when vise && viceHook => "mods",
                 ".asi" => throw new InvalidDataException("This ASI needs a single identifiable loader. Check the creator’s instructions for VISE or ViceHook."),
                 ".luau" => "scripts",
                 _ => throw Manual()
@@ -70,7 +77,7 @@ internal sealed record PortwatchRunner(string Build, string Name, string Exe, st
 /// <summary>Inspect the entire release in temporary files before asking to create anything under a runner.</summary>
 internal sealed class PortwatchPackage : IDisposable
 {
-    private sealed record Part(string Relative, string Target, FileStream Content)
+    private sealed record Part(string Relative, string Target, FileStream Content, AsiLoaderKind Asi = AsiLoaderKind.Standalone)
     {
         public string Sha256 { get; set; } = "";
     }
@@ -157,14 +164,34 @@ internal sealed class PortwatchPackage : IDisposable
 
     private static bool IsCode(string path) => Path.GetExtension(path).ToLowerInvariant() is ".dll" or ".asi" or ".luau";
 
+    /// <summary>
+    /// A mod's own data that goes with it: settings, text, pictures, sounds, fonts and its binary data files
+    /// (HeavyWeight's faces.bin). Nothing a loader runs: programs and scripts of other kinds stop the install.
+    /// </summary>
+    internal static bool IsData(string path) => Path.GetExtension(path).ToLowerInvariant() is
+        ".ini" or ".json" or ".toml" or ".cfg" or ".txt" or ".tsv" or ".csv" or ".xml" or ".yaml" or ".yml"
+        or ".png" or ".jpg" or ".jpeg" or ".dds" or ".wav" or ".ogg" or ".opus" or ".mp3" or ".flac"
+        or ".ttf" or ".otf" or ".bin" or ".dat";
+
+    /// <summary>A note for people, not the mod: a .md file, or LICENSE, COPYING, NOTICE without an extension.</summary>
+    private static bool IsNote(string path)
+    {
+        var name = Path.GetFileName(path).ToLowerInvariant();
+        return name.EndsWith(".md", StringComparison.Ordinal)
+            || name is "license" or "licence" or "copying" or "notice" or "readme" or "credits" or "changelog" or "third_party_notices";
+    }
+
     private static void ValidatePath(string path)
     {
         if (path.Length is 0 or > 240 || path.Split('/').Any(segment =>
-            segment.Length == 0 || segment != segment.Trim() || segment.EndsWith('.') || segment.StartsWith('.') ||
+            segment.Length == 0 || segment != segment.Trim() || segment.EndsWith('.') || segment.StartsWith('.') && !IsDataFolder(segment) ||
             segment.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 || Device.IsMatch(segment) ||
             segment.Any(c => char.GetUnicodeCategory(c) == System.Globalization.UnicodeCategory.Format)))
             throw new InvalidDataException("The archive contains an unsafe file name.");
     }
+
+    /// <summary>".data": the folder in which a VISE script keeps its saved settings (scripts/.data/taxi.json).</summary>
+    private static bool IsDataFolder(string segment) => segment.Equals(".data", StringComparison.OrdinalIgnoreCase);
 
     internal const string SourceArchive = "This zip is the creator’s source code, not the mod. On the creator’s releases page, download the file listed under Assets (a .dll, .asi, .luau or .zip), not “Source code”.";
 
@@ -225,10 +252,15 @@ internal sealed class PortwatchPackage : IDisposable
             if (payload && !path.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)) continue;   // the pack's installer, docs, source
             var relative = path[prefix.Length..];
             var first = relative.Split('/')[0].ToLowerInvariant();
-            if (relative.Contains('/') && first is "source" or "src" or "licenses" or "docs") continue;
-            if (!relative.Contains('/') && (first.EndsWith(".md", StringComparison.Ordinal) ||
-                Path.GetExtension(first) is "" or ".txt" && Path.GetFileNameWithoutExtension(first) is
-                    "license" or "readme" or "changelog" or "notice" or "third_party_notices")) continue;
+            // The creator's own installer (tools\install.ps1, and the ViseLoader.dll it copies when it must) and source.
+            if (relative.Contains('/') && first is "source" or "src" or "licenses" or "docs" or "tools") continue;
+            // At the top of the package: the creator's readmes ("START HERE.txt", LICENSE, CHANGELOG.md) and install
+            // scripts (Install.bat, Uninstall.bat, install.ps1), which do what the launcher does, are left out. Anything
+            // else there (a config.json or a companion program the mod needs) still stops the install below.
+            if (!relative.Contains('/') && (IsNote(relative) ||
+                Path.GetExtension(relative).ToLowerInvariant() is ".txt" or ".tsv" or ".bat" or ".cmd" or ".ps1" or ".sh" or ".pdf" or ".url")) continue;
+            // Notes inside the mod's folders (mods/LeonidaMap/data/game_items.LICENSE.md, LICENSE) are not installed.
+            if (IsNote(relative)) continue;
             if (first == "bin")
             {
                 if (!relative.Contains('/') || Area(relative[4..]) is not ("plugins" or "scripts")) throw PortwatchRunner.Manual();
@@ -247,9 +279,7 @@ internal sealed class PortwatchPackage : IDisposable
                 result.Add((entry, relative));
                 continue;
             }
-            if (!IsCode(relative) && Path.GetExtension(relative).ToLowerInvariant() is not
-                (".ini" or ".json" or ".toml" or ".cfg" or ".txt" or ".png" or ".dds" or ".wav"))
-                throw PortwatchRunner.Manual();
+            if (!IsCode(relative) && !IsData(relative)) throw PortwatchRunner.Manual();
             if (result.Count >= 256) throw new InvalidDataException("Too many files to install.");
             result.Add((entry, relative));
         }
@@ -272,12 +302,22 @@ internal sealed class PortwatchPackage : IDisposable
 
     private void Add(string relative, Action<Stream> extract)
     {
-        string target = _runner.Destination(relative);
+        // A lone .asi's folder depends on the loader it was built for, which only its content tells: it is read first.
+        AsiLoaderKind asi = AsiLoaderKind.Standalone;
+        if (!relative.Contains('/') && Path.GetExtension(relative).Equals(".asi", StringComparison.OrdinalIgnoreCase))
+        {
+            using var probe = new MemoryStream();
+            extract(probe);
+            asi = AsiLoader.Detect(probe);
+            var bytes = probe.ToArray();
+            extract = output => output.Write(bytes);
+        }
+        string target = _runner.Destination(relative, asi);
         if (_parts.Any(p => IgnoreCase.Equals(p.Target, target))) throw new InvalidDataException("Duplicate mod file in the archive.");
         CheckFree(target);
         var file = new FileStream(Path.Combine(Path.GetTempPath(), Path.GetRandomFileName()), FileMode.CreateNew,
             FileAccess.ReadWrite, FileShare.None, 81920, FileOptions.DeleteOnClose);
-        _parts.Add(new(relative, target, file));
+        _parts.Add(new(relative, target, file, asi));
         extract(file);
         if (file.Length == 0) throw new InvalidDataException("A mod file is empty.");
         file.Position = 0;
@@ -340,7 +380,7 @@ internal sealed class PortwatchPackage : IDisposable
             CheckLinks(_runner.Exe);
             foreach (var part in _parts)
             {
-                if (!IgnoreCase.Equals(_runner.Destination(part.Relative), part.Target))
+                if (!IgnoreCase.Equals(_runner.Destination(part.Relative, part.Asi), part.Target))
                     throw new IOException("The runner’s mod loader changed. Review the files again.");
                 CheckFree(part.Target);
             }

@@ -129,15 +129,17 @@ public partial class MainWindow : Window
         // AMERICAS_PAGE=launch|settings|... opens that page at startup (handy for screenshots and testing).
         Opened += (_, _) =>
         {
+            ApplyNavSections();
             var page = Environment.GetEnvironmentVariable("AMERICAS_PAGE")?.ToLowerInvariant();
             var nav = page switch
             {
                 "launch" => LaunchNavButton, "settings" => SettingsNavButton, "port" => PortStatusNavButton,
                 "runners" => RunnersNavButton, "darner" => NvidiaNavButton, "checks" => LaunchNavButton, "report" => NvidiaNavButton, "compare" => NvidiaNavButton,
                 "home" => HomeNavButton, "foxhound" => FoxHoundNavButton, "cnf" => CnfNavButton, "save" => SaveNavButton, "mods" => ModsNavButton,
-                "sessions" => SessionsNavButton, _ => null
+                "sessions" => SessionsNavButton, "sixm" => SixMNavButton, "americasm" => AmericasMNavButton, "suspect" => CnfNavButton, _ => null
             };
             if (nav != null) nav.IsChecked = true;
+            if (page == "suspect") Dispatcher.UIThread.Post(() => CnfCardSuspect_Click(null, new RoutedEventArgs()), DispatcherPriority.Background);
             if (page == "checks") Dispatcher.UIThread.Post(() => Checks_Click(LaunchChecksButton, new RoutedEventArgs()), DispatcherPriority.Background);
             if (page == "compare") Dispatcher.UIThread.Post(() => NvCompare_Click(NvCompareButton, new RoutedEventArgs()), DispatcherPriority.Background);
             if (page == "report") Dispatcher.UIThread.Post(() => Report_Click(NvReportButton, new RoutedEventArgs()), DispatcherPriority.Background);

@@ -117,8 +117,14 @@ public partial class MainWindow
 
     private static string ModQuote(string s) => s.Length > 0 && s.IndexOfAny([' ', '\t', '"']) < 0 ? s : "\"" + s.Replace("\"", "\\\"") + "\"";
 
-    /// <summary>A path argument as Wine sees it (a drive path); anything else stays as it is.</summary>
-    private static string ModWineArg(string a) => !OperatingSystem.IsWindows() && System.IO.Path.IsPathRooted(a) ? Win(a) : a;
+    /// <summary>
+    /// A path argument as Wine sees it (a drive path); anything else stays as it is, a Windows switch such as /S
+    /// included (rooted on Linux, but not a path that is there).
+    /// </summary>
+    private static string ModWineArg(string a) => !OperatingSystem.IsWindows() && System.IO.Path.IsPathRooted(a) && !IsWindowsSwitch(a) ? Win(a) : a;
+
+    private static bool IsWindowsSwitch(string a) =>
+        System.Text.RegularExpressions.Regex.IsMatch(a, @"^/[A-Za-z?][A-Za-z0-9?-]*(?:[=:].*)?$") && !File.Exists(a) && !Directory.Exists(a);
 
     /// <summary>How the script is started on this system, or null with the reason (a tool that is missing).</summary>
     private ProcessStartInfo? ModStartInfo(ModScript s, out string? problem)

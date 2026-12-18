@@ -47,7 +47,18 @@ internal sealed class PortwatchClient
     {
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
         timeout.CancelAfter(TimeSpan.FromSeconds(15));
-        using var response = await GetAsync(new Uri(url), timeout.Token).ConfigureAwait(false);
+        var response = await GetAsync(new Uri(url), timeout.Token).ConfigureAwait(false);
+        // A repository that was renamed or moved (VI-MP): GitHub's API answers with a redirect to the repository's new
+        // id. Only that is followed, once; the shared client follows no redirects by itself.
+        if (response.StatusCode is HttpStatusCode.MovedPermanently or HttpStatusCode.Found or HttpStatusCode.TemporaryRedirect
+                or HttpStatusCode.PermanentRedirect && response.Headers.Location is { IsAbsoluteUri: true } moved
+            && moved.Scheme == "https" && moved.IsDefaultPort && moved.UserInfo.Length == 0
+            && moved.Host == "api.github.com" && new Uri(url).Host == "api.github.com")
+        {
+            response.Dispose();
+            response = await GetAsync(moved, timeout.Token).ConfigureAwait(false);
+        }
+        using var _ = response;
         response.EnsureSuccessStatusCode();
         using var bytes = new MemoryStream();
         await CopyAsync(response, bytes, 5 * 1024 * 1024, null, timeout.Token).ConfigureAwait(false);
@@ -200,6 +211,18 @@ internal sealed class PortwatchClient
     {
         var first = await GetAsync(url, token).ConfigureAwait(false);
         if (first.IsSuccessStatusCode) return first;
+        // A renamed repository (VI-MP): github.com first sends the download to the release file under the new name.
+        // That one hop is followed when it is the same kind of link; the file itself still comes from GitHub's servers.
+        if (first.StatusCode is HttpStatusCode.MovedPermanently or HttpStatusCode.Found or HttpStatusCode.TemporaryRedirect or HttpStatusCode.PermanentRedirect
+            && first.Headers.Location is { IsAbsoluteUri: true } renamed && renamed.Scheme == "https" && renamed.IsDefaultPort
+            && renamed.UserInfo.Length == 0 && renamed.Host == "github.com" && url.Host == "github.com"
+            && renamed.AbsolutePath.Contains("/releases/download/", StringComparison.Ordinal)
+            && renamed.AbsolutePath.EndsWith("/" + url.Segments[^1], StringComparison.Ordinal))
+        {
+            first.Dispose();
+            first = await GetAsync(renamed, token).ConfigureAwait(false);
+            if (first.IsSuccessStatusCode) return first;
+        }
         using var response = first;
         var location = response.Headers.Location;
         if (response.StatusCode is not (HttpStatusCode.Redirect or HttpStatusCode.TemporaryRedirect) ||

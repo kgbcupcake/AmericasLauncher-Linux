@@ -92,6 +92,9 @@ public sealed class AppConfig
     /// <summary>Built-in runners removed on the Runners page: left out of the Launch list until restored. Files stay on disk.</summary>
     public List<string> HiddenRunnerIds { get; set; } = new();
 
+    /// <summary>Sidebar sections the player folded ("play", "multiplayer", "library", "more"). All are open by default.</summary>
+    public List<string> FoldedNavSections { get; set; } = new();
+
     /// <summary>Runner ids starred on the Launch page. Starred runners are listed first.</summary>
     public List<string> FavoriteRunnerIds { get; set; } = new();
 

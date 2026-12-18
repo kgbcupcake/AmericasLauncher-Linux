@@ -295,7 +295,12 @@ public partial class MainWindow
             if (_found != null || _cnfRunning || _launchCts != null || (_nvidiaRunning && !_nvQueueRunning)
                 || DateTime.UtcNow - _ownGameEndedUtc < TimeSpan.FromSeconds(10)) return;
             var known = KnownGames();
-            if (await Task.Run(() => GameProcessScan.Find(known.Select(k => k.Exe).ToList())) is { } hit)
+            // Proton's start.exe wrappers left behind by games that ended: Discord reads their command lines and shows
+            // the game as played for hours. No game of the launcher's runs now, so they are closed.
+            var exes = known.Select(k => k.Exe).ToList();
+            if (await Task.Run(() => WineLeftovers.FindOrphanedStarts(exes)) is { Count: > 0 } leftovers)
+                CnfLog($"Closed {WineLeftovers.Close(leftovers)} start.exe left behind by Proton after a game (pid {string.Join(", ", leftovers)}).");
+            if (await Task.Run(() => GameProcessScan.Find(exes)) is { } hit)
             {
                 var game = known.First(k => string.Equals(k.Exe, hit.Exe, StringComparison.Ordinal));
                 _found = new OutsideGame(game, hit.Pid, hit.StartedUtc);

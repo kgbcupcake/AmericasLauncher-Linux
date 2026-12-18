@@ -1,0 +1,72 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="AmericasLauncher.Pages.SixMPage">
+    <!-- SixM: a banner with its state, Open SixM and Install, then the folders SixM asks for (ready to copy).
+         What the page does is in MainWindow.SixM.cs. -->
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Spacing="10">
+
+            <Border Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1"
+                    CornerRadius="16" MinHeight="260" ClipToBounds="True">
+                <StackPanel HorizontalAlignment="Left" Margin="24,20,24,20" MaxWidth="640">
+                    <Border HorizontalAlignment="Left" CornerRadius="10" Padding="10,3" Background="{StaticResource HoverBrush}">
+                        <StackPanel Orientation="Horizontal" Spacing="7">
+                            <Ellipse x:Name="SixMStateDot" Width="7" Height="7" Fill="{StaticResource MutedBrush}" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="SixMStateText" Text="Not installed" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource TextBrightBrush}"/>
+                        </StackPanel>
+                    </Border>
+                    <TextBlock Text="SixM" FontSize="34" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}" Margin="0,10,0,0"/>
+                    <TextBlock Text="Multiplayer free roam, by PlaySixM (public alpha)" FontSize="12" Foreground="{StaticResource TextDimBrush}" Margin="0,0,0,6"/>
+                    <TextBlock x:Name="SixMStatusText" Text="" FontSize="12.5" Foreground="{StaticResource TextBrush}" TextWrapping="Wrap"/>
+                    <TextBlock x:Name="SixMAboutText" FontSize="12" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" Margin="0,6,0,0"
+                               Text="SixM has its own launcher: you sign in there, pick your Larp or VODKA runner and the game, and join SixM Online. Install downloads SixM's setup from its GitHub release, checks its SHA-256 and installs it; Open SixM starts its launcher. SixM updates itself after that."/>
+
+                    <TextBlock Text="PLAY" FontSize="10.5" FontWeight="Bold" Foreground="{StaticResource MutedBrush}" Margin="0,16,0,6"/>
+                    <WrapPanel>
+                        <Button x:Name="SixMOpenButton" Theme="{StaticResource PlayButton}" Content="Open SixM" Margin="0,0,8,8"
+                                ToolTip.Tip="Starts SixM's own launcher. Join a server there; it starts the game through your runner." Click="SixMOpen_Click"/>
+                    </WrapPanel>
+
+                    <Border Background="{StaticResource OverlayBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="10"
+                            Padding="6" HorizontalAlignment="Left" Margin="0,4,0,0">
+                        <WrapPanel>
+                            <Button x:Name="SixMInstallButton" Theme="{StaticResource PatriotBlueButton}" Content="Install SixM" Margin="0,0,6,0"
+                                    ToolTip.Tip="Downloads the newest SixM setup from github.com/PlaySixM/launcher, checks its SHA-256 and installs SixM." Click="SixMInstall_Click"/>
+                            <Button x:Name="SixMCheckButton" Theme="{StaticResource SecondaryButton}" Content="Check for updates" Margin="0,0,6,0" Click="SixMCheck_Click"/>
+                            <Button x:Name="SixMFolderButton" Theme="{StaticResource SecondaryButton}" Content="Open folder" Margin="0,0,6,0" Click="SixMFolder_Click"/>
+                            <Button x:Name="SixMQuitButton" Theme="{StaticResource SecondaryButton}" Content="Quit SixM" IsVisible="False"
+                                    ToolTip.Tip="Closes SixM and its background processes. Under Wine its tray icon, where Windows would quit it, may not show." Click="SixMQuit_Click"/>
+                        </WrapPanel>
+                    </Border>
+
+                    <StackPanel Orientation="Horizontal" Spacing="14" Margin="2,10,0,0">
+                        <Button Theme="{StaticResource LinkButton}" FontSize="11.5" Click="SixMWebsite_Click">
+                            <TextBlock Text="sixm.win ↗"/>
+                        </Button>
+                        <Button Theme="{StaticResource LinkButton}" FontSize="11.5" Click="SixMGitHub_Click">
+                            <TextBlock Text="GitHub ↗"/>
+                        </Button>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- The folders SixM's Settings > Game installation asks for, as SixM sees them (Wine paths on Linux). -->
+            <Border Background="{StaticResource CardBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="16,12">
+                <StackPanel Spacing="6">
+                    <TextBlock Text="Folders for SixM's settings" FontSize="14" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}"/>
+                    <TextBlock FontSize="12" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap"
+                               Text="In SixM, open Settings > Game installation and try Detect installation first. If it finds nothing, choose Browse and paste these folders (Copy puts one on the clipboard). Then choose Prepare."/>
+                    <StackPanel x:Name="SixMFolderList" Spacing="6" Margin="0,4,0,0"/>
+                </StackPanel>
+            </Border>
+
+            <Border Background="{StaticResource CardBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="16,12">
+                <Grid ColumnDefinitions="Auto,*">
+                    <TextBlock Classes="Glyph" Text="&#xF05A;" FontSize="12" Foreground="{StaticResource TextDimBrush}" VerticalAlignment="Top" Margin="0,2,10,0"/>
+                    <TextBlock Grid.Column="1" Foreground="{StaticResource TextDimBrush}" FontSize="12" TextWrapping="Wrap" VerticalAlignment="Center"
+                               Text="Tip: in the game, press F8 for SixM's menu (Spawn vehicle, Online > Players). SixM is alpha software from its own creators, not part of this launcher: report its bugs on its GitHub page."/>
+                </Grid>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

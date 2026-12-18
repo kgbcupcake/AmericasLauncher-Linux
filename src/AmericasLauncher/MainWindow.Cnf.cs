@@ -216,6 +216,7 @@ public partial class MainWindow
             dot.Fill = ThemeBrush(on ? "OnlineBrush" : "MutedBrush");
             ToolTip.SetTip(dot, Localizer.T(on ? "Installed" : "Not installed"));
         }
+        CnfCardSuspectDot.Fill = ThemeBrush(File.Exists(SuspectPackage.ExePath) ? "OnlineBrush" : "MutedBrush");
 
         var idle = !_cnfBusy && !_cnfRunning;
         CnfInstallButton.IsEnabled = idle;
@@ -261,6 +262,7 @@ public partial class MainWindow
             return;
         }
         _cnfExpanded = true;
+        _suspectShown = false;
         if (CnfActive != runner)
         {
             _cnfNote = null;
@@ -289,6 +291,7 @@ public partial class MainWindow
         CnfCardBogdy.Classes.Set("Open", CnfIsBogdy);
         CnfCardMiniXs.Classes.Set("Open", CnfIsMiniXs);
         CnfCardLmb.Classes.Set("Open", CnfIsLmb);
+        ShowSuspectOrRunner();
         CnfTitleText.Text = CnfRunnerName;
         CnfVodkaToolsButton.IsVisible = CnfActive == CnfRunner.Vodka;   // the VODKA page is about VODKA's own folder
         CnfChooseFolderButton.IsVisible = CnfIsOriginal;
@@ -1128,7 +1131,7 @@ public partial class MainWindow
             // Homestead refuses a game whose path goes through a link, and under Wine every drive but C: is one. With
             // Homestead installed for this Vodka, the game starts from its hard-link copy on C: (GameMirror), the path
             // Homestead's setup recorded, and game-dir.txt names that copy.
-            if (vodka && Linux is { } mirrorLinux && gameExe != null && File.Exists(Path.Combine(folder, "mods", HomesteadPackage.StartDll))
+            if (vodka && Linux is { } mirrorLinux && gameExe != null && HomesteadPackage.IsInstalledIn(Path.Combine(folder, "mods"))
                 && GameMirror.Sync(mirrorLinux.Prefix, _config.GameFolder, CnfLog) is { } mirror)
             {
                 gameExe = Path.Combine(mirror, Path.GetRelativePath(_config.GameFolder, gameExe));

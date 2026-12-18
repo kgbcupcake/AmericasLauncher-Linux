@@ -11,7 +11,7 @@ namespace AmericasLauncher;
 /// allows downloading it from the creator, not passing it on), checks it against SHA256SUMS.txt, unpacks it and opens the
 /// creator's own setup app, Homestead.exe, which installs, updates and removes Homestead. On Linux the setup runs through
 /// the same Wine prefix as the runners, so it finds them where it looks; it needs Microsoft's WebView2 runtime there,
-/// which the launcher offers to install first. The card shows the runners whose mods folder has HomesteadStart.dll.
+/// which the launcher offers to install first. The card shows the runners whose mods folder has Homestead (HomesteadStart.dll, or homestead.dll from RC17 on).
 /// </summary>
 public partial class MainWindow
 {
@@ -66,7 +66,7 @@ public partial class MainWindow
 
     /// <summary>The runners whose mods folder has Homestead's start file.</summary>
     private List<ModTarget> HomesteadInstalled() =>
-        ModTargets().Where(t => File.Exists(Path.Combine(t.ModsDir, HomesteadPackage.StartDll))).ToList();
+        ModTargets().Where(t => HomesteadPackage.IsInstalledIn(t.ModsDir)).ToList();
 
     private void RefreshHomestead()
     {
@@ -234,10 +234,10 @@ public partial class MainWindow
         }
         if (opened && runner is { } done)
         {
-            var installed = File.Exists(Path.Combine(done.Target.ModsDir, HomesteadPackage.StartDll));
+            var installed = HomesteadPackage.IsInstalledIn(done.Target.ModsDir);
             await LocBox.Show(installed
                     ? string.Format(Localizer.T("Homestead is installed for {0}. Start the game, pause in free roam and choose Homestead (or press H)."), done.Target.Name)
-                    : string.Format(Localizer.T("Homestead's setup closed without installing for {0} (no {1} in its mods folder). Open setup again to finish, or see the setup's Help."), done.Target.Name, HomesteadPackage.StartDll),
+                    : string.Format(Localizer.T("Homestead's setup closed without installing for {0} (no {1} in its mods folder). Open setup again to finish, or see the setup's Help."), done.Target.Name, HomesteadPackage.ModDll),
                 HomesteadTitle, MessageBoxButton.OK, installed ? MessageBoxImage.Information : MessageBoxImage.Warning);
         }
     }
@@ -265,17 +265,24 @@ public partial class MainWindow
     /// Offers to put Microsoft's WebView2 Fixed Version runtime into the prefix (downloaded from Microsoft, unpacked with
     /// cabextract or 7z). Returns its msedgewebview2.exe folder, or null.
     /// </summary>
-    private async Task<string?> HomesteadWebView2Async(string prefix)
-    {
-        var ask = Localizer.T("Homestead's setup needs Microsoft WebView2, which the runners' Wine prefix does not have yet. Add it now? The launcher downloads Microsoft's WebView2 runtime (about 450 MB, once) from microsoft.com and unpacks it into the prefix.")
-            + "\n\n" + Localizer.T("WebView2 does not always work under Wine. If the setup window stays empty, Homestead cannot be set up on this PC yet.");
-        if (await LocBox.Show(ask, HomesteadTitle, MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return null;
-        var work = Directory.CreateTempSubdirectory("AmericasLauncher-webview2-").FullName;
-        void Note(string text) => Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+    private Task<string?> HomesteadWebView2Async(string prefix) => WebView2IntoPrefixAsync(prefix, HomesteadTitle,
+        Localizer.T("Homestead's setup needs Microsoft WebView2, which the runners' Wine prefix does not have yet. Add it now? The launcher downloads Microsoft's WebView2 runtime (about 450 MB, once) from microsoft.com and unpacks it into the prefix.")
+        + "\n\n" + Localizer.T("WebView2 does not always work under Wine. If the setup window stays empty, Homestead cannot be set up on this PC yet."),
+        text => Avalonia.Threading.Dispatcher.UIThread.Post(() =>
         {
             _homestead!.Status.Text = text;
             _homestead.Status.IsVisible = true;
-        });
+        }));
+
+    /// <summary>
+    /// Asks <paramref name="ask"/> and, on yes, puts Microsoft's WebView2 Fixed Version runtime into the prefix (as
+    /// above), with its progress to <paramref name="note"/>. Homestead's setup and SixM both need it.
+    /// </summary>
+    private async Task<string?> WebView2IntoPrefixAsync(string prefix, string title, string ask, Action<string> note)
+    {
+        if (await LocBox.Show(ask, title, MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return null;
+        var work = Directory.CreateTempSubdirectory("AmericasLauncher-webview2-").FullName;
+        void Note(string text) => note(text);
         try
         {
             Note(Localizer.T("Finding WebView2..."));
@@ -295,7 +302,7 @@ public partial class MainWindow
                                       or UnauthorizedAccessException or InvalidDataException or InvalidOperationException
                                       or System.ComponentModel.Win32Exception)
         {
-            await LocBox.Show(Localizer.T("WebView2 was not added:") + " " + ex.Message, HomesteadTitle, MessageBoxButton.OK, MessageBoxImage.Warning);
+            await LocBox.Show(Localizer.T("WebView2 was not added:") + " " + ex.Message, title, MessageBoxButton.OK, MessageBoxImage.Warning);
             return null;
         }
         finally

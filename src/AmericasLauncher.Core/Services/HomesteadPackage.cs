@@ -20,8 +20,29 @@ internal static class HomesteadPackage
     public const string PageUrl = Site + "/" + Repo;
     public const string ReleasesApi = Site + "/api/v1/repos/" + Repo + "/releases?limit=10";
     public const string SetupExe = "Homestead.exe";
-    /// <summary>What Homestead's setup puts in a runner's mods folder to start it with the game.</summary>
+    /// <summary>What Homestead's setup put in a runner's mods folder to start it with the game, up to RC16.</summary>
     public const string StartDll = "HomesteadStart.dll";
+
+    /// <summary>From RC17 on: homestead.dll and its Homestead folder, directly in the mods folder.</summary>
+    public const string ModDll = "homestead.dll";
+
+    /// <summary>
+    /// Whether Homestead is installed in <paramref name="modsDir"/>: HomesteadStart.dll (up to RC16), or homestead.dll
+    /// with its Homestead folder (RC17 on, by its setup or by hand). The names are matched whatever their case, as
+    /// Windows does, since on Linux the folder is case-sensitive.
+    /// </summary>
+    public static bool IsInstalledIn(string modsDir)
+    {
+        try
+        {
+            if (!Directory.Exists(modsDir)) return false;
+            var files = Directory.EnumerateFiles(modsDir).Select(Path.GetFileName).ToList();
+            if (files.Any(f => f!.Equals(StartDll, StringComparison.OrdinalIgnoreCase))) return true;
+            return files.Any(f => f!.Equals(ModDll, StringComparison.OrdinalIgnoreCase))
+                && Directory.EnumerateDirectories(modsDir).Any(d => Path.GetFileName(d).Equals("Homestead", StringComparison.OrdinalIgnoreCase));
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return false; }
+    }
     private const string TagFile = ".americaslauncher-tag";
 
     /// <summary>
@@ -44,11 +65,19 @@ internal static class HomesteadPackage
     /// </summary>
     public static string PrefixRoot(string prefix) => Path.Combine(prefix, "drive_c", "users", "steamuser", "Downloads", "Homestead");
 
-    public sealed record Release(string Tag, string ZipName, string ZipUrl, long Size, string SumsUrl, bool Prerelease);
+    /// <param name="ZipName">The file to download: the Windows zip with the setup app in it, or (from RC17 on) the setup
+    /// app itself, Homestead.exe, which fetches the mod's files on its own.</param>
+    public sealed record Release(string Tag, string ZipName, string ZipUrl, long Size, string SumsUrl, bool Prerelease)
+    {
+        /// <summary>The download is the setup app itself, not a zip to unpack.</summary>
+        public bool IsSetup => ZipName.Equals(SetupExe, StringComparison.OrdinalIgnoreCase);
+    }
 
     /// <summary>
-    /// The newest release with one Windows zip and a SHA256SUMS.txt (Homestead publishes release candidates as
-    /// pre-releases, so those count). Older releases split in several zips are skipped.
+    /// The newest release with the setup app and a SHA256SUMS.txt (Homestead publishes release candidates as
+    /// pre-releases, so those count): one Windows zip with the setup in it (up to RC16), or from RC17 on the setup
+    /// app as its own file (Homestead.exe) beside the mod's zip, which the setup fetches itself. Older releases split
+    /// in several zips are skipped.
     /// </summary>
     public static Release? Newest(JsonElement releases)
     {
@@ -61,6 +90,8 @@ internal static class HomesteadPackage
             if (!r.TryGetProperty("assets", out var assets) || assets.ValueKind != JsonValueKind.Array) continue;
             var zips = assets.EnumerateArray().Where(a => Text(a, "name").EndsWith("-windows-x64.zip", StringComparison.OrdinalIgnoreCase)).ToList();
             var sums = assets.EnumerateArray().FirstOrDefault(a => Text(a, "name").Equals("SHA256SUMS.txt", StringComparison.OrdinalIgnoreCase));
+            if (zips.Count != 1)
+                zips = assets.EnumerateArray().Where(a => Text(a, "name").Equals(SetupExe, StringComparison.OrdinalIgnoreCase)).ToList();
             if (zips.Count != 1 || sums.ValueKind != JsonValueKind.Object) continue;
             var zip = zips[0];
             var url = Text(zip, "browser_download_url");
@@ -127,11 +158,20 @@ internal static class HomesteadPackage
             if (actual != expected) throw new InvalidDataException($"The SHA-256 of {release.ZipName} does not match its release's SHA256SUMS.txt, so it was not used.");
             log($"{release.ZipName} SHA-256 matches its release: {expected}");
 
-            progress?.Invoke("Unpacking...");
             if (Directory.Exists(target)) Directory.Delete(target, recursive: true);
             var staging = target + ".part";
             if (Directory.Exists(staging)) Directory.Delete(staging, recursive: true);
-            await Task.Run(() => ZipFile.ExtractToDirectory(zip, staging), ct);   // refuses entries outside the folder
+            if (release.IsSetup)
+            {
+                // RC17 on: the setup app is the download; it fetches the mod's files itself.
+                Directory.CreateDirectory(staging);
+                File.Move(zip, Path.Combine(staging, SetupExe));
+            }
+            else
+            {
+                progress?.Invoke("Unpacking...");
+                await Task.Run(() => ZipFile.ExtractToDirectory(zip, staging), ct);   // refuses entries outside the folder
+            }
             Directory.Move(staging, target);
             File.WriteAllText(Path.Combine(target, TagFile), release.Tag);
             return DownloadedSetup ?? throw new InvalidDataException($"The release has no {SetupExe}.");

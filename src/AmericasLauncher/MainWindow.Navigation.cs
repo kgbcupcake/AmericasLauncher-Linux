@@ -84,13 +84,14 @@ public partial class MainWindow
 
     private async void Nav_Checked(object? sender, RoutedEventArgs e)
     {
-        if (LaunchView == null || PortStatusView == null || RunnersView == null || SettingsView == null || NvidiaView == null || FoxHoundView == null || CnfView == null || VodkaView == null || HomeView == null || ReleaseNotesView == null || SessionsView == null || SaveBackupView == null || SaveView == null || ModsView == null) return;
+        if (LaunchView == null || PortStatusView == null || RunnersView == null || SettingsView == null || NvidiaView == null || FoxHoundView == null || CnfView == null || VodkaView == null || HomeView == null || ReleaseNotesView == null || SessionsView == null || SaveBackupView == null || SaveView == null || ModsView == null || SixMView == null || AmericasMView == null) return;
         // Avalonia raises Checked before it unchecks the group's other buttons (WPF does it the other way
         // round), so the page that was open would stay visible: uncheck the others first.
         if (sender is RadioButton clicked)
             foreach (var other in new[] { HomeNavButton, ReleaseNotesNavButton, LaunchNavButton, NvidiaNavButton, FoxHoundNavButton, CnfNavButton, VodkaNavButton, SaveNavButton,
-                         ModsNavButton, SaveBackupNavButton, SessionsNavButton, PortStatusNavButton, RunnersNavButton, SettingsNavButton })
+                         ModsNavButton, SixMNavButton, AmericasMNavButton, SaveBackupNavButton, SessionsNavButton, PortStatusNavButton, RunnersNavButton, SettingsNavButton })
                 if (other != clicked) other.IsChecked = false;
+        if (sender is RadioButton opened) UnfoldNavSectionOf(opened);   // a page opened from elsewhere shows where it is
         FlushLaunchOptionsSave();   // an edit made just before leaving Settings is saved
         RefreshUpdateBadges();      // a runner installed or updated on the page that was open
         HomeView.IsVisible = HomeNavButton.IsChecked == true;
@@ -102,6 +103,10 @@ public partial class MainWindow
         ModsView.IsVisible = ModsNavButton.IsChecked == true;
         if (ModsNavButton.IsChecked == true) { RefreshModsPage(); RefreshVictoryModsPage(); RefreshMfgPanel(); RefreshWsPanel(); }
         LaunchView.IsVisible = LaunchNavButton.IsChecked == true;
+        SixMView.IsVisible = SixMNavButton.IsChecked == true;
+        if (SixMNavButton.IsChecked == true) UpdateSixMPage();
+        AmericasMView.IsVisible = AmericasMNavButton.IsChecked == true;
+        if (AmericasMNavButton.IsChecked == true) UpdateAmericasMPage();
         NvidiaView.IsVisible = NvidiaNavButton.IsChecked == true;
         if (NvidiaNavButton.IsChecked == true) { UpdateNvidiaState(); LoadNvidiaSettings(); }
         if (NvidiaNavButton.IsChecked == true || LaunchNavButton.IsChecked == true) _ = RefreshChecksAsync();

@@ -54,6 +54,40 @@
             <Setter Property="Foreground" Value="{StaticResource MutedBrush}"/>
             <Setter Property="Margin" Value="14,14,0,6"/>
         </Style>
+        <!-- Sidebar section headings: a plain heading that folds its section; the chevron turns when it is folded -->
+        <Style Selector="Button.NavSectionHeader">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Background="{TemplateBinding Background}" CornerRadius="6">
+                        <ContentPresenter Content="{TemplateBinding Content}" HorizontalContentAlignment="Stretch"/>
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="Button.NavSectionHeader:pointerover TextBlock.NavSection, Button.NavSectionHeader:pointerover TextBlock.NavChevron">
+            <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+        </Style>
+        <Style Selector="TextBlock.NavChevron">
+            <Setter Property="FontSize" Value="9"/>
+            <Setter Property="Foreground" Value="{StaticResource MutedBrush}"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="0,14,10,6"/>
+            <Setter Property="RenderTransform" Value="rotate(0deg)"/>
+            <Setter Property="Transitions">
+                <Transitions>
+                    <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.15"/>
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="TextBlock.NavChevron.Folded">
+            <Setter Property="RenderTransform" Value="rotate(-90deg)"/>
+        </Style>
         <!-- Sidebar glyphs: muted, pink on the open page -->
         <Style Selector="RadioButton TextBlock.Glyph">
             <Setter Property="FontSize" Value="13"/>
@@ -202,7 +236,14 @@
                                     <TextBlock Text="Home" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </RadioButton>
-                            <TextBlock Classes="NavSection" Text="PLAY"/>
+                            <!-- PLAY: the heading folds the section open and closed (MainWindow.NavSections.cs) -->
+                            <Button Classes="NavSectionHeader" Tag="play" Click="NavSection_Click">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Classes="NavSection" Text="PLAY"/>
+                                    <TextBlock x:Name="NavPlayChevron" Grid.Column="1" Classes="Glyph NavChevron" Text="&#xF078;"/>
+                                </Grid>
+                            </Button>
+                            <StackPanel x:Name="NavPlayItems">
                             <RadioButton x:Name="LaunchNavButton" GroupName="Nav" Theme="{StaticResource NavRadioStyle}" Checked="Nav_Checked">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Classes="Glyph" Text="&#xF135;" VerticalAlignment="Center"/>
@@ -246,7 +287,42 @@
                                 </StackPanel>
                             </RadioButton>
 
-                            <TextBlock Classes="NavSection" Text="LIBRARY"/>
+                            </StackPanel>
+
+                            <!-- Multiplayer: platforms with their own launchers, which start the game through a runner -->
+                            <!-- MULTIPLAYER: the heading folds the section open and closed (MainWindow.NavSections.cs) -->
+                            <Button Classes="NavSectionHeader" Tag="multiplayer" Click="NavSection_Click">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Classes="NavSection" Text="MULTIPLAYER"/>
+                                    <TextBlock x:Name="NavMultiplayerChevron" Grid.Column="1" Classes="Glyph NavChevron" Text="&#xF078;"/>
+                                </Grid>
+                            </Button>
+                            <StackPanel x:Name="NavMultiplayerItems">
+                            <!-- SixM (MainWindow.SixM.cs) -->
+                            <RadioButton x:Name="SixMNavButton" GroupName="Nav" Theme="{StaticResource NavRadioStyle}" Checked="Nav_Checked">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Classes="Glyph" Text="&#xF0C0;" VerticalAlignment="Center"/>
+                                    <TextBlock Text="SixM" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </RadioButton>
+                            <!-- AmericasM (MainWindow.AmericasM.cs) -->
+                            <RadioButton x:Name="AmericasMNavButton" GroupName="Nav" Theme="{StaticResource NavRadioStyle}" Checked="Nav_Checked">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Classes="Glyph" Text="&#xF0AC;" VerticalAlignment="Center"/>
+                                    <TextBlock Text="AmericasM" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </RadioButton>
+
+                            </StackPanel>
+
+                            <!-- LIBRARY: the heading folds the section open and closed (MainWindow.NavSections.cs) -->
+                            <Button Classes="NavSectionHeader" Tag="library" Click="NavSection_Click">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Classes="NavSection" Text="LIBRARY"/>
+                                    <TextBlock x:Name="NavLibraryChevron" Grid.Column="1" Classes="Glyph NavChevron" Text="&#xF078;"/>
+                                </Grid>
+                            </Button>
+                            <StackPanel x:Name="NavLibraryItems">
                             <RadioButton x:Name="SaveNavButton" GroupName="Nav" Theme="{StaticResource NavRadioStyle}" Checked="Nav_Checked">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Classes="Glyph" Text="&#xF0C7;" VerticalAlignment="Center"/>
@@ -267,11 +343,19 @@
                                     <TextBlock Text="Mods" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </RadioButton>
+                            </StackPanel>
                         </StackPanel>
 
                         <!-- More: Release Notes, Sessions, Port Status, Runners and Settings, at the bottom (Settings lowest) -->
                         <StackPanel Grid.Row="2">
-                            <TextBlock Classes="NavSection" Text="MORE"/>
+<!-- MORE: the heading folds the section open and closed (MainWindow.NavSections.cs) -->
+                            <Button Classes="NavSectionHeader" Tag="more" Click="NavSection_Click">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Classes="NavSection" Text="MORE"/>
+                                    <TextBlock x:Name="NavMoreChevron" Grid.Column="1" Classes="Glyph NavChevron" Text="&#xF078;"/>
+                                </Grid>
+                            </Button>
+                            <StackPanel x:Name="NavMoreItems">
                             <RadioButton x:Name="ReleaseNotesNavButton" GroupName="Nav" Theme="{StaticResource NavRadioStyle}" Checked="Nav_Checked">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Classes="Glyph" Text="&#xF15C;" VerticalAlignment="Center"/>
@@ -305,6 +389,7 @@
                                              ToolTip.Tip="A new launcher update is available"/>
                                 </StackPanel>
                             </RadioButton>
+                            </StackPanel>
                         </StackPanel>
 
                         <!-- Links and language -->
@@ -393,6 +478,8 @@
                     <pages:VodkaPage x:Name="VodkaView" IsVisible="False"/>
                     <pages:SavePage x:Name="SaveView" IsVisible="False"/>
                     <pages:ModsPage x:Name="ModsView" IsVisible="False"/>
+                    <pages:SixMPage x:Name="SixMView" IsVisible="False"/>
+                    <pages:AmericasMPage x:Name="AmericasMView" IsVisible="False"/>
                     <pages:SettingsPage x:Name="SettingsView" IsVisible="False"/>
 
                     <!-- ═════════════ GAME SCREEN: the running game (MainWindow.NowPlaying.cs) ═════════════ -->

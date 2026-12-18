@@ -139,6 +139,41 @@ public partial class MainWindow
     private Button VodkaLauncherButton => VodkaView?.VodkaLauncherButton!;
     private TextBlock VodkaLauncherNote => VodkaView?.VodkaLauncherNote!;
 
+    // ---- SixMPage (SixMView)
+    private TextBlock SixMStatusText => SixMView?.SixMStatusText!;
+    private TextBlock SixMStateText => SixMView?.SixMStateText!;
+    private Ellipse SixMStateDot => SixMView?.SixMStateDot!;
+    private Button SixMOpenButton => SixMView?.SixMOpenButton!;
+    private Button SixMInstallButton => SixMView?.SixMInstallButton!;
+    private Button SixMCheckButton => SixMView?.SixMCheckButton!;
+    private Button SixMFolderButton => SixMView?.SixMFolderButton!;
+    private Button SixMQuitButton => SixMView?.SixMQuitButton!;
+    private StackPanel SixMFolderList => SixMView?.SixMFolderList!;
+
+    // ---- AmericasMPage (AmericasMView)
+    private TextBlock AmericasMStatusText => AmericasMView?.AmericasMStatusText!;
+    private TextBlock AmericasMStateText => AmericasMView?.AmericasMStateText!;
+    private Ellipse AmericasMStateDot => AmericasMView?.AmericasMStateDot!;
+    private Button AmericasMOpenButton => AmericasMView?.AmericasMOpenButton!;
+    private Button AmericasMInstallButton => AmericasMView?.AmericasMInstallButton!;
+    private Button AmericasMCheckButton => AmericasMView?.AmericasMCheckButton!;
+    private Button AmericasMFolderButton => AmericasMView?.AmericasMFolderButton!;
+    private StackPanel AmericasMFolderList => AmericasMView?.AmericasMFolderList!;
+
+    // ---- SuspectPage (SuspectView, on the Larp Based page beside its runner list)
+    private Pages.SuspectPage? SuspectView => CnfView?.SuspectView;
+    private Border CnfCardSuspect => CnfView?.CnfCardSuspect!;
+    private Ellipse CnfCardSuspectDot => CnfView?.CnfCardSuspectDot!;
+    private ScrollViewer CnfDetailScroll => CnfView?.CnfDetailScroll!;
+    private TextBlock SuspectStatusText => SuspectView?.SuspectStatusText!;
+    private TextBlock SuspectStateText => SuspectView?.SuspectStateText!;
+    private Ellipse SuspectStateDot => SuspectView?.SuspectStateDot!;
+    private Button SuspectOpenButton => SuspectView?.SuspectOpenButton!;
+    private Button SuspectInstallButton => SuspectView?.SuspectInstallButton!;
+    private Button SuspectCheckButton => SuspectView?.SuspectCheckButton!;
+    private Button SuspectFolderButton => SuspectView?.SuspectFolderButton!;
+    private StackPanel SuspectFolderList => SuspectView?.SuspectFolderList!;
+
     // ---- FoxHoundPage (FoxHoundView)
     private TextBlock FoxHoundStatusText => FoxHoundView?.FoxHoundStatusText!;
     private Button FoxHoundInstallButton => FoxHoundView?.FoxHoundInstallButton!;
