@@ -130,6 +130,25 @@ internal sealed class PortwatchPackage : IDisposable
         catch { package.Dispose(); throw; }
     }
 
+    /// <summary>
+    /// The folder ("FruitBowl/payload/") under which every code file (.dll, .asi, .luau) sits in plugins, scripts, mods or
+    /// bin, at most three folders deep; null when there is none, or when the code is already at the top.
+    /// </summary>
+    internal static string? PayloadRoot(IReadOnlyList<string> paths)
+    {
+        var code = paths.Where(IsCode).ToList();
+        if (code.Count == 0) return null;
+        var parts = code[0].Split('/');
+        for (int depth = 1; depth <= Math.Min(3, parts.Length - 2); depth++)
+        {
+            var root = string.Join('/', parts.Take(depth)) + "/";
+            if (code.All(c => c.StartsWith(root, StringComparison.OrdinalIgnoreCase)
+                              && Area(c[root.Length..]) is "plugins" or "scripts" or "mods" or "bin"))
+                return root;
+        }
+        return null;
+    }
+
     private static string Area(string path)
     {
         int slash = path.IndexOf('/');
@@ -190,9 +209,20 @@ internal sealed class PortwatchPackage : IDisposable
             !files.Any(x => Area(x.Path[prefix.Length..]) is "bin" or "mods" or "plugins" or "scripts" or "larp"))
             prefix = "";
 
+        // A mod pack can keep its files in one folder (FruitBowl/payload/plugins, …/scripts) beside its own installer
+        // scripts, docs and source. When one folder holds every code file inside plugins, scripts, mods or bin, the files
+        // come from there and everything outside it is left out.
+        bool payload = false;
+        if (prefix == "" && PayloadRoot(files.Select(f => f.Path).ToList()) is { } root)
+        {
+            prefix = root;
+            payload = true;
+        }
+
         var result = new List<(ZipArchiveEntry, string)>();
         foreach (var (entry, path) in files)
         {
+            if (payload && !path.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)) continue;   // the pack's installer, docs, source
             var relative = path[prefix.Length..];
             var first = relative.Split('/')[0].ToLowerInvariant();
             if (relative.Contains('/') && first is "source" or "src" or "licenses" or "docs") continue;
@@ -210,7 +240,7 @@ internal sealed class PortwatchPackage : IDisposable
                 // A setup program at the top (ExtendedShops-Setup-1.2.1.exe beside bin) is the creator's installer for
                 // the same files: left out. A helper in the mod's own folder (plugins/ExtendedShops/converter/
                 // esconvert.exe, run by ExtendedShops.asi) is part of the mod and goes with it.
-                var helper = IsModHelper(relative, files.Select(f => f.Path[prefix.Length..]));
+                var helper = IsModHelper(relative, files.Where(f => f.Path.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)).Select(f => f.Path[prefix.Length..]));
                 if (!helper && path.Count(c => c == '/') <= 1) continue;
                 if (!helper) throw PortwatchRunner.Manual();
                 if (result.Count >= 256) throw new InvalidDataException("Too many files to install.");
