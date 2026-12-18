@@ -24,7 +24,7 @@ public partial class MainWindow
     {
         public required Border Card;
         public required TextBox PathBox;
-        public required Button Install, Build, Open;
+        public required Button Install, Build, Open, Run;
         public required TextBlock Info;
         public required TextBox List;
     }
@@ -67,7 +67,7 @@ public partial class MainWindow
             card.Info.Text = count == 0 ? Localizer.T("No mods are installed.") : $"{Localizer.T("Installed in the mods folder:")} {count}";
             card.List.Text = text;
             ((Control)card.List.Parent!).IsVisible = count > 0;
-            card.Install.IsEnabled = card.Build.IsEnabled = !_localModBusy.Contains(build);
+            card.Install.IsEnabled = card.Build.IsEnabled = card.Run.IsEnabled = !_localModBusy.Contains(build);
         }
     }
 
@@ -80,6 +80,10 @@ public partial class MainWindow
         var desc = Localizer.T("Install local mod adds a mod file you have (.zip, .dll, .asi or .luau); Build from source builds a Rust mod from a source zip or folder you have. Each shows the files first and never replaces one.");
         var install = Btn("Install local mod", true);
         var buildButton = Btn("Build from source ▾", false);
+        var run = Btn("Run program", false);
+        run.Tag = build;
+        run.Click += RunWindowsProgram_Click;
+        ToolTip.SetTip(run, Localizer.T("Runs a mod's setup or tool (.exe) for this runner, in the launcher's Wine prefix."));
         var open = Btn("Open mods folder", false);
         var refresh = Btn("Refresh", false);
         install.Tag = buildButton.Tag = build;
@@ -102,7 +106,7 @@ public partial class MainWindow
         var listBorder = new Border { Child = list };
         listBorder.Classes.Add("ModList");
         var buttons = new WrapPanel();
-        foreach (var b in new[] { install, buildButton, open, refresh }) buttons.Children.Add(b);
+        foreach (var b in new[] { install, buildButton, run, open, refresh }) buttons.Children.Add(b);
         var titleText = new TextBlock { Text = title };
         titleText.Classes.Add("ModTitle");
         var descText = new TextBlock { Text = desc };
@@ -112,7 +116,7 @@ public partial class MainWindow
         foreach (Control c in new Control[] { titleText, descText, path, buttons, info, listBorder }) stack.Children.Add(c);
         var border = new Border { Child = stack };
         border.Classes.Add("ModCard");
-        return new RunnerModsCard { Card = border, PathBox = path, Install = install, Build = buildButton, Open = open, Info = info, List = list };
+        return new RunnerModsCard { Card = border, PathBox = path, Install = install, Build = buildButton, Open = open, Run = run, Info = info, List = list };
     }
 
     // ---- Install local mod ----------------------------------------------------------------------------------------
@@ -282,5 +286,67 @@ public partial class MainWindow
             RefreshRunnerModCards();
             RefreshModsPage();
         }
+    }
+
+    // ---- Run a Windows program --------------------------------------------------------------------------------------
+
+    /// <summary>
+    /// Runs a program the player picks (a mod's setup or tool) in the launcher's own Wine prefix, through the Proton the
+    /// games use, so it sees the runners where they are (C:\users\steamuser\AppData\Local\…). Started for a runner (its
+    /// card, or the runner picked from the page's button), it starts in that runner's folder and the folder is copied for
+    /// the program's folder picker. Its output shows in a log window and is kept in logs/mod-NAME.log; afterwards the mods
+    /// folders are looked at again, so what it installed shows.
+    /// </summary>
+    internal async void RunWindowsProgram_Click(object? sender, RoutedEventArgs e)
+    {
+        const string title = "Run a Windows program";
+        if (ModInstallBusy)
+        {
+            await LocBox.Show("Wait for the current operation or game to finish.", title, MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+        // The runner: the card's, else the one the player picks (Cancel runs it without one).
+        string? folder = null, runnerName = null;
+        if ((sender as Control)?.Tag is string build)
+        {
+            if (PortwatchRunners().FirstOrDefault(r => r.Build == build) is { } r)
+            {
+                folder = Path.GetDirectoryName(r.Exe);
+                runnerName = r.Name;
+            }
+        }
+        else if (ModTargetsWithExe() is { Count: > 0 } targets)
+        {
+            if (await AskModInstallAsync(title, targets, ask: "Which runner is the program for? (Cancel runs it without one.)") is { } picked)
+            {
+                folder = picked.Target.RootDir;
+                runnerName = picked.Target.Name;
+            }
+        }
+
+        var exe = await Dialogs.PickFileAsync(this, "Choose the program to run", "Windows programs (.exe)", ["*.exe"],
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads"));
+        if (string.IsNullOrEmpty(exe)) return;
+        if (!Path.GetExtension(exe).Equals(".exe", StringComparison.OrdinalIgnoreCase))
+        {
+            await LocBox.Show("Choose a Windows program (.exe). PowerShell scripts (.ps1) cannot run under Proton.", title, MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+
+        var ask = string.Format(Localizer.T("Run {0} in the launcher's Wine prefix?"), Path.GetFileName(exe)) + "\n\n"
+            + Localizer.T("It can read and change your runners and their mods there. Only run programs from creators you trust.");
+        if (folder != null)
+        {
+            try { if (Clipboard != null) await Clipboard.SetTextAsync(Win(folder)); }
+            catch (Exception) { /* no clipboard: the path is shown */ }
+            ask += "\n\n" + string.Format(Localizer.T("If it asks for the {0} folder, paste this (it is copied): {1}"), runnerName, Win(folder));
+        }
+        if (await LocBox.Show(ask, title, MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+
+        CnfLog($"Running {exe}" + (runnerName != null ? $" for {runnerName}" : ""));
+        await RunModScriptAsync(Path.GetFileNameWithoutExtension(exe), new ModScript(exe, [], folder ?? Path.GetDirectoryName(exe)!));
+        RefreshRunnerModCards();
+        RefreshModsPage();
+        foreach (var refresh in _modRefreshers) refresh();
     }
 }

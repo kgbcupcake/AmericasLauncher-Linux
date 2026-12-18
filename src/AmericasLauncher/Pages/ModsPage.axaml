@@ -13,8 +13,12 @@
                     <TextBlock Text="Install, update or remove a mod for the runners you pick. Hover a description to read all of it."
                                FontSize="12" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" Margin="0,2,0,0"/>
                 </StackPanel>
-                <Button x:Name="BrowsePortwatchButton" Grid.Column="1" Theme="{StaticResource PatriotBlueButton}" Content="Browse Portwatch mods" VerticalAlignment="Center"
-                        ToolTip.Tip="The catalog of mods Portwatch lists, with a review before anything is installed." Click="BrowsePortwatch_Click"/>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Spacing="8">
+                    <Button Theme="{StaticResource SecondaryButton}" Content="Run a Windows program" VerticalAlignment="Center"
+                            ToolTip.Tip="Runs a mod's setup or tool (.exe) in the launcher's Wine prefix, where it can see your runners." Click="RunWindowsProgram_Click"/>
+                    <Button x:Name="BrowsePortwatchButton" Theme="{StaticResource PatriotBlueButton}" Content="Browse Portwatch mods" VerticalAlignment="Center"
+                            ToolTip.Tip="The catalog of mods Portwatch lists, with a review before anything is installed." Click="BrowsePortwatch_Click"/>
+                </StackPanel>
             </Grid>
 
             <!-- MFG Unlocker for Nvidia: winmm.dll in the chosen runners' mods folders. Hidden, as upstream v3.4.0 took it
