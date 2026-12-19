@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-only
 using Avalonia.Controls;
+using Avalonia.Layout;
 using Avalonia.Threading;
 using System.IO;
+using AmericasLauncher.Controls;
 using AmericasLauncher.Services;
 
 namespace AmericasLauncher;
@@ -14,6 +16,161 @@ namespace AmericasLauncher;
 /// </summary>
 public partial class MainWindow
 {
+    private bool _portwatchCardsLoading;
+    private bool _portwatchCardsLoaded;
+
+    /// <summary>Loads Portwatch's published catalog into the themed cards on the Mods page.</summary>
+    private async Task RefreshPortwatchCardsAsync()
+    {
+        if (_portwatchCardsLoading || _portwatchCardsLoaded) return;
+        var panel = ModsView.FindControl<WrapPanel>("PortwatchCatalogPanel");
+        var status = ModsView.FindControl<TextBlock>("PortwatchCatalogStatus");
+        if (panel == null || status == null) return;
+        Avalonia.Media.IBrush dim = Avalonia.Media.Brushes.Gray;
+        if (this.TryFindResource("TextDimBrush", ActualThemeVariant, out var dimResource) && dimResource is Avalonia.Media.IBrush dimBrush)
+            dim = dimBrush;
+        _portwatchCardsLoading = true;
+        try
+        {
+            var catalog = await new PortwatchClient().FetchAsync(CancellationToken.None);
+            panel.Children.Clear();
+            var ranked = catalog.Mods.OrderByDescending(m => m.Likes).ThenByDescending(m => m.Stars)
+                .ThenBy(m => m.Name, StringComparer.OrdinalIgnoreCase).ToList();
+            foreach (var (mod, index) in ranked.Take(15).Select((mod, index) => (mod, index)))
+            {
+                var content = new StackPanel();
+                var cover = new Grid { Height = 98 };
+                if (mod.ImageUrl.Length > 0 || mod.AvatarUrl.Length > 0)
+                {
+                    var image = new Image { Stretch = Avalonia.Media.Stretch.UniformToFill };
+                    cover.Children.Add(image);
+                    _ = LoadPortwatchImageAsync(image, mod.ImageUrl, mod.AvatarUrl);
+                }
+                else cover.Background = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse(index % 2 == 0 ? "#5A1E48" : "#342044"));
+                cover.Children.Add(new Border { Background = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse("#990D0814")) });
+                var category = PortwatchCatalog.Categories.GetValueOrDefault(mod.Category, "Other");
+                cover.Children.Add(new StackPanel
+                {
+                    VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center,
+                    Children =
+                    {
+                        new TextBlock { Text = category.ToUpperInvariant(), FontSize = 10, FontWeight = Avalonia.Media.FontWeight.Bold,
+                            Foreground = Avalonia.Media.Brushes.LightPink, HorizontalAlignment = HorizontalAlignment.Center },
+                        new TextBlock { Text = mod.Name.ToUpperInvariant(), FontSize = 21, FontWeight = Avalonia.Media.FontWeight.Bold,
+                            Foreground = Avalonia.Media.Brushes.White, TextAlignment = Avalonia.Media.TextAlignment.Center,
+                            TextWrapping = Avalonia.Media.TextWrapping.Wrap, MaxLines = 2, Margin = new Avalonia.Thickness(8, 3, 8, 0) }
+                    }
+                });
+                content.Children.Add(new Border
+                {
+                    Child = cover, CornerRadius = new Avalonia.CornerRadius(9, 9, 0, 0), ClipToBounds = true
+                });
+                var body = new StackPanel { Margin = new Avalonia.Thickness(10, 8, 10, 8) };
+                body.Children.Add(new TextBlock
+                {
+                    Text = $"{mod.Author}  ·  {mod.Version}".TrimEnd(' ', '·'), FontSize = 11, Foreground = dim,
+                    TextTrimming = Avalonia.Media.TextTrimming.CharacterEllipsis
+                });
+                var description = new TextBlock
+                {
+                    Classes = { "ModDesc" }, Text = mod.Description.Length > 0 ? mod.Description : "No description provided.",
+                    MaxLines = 2, Margin = new Avalonia.Thickness(0, 4, 0, 6)
+                };
+                ToolTip.SetTip(description, mod.Description.Length > 0 ? mod.Description : "No description provided.");
+                body.Children.Add(description);
+                var footer = new DockPanel();
+                var likes = new TextBlock
+                {
+                    Text = $"♥ {mod.Likes}  ·  {mod.Reports.Sum(r => r.Total)} votes", FontSize = 11,
+                    Foreground = dim, VerticalAlignment = VerticalAlignment.Center
+                };
+                DockPanel.SetDock(likes, Dock.Left);
+                footer.Children.Add(likes);
+                var browse = new Button { Theme = Dialogs.Theme("SecondaryButton"), Content = "Open mod", Padding = new Avalonia.Thickness(10, 4), HorizontalAlignment = HorizontalAlignment.Right, Tag = mod.Name };
+                browse.Click += BrowsePortwatch_Click;
+                DockPanel.SetDock(browse, Dock.Right);
+                footer.Children.Add(browse);
+                body.Children.Add(footer);
+                content.Children.Add(body);
+                panel.Children.Add(new Border { Classes = { "PortwatchTile" }, Child = content, ClipToBounds = true });
+            }
+            status.Text = catalog.SnapshotOnly
+                ? $"Top {Math.Min(15, catalog.Mods.Count)} of {catalog.Mods.Count} · live likes and reports unavailable"
+                : $"Top {Math.Min(15, catalog.Mods.Count)} of {catalog.Mods.Count} · ranked by likes";
+            _portwatchCardsLoaded = true;
+        }
+        catch (Exception ex)
+        {
+            status.Text = "Could not load the Portwatch catalog. Use Browse and install to retry.";
+            Log($"[Mods] Could not load Portwatch cards: {ex.Message}");
+        }
+        finally { _portwatchCardsLoading = false; }
+    }
+
+    private static readonly HttpClient PortwatchImageHttp = new(new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false });
+
+    internal async Task LoadPortwatchImageAsync(Image image, params string[] candidates)
+    {
+        foreach (string candidate in candidates.Where(s => s.Length > 0))
+        {
+            if (!PortwatchImageUri(candidate, out var uri)) continue;
+            try
+            {
+                for (int redirect = 0; redirect <= 3; redirect++)
+                {
+                    using var request = new HttpRequestMessage(HttpMethod.Get, uri);
+                    request.Headers.UserAgent.ParseAdd("AmericasLauncher");
+                    using var response = await PortwatchImageHttp.SendAsync(request, HttpCompletionOption.ResponseHeadersRead);
+                    if ((int)response.StatusCode is >= 300 and < 400)
+                    {
+                        if (redirect == 3 || response.Headers.Location is not { } location) break;
+                        uri = location.IsAbsoluteUri ? location : new Uri(uri, location);
+                        if (!PortwatchImageUri(uri.AbsoluteUri, out var safeUri)) break;
+                        uri = safeUri;
+                        continue;
+                    }
+                    response.EnsureSuccessStatusCode();
+                    if (response.Content.Headers.ContentLength is > 5_000_000 ||
+                        response.Content.Headers.ContentType?.MediaType?.StartsWith("image/", StringComparison.OrdinalIgnoreCase) != true) break;
+                    await using var source = await response.Content.ReadAsStreamAsync();
+                    using var bytes = new MemoryStream();
+                    var buffer = new byte[32 * 1024];
+                    int read;
+                    while ((read = await source.ReadAsync(buffer)) > 0)
+                    {
+                        if (bytes.Length + read > 5_000_000) return;
+                        bytes.Write(buffer, 0, read);
+                    }
+                    bytes.Position = 0;
+                    image.Source = new Avalonia.Media.Imaging.Bitmap(bytes);
+                    return;
+                }
+            }
+            catch (Exception ex) when (ex is HttpRequestException or IOException or InvalidDataException or ArgumentException)
+            {
+                // Try the creator's avatar when a project banner is unavailable or cannot be decoded.
+            }
+        }
+    }
+
+    private static bool PortwatchImageUri(string value, out Uri uri)
+    {
+        if (Uri.TryCreate(value, UriKind.Absolute, out var parsed) && parsed.Scheme == Uri.UriSchemeHttps &&
+            parsed.IsDefaultPort && parsed.UserInfo.Length == 0 && parsed.Query.Length <= 300 && parsed.Fragment.Length == 0)
+        {
+            string host = parsed.Host.ToLowerInvariant();
+            if (host is "raw.githubusercontent.com" or "avatars.githubusercontent.com" or "codeberg.org" or "codefloe.com" ||
+                host == "github.com" && parsed.AbsolutePath.StartsWith("/user-attachments/assets/", StringComparison.Ordinal) ||
+                host.EndsWith(".githubusercontent.com", StringComparison.Ordinal))
+            {
+                uri = parsed;
+                return true;
+            }
+        }
+        uri = null!;
+        return false;
+    }
+
     /// <summary>One mod of the page: its installed runners with their versions, how to read its newest tag, how to update it.</summary>
     private sealed record ModUpdater(
         string Name,
@@ -246,6 +403,7 @@ public partial class MainWindow
     private void OnModsPageShown()
     {
         ApplyModUpdateMarks();
+        _ = RefreshPortwatchCardsAsync();
         if (_modUpdatesAutoChecked) return;
         _modUpdatesAutoChecked = true;
         if (ModUpdaters().Any(m => m.Installed().Count > 0)) _ = CheckModUpdatesAsync();

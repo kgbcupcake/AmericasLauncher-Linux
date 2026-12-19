@@ -13,7 +13,7 @@ internal sealed record ModReport(string Build, string Name, int Yes, int Total)
 }
 
 internal sealed record PortwatchMod(string Id, string Name, string Repo, string Host, string Category,
-    string[] Also, string Description, string Version, int Likes, int Stars, DateTimeOffset Listed,
+    string[] Also, string Description, string ImageUrl, string AvatarUrl, string Version, int Likes, int Stars, DateTimeOffset Listed,
     IReadOnlyList<ModReport> Reports)
 {
     public string ProjectUrl => $"https://portwatch-vi.xyz/mods/#{Uri.EscapeDataString(Id)}";
@@ -29,6 +29,9 @@ internal sealed record PortwatchMod(string Id, string Name, string Repo, string 
         "github.com/dashdogy/mfg-unlocker" => "MFG Unlocker",
         // Its card puts VISE (an xinput1_4.dll beside the runner) in place first, which a Portwatch install never does.
         "github.com/geovannisz/leonida-exchange" => "Leonida Exchange",
+        // Release-mod cards on the Mods page (their title): Modmee's zip also carries its source, VarIable keeps your ini.
+        "github.com/modmee/modmee-character-editor" => "Modmee Character Editor",
+        "github.com/adstar123/variable-weather-everywhere" => "VarIable Weather Everywhere",
         _ => null
     };
 
@@ -109,11 +112,12 @@ internal sealed record PortwatchCatalog(IReadOnlyList<PortwatchMod> Mods, bool S
             string summary = Text(row, "summary", 600);
             if (summary == "") summary = Text(gh, "description", 600);
             if (summary == "") summary = Text(gh, "lead", 600);
+            string image = MediaUrl(gh, "image"), avatar = MediaUrl(gh, "avatar");
             string version = Text(Field(gh, "release"), "tag", 80);
             if (version == "") version = Text(ArrayField(row, "releases").FirstOrDefault(), "version", 80);
             DateTimeOffset.TryParse(Text(row, "listedAt"), out var listed);
             mods.Add(new(id, name, repo, host, Categories.ContainsKey(category) ? category : "other", also,
-                summary, version, Number(row, "likes"), Number(gh, "stars"), listed,
+                summary, image, avatar, version, Number(row, "likes"), Number(gh, "stars"), listed,
                 reports.OrderByDescending(r => r.Total).ToArray()));
         }
         return new(mods, !hasLive);
@@ -133,6 +137,17 @@ internal sealed record PortwatchCatalog(IReadOnlyList<PortwatchMod> Mods, bool S
         if (Field(item, key) is not { ValueKind: JsonValueKind.String } value) return "";
         var s = value.GetString()!.Trim();
         return s.Length > limit || s.Any(c => char.IsControl(c) || c is >= '\u202a' and <= '\u202e' or >= '\u2066' and <= '\u2069') ? "" : s;
+    }
+    private static string MediaUrl(JsonElement item, string key)
+    {
+        string value = Text(item, key, 500);
+        if (!Uri.TryCreate(value, UriKind.Absolute, out var uri) || uri.Scheme != Uri.UriSchemeHttps ||
+            !uri.IsDefaultPort || uri.UserInfo.Length != 0 || uri.Query.Length > 300 || uri.Fragment.Length != 0) return "";
+        string host = uri.Host.ToLowerInvariant();
+        bool allowed = host is "raw.githubusercontent.com" or "avatars.githubusercontent.com" or "codeberg.org" or "codefloe.com"
+            || host == "github.com" && uri.AbsolutePath.StartsWith("/user-attachments/assets/", StringComparison.Ordinal)
+            || host.EndsWith(".githubusercontent.com", StringComparison.Ordinal);
+        return allowed ? uri.AbsoluteUri : "";
     }
     private static int Number(JsonElement item, string key, int fallback = 0) =>
         Field(item, key) is { ValueKind: JsonValueKind.Number } n && n.TryGetInt32(out int i) && i >= 0 ? i : fallback;

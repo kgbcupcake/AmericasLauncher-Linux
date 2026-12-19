@@ -135,7 +135,7 @@ public partial class MainWindow : Window
             {
                 "launch" => LaunchNavButton, "settings" => SettingsNavButton, "port" => PortStatusNavButton,
                 "runners" => RunnersNavButton, "darner" => NvidiaNavButton, "checks" => LaunchNavButton, "report" => NvidiaNavButton, "compare" => NvidiaNavButton,
-                "home" => HomeNavButton, "foxhound" => FoxHoundNavButton, "cnf" => CnfNavButton, "save" => SaveNavButton, "mods" => ModsNavButton,
+                "home" => HomeNavButton, "foxhound" => FoxHoundNavButton, "cnf" => CnfNavButton, "save" => SaveNavButton, "mods" => ModsNavButton, "installed" => InstalledModsNavButton, "folders" => FoldersNavButton,
                 "sessions" => SessionsNavButton, "sixm" => SixMNavButton, "americasm" => AmericasMNavButton, "suspect" => CnfNavButton, _ => null
             };
             if (nav != null) nav.IsChecked = true;
@@ -183,7 +183,7 @@ public partial class MainWindow : Window
         {
             var page = Environment.GetEnvironmentVariable("AL_DEBUG_PAGE") switch
             {
-                "larp" => CnfNavButton, "launch" => LaunchNavButton, "save" => SaveNavButton, "mods" => ModsNavButton,
+                "larp" => CnfNavButton, "launch" => LaunchNavButton, "save" => SaveNavButton, "mods" => ModsNavButton, "installed" => InstalledModsNavButton, "folders" => FoldersNavButton,
                 "settings" => SettingsNavButton, "darner" => NvidiaNavButton, "foxhound" => FoxHoundNavButton, _ => null,
             };
             if (page != null) page.IsChecked = true;

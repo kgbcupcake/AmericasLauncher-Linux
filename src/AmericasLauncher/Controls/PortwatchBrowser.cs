@@ -67,6 +67,7 @@ internal sealed class PortwatchBrowser : UserControl
     private readonly TextBox _search = new() { Watermark = "Search mods or creators", MaxLength = 150, Height = 36 };
     private readonly ComboBox _category = new() { Height = 36, HorizontalAlignment = HorizontalAlignment.Stretch };
     private readonly ComboBox _sort = new() { Height = 36, HorizontalAlignment = HorizontalAlignment.Stretch };
+    private readonly WrapPanel _categoryTabs = new() { Orientation = Orientation.Horizontal };
     private readonly ComboBox _runner = new() { Height = 36, Width = 230, IsEnabled = false };
     private readonly CheckBox _compatible = new() { Content = "Only reported working", IsEnabled = false, Margin = new Thickness(16, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
     private readonly ListBox _results = new() { Background = Brushes.Transparent };
@@ -136,7 +137,8 @@ internal sealed class PortwatchBrowser : UserControl
 
     internal PortwatchBrowser(Func<IReadOnlyList<PortwatchRunner>> runners, Func<string, PortwatchRunner?> current,
         Func<string, IReadOnlyList<string>>? builtInInstalled = null, Func<string, Task>? builtInRemove = null, PortwatchClient? client = null,
-        Func<PortwatchRunner, Task<bool>>? installVise = null, List<string>? favourites = null, Action? saveFavourites = null)
+        Func<PortwatchRunner, Task<bool>>? installVise = null, List<string>? favourites = null, Action? saveFavourites = null,
+        string? initialSearch = null)
     {
         _installVise = installVise;
         _favourites = favourites ?? [];
@@ -146,6 +148,7 @@ internal sealed class PortwatchBrowser : UserControl
         _builtInInstalled = builtInInstalled ?? (_ => []);
         _builtInRemove = builtInRemove;
         _client = client ?? new PortwatchClient();
+        _search.Text = initialSearch ?? "";
 
         _category.Items.Add(new Choice(null, T("All categories")));
         _category.Items.Add(new Choice(FavouritesKey, "★ " + T("Favourites")));
@@ -167,6 +170,7 @@ internal sealed class PortwatchBrowser : UserControl
             if (_catalog != null) Filter();
         };
         _results.ItemTemplate = new FuncDataTemplate<Row>((row, _) => RowView(row), true);
+        _results.ItemsPanel = new FuncTemplate<Panel?>(() => new WrapPanel());
         _results.SelectionChanged += (_, _) => { if (!_filtering) ShowDetails(); };
         _files.SelectionChanged += (_, _) => { if (_files.IsVisible) _review.IsEnabled = _files.SelectedItem != null; };
         _review.Click += async (_, _) => await ReviewAsync();
@@ -184,7 +188,7 @@ internal sealed class PortwatchBrowser : UserControl
         Content = BuildLayout();
         KeyDown += (_, e) =>
         {
-            if (e.Key == Key.Escape && !_category.IsDropDownOpen && !_sort.IsDropDownOpen && !_runner.IsDropDownOpen && !_files.IsDropDownOpen)
+            if (e.Key == Key.Escape && !_sort.IsDropDownOpen && !_runner.IsDropDownOpen && !_files.IsDropDownOpen)
             {
                 GoBack();
                 e.Handled = true;
@@ -192,34 +196,81 @@ internal sealed class PortwatchBrowser : UserControl
         };
     }
 
-    private static Control RowView(Row row)
+    private Control RowView(Row row)
     {
-        var icon = new Border
+        var cover = new Grid { Height = 112, ClipToBounds = true };
+        if (row.Item.ImageUrl.Length > 0 || row.Item.AvatarUrl.Length > 0)
         {
-            Background = Hex("#0F131C"), CornerRadius = new CornerRadius(9), Width = 36, Height = 36, Margin = new Thickness(0, 0, 11, 0), VerticalAlignment = VerticalAlignment.Center,
-            Child = new TextBlock { Text = row.Item.Name.Length > 0 ? row.Item.Name[..1].ToUpperInvariant() : "?", FontSize = 16, FontWeight = FontWeight.Bold, Foreground = Hex("#93C5FD"), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }
+            var image = new Image { Stretch = Stretch.UniformToFill };
+            cover.Children.Add(image);
+            _ = MainWindow.Current?.LoadPortwatchImageAsync(image, row.Item.ImageUrl, row.Item.AvatarUrl);
+        }
+        else cover.Background = Hex("#44203F");
+        cover.Children.Add(new Border { Background = Hex("#990D0814") });
+        var category = new Border
+        {
+            Background = Hex("#D91A1422"), CornerRadius = new CornerRadius(12), Padding = new Thickness(8, 3),
+            HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(10),
+            Child = new TextBlock { Text = T(PortwatchCatalog.Categories[row.Item.Category]), FontSize = 10, FontWeight = FontWeight.SemiBold, Foreground = Hex("#F8FAFC") }
         };
-        var likes = new TextBlock { Text = (row.Favourite ? "★  " : "") + "♥ " + row.Item.Likes, FontSize = 12, Foreground = Hex("#94A3B8"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 0) };
-        var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-        text.Children.Add(new TextBlock { Text = row.Item.Name, FontSize = 14, FontWeight = FontWeight.SemiBold, Foreground = Hex("#F8FAFC"), TextTrimming = TextTrimming.CharacterEllipsis });
-        text.Children.Add(new TextBlock { Text = row.Subtitle, FontSize = 12, Foreground = Hex("#94A3B8"), TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(0, 3, 0, 0) });
-        var dock = new DockPanel { Margin = new Thickness(2, 3) };
-        DockPanel.SetDock(likes, Dock.Right);
-        DockPanel.SetDock(icon, Dock.Left);
-        dock.Children.Add(likes);
+        cover.Children.Add(category);
+        var metrics = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 7, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(10) };
+        metrics.Children.Add(new Border { Background = Hex("#D91A1422"), CornerRadius = new CornerRadius(12), Padding = new Thickness(7, 3), Child = new TextBlock { Text = $"♥ {row.Item.Likes}", FontSize = 10, Foreground = Hex("#F8FAFC") } });
+        if (row.Item.Version.Length > 0)
+            metrics.Children.Add(new Border { Background = Hex("#D91A1422"), CornerRadius = new CornerRadius(12), Padding = new Thickness(7, 3), Child = new TextBlock { Text = row.Item.Version, FontSize = 10, Foreground = Hex("#F8FAFC") } });
+        cover.Children.Add(metrics);
+
+        var body = new StackPanel { Margin = new Thickness(11, 9, 11, 10), Spacing = 5 };
+        var titleRow = new DockPanel();
+        if (row.Favourite)
+        {
+            var star = new TextBlock { Text = "★", FontSize = 14, Foreground = Hex("#F9A8D4"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 0) };
+            DockPanel.SetDock(star, Dock.Right);
+            titleRow.Children.Add(star);
+        }
         if (row.Installed)
         {
             var tag = new Border
             {
-                Background = Hex(row.Update ? "#4A3410" : "#14532D"), CornerRadius = new CornerRadius(5), Padding = new Thickness(7, 1, 7, 2), Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center,
-                Child = new TextBlock { Text = T(row.Update ? "Update" : "Installed"), FontSize = 11, FontWeight = FontWeight.SemiBold, Foreground = Hex(row.Update ? "#FCD34D" : "#86EFAC") }
+                Background = Hex(row.Update ? "#4A3410" : "#14532D"), CornerRadius = new CornerRadius(5), Padding = new Thickness(7, 1, 7, 2),
+                Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center,
+                Child = new TextBlock { Text = T(row.Update ? "Update" : "Installed"), FontSize = 10, FontWeight = FontWeight.SemiBold, Foreground = Hex(row.Update ? "#FCD34D" : "#86EFAC") }
             };
             DockPanel.SetDock(tag, Dock.Right);
-            dock.Children.Add(tag);
+            titleRow.Children.Add(tag);
         }
-        dock.Children.Add(icon);
-        dock.Children.Add(text);
-        return dock;
+        titleRow.Children.Add(new TextBlock { Text = row.Item.Name, FontSize = 14, FontWeight = FontWeight.SemiBold, Foreground = Hex("#F8FAFC"), TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center });
+        body.Children.Add(titleRow);
+        body.Children.Add(new TextBlock { Text = "by " + row.Item.Author, FontSize = 11, Foreground = Hex("#AFA3BB"), TextTrimming = TextTrimming.CharacterEllipsis });
+        var description = new TextBlock
+        {
+            Text = row.Item.Description.Length > 0 ? row.Item.Description : T("See the creator’s page for details."),
+            FontSize = 11.5, Foreground = Hex("#C8C1D0"), TextWrapping = TextWrapping.Wrap, MaxLines = 2, MinHeight = 31, Margin = new Thickness(0, 2, 0, 3)
+        };
+        ToolTip.SetTip(description, row.Item.Description);
+        body.Children.Add(description);
+        var reports = row.Item.Reports.Take(3).Select(report => new Border
+        {
+            Background = Hex(report.Positive ? "#18352C" : "#322832"), BorderBrush = Hex(report.Positive ? "#27644E" : "#4A3A4C"),
+            BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(10), Padding = new Thickness(7, 2), Margin = new Thickness(0, 0, 5, 0),
+            Child = new TextBlock { Text = report.Label, FontSize = 9.5, Foreground = Hex(report.Positive ? "#8BE0BC" : "#C8BACA") }
+        });
+        if (reports.Any())
+        {
+            var reportPanel = new WrapPanel();
+            foreach (var report in reports) reportPanel.Children.Add(report);
+            body.Children.Add(reportPanel);
+        }
+        var content = new StackPanel();
+        content.Children.Add(cover);
+        content.Children.Add(body);
+        var card = new Border
+        {
+            Width = 286, Margin = new Thickness(4), Background = Hex("#18131E"), BorderBrush = Hex("#39253E"),
+            BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(12), ClipToBounds = true, Child = content
+        };
+        ToolTip.SetTip(card, "Select to see compatibility and install options.");
+        return card;
     }
 
     private Control BuildLayout()
@@ -257,27 +308,32 @@ internal sealed class PortwatchBrowser : UserControl
         head.Children.Add(right);
         root.Children.Add(head);
 
-        // Catalog: filters, results, details.
-        _catalogView.RowDefinitions = new RowDefinitions("Auto,Auto,*");
-        var filters = new Grid { ColumnDefinitions = new ColumnDefinitions("0.95*,16,0.64*,10,0.64*") };
-        Grid.SetColumn(_category, 2);
-        Grid.SetColumn(_sort, 4);
+        // Catalog: category tabs, search and runner filters, an image-card grid, and the selected mod's details.
+        _catalogView.RowDefinitions = new RowDefinitions("Auto,Auto,Auto,*");
+        var categoryScroll = new ScrollViewer
+        {
+            Content = _categoryTabs, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto,
+            VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled, Margin = new Thickness(0, 0, 0, 12)
+        };
+        _catalogView.Children.Add(categoryScroll);
+        var filters = new Grid { ColumnDefinitions = new ColumnDefinitions("*,12,220"), Margin = new Thickness(0, 0, 0, 0) };
+        Grid.SetColumn(_sort, 2);
         filters.Children.Add(_search);
-        filters.Children.Add(_category);
         filters.Children.Add(_sort);
+        Grid.SetRow(filters, 1);
         _catalogView.Children.Add(filters);
-        var runnerRow = new DockPanel { Margin = new Thickness(0, 10, 0, 14) };
+        var runnerRow = new DockPanel { Margin = new Thickness(0, 10, 0, 12) };
         runnerRow.Children.Add(new TextBlock { Text = "Runner", FontSize = 12, Foreground = Hex("#94A3B8"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 10, 0) });
         runnerRow.Children.Add(_runner);
         runnerRow.Children.Add(_compatible);
-        Grid.SetRow(runnerRow, 1);
+        Grid.SetRow(runnerRow, 2);
         _catalogView.Children.Add(runnerRow);
 
-        var body = new Grid { ColumnDefinitions = new ColumnDefinitions("0.95*,16,1.28*") };
+        var body = new Grid { ColumnDefinitions = new ColumnDefinitions("1.35*,14,0.9*") };
         var list = new Grid();
         list.Children.Add(_results);
         list.Children.Add(_empty);
-        body.Children.Add(Card(list));
+        body.Children.Add(Card(list, new Thickness(4)));
         var side = new Grid { RowDefinitions = new RowDefinitions("*,Auto") };
         var d = new StackPanel { Margin = new Thickness(0, 0, 8, 0) };
         d.Children.Add(new Border { Background = Hex("#1E3A8A"), CornerRadius = new CornerRadius(4), Padding = new Thickness(8, 2), HorizontalAlignment = HorizontalAlignment.Left, Child = _badge });
@@ -313,7 +369,7 @@ internal sealed class PortwatchBrowser : UserControl
         var sideCard = Card(side, new Thickness(18, 16));
         Grid.SetColumn(sideCard, 2);
         body.Children.Add(sideCard);
-        Grid.SetRow(body, 2);
+        Grid.SetRow(body, 3);
         _catalogView.Children.Add(body);
         Grid.SetRow(_catalogView, 1);
         root.Children.Add(_catalogView);
@@ -414,6 +470,7 @@ internal sealed class PortwatchBrowser : UserControl
     private void Filter(bool refreshing = false)
     {
         if (_catalog == null) return;
+        BuildCategoryTabs();
         var previous = Selected?.Id;
         var search = (_search.Text ?? "").Trim();
         var category = (_category.SelectedItem as Choice)?.Key;
@@ -448,6 +505,36 @@ internal sealed class PortwatchBrowser : UserControl
             ? T("No Portwatch mods are installed in your runners yet.")
             : T("No matching mods. Try a different search or filter.");
         _empty.IsVisible = rows.Count == 0;
+    }
+
+    private void BuildCategoryTabs()
+    {
+        _categoryTabs.Children.Clear();
+        var selected = (_category.SelectedItem as Choice)?.Key;
+        var choices = new List<Choice> { new(null, T("All Mods")) };
+        foreach (var key in new[] { "launchers", "menus", "multiplayer", "hooks", "graphics", "fixes", "fun", "other" })
+            choices.Add(new Choice(key, T(PortwatchCatalog.Categories[key])));
+        choices.Add(new Choice(FavouritesKey, "★ " + T("Favourites")));
+        choices.Add(new Choice(InstalledKey, "✓ " + T("Installed")));
+
+        foreach (var choice in choices)
+        {
+            int count = choice.Key switch
+            {
+                null => _catalog?.Mods.Count ?? 0,
+                FavouritesKey => _catalog?.Mods.Count(IsFavourite) ?? 0,
+                InstalledKey => _catalog?.Mods.Count(IsInstalled) ?? 0,
+                _ => _catalog?.Mods.Count(m => m.Category == choice.Key || m.Also.Contains(choice.Key)) ?? 0
+            };
+            var button = Btn($"{choice.Label}  {count}", choice.Key == selected);
+            button.Padding = new Thickness(12, 6);
+            button.Click += (_, _) =>
+            {
+                _category.SelectedItem = _category.Items.OfType<Choice>().FirstOrDefault(item => item.Key == choice.Key);
+                Filter();
+            };
+            _categoryTabs.Children.Add(button);
+        }
     }
 
     private void ShowDetails()
@@ -505,7 +592,10 @@ internal sealed class PortwatchBrowser : UserControl
     private void RescanRunners()
     {
         if (_catalog == null) return;
-        var recorded = new HashSet<string>(_installs.SelectMany(i => i.Files.Select(f => f.Path)), StringComparer.OrdinalIgnoreCase);
+        var recorded = new HashSet<string>(_installs.SelectMany(i => i.Files.SelectMany(f => new[]
+        {
+            f.Path, PortwatchModSwitches.DisabledPath(f.Path)
+        })), StringComparer.OrdinalIgnoreCase);
         try { _found = PortwatchDetect.Find(_catalog.Mods, _runners(), recorded); }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { _found = new(); }
     }
@@ -753,8 +843,18 @@ internal sealed class PortwatchBrowser : UserControl
                         using var package = await DownloadUpdateAsync(install, mod, asset, runner, token);
                         var folders = await Task.Run(() => package.Install(() => Dispatcher.UIThread.Invoke(() => _current(install.Build)), token), token);
                         var leftovers = await Task.Run(() => PortwatchInstalls.RemoveLeftovers(install, package.Files.Select(f => f.Path)));
+                        bool enabled = install.Enabled;
+                        if (!enabled)
+                        {
+                            try { PortwatchModSwitches.SetEnabled(package.Files.Select(f => f.Path), runner, enabled: false); }
+                            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
+                            {
+                                enabled = true;
+                                results.Add("! " + name + ": the update completed, but the mod could not be switched off.");
+                            }
+                        }
                         PortwatchInstalls.Add(new(mod.Id, mod.Name, install.Build, install.RunnerName, asset.Tag, DateTimeOffset.Now, package.Files.ToList(),
-                            folders.Concat(install.Folders).Distinct(StringComparer.OrdinalIgnoreCase).ToList(), asset.Name));
+                            folders.Concat(install.Folders).Distinct(StringComparer.OrdinalIgnoreCase).ToList(), asset.Name, enabled));
                         results.Add("✓ " + name + "  " + asset.Tag + (leftovers.Count > 0 ? "  (" + string.Format(T("{0} old files left in place"), leftovers.Count) + ")" : ""));
                     }
                     catch (OperationCanceledException) { throw; }
@@ -1019,8 +1119,18 @@ internal sealed class PortwatchBrowser : UserControl
                     try
                     {
                         var leftovers = old == null ? [] : await Task.Run(() => PortwatchInstalls.RemoveLeftovers(old, package.Files.Select(f => f.Path)));
+                        bool enabled = old?.Enabled ?? true;
+                        if (!enabled)
+                        {
+                            try { PortwatchModSwitches.SetEnabled(package.Files.Select(f => f.Path), runner, enabled: false); }
+                            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
+                            {
+                                enabled = true;
+                                warning = T("Updated, but the mod could not be switched off, so it is enabled.");
+                            }
+                        }
                         PortwatchInstalls.Add(new(mod.Id, mod.Name, runner.Build, runner.Name, _previewVersion, DateTimeOffset.Now, package.Files.ToList(),
-                            folders.Concat(old?.Folders ?? []).Distinct(StringComparer.OrdinalIgnoreCase).ToList(), _previewAsset));
+                            folders.Concat(old?.Folders ?? []).Distinct(StringComparer.OrdinalIgnoreCase).ToList(), _previewAsset, enabled));
                         if (leftovers.Count > 0)
                             warning = T("Updated. These files of the old version were left in place because they changed or are in use:") + "\n" + string.Join("\n", leftovers);
                     }

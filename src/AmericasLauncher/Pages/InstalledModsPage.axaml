@@ -1,0 +1,61 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="AmericasLauncher.Pages.InstalledModsPage">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel MaxWidth="1400" HorizontalAlignment="Left" Margin="0,0,0,20" Spacing="10">
+            <Grid ColumnDefinitions="*,Auto" Margin="0,0,12,4">
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="INSTALLED MODS" FontSize="25" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}"/>
+                    <TextBlock Text="Switch mods on or off for one runner. The runner must be closed while changing a mod."
+                               FontSize="12.5" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <ComboBox x:Name="InstalledRunnerBox" MinWidth="210" Height="36" Theme="{StaticResource ModernComboBox}"
+                              SelectionChanged="Runner_SelectionChanged"/>
+                    <Button Theme="{StaticResource SecondaryButton}" Content="Refresh" Padding="12,6" Click="RefreshInstalledMods_Click"/>
+                </StackPanel>
+            </Grid>
+
+            <Border Background="{StaticResource CardBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1"
+                    CornerRadius="10" Padding="12,8" Margin="0,0,12,2">
+                <TextBlock x:Name="InstalledModsStatus" Text="Choose a runner to see its installed mods."
+                           FontSize="11.5" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap"/>
+            </Border>
+
+            <WrapPanel x:Name="InstalledModsCards" ItemWidth="330"/>
+        </StackPanel>
+    </ScrollViewer>
+
+    <UserControl.Styles>
+        <Style Selector="Border.InstalledCard">
+            <Setter Property="Background" Value="{StaticResource CardBrush}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource CardBorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Margin" Value="0,0,12,12"/>
+        </Style>
+        <Style Selector="TextBlock.InstalledTitle">
+            <Setter Property="FontSize" Value="13.5"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="{StaticResource TextBrightBrush}"/>
+        </Style>
+        <Style Selector="TextBlock.InstalledMeta">
+            <Setter Property="FontSize" Value="10.5"/>
+            <Setter Property="Foreground" Value="{StaticResource TextDimBrush}"/>
+            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+        </Style>
+        <Style Selector="TextBlock.InstalledDescription">
+            <Setter Property="FontSize" Value="11.5"/>
+            <Setter Property="Foreground" Value="{StaticResource TextDimBrush}"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+        </Style>
+        <Style Selector="TextBlock.InstalledState">
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{StaticResource TextDimBrush}"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+    </UserControl.Styles>
+</UserControl>

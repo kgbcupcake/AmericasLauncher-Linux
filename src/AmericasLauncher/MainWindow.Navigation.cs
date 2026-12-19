@@ -84,12 +84,12 @@ public partial class MainWindow
 
     private async void Nav_Checked(object? sender, RoutedEventArgs e)
     {
-        if (LaunchView == null || PortStatusView == null || RunnersView == null || SettingsView == null || NvidiaView == null || FoxHoundView == null || CnfView == null || VodkaView == null || HomeView == null || ReleaseNotesView == null || SessionsView == null || SaveBackupView == null || SaveView == null || ModsView == null || SixMView == null || AmericasMView == null) return;
+        if (LaunchView == null || PortStatusView == null || RunnersView == null || SettingsView == null || NvidiaView == null || FoxHoundView == null || CnfView == null || VodkaView == null || HomeView == null || ReleaseNotesView == null || SessionsView == null || SaveBackupView == null || SaveView == null || ModsView == null || InstalledModsView == null || FoldersView == null || SixMView == null || AmericasMView == null) return;
         // Avalonia raises Checked before it unchecks the group's other buttons (WPF does it the other way
         // round), so the page that was open would stay visible: uncheck the others first.
         if (sender is RadioButton clicked)
             foreach (var other in new[] { HomeNavButton, ReleaseNotesNavButton, LaunchNavButton, NvidiaNavButton, FoxHoundNavButton, CnfNavButton, VodkaNavButton, SaveNavButton,
-                         ModsNavButton, SixMNavButton, AmericasMNavButton, SaveBackupNavButton, SessionsNavButton, PortStatusNavButton, RunnersNavButton, SettingsNavButton })
+                         ModsNavButton, InstalledModsNavButton, FoldersNavButton, SixMNavButton, AmericasMNavButton, SaveBackupNavButton, SessionsNavButton, PortStatusNavButton, RunnersNavButton, SettingsNavButton })
                 if (other != clicked) other.IsChecked = false;
         if (sender is RadioButton opened) UnfoldNavSectionOf(opened);   // a page opened from elsewhere shows where it is
         FlushLaunchOptionsSave();   // an edit made just before leaving Settings is saved
@@ -101,7 +101,16 @@ public partial class MainWindow
         SaveView.IsVisible = SaveNavButton.IsChecked == true;
         if (SaveNavButton.IsChecked == true) { RefreshSavePage(); RefreshVictorySavePage(); RefreshAutoSavePage(); }
         ModsView.IsVisible = ModsNavButton.IsChecked == true;
-        if (ModsNavButton.IsChecked == true) { RefreshModsPage(); RefreshVictoryModsPage(); RefreshMfgPanel(); RefreshWsPanel(); }
+        if (ModsNavButton.IsChecked == true) { RefreshMfgPanel(); RefreshWsPanel(); }
+        InstalledModsView.IsVisible = InstalledModsNavButton.IsChecked == true;
+        if (InstalledModsNavButton.IsChecked == true) _ = RefreshInstalledModsPageAsync();
+        FoldersView.IsVisible = FoldersNavButton.IsChecked == true;
+        if (FoldersNavButton.IsChecked == true)
+        {
+            RefreshModsPage();
+            RefreshVictoryModsPage();
+            RefreshRunnerModCards();
+        }
         LaunchView.IsVisible = LaunchNavButton.IsChecked == true;
         SixMView.IsVisible = SixMNavButton.IsChecked == true;
         if (SixMNavButton.IsChecked == true) UpdateSixMPage();
@@ -115,9 +124,9 @@ public partial class MainWindow
         CnfView.IsVisible = CnfNavButton.IsChecked == true;
         VodkaView.IsVisible = VodkaNavButton.IsChecked == true;
         if (VodkaNavButton.IsChecked == true) UpdateVodkaPage();
-        if (CnfNavButton.IsChecked == true || SaveNavButton.IsChecked == true || ModsNavButton.IsChecked == true) MigrateCnfCommunityInstall();
+        if (CnfNavButton.IsChecked == true || SaveNavButton.IsChecked == true || FoldersNavButton.IsChecked == true) MigrateCnfCommunityInstall();
         if (CnfNavButton.IsChecked == true) ShowCnfRunner();
-        if (SaveNavButton.IsChecked == true || ModsNavButton.IsChecked == true) RefreshCnfPaths();
+        if (SaveNavButton.IsChecked == true || FoldersNavButton.IsChecked == true) RefreshCnfPaths();
         if (ModsNavButton.IsChecked == true)
         {
             EnsureModInstallerCards();

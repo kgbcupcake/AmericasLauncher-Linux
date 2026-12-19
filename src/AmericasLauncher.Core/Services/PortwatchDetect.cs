@@ -34,17 +34,23 @@ internal static class PortwatchDetect
             try { files = Directory.GetFiles(dir); }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException) { continue; }
             foreach (var file in files)
-                if (ext.Contains(Path.GetExtension(file).ToLowerInvariant())) yield return file;
+            {
+                var activePath = file.EndsWith(PortwatchModSwitches.DisabledSuffix, StringComparison.OrdinalIgnoreCase)
+                    ? file[..^PortwatchModSwitches.DisabledSuffix.Length] : file;
+                if (ext.Contains(Path.GetExtension(activePath).ToLowerInvariant())) yield return file;
+            }
         }
     }
 
     /// <param name="skip">Files already accounted for (the launcher's install record), not attributed again.</param>
-    internal static List<PortwatchFound> Find(IEnumerable<PortwatchMod> mods, IEnumerable<PortwatchRunner> runners, ISet<string>? skip = null)
+    internal static List<PortwatchFound> Find(IEnumerable<PortwatchMod> mods, IEnumerable<PortwatchRunner> runners,
+        ISet<string>? skip = null, bool includeBuiltIns = false)
     {
-        // Name key -> mods with that key. Mods with their own installer in the launcher are found by their cards.
+        // Name key -> mods with that key. Launcher-owned installers are left to their cards unless requested by the Installed page.
         var byKey = new Dictionary<string, List<PortwatchMod>>();
-        foreach (var mod in mods.Where(m => m.BuiltIn == null && m.Category != "launchers"))
-            foreach (var key in new[] { Key(mod.Name), Key(mod.Repo.Split('/').Last()) }.Where(k => k.Length >= 4).Distinct())
+        foreach (var mod in mods.Where(m => (includeBuiltIns || m.BuiltIn == null) && m.Category != "launchers"))
+            foreach (var key in new[] { Key(mod.Name), Key(mod.Repo.Split('/').Last()) }.Concat(KnownNames(mod.BuiltIn))
+                         .Where(k => k.Length >= 4).Distinct())
             {
                 if (!byKey.TryGetValue(key, out var list)) byKey[key] = list = new();
                 list.Add(mod);
@@ -54,9 +60,11 @@ internal static class PortwatchDetect
         foreach (var runner in runners)
             foreach (var file in Candidates(runner))
             {
-                if (skip != null && skip.Contains(file)) continue;
+                var activePath = file.EndsWith(PortwatchModSwitches.DisabledSuffix, StringComparison.OrdinalIgnoreCase)
+                    ? file[..^PortwatchModSwitches.DisabledSuffix.Length] : file;
+                if (skip != null && (skip.Contains(file) || skip.Contains(activePath) || skip.Contains(PortwatchModSwitches.DisabledPath(activePath)))) continue;
                 // Two catalog entries with the same name cannot be told apart from a file name.
-                if (!byKey.TryGetValue(Key(Path.GetFileNameWithoutExtension(file)), out var matches) || matches.Count != 1) continue;
+                if (!byKey.TryGetValue(Key(Path.GetFileNameWithoutExtension(activePath)), out var matches) || matches.Count != 1) continue;
                 var mod = matches[0];
                 var entry = found.Find(f => f.ModId == mod.Id && f.Build == runner.Build);
                 if (entry == null) found.Add(new(mod.Id, runner.Build, runner.Name, [file]));
@@ -64,6 +72,18 @@ internal static class PortwatchDetect
             }
         return found;
     }
+
+    private static IEnumerable<string> KnownNames(string? builtIn) => builtIn switch
+    {
+        "World Smith" => [Key("worldsmith")],
+        "SumoNoir Achievements" => [Key("Achievements")],
+        "Custom Radio" => [Key("gta6-custom-radio")],
+        "VarIable Weather Everywhere" => [Key("VarIableWeather")],
+        "FasterMP" => [Key("sixm"), Key("sixm_host")],
+        "Modmee Character Editor" => [Key("modmee")],
+        "Leonida Exchange" => [Key("LeonidaExchange")],
+        _ => []
+    };
 
     /// <summary>Deletes the files found for a mod. Returns those that could not be deleted.</summary>
     internal static List<string> Remove(PortwatchFound found)

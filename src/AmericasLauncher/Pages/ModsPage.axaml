@@ -1,12 +1,9 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:controls="clr-namespace:AmericasLauncher.Controls"
              x:Class="AmericasLauncher.Pages.ModsPage">
-    <!-- Mods: the mods the launcher installs, then each runner's mods folder. Both sections are two columns of compact
-         cards (one column when the window is narrow). The mod cards after World Smith are built in code
-         (MainWindow.ModInstallers.cs, Achievements, ReleaseMods) into ModsExtraPanel with the same ModCard look. -->
+    <!-- Portwatch catalog and launcher-managed mod installers. Runner folder management lives in Library > Mods > Folders. -->
     <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <StackPanel MaxWidth="900" HorizontalAlignment="Left" Margin="0,0,0,16">
+        <StackPanel MaxWidth="1400" HorizontalAlignment="Left" Margin="0,0,0,16">
             <Grid ColumnDefinitions="*,Auto" Margin="0,0,12,4">
                 <StackPanel VerticalAlignment="Center">
                     <TextBlock Text="Mods Installer" FontSize="22" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}"/>
@@ -63,9 +60,19 @@
                     </StackPanel>
                 </Grid>
             </Border>
-            <TextBlock Classes="ModSection" Text="Mods"/>
+            <Grid ColumnDefinitions="*,Auto" Margin="0,14,12,0">
+                <StackPanel>
+                    <TextBlock Classes="ModSection" Text="Top 15 Portwatch mods" Margin="2,0,0,0"/>
+                    <TextBlock x:Name="PortwatchCatalogStatus" Text="Loading the live Portwatch catalog…" FontSize="11.5"
+                               Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" Margin="2,2,0,8"/>
+                </StackPanel>
+                <Button Grid.Column="1" Theme="{StaticResource SecondaryButton}" Content="Browse and install" VerticalAlignment="Center"
+                        ToolTip.Tip="Open the full catalog to review compatibility and install a mod." Click="BrowsePortwatch_Click"/>
+            </Grid>
+            <WrapPanel x:Name="PortwatchCatalogPanel" ItemWidth="330"/>
+            <TextBlock Classes="ModSection" Text="Mods" IsVisible="False"/>
             <!-- The cards built in code (Truekeys, Menyoo, Achievements ...) are added after World Smith. -->
-            <WrapPanel x:Name="ModsExtraPanel" ItemWidth="450">
+            <WrapPanel x:Name="ModsExtraPanel" ItemWidth="450" IsVisible="False">
                 <!-- World Smith Trainer VI: worldsmith.dll in the chosen runners' mods folders -->
                 <Border Classes="ModCard">
                     <StackPanel>
@@ -92,87 +99,7 @@
                 </Border>
             </WrapPanel>
 
-            <TextBlock Classes="ModSection" Text="Mods folders"/>
-            <!-- VODKA, Vodka-RDNA, Gimzzy and MiniXS cards are built in code (MainWindow.LocalMods.cs) after these. -->
-            <WrapPanel x:Name="ModsFoldersPanel" ItemWidth="450">
-                <Border Classes="ModCard">
-                    <StackPanel>
-                        <TextBlock Classes="ModTitle" Text="Darner"/>
-                        <TextBlock Classes="ModDesc" Text="The runner loads every .dll in it at the next start. The launcher creates the folder if it is missing."
-                                   ToolTip.Tip="%LOCALAPPDATA%\darner\mods. The launcher creates it if it is missing. The runner loads every .dll in it at the next start. The folder cannot be changed here."/>
-                        <TextBox x:Name="ModsPathBox" Classes="ModPath" IsReadOnly="True" Theme="{StaticResource ModernTextBox}"/>
-                        <WrapPanel>
-                            <Button Theme="{StaticResource PatriotBlueButton}" Content="Install local mod" Tag="darner" Click="LocalModInstall_Click"/>
-                            <Button Theme="{StaticResource SecondaryButton}" Content="Build from source ▾" Tag="darner" Click="LocalModBuild_Click"/>
-                            <Button x:Name="ModsOpenButton" Theme="{StaticResource SecondaryButton}" Content="Open mods folder" Click="ModsOpen_Click"/>
-                            <Button Theme="{StaticResource SecondaryButton}" Content="Refresh" Click="ModsRefresh_Click"/>
-                        </WrapPanel>
-                        <TextBlock x:Name="ModsInfoText" Classes="ModStatus"/>
-                        <Border Classes="ModList">
-                            <TextBox x:Name="ModsListBox" Classes="ModList" IsReadOnly="True"/>
-                        </Border>
-                    </StackPanel>
-                </Border>
 
-                <Border Classes="ModCard">
-                    <StackPanel>
-                        <TextBlock Classes="ModTitle" Text="VIctory Based Runners"/>
-                        <TextBlock Classes="ModDesc" Text="The mods folder the VIctory based runners share. The launcher creates it if it is missing."
-                                   ToolTip.Tip="%LOCALAPPDATA%\victory\mods. The launcher creates it if it is missing. The folder cannot be changed here."/>
-                        <TextBox x:Name="ModsVicPathBox" Classes="ModPath" IsReadOnly="True" Theme="{StaticResource ModernTextBox}"/>
-                        <WrapPanel>
-                            <Button x:Name="ModsVicOpenButton" Theme="{StaticResource PatriotBlueButton}" Content="Open mods folder" Click="ModsVicOpen_Click"/>
-                            <Button Theme="{StaticResource SecondaryButton}" Content="Refresh" Click="ModsVicRefresh_Click"/>
-                        </WrapPanel>
-                        <TextBlock x:Name="ModsVicInfoText" Classes="ModStatus"/>
-                        <Border Classes="ModList">
-                            <TextBox x:Name="ModsVicListBox" Classes="ModList" IsReadOnly="True"/>
-                        </Border>
-                    </StackPanel>
-                </Border>
-
-                <Border Classes="ModCard">
-                    <StackPanel>
-                        <TextBlock Classes="ModTitle" Text="VIctory - Bogdy"/>
-                        <TextBlock Classes="ModDesc" Text="Add mod installs a mod zip, .dll or .asi into VIctory - Bogdy. A zip keeps its own layout: a mods folder inside it goes to the mods folder, anything else goes beside the game. A loose .asi is a plugin beside the game; a loose .dll goes to the mods folder. The data folder (saves and settings) is never written by a mod."
-                                   ToolTip.Tip="Add mod installs a mod zip, .dll or .asi into VIctory - Bogdy. A zip keeps its own layout: a mods folder inside it goes to the mods folder, anything else goes beside the game. A loose .asi is a plugin beside the game; a loose .dll goes to the mods folder. The data folder (saves and settings) is never written by a mod."/>
-                        <TextBox x:Name="BogdyModsPathBox" Classes="ModPath" IsReadOnly="True" Theme="{StaticResource ModernTextBox}"/>
-                        <WrapPanel>
-                            <Button x:Name="BogdyAddModButton" Theme="{StaticResource PatriotBlueButton}" Content="Add mod" Click="BogdyAddMod_Click"/>
-                            <Button Theme="{StaticResource SecondaryButton}" Content="Build from source ▾" Tag="victory-bogdy" Click="LocalModBuild_Click"/>
-                            <Button x:Name="BogdyModsOpenButton" Theme="{StaticResource SecondaryButton}" Content="Open mods folder" Click="BogdyModsOpen_Click"/>
-                        </WrapPanel>
-                    </StackPanel>
-                </Border>
-
-                <Border Classes="ModCard">
-                    <StackPanel>
-                        <TextBlock Classes="ModTitle" Text="Original CNF"/>
-                        <TextBlock Classes="ModWarning" Text="Mods for CNF may not work yet. This has not been tested."/>
-                        <TextBox x:Name="CnfModsPathBox" Classes="ModPath" IsReadOnly="True" Theme="{StaticResource ModernTextBox}"
-                                 ToolTip.Tip="%LOCALAPPDATA%\CNF-Larp\mods. The launcher creates it if it is missing. The folder cannot be changed here."/>
-                        <WrapPanel>
-                            <Button Theme="{StaticResource PatriotBlueButton}" Content="Install local mod" Tag="cnf-original" Click="LocalModInstall_Click"/>
-                            <Button Theme="{StaticResource SecondaryButton}" Content="Build from source ▾" Tag="cnf-original" Click="LocalModBuild_Click"/>
-                            <Button x:Name="CnfModsOpenButton" Theme="{StaticResource SecondaryButton}" Content="Open mods folder" Click="CnfModsOpen_Click"/>
-                        </WrapPanel>
-                    </StackPanel>
-                </Border>
-
-                <Border Classes="ModCard">
-                    <StackPanel>
-                        <TextBlock Classes="ModTitle" Text="Larpcity (Community)"/>
-                        <TextBlock Classes="ModWarning" Text="Mods for CNF may not work yet. This has not been tested."/>
-                        <TextBox x:Name="CnfCommunityModsPathBox" Classes="ModPath" IsReadOnly="True" Theme="{StaticResource ModernTextBox}"
-                                 ToolTip.Tip="%LOCALAPPDATA%\CNF-Larp-Community\mods. The launcher creates it if it is missing. The folder cannot be changed here."/>
-                        <WrapPanel>
-                            <Button Theme="{StaticResource PatriotBlueButton}" Content="Install local mod" Tag="cnf" Click="LocalModInstall_Click"/>
-                            <Button Theme="{StaticResource SecondaryButton}" Content="Build from source ▾" Tag="cnf" Click="LocalModBuild_Click"/>
-                            <Button x:Name="CnfCommunityModsOpenButton" Theme="{StaticResource SecondaryButton}" Content="Open mods folder" Click="CnfCommunityModsOpen_Click"/>
-                        </WrapPanel>
-                    </StackPanel>
-                </Border>
-            </WrapPanel>
         </StackPanel>
     </ScrollViewer>
 
@@ -208,6 +135,14 @@
             <Setter Property="Padding" Value="14,11"/>
             <Setter Property="Margin" Value="0,0,12,12"/>
         </Style>
+        <Style Selector="Border.PortwatchTile">
+            <Setter Property="Background" Value="{StaticResource CardBrush}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource CardBorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Margin" Value="0,0,12,12"/>
+        </Style>
         <Style Selector="Border.ModCard TextBlock.ModTitle">
             <Setter Property="FontSize" Value="13.5"/>
             <Setter Property="FontWeight" Value="Bold"/>
@@ -220,6 +155,12 @@
             <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
             <Setter Property="MaxLines" Value="3"/>
             <Setter Property="Margin" Value="0,3,0,8"/>
+        </Style>
+        <Style Selector="Border.PortwatchTile TextBlock.ModDesc">
+            <Setter Property="FontSize" Value="11.5"/>
+            <Setter Property="Foreground" Value="{StaticResource TextDimBrush}"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
         </Style>
         <Style Selector="Border.ModCard TextBlock.ModWarning">
             <Setter Property="FontSize" Value="11.5"/>

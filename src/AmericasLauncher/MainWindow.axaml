@@ -343,6 +343,20 @@
                                     <TextBlock Text="Mods" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </RadioButton>
+                            <RadioButton x:Name="InstalledModsNavButton" GroupName="Nav" Theme="{StaticResource NavRadioStyle}"
+                                         Margin="16,0,0,0" Height="32" FontSize="12.5" Checked="Nav_Checked">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Classes="Glyph" Text="↳" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Installed" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </RadioButton>
+                            <RadioButton x:Name="FoldersNavButton" GroupName="Nav" Theme="{StaticResource NavRadioStyle}"
+                                         Margin="16,0,0,0" Height="32" FontSize="12.5" Checked="Nav_Checked">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Classes="Glyph" Text="↳" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Folders" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </RadioButton>
                             </StackPanel>
                         </StackPanel>
 
@@ -478,6 +492,8 @@
                     <pages:VodkaPage x:Name="VodkaView" IsVisible="False"/>
                     <pages:SavePage x:Name="SaveView" IsVisible="False"/>
                     <pages:ModsPage x:Name="ModsView" IsVisible="False"/>
+                    <pages:InstalledModsPage x:Name="InstalledModsView" IsVisible="False"/>
+                    <pages:FoldersPage x:Name="FoldersView" IsVisible="False"/>
                     <pages:SixMPage x:Name="SixMView" IsVisible="False"/>
                     <pages:AmericasMPage x:Name="AmericasMView" IsVisible="False"/>
                     <pages:SettingsPage x:Name="SettingsView" IsVisible="False"/>

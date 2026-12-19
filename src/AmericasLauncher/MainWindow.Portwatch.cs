@@ -23,9 +23,10 @@ public partial class MainWindow
     {
         if (_portwatchOpen) return;
         _portwatchOpen = true;
+        var initialSearch = (sender as Control)?.Tag as string;
         var browser = new PortwatchBrowser(PortwatchRunners, CheckPortwatchRunner, BuiltInInstalled, BuiltInRemoveAsync,
             installVise: runner => InstallViseAsync(runner.Name, Path.GetDirectoryName(runner.Exe)!),
-            favourites: _config.PortwatchFavourites, saveFavourites: () => _configService.Save(_config));
+            favourites: _config.PortwatchFavourites, saveFavourites: () => _configService.Save(_config), initialSearch: initialSearch);
         var win = NewDialog("Portwatch Mods", 1100, 740);
         win.Content = new Border { Padding = new Avalonia.Thickness(20), Child = browser };
         bool closeAfterCleanup = false;
@@ -59,8 +60,14 @@ public partial class MainWindow
             case "Custom Radio": await RadioRunAsync("/install"); break;
             case "MFG Unlocker": MfgInstallLatest_Click(sender, e); break;
             case "Leonida Exchange": await LeonidaInstallAsync(null); break;
+            default:
+                if (ReleaseModCard(browser.BuiltIn) is { } card) await ReleaseModInstallAsync(card, update: false);
+                break;
         }
     }
+
+    /// <summary>A release-mod card on the Mods page by its title (Modmee Character Editor, VarIable Weather Everywhere).</summary>
+    private ReleaseModState? ReleaseModCard(string title) => _releaseMods.FirstOrDefault(s => s.Mod.Title == title);
 
     /// <summary>The runners a mod with its own installer in the launcher is installed in, found the way its Mods card finds them.</summary>
     private IReadOnlyList<string> BuiltInInstalled(string name) => name switch
@@ -72,7 +79,7 @@ public partial class MainWindow
         "SumoNoir Achievements" => AchievementsInstalledRunners().Select(AchievementsRunnerName).ToList(),
         "MFG Unlocker" => MfgInstalledRunners().Select(MfgRunnerName).ToList(),
         "Leonida Exchange" => LeonidaInstalled().Select(m => m.Runner).ToList(),
-        _ => []
+        _ => ReleaseModCard(name) is { } card ? ReleaseModInstalled(card.Mod).Select(t => t.Name).ToList() : []
     };
 
     /// <summary>Runs the Delete of that mod's own card (it asks first and says what it removes).</summary>
@@ -92,6 +99,9 @@ public partial class MainWindow
             case "SumoNoir Achievements": await AchievementsDeleteAsync(); break;
             case "MFG Unlocker": MfgDelete_Click(null, new RoutedEventArgs()); break;
             case "Leonida Exchange": await LeonidaDeleteAsync(); break;
+            default:
+                if (ReleaseModCard(name) is { } card) await ReleaseModDeleteAsync(card);
+                break;
         }
         RefreshCnfPaths();
     }

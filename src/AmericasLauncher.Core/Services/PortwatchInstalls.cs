@@ -12,7 +12,7 @@ internal sealed record PortwatchInstalledFile(string Path, string Sha256);
 /// the release tag; Asset the release file it came from (null for installs from before updates, from a file or a build).
 /// </summary>
 internal sealed record PortwatchInstall(string ModId, string ModName, string Build, string RunnerName, string Version,
-    DateTimeOffset Installed, List<PortwatchInstalledFile> Files, List<string> Folders, string? Asset = null);
+    DateTimeOffset Installed, List<PortwatchInstalledFile> Files, List<string> Folders, string? Asset = null, bool Enabled = true);
 
 /// <summary>
 /// What the Portwatch browser installed (portwatch-installs.json in the launcher's data folder), so the page can say a mod
@@ -31,7 +31,8 @@ internal static class PortwatchInstalls
             file ??= FilePath;
             if (File.Exists(file))
                 return (JsonSerializer.Deserialize<List<PortwatchInstall>>(File.ReadAllText(file)) ?? new())
-                    .Where(i => i is { ModId: not null, Build: not null, Files: not null } && i.Files.Any(f => File.Exists(f.Path)))
+                    .Where(i => i is { ModId: not null, Build: not null, Files: not null } && i.Files.Any(f =>
+                        File.Exists(f.Path) || File.Exists(PortwatchModSwitches.DisabledPath(f.Path))))
                     .Select(i => i with { Folders = i.Folders ?? new() })
                     .ToList();
         }
@@ -56,6 +57,20 @@ internal static class PortwatchInstalls
         Save(all, file);
     }
 
+    public static void SetEnabled(PortwatchInstall install, PortwatchRunner runner, bool enabled, string? file = null)
+    {
+        var all = Load(file);
+        var current = all.FirstOrDefault(i => Same(i, install)) ?? install;
+        if (current.Enabled == enabled && PortwatchModSwitches.IsEnabled(current.Files.Select(f => f.Path)) == enabled) return;
+        if (!string.Equals(runner.Build, current.Build, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidDataException("The selected runner does not match this mod install.");
+        PortwatchModSwitches.SetEnabled(current.Files.Select(f => f.Path), runner, enabled);
+        var index = all.FindIndex(i => Same(i, current));
+        if (index >= 0) all[index] = current with { Enabled = enabled };
+        else all.Add(current with { Enabled = enabled });
+        Save(all, file);
+    }
+
     /// <summary>
     /// Deletes the install's files and then its folders when they are empty, and forgets the install.
     /// Returns the files left in place because they changed since the install or could not be deleted.
@@ -77,7 +92,21 @@ internal static class PortwatchInstalls
     public static List<string> RemoveLeftovers(PortwatchInstall old, IEnumerable<string> current)
     {
         var keep = new HashSet<string>(current, StringComparer.OrdinalIgnoreCase);
-        var kept = DeleteUnchanged(old.Files.Where(f => !keep.Contains(f.Path)));
+        var previous = old.Files.ToList();
+        var kept = DeleteUnchanged(previous.Where(f => !keep.Contains(f.Path)));
+        // An update can write the active filename while an older disabled copy still has the suffix.
+        foreach (var file in previous.Where(f => keep.Contains(f.Path)))
+        {
+            var disabled = PortwatchModSwitches.DisabledPath(file.Path);
+            try
+            {
+                if (!File.Exists(disabled)) continue;
+                PortwatchPackage.CheckLinks(disabled);
+                if (!Convert.ToHexString(HashOf(disabled)).Equals(file.Sha256, StringComparison.OrdinalIgnoreCase)) { kept.Add(disabled); continue; }
+                File.Delete(disabled);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { kept.Add(disabled); }
+        }
         DeleteEmpty(old.Folders);
         return kept;
     }
@@ -89,10 +118,14 @@ internal static class PortwatchInstalls
         {
             try
             {
-                if (!File.Exists(f.Path)) continue;
-                PortwatchPackage.CheckLinks(f.Path);
-                if (!Convert.ToHexString(HashOf(f.Path)).Equals(f.Sha256, StringComparison.OrdinalIgnoreCase)) { kept.Add(f.Path); continue; }
-                File.Delete(f.Path);
+                var paths = new[] { f.Path, PortwatchModSwitches.DisabledPath(f.Path) };
+                foreach (var path in paths.Distinct(StringComparer.OrdinalIgnoreCase))
+                {
+                    if (!File.Exists(path)) continue;
+                    PortwatchPackage.CheckLinks(path);
+                    if (!Convert.ToHexString(HashOf(path)).Equals(f.Sha256, StringComparison.OrdinalIgnoreCase)) { kept.Add(path); continue; }
+                    File.Delete(path);
+                }
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { kept.Add(f.Path); }
         }

@@ -10,13 +10,13 @@ using AmericasLauncher.Services;
 namespace AmericasLauncher;
 
 /// <summary>
-/// Mods page > Mods folders: on each runner, Install local mod (a mod file the player has) and Build from source (a source
+/// Library > Mods > Folders: on each runner, Install local mod (a mod file the player has) and Build from source (a source
 /// zip or folder the player has, built with the Rust toolchain on this PC). Both use the checks of a Portwatch install
 /// (<see cref="PortwatchPackage"/>): each file goes where the runner loads it, nothing existing is replaced, loader and
 /// proxy DLLs are refused, and the player sees the exact files before anything is written. Each install is recorded in
 /// <see cref="PortwatchInstalls"/>, so the Portwatch page and a later removal know it. A build accepts only a plain Rust
 /// library (<see cref="PortwatchSource.Check"/>), so nothing from the project runs on this PC while it builds.
-/// VODKA, Vodka-RDNA, Gimzzy and MiniXS have their cards built here; the other runners' cards are in ModsPage.axaml.
+/// VODKA, Vodka-RDNA, Gimzzy and MiniXS have their cards built here; the other runners' cards are in FoldersPage.axaml.
 /// </summary>
 public partial class MainWindow
 {
@@ -98,24 +98,37 @@ public partial class MainWindow
         };
         refresh.Click += (_, _) => RefreshRunnerModCards();
         var path = new TextBox { IsReadOnly = true, Theme = Dialogs.Theme("ModernTextBox") };
-        path.Classes.Add("ModPath");
+        path.Classes.Add("FolderPath");
         var info = new TextBlock();
-        info.Classes.Add("ModStatus");
+        info.Classes.Add("FolderStatus");
         var list = new TextBox { IsReadOnly = true };
         list.Classes.Add("ModList");
         var listBorder = new Border { Child = list };
-        listBorder.Classes.Add("ModList");
+        listBorder.Classes.Add("FolderList");
         var buttons = new WrapPanel();
+        buttons.Classes.Add("FolderActions");
         foreach (var b in new[] { install, buildButton, run, open, refresh }) buttons.Children.Add(b);
+        var glyph = new Border { Child = new TextBlock { Text = title.Length > 0 ? title[..1] : "M", HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center } };
+        glyph.Classes.Add("FolderGlyph");
         var titleText = new TextBlock { Text = title };
-        titleText.Classes.Add("ModTitle");
+        titleText.Classes.Add("FolderTitle");
+        var kindText = new TextBlock { Text = "Runner mods folder" };
+        kindText.Classes.Add("FolderKind");
+        var heading = new StackPanel { Spacing = 2, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center };
+        heading.Children.Add(titleText);
+        heading.Children.Add(kindText);
+        var titleRow = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), Margin = new Thickness(0, 0, 0, 8) };
+        titleRow.Children.Add(glyph);
+        Grid.SetColumn(heading, 1);
+        titleRow.Children.Add(heading);
         var descText = new TextBlock { Text = desc };
         descText.Classes.Add("ModDesc");
+        descText.Classes.Add("FolderDescription");
         ToolTip.SetTip(descText, desc);
         var stack = new StackPanel();
-        foreach (Control c in new Control[] { titleText, descText, path, buttons, info, listBorder }) stack.Children.Add(c);
+        foreach (Control c in new Control[] { titleRow, descText, path, buttons, info, listBorder }) stack.Children.Add(c);
         var border = new Border { Child = stack };
-        border.Classes.Add("ModCard");
+        border.Classes.Add("FolderCard");
         return new RunnerModsCard { Card = border, PathBox = path, Install = install, Build = buildButton, Open = open, Run = run, Info = info, List = list };
     }
 
