@@ -7,9 +7,12 @@ namespace AmericasLauncher.Services;
 
 internal sealed record PortwatchInstalledFile(string Path, string Sha256);
 
-/// <summary>One Portwatch mod the launcher installed into one runner: exactly the files it wrote and the folders it made.</summary>
+/// <summary>
+/// One Portwatch mod the launcher installed into one runner: exactly the files it wrote and the folders it made. Version is
+/// the release tag; Asset the release file it came from (null for installs from before updates, from a file or a build).
+/// </summary>
 internal sealed record PortwatchInstall(string ModId, string ModName, string Build, string RunnerName, string Version,
-    DateTimeOffset Installed, List<PortwatchInstalledFile> Files, List<string> Folders);
+    DateTimeOffset Installed, List<PortwatchInstalledFile> Files, List<string> Folders, string? Asset = null);
 
 /// <summary>
 /// What the Portwatch browser installed (portwatch-installs.json in the launcher's data folder), so the page can say a mod
@@ -59,8 +62,30 @@ internal static class PortwatchInstalls
     /// </summary>
     public static List<string> Remove(PortwatchInstall install, string? file = null)
     {
+        var kept = DeleteUnchanged(install.Files);
+        DeleteEmpty(install.Folders);
+        var all = Load(file);
+        all.RemoveAll(i => Same(i, install));
+        Save(all, file);
+        return kept;
+    }
+
+    /// <summary>
+    /// After an update: deletes the old version's files the new one no longer has (only those still as installed), and
+    /// its folders that are now empty. Returns the files left in place.
+    /// </summary>
+    public static List<string> RemoveLeftovers(PortwatchInstall old, IEnumerable<string> current)
+    {
+        var keep = new HashSet<string>(current, StringComparer.OrdinalIgnoreCase);
+        var kept = DeleteUnchanged(old.Files.Where(f => !keep.Contains(f.Path)));
+        DeleteEmpty(old.Folders);
+        return kept;
+    }
+
+    private static List<string> DeleteUnchanged(IEnumerable<PortwatchInstalledFile> files)
+    {
         var kept = new List<string>();
-        foreach (var f in install.Files)
+        foreach (var f in files)
         {
             try
             {
@@ -71,7 +96,12 @@ internal static class PortwatchInstalls
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { kept.Add(f.Path); }
         }
-        foreach (var dir in install.Folders)
+        return kept;
+    }
+
+    private static void DeleteEmpty(IEnumerable<string> folders)
+    {
+        foreach (var dir in folders)
         {
             try
             {
@@ -83,10 +113,6 @@ internal static class PortwatchInstalls
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { /* a folder still in use stays */ }
         }
-        var all = Load(file);
-        all.RemoveAll(i => Same(i, install));
-        Save(all, file);
-        return kept;
     }
 
     private static bool Same(PortwatchInstall a, PortwatchInstall b) => a.ModId == b.ModId && a.Build == b.Build;

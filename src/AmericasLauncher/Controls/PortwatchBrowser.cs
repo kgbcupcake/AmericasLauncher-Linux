@@ -28,7 +28,7 @@ internal sealed class PortwatchBrowser : UserControl
         public override string ToString() => Label;
     }
 
-    private sealed record Row(PortwatchMod Item, bool Installed, bool Favourite = false)
+    private sealed record Row(PortwatchMod Item, bool Installed, bool Favourite = false, bool Update = false)
     {
         public string Subtitle => T(PortwatchCatalog.Categories[Item.Category]) + "  ·  " + Item.Author;
         public override string ToString() => Item.Name;
@@ -45,6 +45,8 @@ internal sealed class PortwatchBrowser : UserControl
 
     /// <summary>The category entry that lists the starred mods.</summary>
     private const string FavouritesKey = "favourites";
+    /// <summary>The category entry that lists every mod found installed in any runner.</summary>
+    private const string InstalledKey = "installed";
 
     private bool IsFavourite(PortwatchMod mod) => _favourites.Contains(mod.Id, StringComparer.OrdinalIgnoreCase);
     private readonly Func<string, PortwatchRunner?> _current;
@@ -73,6 +75,17 @@ internal sealed class PortwatchBrowser : UserControl
     private readonly TextBlock _status = new() { FontSize = 12.5, Foreground = Hex("#FBBF24"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 10, 0, 0), IsVisible = false };
     private readonly StackPanel _toolbar = new() { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
     private readonly Button _refresh = Btn("Refresh", false);
+    private readonly Button _checkUpdates = Btn("Check for updates", false);
+    private readonly Button _updateAll = Btn("Update all", true);
+    /// <summary>Each installed mod's newest release files, by mod id, from the last update check.</summary>
+    private readonly Dictionary<string, IReadOnlyList<PortwatchAsset>> _latest = new(StringComparer.OrdinalIgnoreCase);
+    private bool _checkedUpdates;
+    /// <summary>For an update's review: the installed version it replaces. Null for a new install.</summary>
+    private PortwatchInstall? _previewReplaces;
+    /// <summary>The release file the reviewed install comes from, recorded so an update can pick the same file again.</summary>
+    private string? _previewAsset;
+    private readonly TextBlock _filesHeading = new() { Text = "Files to add", FontSize = 16, FontWeight = FontWeight.SemiBold, Foreground = Hex("#F8FAFC") };
+    private readonly TextBlock _filesNote = new() { Text = "Existing files will not be replaced.", FontSize = 12, Foreground = Hex("#94A3B8"), TextWrapping = TextWrapping.Wrap };
     private readonly DockPanel _busy = new() { IsVisible = false, MaxWidth = 420, HorizontalAlignment = HorizontalAlignment.Right };
     private readonly TextBlock _busyLabel = new() { FontSize = 12, Foreground = Hex("#94A3B8"), TextTrimming = TextTrimming.CharacterEllipsis };
     private readonly ProgressBar _progress = new() { Height = 4, Minimum = 0, Maximum = 1, Margin = new Thickness(0, 6, 0, 0) };
@@ -136,6 +149,7 @@ internal sealed class PortwatchBrowser : UserControl
 
         _category.Items.Add(new Choice(null, T("All categories")));
         _category.Items.Add(new Choice(FavouritesKey, "★ " + T("Favourites")));
+        _category.Items.Add(new Choice(InstalledKey, "✓ " + T("Installed")));
         foreach (var pair in PortwatchCatalog.Categories) _category.Items.Add(new Choice(pair.Key, T(pair.Value)));
         _category.SelectedIndex = 0;
         foreach (var s in new[] { T("Most liked"), T("Newest"), T("Name") }) _sort.Items.Add(s);
@@ -162,6 +176,10 @@ internal sealed class PortwatchBrowser : UserControl
         ToolTip.SetTip(_build, "Downloads the creator’s source code and builds the DLL on this PC with Rust (plain Rust libraries only).");
         _install.Click += async (_, _) => await InstallAsync();
         _refresh.Click += async (_, _) => await ReloadAsync();
+        _checkUpdates.Click += async (_, _) => await CheckUpdatesAsync();
+        _updateAll.Click += async (_, _) => await UpdateAllAsync();
+        _updateAll.IsVisible = false;
+        ToolTip.SetTip(_checkUpdates, "Looks for a newer release of every mod the launcher installed from Portwatch.");
 
         Content = BuildLayout();
         KeyDown += (_, e) =>
@@ -193,8 +211,8 @@ internal sealed class PortwatchBrowser : UserControl
         {
             var tag = new Border
             {
-                Background = Hex("#14532D"), CornerRadius = new CornerRadius(5), Padding = new Thickness(7, 1, 7, 2), Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center,
-                Child = new TextBlock { Text = T("Installed"), FontSize = 11, FontWeight = FontWeight.SemiBold, Foreground = Hex("#86EFAC") }
+                Background = Hex(row.Update ? "#4A3410" : "#14532D"), CornerRadius = new CornerRadius(5), Padding = new Thickness(7, 1, 7, 2), Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center,
+                Child = new TextBlock { Text = T(row.Update ? "Update" : "Installed"), FontSize = 11, FontWeight = FontWeight.SemiBold, Foreground = Hex(row.Update ? "#FCD34D" : "#86EFAC") }
             };
             DockPanel.SetDock(tag, Dock.Right);
             dock.Children.Add(tag);
@@ -221,6 +239,8 @@ internal sealed class PortwatchBrowser : UserControl
         var site = Btn("Portwatch", false);
         site.Click += (_, _) => Open("https://portwatch-vi.xyz/mods/");
         _toolbar.Children.Add(site);
+        _toolbar.Children.Add(_checkUpdates);
+        _toolbar.Children.Add(_updateAll);
         _toolbar.Children.Add(_refresh);
         var cancel = Btn("Cancel", false);
         cancel.Click += (_, _) => _operation?.Cancel();
@@ -315,9 +335,9 @@ internal sealed class PortwatchBrowser : UserControl
         warn.Children.Add(new TextBlock { Text = "Only install mods from creators you trust. Mods can run code when you start the runner.", TextWrapping = TextWrapping.Wrap, FontWeight = FontWeight.SemiBold, FontSize = 13, Foreground = Hex("#FCA5A5") });
         warn.Children.Add(_previewCompat);
         rs.Children.Add(new Border { Background = Hex("#3B1D24"), CornerRadius = new CornerRadius(10), Margin = new Thickness(0, 12, 0, 10), Padding = new Thickness(14, 12), Child = warn });
-        rs.Children.Add(new TextBlock { Text = "Files to add", FontSize = 16, FontWeight = FontWeight.SemiBold, Foreground = Hex("#F8FAFC") });
+        rs.Children.Add(_filesHeading);
         rs.Children.Add(_installPaths);
-        rs.Children.Add(new TextBlock { Text = "Existing files will not be replaced.", FontSize = 12, Foreground = Hex("#94A3B8") });
+        rs.Children.Add(_filesNote);
         rs.Children.Add(_previewDigest);
         review.Children.Add(new ScrollViewer { Content = rs, VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto });
         _preview.Child = review;
@@ -399,14 +419,19 @@ internal sealed class PortwatchBrowser : UserControl
         var category = (_category.SelectedItem as Choice)?.Key;
         var build = _compatible.IsChecked == true ? Build : null;
         var favourites = category == FavouritesKey;
-        var matches = _catalog.Mods.Where(m => m.Matches(search, favourites ? null : category, build) && (!favourites || IsFavourite(m)));
+        var installed = category == InstalledKey;
+        // The Installed list checks for updates by itself the first time it is opened.
+        if (installed && !_checkedUpdates && _operation == null)
+            Dispatcher.UIThread.Post(async () => await CheckUpdatesAsync());
+        var matches = _catalog.Mods.Where(m => m.Matches(search, favourites || installed ? null : category, build)
+            && (!favourites || IsFavourite(m)) && (!installed || IsInstalled(m)));
         var sorted = _sort.SelectedIndex switch
         {
             1 => matches.OrderByDescending(m => m.Listed),
             2 => matches.OrderBy(m => m.Name, StringComparer.CurrentCultureIgnoreCase),
             _ => matches.OrderByDescending(m => m.Likes).ThenByDescending(m => m.Stars)
         };
-        var rows = sorted.Select(m => new Row(m, IsInstalled(m), IsFavourite(m))).ToList();
+        var rows = sorted.Select(m => new Row(m, IsInstalled(m), IsFavourite(m), _installs.Any(i => i.ModId == m.Id && HasUpdate(i)))).ToList();
         _filtering = true;
         try
         {
@@ -419,6 +444,8 @@ internal sealed class PortwatchBrowser : UserControl
         _count.Text = $"{rows.Count} / {_catalog.Mods.Count}";
         _empty.Text = rows.Count > 0 ? "" : favourites && _favourites.Count == 0
             ? T("No favourites yet. Pick a mod and press Add to favourites.")
+            : installed && search.Length == 0 && build == null
+            ? T("No Portwatch mods are installed in your runners yet.")
             : T("No matching mods. Try a different search or filter.");
         _empty.IsVisible = rows.Count == 0;
     }
@@ -510,7 +537,7 @@ internal sealed class PortwatchBrowser : UserControl
         Filter();
     }
 
-    private Control InstalledLine(string text, Func<Task> remove, string tip)
+    private Control InstalledLine(string text, Func<Task> remove, string tip, string? updateTo = null, Func<Task>? update = null)
     {
         var button = Btn("Remove", false);
         button.Margin = new Thickness(10, 0, 0, 0);
@@ -520,6 +547,14 @@ internal sealed class PortwatchBrowser : UserControl
         var row = new DockPanel();
         DockPanel.SetDock(button, Dock.Right);
         row.Children.Add(button);
+        if (update != null)
+        {
+            var up = Btn(T("Update to") + " " + updateTo, true);
+            up.Margin = new Thickness(10, 0, 0, 0);
+            up.Click += async (_, _) => await update();
+            DockPanel.SetDock(up, Dock.Right);
+            row.Children.Add(up);
+        }
         row.Children.Add(label);
         return new Border { Background = Hex("#0F2A1A"), BorderBrush = Hex("#166534"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(8), Padding = new Thickness(12, 7), Child = row };
     }
@@ -550,7 +585,8 @@ internal sealed class PortwatchBrowser : UserControl
         foreach (var install in mine)
             _installed.Children.Add(InstalledLine(
                 "✓ " + T("Installed on") + " " + install.RunnerName + "  ·  " + install.Version + "  ·  " + install.Installed.LocalDateTime.ToString("d"),
-                () => RemoveAsync(install), string.Join("\n", install.Files.Select(f => f.Path))));
+                () => RemoveAsync(install), string.Join("\n", install.Files.Select(f => f.Path)),
+                HasUpdate(install) ? _latest[install.ModId][0].Tag : null, HasUpdate(install) ? () => UpdateAsync(install) : null));
         // The files are already there for this runner: installing again would only stop at the first existing file.
         if (Build != null && (mine.Any(i => i.Build == Build) || detected.Any(f => f.Build == Build)))
         {
@@ -579,6 +615,161 @@ internal sealed class PortwatchBrowser : UserControl
             Filter();
             Notify(kept.Count == 0 ? T("Removed") + "  ·  " + install.ModName + "  ←  " + install.RunnerName
                 : T("Removed, except these files, which changed since the install or are in use:") + "\n" + string.Join("\n", kept));
+        });
+    }
+
+    // ---- Updates ----------------------------------------------------------------------------------------------------
+
+    /// <summary>
+    /// Installed from a GitHub release (its tag recorded), so a newer release can replace it. Installs from a file or a
+    /// build recorded "from file" or "built from …" in place of a tag.
+    /// </summary>
+    private static bool FromRelease(PortwatchInstall install) => install.Asset != null
+        || install.Version.Length > 0 && !install.Version.Contains(' ') && install.Version != T("from file")
+           && !install.Version.StartsWith(T("built from"), StringComparison.Ordinal);
+
+    private bool HasUpdate(PortwatchInstall install) => FromRelease(install)
+        && _latest.TryGetValue(install.ModId, out var files) && files.Count > 0 && files[0].Tag != install.Version;
+
+    /// <summary>
+    /// The new release's file for this install: the one with the same name as before (once the version is taken out of
+    /// both names), or the only one there is. Null when the player has to choose.
+    /// </summary>
+    internal static PortwatchAsset? UpdateFile(IReadOnlyList<PortwatchAsset> files, string? previous, string oldTag)
+    {
+        if (files.Count == 1) return files[0];
+        if (previous == null) return null;
+        if (files.FirstOrDefault(f => f.Name.Equals(previous, StringComparison.OrdinalIgnoreCase)) is { } same) return same;
+        static string Plain(string name, string tag) => System.Text.RegularExpressions.Regex.Replace(
+            name.Replace(tag, "", StringComparison.OrdinalIgnoreCase).Replace(tag.TrimStart('v', 'V'), "", StringComparison.OrdinalIgnoreCase),
+            @"[0-9]+(\.[0-9]+)*", "").ToLowerInvariant();
+        var wanted = Plain(previous, oldTag);
+        var matches = files.Where(f => Plain(f.Name, f.Tag) == wanted).ToList();
+        return matches.Count == 1 ? matches[0] : null;
+    }
+
+    /// <summary>Looks up the newest release of every mod the launcher installed from Portwatch.</summary>
+    private async Task CheckUpdatesAsync()
+    {
+        if (_catalog == null) return;
+        _checkedUpdates = true;
+        _installs = PortwatchInstalls.Load();
+        var mods = _installs.Where(FromRelease).Select(i => i.ModId).Distinct(StringComparer.OrdinalIgnoreCase)
+            .Select(id => _catalog.Mods.FirstOrDefault(m => m.Id == id)).OfType<PortwatchMod>().Where(m => m.CanCheckRelease).ToList();
+        if (mods.Count == 0)
+        {
+            Notify("No mods installed from Portwatch releases to update.");
+            return;
+        }
+        await RunAsync("Checking for updates…", async token =>
+        {
+            int done = 0, failed = 0;
+            using var gate = new SemaphoreSlim(4);
+            await Task.WhenAll(mods.Select(async mod =>
+            {
+                await gate.WaitAsync(token);
+                try { _latest[mod.Id] = await _client.ReleasesAsync(mod, token); }
+                catch (Exception e) when (e is HttpRequestException or IOException or InvalidDataException or System.Text.Json.JsonException) { failed++; }
+                finally
+                {
+                    gate.Release();
+                    _busyLabel.Text = T("Checking for updates…") + $"  {++done} / {mods.Count}";
+                }
+            }));
+            Filter();
+            var count = _installs.Count(HasUpdate);
+            ShowUpdateAll();
+            Notify((count == 0 ? T("Every installed mod is up to date.") : string.Format(T("Updates available: {0}"), count))
+                + (failed > 0 ? "  ·  " + string.Format(T("{0} could not be checked (GitHub may be limiting requests)."), failed) : ""));
+        });
+    }
+
+    private void ShowUpdateAll()
+    {
+        var count = _installs.Count(HasUpdate);
+        _updateAll.IsVisible = count > 0;
+        _updateAll.Content = T("Update all") + $" ({count})";
+    }
+
+    /// <summary>Downloads the newer release of one install and shows the usual review, as an update of the installed files.</summary>
+    private async Task UpdateAsync(PortwatchInstall install)
+    {
+        if (_operation != null || _catalog?.Mods.FirstOrDefault(m => m.Id == install.ModId) is not { } mod) return;
+        await RunAsync("Downloading the update…", async token =>
+        {
+            var runner = _current(install.Build) ?? throw new IOException("The runner is running or the launcher is busy. Close it and try again.");
+            var asset = UpdateFile(_latest[install.ModId], install.Asset, install.Version)
+                ?? throw new InvalidDataException(T("The new release has several files and the launcher cannot tell which one you use. Remove the mod and install the file for your runner."));
+            var ready = await DownloadUpdateAsync(install, mod, asset, runner, token);
+            try
+            {
+                token.ThrowIfCancellationRequested();
+                ShowPreview(mod, asset.Tag, runner, ready, $"{mod.Name}  {install.Version}  →  {asset.Tag}   ·   {runner.Name}",
+                    $"{mod.RepoUrl}  ·  {asset.Label}", "SHA-256  " + asset.Sha256);
+                _previewReplaces = install;
+                _previewAsset = asset.Name;
+            }
+            catch { ready.Dispose(); throw; }
+        });
+    }
+
+    private async Task<PortwatchPackage> DownloadUpdateAsync(PortwatchInstall install, PortwatchMod mod, PortwatchAsset asset, PortwatchRunner runner, CancellationToken token)
+    {
+        if (asset.Repo != mod.Repo) throw new InvalidDataException("The selection changed. Try again.");
+        _progress.IsIndeterminate = false;
+        _progress.Value = 0;
+        _busyLabel.Text = T("Downloading and checking files…") + "  " + asset.Name;
+        var progress = new Progress<long>(bytes => { if (_operation?.Token == token) _progress.Value = (double)bytes / asset.Size; });
+        using var file = await _client.DownloadAsync(asset, progress, token);
+        var replacing = install.Files.GroupBy(f => f.Path, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First().Sha256, StringComparer.OrdinalIgnoreCase);
+        return await PrepareAsync(file, asset.Name, runner, install.Build, token, replacing);
+    }
+
+    /// <summary>Updates every install with a newer release, one after another, after one confirmation. A failure skips that mod.</summary>
+    private async Task UpdateAllAsync()
+    {
+        if (_operation != null || _catalog == null) return;
+        var due = _installs.Where(HasUpdate).ToList();
+        if (due.Count == 0) return;
+        var question = string.Format(T("Update {0} mods? Each new release is downloaded and checked against its SHA-256, then replaces the installed files. Settings you changed are kept."), due.Count)
+            + "\n\n" + string.Join("\n", due.Select(i => $"{i.ModName}  {i.Version} → {_latest[i.ModId][0].Tag}  ·  {i.RunnerName}"));
+        if (await LocBox.Show(TopLevel.GetTopLevel(this) as Window, question, "Portwatch Mods", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+        var results = new List<string>();
+        await RunAsync("Updating…", async token =>
+        {
+            InstallingChanged?.Invoke(true);
+            try
+            {
+                foreach (var install in due)
+                {
+                    token.ThrowIfCancellationRequested();
+                    var name = $"{install.ModName} → {install.RunnerName}";
+                    try
+                    {
+                        var mod = _catalog.Mods.First(m => m.Id == install.ModId);
+                        var runner = _current(install.Build) ?? throw new IOException(T("The runner is running or the launcher is busy."));
+                        var asset = UpdateFile(_latest[install.ModId], install.Asset, install.Version)
+                            ?? throw new InvalidDataException(T("several release files: update it on its own page"));
+                        using var package = await DownloadUpdateAsync(install, mod, asset, runner, token);
+                        var folders = await Task.Run(() => package.Install(() => Dispatcher.UIThread.Invoke(() => _current(install.Build)), token), token);
+                        var leftovers = await Task.Run(() => PortwatchInstalls.RemoveLeftovers(install, package.Files.Select(f => f.Path)));
+                        PortwatchInstalls.Add(new(mod.Id, mod.Name, install.Build, install.RunnerName, asset.Tag, DateTimeOffset.Now, package.Files.ToList(),
+                            folders.Concat(install.Folders).Distinct(StringComparer.OrdinalIgnoreCase).ToList(), asset.Name));
+                        results.Add("✓ " + name + "  " + asset.Tag + (leftovers.Count > 0 ? "  (" + string.Format(T("{0} old files left in place"), leftovers.Count) + ")" : ""));
+                    }
+                    catch (OperationCanceledException) { throw; }
+                    catch (Exception e) { results.Add("✗ " + name + ": " + T(e.Message.Split('\n')[0])); }
+                }
+            }
+            finally
+            {
+                InstallingChanged?.Invoke(false);
+                _installs = PortwatchInstalls.Load();
+                RescanRunners();
+                Filter();
+                ShowUpdateAll();
+                Notify(string.Join("\n", results));
+            }
         });
     }
 
@@ -641,6 +832,7 @@ internal sealed class PortwatchBrowser : UserControl
                 if (mod != Selected || Build != build || _current(build) != runner)
                     throw new IOException("The runner changed or is busy. Check the selection and try again.");
                 ShowPreview(mod, asset.Tag, runner, ready, $"{mod.Name}  {asset.Tag}   →   {runner.Name}", $"{mod.RepoUrl}  ·  {asset.Label}", "SHA-256  " + asset.Sha256);
+                _previewAsset = asset.Name;
             }
             catch { ready.Dispose(); throw; }
         });
@@ -747,9 +939,10 @@ internal sealed class PortwatchBrowser : UserControl
     /// Checks the mod for the runner. A mod that needs VISE on a runner without it asks to install VISE there (the
     /// official release, by VISE's own installer), then is checked again.
     /// </summary>
-    private async Task<PortwatchPackage> PrepareAsync(Stream file, string name, PortwatchRunner runner, string build, CancellationToken token)
+    private async Task<PortwatchPackage> PrepareAsync(Stream file, string name, PortwatchRunner runner, string build, CancellationToken token,
+        IReadOnlyDictionary<string, string>? replacing = null)
     {
-        try { return await Task.Run(() => PortwatchPackage.Prepare(file, name, runner, token), token); }
+        try { return await Task.Run(() => PortwatchPackage.Prepare(file, name, runner, token, replacing), token); }
         catch (ViseMissingException) when (_installVise != null && file.CanSeek)
         {
             var owner = TopLevel.GetTopLevel(this) as Window;
@@ -760,7 +953,24 @@ internal sealed class PortwatchBrowser : UserControl
             if (!await _installVise(runner)) throw new IOException(T("VISE was not installed. The launcher log says why."));
             var fresh = _current(build) ?? throw new IOException("The runner changed or is busy. Check the selection and try again.");
             file.Position = 0;
-            return await Task.Run(() => PortwatchPackage.Prepare(file, name, fresh, token), token);
+            return await Task.Run(() => PortwatchPackage.Prepare(file, name, fresh, token, replacing), token);
+        }
+    }
+
+    /// <summary>
+    /// The paths an install adds, for the review. A folder with many files (PersistentCars' 1,860 UI pictures) is one
+    /// line with its count rather than a line per file.
+    /// </summary>
+    internal static IEnumerable<string> ReviewLines(IReadOnlyList<string> paths)
+    {
+        const int many = 8;
+        var counts = paths.GroupBy(p => Path.GetDirectoryName(p) ?? "").ToDictionary(g => g.Key, g => g.Count());
+        var shown = new HashSet<string>();
+        foreach (var path in paths)
+        {
+            var dir = Path.GetDirectoryName(path) ?? "";
+            if (counts[dir] <= many) yield return path;
+            else if (shown.Add(dir)) yield return dir + Path.DirectorySeparatorChar + "  " + string.Format(T("({0} files)"), counts[dir]);
         }
     }
 
@@ -772,8 +982,16 @@ internal sealed class PortwatchBrowser : UserControl
         _previewCompat.Text = Compatibility(mod);
         if (runner.Build is "revictory" or "victory-bogdy" or "victory-sandbar" && ready.UsesModsFolder)
             _previewCompat.Text += "\n" + T("VIctory runners share their mods folder.");
+        _previewReplaces = null;
+        _previewAsset = null;
+        _filesHeading.Text = T(ready.IsUpdate ? "Files to update" : "Files to add");
+        _filesNote.Text = T(ready.IsUpdate
+            ? "The installed version’s files are replaced, and those the new version no longer has are removed. Settings you changed are kept."
+            : "Existing files will not be replaced.")
+            + (ready.Kept.Count > 0 ? "\n" + T("Kept as you changed them:") + "\n" + string.Join("\n", ready.Kept) : "");
+        _install.Content = T(ready.IsUpdate ? "Update" : "Install");
         _installPaths.Children.Clear();
-        foreach (var path in ready.Paths)
+        foreach (var path in ReviewLines(ready.Paths.ToList()))
             _installPaths.Children.Add(new TextBlock { Text = path, TextWrapping = TextWrapping.Wrap, Foreground = Hex("#F8FAFC"), FontFamily = new FontFamily("Cascadia Mono,Consolas,DejaVu Sans Mono,monospace"), Margin = new Thickness(0, 0, 0, 7), FontSize = 12.5 });
         _package = ready;
         _destination = runner;
@@ -795,11 +1013,16 @@ internal sealed class PortwatchBrowser : UserControl
             {
                 string? warning = null;
                 var folders = await Task.Run(() => package.Install(() => Dispatcher.UIThread.Invoke(() => _current(runner.Build)), token), token);
+                var old = _previewReplaces;
                 if (_previewMod is { } mod)
                 {
                     try
                     {
-                        PortwatchInstalls.Add(new(mod.Id, mod.Name, runner.Build, runner.Name, _previewVersion, DateTimeOffset.Now, package.Files.ToList(), folders.ToList()));
+                        var leftovers = old == null ? [] : await Task.Run(() => PortwatchInstalls.RemoveLeftovers(old, package.Files.Select(f => f.Path)));
+                        PortwatchInstalls.Add(new(mod.Id, mod.Name, runner.Build, runner.Name, _previewVersion, DateTimeOffset.Now, package.Files.ToList(),
+                            folders.Concat(old?.Folders ?? []).Distinct(StringComparer.OrdinalIgnoreCase).ToList(), _previewAsset));
+                        if (leftovers.Count > 0)
+                            warning = T("Updated. These files of the old version were left in place because they changed or are in use:") + "\n" + string.Join("\n", leftovers);
                     }
                     catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
                     {
@@ -808,7 +1031,7 @@ internal sealed class PortwatchBrowser : UserControl
                     _installs = PortwatchInstalls.Load();
                     RescanRunners();
                 }
-                Notify(warning ?? T("Installed") + "  ·  " + _previewMod?.Name + "  →  " + runner.Name);
+                Notify(warning ?? T(old != null ? "Updated" : "Installed") + "  ·  " + _previewMod?.Name + "  " + (old != null ? _previewVersion + "  " : "") + "→  " + runner.Name);
             }
             finally
             {
@@ -825,6 +1048,8 @@ internal sealed class PortwatchBrowser : UserControl
         _package = null;
         _destination = null;
         _previewMod = null;
+        _previewReplaces = null;
+        _previewAsset = null;
         _installPaths.Children.Clear();
         _preview.IsVisible = false;
         _catalogView.IsVisible = _refresh.IsVisible = true;
