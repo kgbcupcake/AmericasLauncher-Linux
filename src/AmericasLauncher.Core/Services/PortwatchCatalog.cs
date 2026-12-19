@@ -27,6 +27,8 @@ internal sealed record PortwatchMod(string Id, string Name, string Repo, string 
         "github.com/kunaiss/gta-6-custom-radio-station" => "Custom Radio",
         "gitlab.com/worldsmithvi/worldsmithtrainervi" => "World Smith",
         "github.com/dashdogy/mfg-unlocker" => "MFG Unlocker",
+        // Its card puts VISE (an xinput1_4.dll beside the runner) in place first, which a Portwatch install never does.
+        "github.com/geovannisz/leonida-exchange" => "Leonida Exchange",
         _ => null
     };
 

@@ -58,6 +58,7 @@ public partial class MainWindow
             case "SumoNoir Achievements": await AchievementsInstallLatestAsync(); break;
             case "Custom Radio": await RadioRunAsync("/install"); break;
             case "MFG Unlocker": MfgInstallLatest_Click(sender, e); break;
+            case "Leonida Exchange": await LeonidaInstallAsync(null); break;
         }
     }
 
@@ -70,6 +71,7 @@ public partial class MainWindow
         "World Smith" => WsInstalledRunners().Select(WsRunnerName).ToList(),
         "SumoNoir Achievements" => AchievementsInstalledRunners().Select(AchievementsRunnerName).ToList(),
         "MFG Unlocker" => MfgInstalledRunners().Select(MfgRunnerName).ToList(),
+        "Leonida Exchange" => LeonidaInstalled().Select(m => m.Runner).ToList(),
         _ => []
     };
 
@@ -89,6 +91,7 @@ public partial class MainWindow
             case "World Smith": WsDelete_Click(null, new RoutedEventArgs()); break;
             case "SumoNoir Achievements": await AchievementsDeleteAsync(); break;
             case "MFG Unlocker": MfgDelete_Click(null, new RoutedEventArgs()); break;
+            case "Leonida Exchange": await LeonidaDeleteAsync(); break;
         }
         RefreshCnfPaths();
     }
