@@ -136,7 +136,7 @@ public partial class MainWindow : Window
                 "launch" => LaunchNavButton, "settings" => SettingsNavButton, "port" => PortStatusNavButton,
                 "runners" => RunnersNavButton, "darner" => NvidiaNavButton, "checks" => LaunchNavButton, "report" => NvidiaNavButton, "compare" => NvidiaNavButton,
                 "home" => HomeNavButton, "foxhound" => FoxHoundNavButton, "cnf" => CnfNavButton, "save" => SaveNavButton, "mods" => ModsNavButton, "installed" => InstalledModsNavButton, "folders" => FoldersNavButton,
-                "sessions" => SessionsNavButton, "sixm" => SixMNavButton, "americasm" => AmericasMNavButton, "suspect" => CnfNavButton, _ => null
+                "sessions" => SessionsNavButton, "suspect" => CnfNavButton, _ => null
             };
             if (nav != null) nav.IsChecked = true;
             if (page == "suspect") Dispatcher.UIThread.Post(() => CnfCardSuspect_Click(null, new RoutedEventArgs()), DispatcherPriority.Background);
@@ -149,7 +149,7 @@ public partial class MainWindow : Window
         EnsureLogTimer();
 
 
-        Loaded += (_, _) => { SetRepositoryLinks(); UpdateOneClickState(); UpdateHomePlayTime(); RefreshProfiles(); RefreshProfileMenu(); NvPreloadNewCheck.IsChecked = _config.PreloadNewBuilds; LocalizerScreen.ApplyAll(); };   // the launcher opens on Home
+        Loaded += (_, _) => { SetRepositoryLinks(); UpdateOneClickState(); UpdateHomePlayTime(); _ = RefreshHomeChecksAsync(); RefreshProfiles(); RefreshProfileMenu(); NvPreloadNewCheck.IsChecked = _config.PreloadNewBuilds; LocalizerScreen.ApplyAll(); };   // the launcher opens on Home
         Loaded += async (_, _) => await AutoCheckUpdateAsync();
 
         Loaded += async (_, _) => await CheckAllRunnersHealthAsync();

@@ -289,32 +289,6 @@
 
                             </StackPanel>
 
-                            <!-- Multiplayer: platforms with their own launchers, which start the game through a runner -->
-                            <!-- MULTIPLAYER: the heading folds the section open and closed (MainWindow.NavSections.cs) -->
-                            <Button Classes="NavSectionHeader" Tag="multiplayer" Click="NavSection_Click">
-                                <Grid ColumnDefinitions="*,Auto">
-                                    <TextBlock Classes="NavSection" Text="MULTIPLAYER"/>
-                                    <TextBlock x:Name="NavMultiplayerChevron" Grid.Column="1" Classes="Glyph NavChevron" Text="&#xF078;"/>
-                                </Grid>
-                            </Button>
-                            <StackPanel x:Name="NavMultiplayerItems">
-                            <!-- SixM (MainWindow.SixM.cs) -->
-                            <RadioButton x:Name="SixMNavButton" GroupName="Nav" Theme="{StaticResource NavRadioStyle}" Checked="Nav_Checked">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Classes="Glyph" Text="&#xF0C0;" VerticalAlignment="Center"/>
-                                    <TextBlock Text="SixM" VerticalAlignment="Center"/>
-                                </StackPanel>
-                            </RadioButton>
-                            <!-- AmericasM (MainWindow.AmericasM.cs) -->
-                            <RadioButton x:Name="AmericasMNavButton" GroupName="Nav" Theme="{StaticResource NavRadioStyle}" Checked="Nav_Checked">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Classes="Glyph" Text="&#xF0AC;" VerticalAlignment="Center"/>
-                                    <TextBlock Text="AmericasM" VerticalAlignment="Center"/>
-                                </StackPanel>
-                            </RadioButton>
-
-                            </StackPanel>
-
                             <!-- LIBRARY: the heading folds the section open and closed (MainWindow.NavSections.cs) -->
                             <Button Classes="NavSectionHeader" Tag="library" Click="NavSection_Click">
                                 <Grid ColumnDefinitions="*,Auto">
@@ -360,7 +334,7 @@
                             </StackPanel>
                         </StackPanel>
 
-                        <!-- More: Release Notes, Sessions, Port Status, Runners and Settings, at the bottom (Settings lowest) -->
+                        <!-- More: Sessions, Port Status, Runners and Settings, at the bottom (Settings lowest) -->
                         <StackPanel Grid.Row="2">
 <!-- MORE: the heading folds the section open and closed (MainWindow.NavSections.cs) -->
                             <Button Classes="NavSectionHeader" Tag="more" Click="NavSection_Click">
@@ -370,12 +344,6 @@
                                 </Grid>
                             </Button>
                             <StackPanel x:Name="NavMoreItems">
-                            <RadioButton x:Name="ReleaseNotesNavButton" GroupName="Nav" Theme="{StaticResource NavRadioStyle}" Checked="Nav_Checked">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Classes="Glyph" Text="&#xF15C;" VerticalAlignment="Center"/>
-                                    <TextBlock Text="Release Notes" VerticalAlignment="Center"/>
-                                </StackPanel>
-                            </RadioButton>
                             <RadioButton x:Name="SessionsNavButton" GroupName="Nav" Theme="{StaticResource NavRadioStyle}" Checked="Nav_Checked">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Classes="Glyph" Text="&#xF1DA;" VerticalAlignment="Center"/>
@@ -413,7 +381,7 @@
                                     HorizontalAlignment="Stretch" Cursor="Hand" ToolTip.Tip="https://ko-fi.com/marie25710">
                                 <Button.Template>
                                     <ControlTemplate>
-                                        <Border Name="Bd" Background="#1aff3d8b" BorderBrush="#55ff3d8b" BorderThickness="1" CornerRadius="6" Padding="12,8">
+                                        <Border Name="Bd" Background="#1454CFC5" BorderBrush="#5554CFC5" BorderThickness="1" CornerRadius="6" Padding="12,8">
                                             <StackPanel Orientation="Horizontal" Spacing="10">
                                                 <TextBlock Text="&#xF004;" FontSize="13" Foreground="{StaticResource AccentBrush}" VerticalAlignment="Center"/>
                                                 <TextBlock Text="Support the Linux port" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource AccentBrush}" VerticalAlignment="Center"/>
@@ -423,7 +391,7 @@
                                 </Button.Template>
                                 <Button.Styles>
                                     <Style Selector="Button:pointerover /template/ Border#Bd">
-                                        <Setter Property="Background" Value="#33ff3d8b"/>
+                                        <Setter Property="Background" Value="#3354CFC5"/>
                                         <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
                                     </Style>
                                 </Button.Styles>
@@ -479,7 +447,6 @@
                     <pages:SaveBackupPage x:Name="SaveBackupView" IsVisible="False"/>
                     <pages:LaunchPage x:Name="LaunchView" IsVisible="False"/>
                     <pages:HomePage x:Name="HomeView" IsVisible="True"/>
-                    <pages:ReleaseNotesPage x:Name="ReleaseNotesView" IsVisible="False"/>
                     <!-- NVIDIA - Victory Based (a sub-page of Launch; darner.exe runs here and logs to its own log) -->
                     <pages:DarnerPage x:Name="NvidiaView" IsVisible="False"/>
                     <!-- The top 10 of "The race" on portwatch-vi.xyz -->
@@ -494,8 +461,6 @@
                     <pages:ModsPage x:Name="ModsView" IsVisible="False"/>
                     <pages:InstalledModsPage x:Name="InstalledModsView" IsVisible="False"/>
                     <pages:FoldersPage x:Name="FoldersView" IsVisible="False"/>
-                    <pages:SixMPage x:Name="SixMView" IsVisible="False"/>
-                    <pages:AmericasMPage x:Name="AmericasMView" IsVisible="False"/>
                     <pages:SettingsPage x:Name="SettingsView" IsVisible="False"/>
 
                     <!-- ═════════════ GAME SCREEN: the running game (MainWindow.NowPlaying.cs) ═════════════ -->
@@ -570,7 +535,7 @@
 
                     <!-- ═════════════ NOW PLAYING: shown while a game runs ═════════════ -->
                     <Border x:Name="NowPlayingBar" Grid.Row="1" IsVisible="False" Margin="0,12,0,0" Padding="16,10" CornerRadius="12"
-                            Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource AccentBrush}" BorderThickness="1" BoxShadow="0 0 24 0 #33ff3d8b">
+                            Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource AccentBrush}" BorderThickness="1" BoxShadow="0 0 24 0 #3354CFC5">
                         <Grid ColumnDefinitions="Auto,*,Auto,Auto">
                             <Ellipse x:Name="NowPlayingDot" Width="9" Height="9" Fill="{StaticResource AccentBrush}" VerticalAlignment="Center" Margin="0,0,12,0"/>
                             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
@@ -603,7 +568,7 @@
             <!-- Shown while Auto Update downloads a new version at startup -->
             <Border x:Name="AutoUpdateBanner" Grid.Row="2" IsVisible="False" ZIndex="99"
                     Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource AccentBrush}" BorderThickness="1" CornerRadius="10" Padding="18,12"
-                    BoxShadow="0 0 24 0 #33ff3d8b"
+                    BoxShadow="0 0 24 0 #3354CFC5"
                     Margin="0,0,16,16" VerticalAlignment="Bottom" HorizontalAlignment="Right" MaxWidth="420">
                 <TextBlock x:Name="AutoUpdateBannerText" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextBrightBrush}" TextWrapping="Wrap"/>
             </Border>

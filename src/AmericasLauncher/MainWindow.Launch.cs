@@ -153,7 +153,7 @@ public partial class MainWindow
 
         try
         {
-            var options = _launchStore.Get(profile.Id);
+            var options = _launchStore.Get(profile.Id) ?? new RunnerLaunchOptions();
             var process = await _launcher.Launch(
                 profile, _config.GameFolder, _config.GameExe, Log,
                 onExited: () =>

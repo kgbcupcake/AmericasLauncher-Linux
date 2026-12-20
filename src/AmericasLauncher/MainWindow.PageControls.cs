@@ -55,6 +55,12 @@ public partial class MainWindow
     private Expander LaunchConsoleExpander => LaunchView?.LaunchConsoleExpander!;
 
     // ---- HomePage (HomeView)
+    private StackPanel RecentSessionsPanel => HomeView?.RecentSessionsPanel!;
+    private TextBlock RecentSessionsEmptyText => HomeView?.RecentSessionsEmptyText!;
+    private TextBlock HomeHealthSummaryText => HomeView?.HomeHealthSummaryText!;
+    private StackPanel HomeHealthPanel => HomeView?.HomeHealthPanel!;
+    private TextBlock MonthlyPlayTimeText => HomeView?.MonthlyPlayTimeText!;
+    private TextBlock MonthlySessionsText => HomeView?.MonthlySessionsText!;
     private TextBlock OneClickInfoText => HomeView?.OneClickInfoText!;
     private Button OneClickSetupButton => HomeView?.OneClickSetupButton!;
     private Button OneClickCheckButton => HomeView?.OneClickCheckButton!;
@@ -69,7 +75,6 @@ public partial class MainWindow
     private StackPanel ProfilesPanel => HomeView?.ProfilesPanel!;
     private TextBlock ProfilesEmptyText => HomeView?.ProfilesEmptyText!;
     private Button ProfileSaveButton => HomeView?.ProfileSaveButton!;
-    private StackPanel ReleaseNotesPanel => ReleaseNotesView?.ReleaseNotesPanel!;
 
     // ---- DarnerPage (NvidiaView)
     private Button NvidiaGearButton => NvidiaView?.NvidiaGearButton!;
@@ -145,6 +150,10 @@ public partial class MainWindow
     private ItemsControl VodkaRuntimeList => VodkaView?.VodkaRuntimeList!;
     private Button VodkaLauncherButton => VodkaView?.VodkaLauncherButton!;
     private TextBlock VodkaLauncherNote => VodkaView?.VodkaLauncherNote!;
+
+    // ---- External launcher setup, opened from the cards on Launch
+    private Pages.SixMPage SixMView { get; } = new();
+    private Pages.AmericasMPage AmericasMView { get; } = new();
 
     // ---- SixMPage (SixMView)
     private TextBlock SixMStatusText => SixMView?.SixMStatusText!;
@@ -249,7 +258,6 @@ public partial class MainWindow
     private Avalonia.Controls.Shapes.Ellipse CnfCardCommunityDot => CnfView?.CnfCardCommunityDot!;
     private Avalonia.Controls.Shapes.Ellipse CnfCardVodkaDot => CnfView?.CnfCardVodkaDot!;
     private Avalonia.Controls.Shapes.Ellipse CnfCardMiniXsDot => CnfView?.CnfCardMiniXsDot!;
-    private Button CnfVodkaToolsButton => CnfView?.CnfVodkaToolsButton!;
     private StackPanel CnfVodkaOptionsSection => CnfView?.CnfVodkaOptionsSection!;
     private Avalonia.Controls.Primitives.UniformGrid CnfVodkaOptionsGrid => CnfView?.CnfVodkaOptionsGrid!;
     private Button CnfChooseFolderButton => CnfView?.CnfChooseFolderButton!;
@@ -319,9 +327,9 @@ public partial class MainWindow
     private TextBlock WsStatusText => ModsView?.WsStatusText!;
     private TextBlock WsRunnersText => ModsView?.WsRunnersText!;
     private WrapPanel ModsExtraPanel => ModsView?.ModsExtraPanel!;
-    private TextBlock ModsUpdateText => ModsView?.ModsUpdateText!;
-    private Button ModsCheckUpdatesButton => ModsView?.ModsCheckUpdatesButton!;
-    private Button ModsUpdateAllButton => ModsView?.ModsUpdateAllButton!;
+    private TextBlock ModsUpdateText => InstalledModsView?.ModsUpdateText!;
+    private Button ModsCheckUpdatesButton => InstalledModsView?.ModsCheckUpdatesButton!;
+    private Button ModsUpdateAllButton => InstalledModsView?.ModsUpdateAllButton!;
     private ComboBox InstalledModsRunnerBox => InstalledModsView?.InstalledRunnerBox!;
     private WrapPanel InstalledModsCards => InstalledModsView?.InstalledModsCards!;
     private TextBlock InstalledModsStatus => InstalledModsView?.InstalledModsStatus!;
@@ -351,6 +359,9 @@ public partial class MainWindow
     private TextBlock FindGameStatus => SettingsView?.FindGameStatus!;
     private TextBox GameFolderBox => SettingsView?.GameFolderBox!;
     private TextBox GameExeBox => SettingsView?.GameExeBox!;
+    private Grid GamePathsColumns => SettingsView?.GamePathsColumns!;
+    private StackPanel LinuxRuntimeFields => SettingsView?.LinuxRuntimeFields!;
+    private Border GraphicsCard => SettingsView?.GraphicsCard!;
     private Border LinuxCard => SettingsView?.LinuxCard!;
     private Expander LinuxExpander => SettingsView?.LinuxExpander!;
     private ComboBox ProtonBox => SettingsView?.ProtonBox!;

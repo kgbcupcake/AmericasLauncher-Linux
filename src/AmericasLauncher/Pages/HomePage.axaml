@@ -1,225 +1,82 @@
-<UserControl xmlns="https://github.com/avaloniaui"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:controls="clr-namespace:AmericasLauncher.Controls"
-             x:Class="AmericasLauncher.Pages.HomePage">
-
-    <UserControl.Resources>
-        <!-- A runner chip: opens the page the runner is on (its Tag names the sidebar button) -->
-        <ControlTheme x:Key="RunnerChip" TargetType="Button" BasedOn="{StaticResource SecondaryButton}">
-            <Setter Property="FontSize" Value="12.5"/>
-            <Setter Property="FontWeight" Value="Normal"/>
-            <Setter Property="Padding" Value="12,6"/>
-            <Setter Property="Margin" Value="0,0,8,8"/>
-        </ControlTheme>
-    </UserControl.Resources>
-
-    <UserControl.Styles>
-        <Style Selector="TextBlock.SectionTitle">
-            <Setter Property="FontSize" Value="15"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Foreground" Value="{StaticResource TextBrightBrush}"/>
-            <Setter Property="Margin" Value="0,0,0,10"/>
-        </Style>
-        <Style Selector="Border.HomeCard">
-            <Setter Property="Background" Value="{StaticResource CardBrush}"/>
-            <Setter Property="BorderBrush" Value="{StaticResource CardBorderBrush}"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CornerRadius" Value="{StaticResource CardRadius}"/>
-            <Setter Property="Padding" Value="20,18"/>
-        </Style>
-        <Style Selector="TextBlock.Vendor">
-            <Setter Property="FontSize" Value="13.5"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Foreground" Value="{StaticResource TextBrightBrush}"/>
-            <Setter Property="VerticalAlignment" Value="Center"/>
-        </Style>
-        <Style Selector="Border.PlanIcon">
-            <Setter Property="Width" Value="34"/>
-            <Setter Property="Height" Value="34"/>
-            <Setter Property="CornerRadius" Value="8"/>
-            <Setter Property="Background" Value="{StaticResource PanelBrush}"/>
-            <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="VerticalAlignment" Value="Center"/>
-        </Style>
-        <Style Selector="Border.PlanIcon > TextBlock">
-            <Setter Property="FontSize" Value="13"/>
-            <Setter Property="Foreground" Value="{StaticResource AccentBrush}"/>
-            <Setter Property="HorizontalAlignment" Value="Center"/>
-            <Setter Property="VerticalAlignment" Value="Center"/>
-        </Style>
-        <Style Selector="TextBlock.PlanText">
-            <Setter Property="FontSize" Value="13"/>
-            <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
-            <Setter Property="TextWrapping" Value="Wrap"/>
-            <Setter Property="VerticalAlignment" Value="Center"/>
-            <Setter Property="Margin" Value="14,0,0,0"/>
-        </Style>
-        <Style Selector="Button.HeroButton">
-            <Setter Property="FontSize" Value="14.5"/>
-            <Setter Property="Padding" Value="26,12"/>
-            <Setter Property="Margin" Value="10,0,0,0"/>
-        </Style>
-    </UserControl.Styles>
-
-    <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <StackPanel Spacing="22" Margin="0,0,0,8">
-
-            <!-- ═════════════ QUICK PLAY HERO: the game picture, Quick Play on top of it ═════════════ -->
-            <Border CornerRadius="14" ClipToBounds="True" Height="360" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1">
-                <Panel>
-                    <Image Source="avares://AmericasLauncher/assets/background.jpg" Stretch="UniformToFill" Opacity="0.6"/>
-                    <!-- Fade the picture into the page at the bottom and the left, where the text sits -->
-                    <Border>
-                        <Border.Background>
-                            <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
-                                <GradientStop Color="#330f0a16" Offset="0"/>
-                                <GradientStop Color="#660f0a16" Offset="0.45"/>
-                                <GradientStop Color="#f20f0a16" Offset="1"/>
-                            </LinearGradientBrush>
-                        </Border.Background>
-                    </Border>
-                    <Border>
-                        <Border.Background>
-                            <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%">
-                                <GradientStop Color="#990f0a16" Offset="0"/>
-                                <GradientStop Color="#000f0a16" Offset="0.6"/>
-                            </LinearGradientBrush>
-                        </Border.Background>
-                    </Border>
-
-                    <!-- Quick Play settings: top right of the picture -->
-                    <Button x:Name="OneClickGearButton" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,16,16,0"
-                            Theme="{StaticResource CardIconButton}" Width="34" Height="34"
-                            ToolTip.Tip="Quick Play settings" Click="OneClickGear_Click">
-                        <TextBlock Text="&#xF013;" FontSize="16"/>
-                    </Button>
-                    <Popup x:Name="OneClickMenu" PlacementTarget="{Binding #OneClickGearButton}" Placement="BottomEdgeAlignedRight"
-                           VerticalOffset="6" IsLightDismissEnabled="True">
-                        <Border Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource BorderStrongBrush}" BorderThickness="1" CornerRadius="10" Padding="8">
-                            <StackPanel MinWidth="180">
-                                <Button x:Name="OneClickChangeButton" Theme="{StaticResource SecondaryButton}" Content="Change Settings" HorizontalAlignment="Stretch" Margin="0,0,0,6" Click="OneClickChange_Click"/>
-                                <Button x:Name="OneClickNewButton" Theme="{StaticResource SecondaryButton}" Content="New Setup" HorizontalAlignment="Stretch" Margin="0,0,0,6" Click="OneClickNewSetup_Click"/>
-                                <Button x:Name="OneClickDeleteButton" Theme="{StaticResource SecondaryButton}" Content="Delete Setup" HorizontalAlignment="Stretch" Click="OneClickDelete_Click"/>
-                            </StackPanel>
-                        </Border>
-                    </Popup>
-
-                    <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Bottom" Margin="30,0,26,28">
-                        <StackPanel Grid.Column="0" VerticalAlignment="Bottom" Margin="0,0,24,0">
-                            <TextBlock Text="QUICK PLAY" FontFamily="{StaticResource MonoFont}" FontSize="11" LetterSpacing="3"
-                                       FontWeight="SemiBold" Foreground="{StaticResource SunsetBrush}" Margin="0,0,0,6"/>
-                            <TextBlock Text="Quick Play" FontSize="30" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}"/>
-                            <TextBlock x:Name="OneClickInfoText" FontSize="13.5" Foreground="{StaticResource TextBrush}" TextWrapping="Wrap" Margin="0,6,0,0"/>
-                            <TextBlock x:Name="OneClickStatusText" FontSize="12.5" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" Margin="0,6,0,0"/>
-                        </StackPanel>
-                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Bottom">
-                            <Button x:Name="OneClickSetupButton" Classes="HeroButton" Theme="{StaticResource PlayButton}" Content="Start setup" Click="OneClickNewSetup_Click"/>
-                            <Button x:Name="OneClickCheckButton" Classes="HeroButton" Theme="{StaticResource PatriotBlueButton}" Content="Check Update" Click="OneClickCheck_Click"/>
-                            <Button x:Name="OneClickBuildButton" Classes="HeroButton" Theme="{StaticResource SecondaryButton}" Content="Build" Click="OneClickBuild_Click"/>
-                            <Button x:Name="OneClickPlayButton" Classes="HeroButton" Theme="{StaticResource PlayButton}" Content="▶  Play" Click="OneClickPlay_Click"/>
-                        </StackPanel>
-                    </Grid>
-                </Panel>
-            </Border>
-
-            <!-- ═════════════ RECOMMENDED RUNNERS  |  PLANNED / FUTURE UPDATES ═════════════ -->
-            <Grid ColumnDefinitions="*,18,*">
-                <StackPanel Grid.Column="0">
-                    <TextBlock Classes="SectionTitle" Text="Recommended Runners for now"/>
-                    <Border Classes="HomeCard">
-                        <StackPanel>
-                            <Grid ColumnDefinitions="100,*">
-                                <StackPanel Orientation="Horizontal" Spacing="9" VerticalAlignment="Top" Margin="0,7,0,0">
-                                    <Ellipse Width="8" Height="8" Fill="{StaticResource OnlineBrush}" VerticalAlignment="Center"/>
-                                    <TextBlock Classes="Vendor" Text="NVIDIA"/>
-                                </StackPanel>
-                                <WrapPanel Grid.Column="1">
-                                    <Button Theme="{StaticResource RunnerChip}" Content="VODKA (Larp Based)" Tag="CnfNavButton" Click="RunnerChip_Click"/>
-                                    <Button Theme="{StaticResource RunnerChip}" Content="Larpcity (Larp Based)" Tag="CnfNavButton" Click="RunnerChip_Click"/>
-                                    <Button Theme="{StaticResource RunnerChip}" Content="Original CNF (Larp Based)" Tag="CnfNavButton" Click="RunnerChip_Click"/>
-                                    <Button Theme="{StaticResource RunnerChip}" Content="Darner" Tag="NvidiaNavButton" Click="RunnerChip_Click"/>
-                                </WrapPanel>
-                            </Grid>
-                            <Border Height="1" Background="{StaticResource BorderBrush}" Margin="0,8,0,16"/>
-                            <Grid ColumnDefinitions="100,*">
-                                <StackPanel Orientation="Horizontal" Spacing="9" VerticalAlignment="Top" Margin="0,7,0,0">
-                                    <Ellipse Width="8" Height="8" Fill="{StaticResource OfflineBrush}" VerticalAlignment="Center"/>
-                                    <TextBlock Classes="Vendor" Text="AMD"/>
-                                </StackPanel>
-                                <WrapPanel Grid.Column="1">
-                                    <Button Theme="{StaticResource RunnerChip}" Content="Vodka-RDNA (Larp Based)" Tag="CnfNavButton" Click="RunnerChip_Click"/>
-                                    <Button Theme="{StaticResource RunnerChip}" Content="Larpcity (Larp Based)" Tag="CnfNavButton" Click="RunnerChip_Click"/>
-                                    <Button Theme="{StaticResource RunnerChip}" Content="MiniXS (Larp Based)" Tag="CnfNavButton" Click="RunnerChip_Click"/>
-                                    <Button Theme="{StaticResource RunnerChip}" Content="ReVIctory (Launch page)" Tag="LaunchNavButton" Click="RunnerChip_Click"/>
-                                </WrapPanel>
-                            </Grid>
-                        </StackPanel>
-                    </Border>
-                </StackPanel>
-
-                <StackPanel Grid.Column="2">
-                    <TextBlock Classes="SectionTitle" Text="Planned / Future Updates"/>
-                    <Border Classes="HomeCard">
-                        <StackPanel Spacing="14">
-                            <Grid ColumnDefinitions="Auto,*">
-                                <Border Classes="PlanIcon"><TextBlock Text="&#xF0AC;"/></Border>
-                                <TextBlock Grid.Column="1" Classes="PlanText"
-                                           Text="More launcher languages will be added over time (English, Russian, Spanish, French, Turkish, Polish, Portuguese and Simplified Chinese are already available)."/>
-                            </Grid>
-                            <Grid ColumnDefinitions="Auto,*">
-                                <Border Classes="PlanIcon"><TextBlock Text="&#xF067;"/></Border>
-                                <TextBlock Grid.Column="1" Classes="PlanText"
-                                           Text="The Kelvaroq runner will be added. It is still being built by its own developer and will be added here once it is published."/>
-                            </Grid>
-                            <Grid ColumnDefinitions="Auto,*">
-                                <Border Classes="PlanIcon"><TextBlock Text="&#xF021;"/></Border>
-                                <TextBlock Grid.Column="1" Classes="PlanText"
-                                           Text="Runner updates will be supported, and the launcher will be kept up to date with them."/>
-                            </Grid>
-                            <Grid ColumnDefinitions="Auto,*">
-                                <Border Classes="PlanIcon"><TextBlock Text="&#xF086;"/></Border>
-                                <TextBlock Grid.Column="1" Classes="PlanText"
-                                           Text="Want a new language in the launcher? Send your request through the Questions link at the bottom left."/>
-                            </Grid>
-                        </StackPanel>
-                    </Border>
-                </StackPanel>
-            </Grid>
-
-            <!-- ═════════════ PLAY TIME: from the sessions (MainWindow.HomePlayTime.cs) ═════════════ -->
-            <StackPanel>
-                <Grid ColumnDefinitions="*,Auto">
-                    <TextBlock Classes="SectionTitle" Text="Play time"/>
-                    <TextBlock x:Name="PlayTimeTotalText" Grid.Column="1" FontSize="12" Foreground="{StaticResource TextDimBrush}" VerticalAlignment="Center"/>
-                </Grid>
-                <Border Classes="HomeCard">
-                    <StackPanel>
-                        <StackPanel x:Name="PlayTimePanel" Spacing="8"/>
-                        <TextBlock x:Name="PlayTimeEmptyText" FontSize="12.5" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap"
-                                   Text="Nothing played yet. The time each runner runs from the launcher shows here."/>
-                    </StackPanel>
-                </Border>
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="AmericasLauncher.Pages.HomePage">
+ <UserControl.Styles>
+  <Style Selector="Border.HomeCard"><Setter Property="Background" Value="#EB101C29"/><Setter Property="BorderBrush" Value="#553F6978"/><Setter Property="BorderThickness" Value="1"/><Setter Property="CornerRadius" Value="10"/><Setter Property="Padding" Value="26,20"/></Style>
+  <Style Selector="TextBlock.SectionTitle"><Setter Property="FontSize" Value="20"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Foreground" Value="{StaticResource TextBrightBrush}"/></Style>
+  <Style Selector="TextBlock.HomeIcon"><Setter Property="FontSize" Value="25"/><Setter Property="Foreground" Value="{StaticResource AccentBrush}"/><Setter Property="Width" Value="34"/><Setter Property="VerticalAlignment" Value="Center"/></Style>
+  <Style Selector="Border.Rule"><Setter Property="Height" Value="1"/><Setter Property="Background" Value="#443F6978"/><Setter Property="Margin" Value="0,14,0,10"/></Style>
+  <Style Selector="Button.Shortcut"><Setter Property="Background" Value="Transparent"/><Setter Property="BorderThickness" Value="0"/><Setter Property="HorizontalContentAlignment" Value="Left"/><Setter Property="HorizontalAlignment" Value="Stretch"/><Setter Property="Padding" Value="10,12"/><Setter Property="FontSize" Value="14"/></Style>
+  <Style Selector="Button.Shortcut:pointerover /template/ ContentPresenter"><Setter Property="Background" Value="#282A6572"/></Style>
+ </UserControl.Styles>
+ <ScrollViewer VerticalScrollBarVisibility="Auto">
+  <StackPanel Spacing="20" Margin="0,4,0,12" MaxWidth="1680" HorizontalAlignment="Stretch">
+            <!-- Kept for existing setup/profile workflows that still store their state in MainWindow. -->
+            <StackPanel IsVisible="False">
+                <TextBlock x:Name="OneClickInfoText"/><TextBlock x:Name="OneClickStatusText"/>
+                <Button x:Name="OneClickSetupButton"/><Button x:Name="OneClickCheckButton"/><Button x:Name="OneClickBuildButton"/><Button x:Name="OneClickPlayButton"/>
+                <Button x:Name="OneClickGearButton"/><Button x:Name="OneClickChangeButton"/><Button x:Name="OneClickNewButton"/><Button x:Name="OneClickDeleteButton"/>
+                <Popup x:Name="OneClickMenu"/>
+                <StackPanel x:Name="ProfilesPanel"/><TextBlock x:Name="ProfilesEmptyText"/><Button x:Name="ProfileSaveButton"/>
             </StackPanel>
 
-            <!-- ═════════════ PROFILES: named ways to start the game ═════════════ -->
-            <StackPanel>
-                <TextBlock Classes="SectionTitle" Text="Profiles"/>
-                <Border Classes="HomeCard">
-                    <StackPanel>
-                        <TextBlock FontSize="12.5" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" Margin="0,0,0,12"
-                                   Text="A profile keeps a runner with its start tools and, for Darner, the build and its Game Settings. Play puts all of it in place and starts the game."/>
-                        <StackPanel x:Name="ProfilesPanel"/>
-                        <TextBlock x:Name="ProfilesEmptyText" FontSize="12.5" Foreground="{StaticResource TextBrush}" TextWrapping="Wrap" Margin="0,0,0,10"
-                                   Text="No profiles yet. Set the launcher up the way you want to play, then save it here."/>
-                        <Button x:Name="ProfileSaveButton" Theme="{StaticResource SecondaryButton}" Content="Save the current setup as a profile"
-                                HorizontalAlignment="Left" Margin="0,4,0,0" Click="ProfileSave_Click"/>
-                    </StackPanel>
-                </Border>
-            </StackPanel>
-
-            <TextBlock FontSize="12" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap"
-                       Text="Install a runner, choose your settings and launch your own copy of the game. The Launcher is free and will always remain free."/>
-        </StackPanel>
-    </ScrollViewer>
+   <StackPanel Margin="0,0,0,4">
+    <TextBlock Text="Home" FontSize="34" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}"/>
+    <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,6,0,0"><Ellipse Width="10" Height="10" Fill="{StaticResource OnlineBrush}"/><TextBlock Text="Your launcher at a glance" FontSize="14" Foreground="{StaticResource TextBrush}"/></StackPanel>
+   </StackPanel>
+   <Border Height="210" CornerRadius="12" ClipToBounds="True" BorderBrush="{StaticResource BorderStrongBrush}" BorderThickness="1">
+    <Image Source="avares://AmericasLauncher/assets/home-coast-banner.png" Stretch="UniformToFill" AutomationProperties.Name="Palm-lined oceanfront at sunset"/>
+   </Border>
+   <Grid ColumnDefinitions="*,22,*" RowDefinitions="Auto,20,Auto">
+    <Border x:Name="RecentSessionsCard" Classes="HomeCard">
+     <StackPanel>
+      <StackPanel Orientation="Horizontal" Spacing="10"><TextBlock Classes="HomeIcon" Text="&#xF017;"/><TextBlock Classes="SectionTitle" Text="Recent sessions"/></StackPanel>
+      <Border Classes="Rule"/>
+      <StackPanel x:Name="RecentSessionsPanel"/>
+      <TextBlock x:Name="RecentSessionsEmptyText" Text="Your recent sessions will appear here." Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" Margin="0,18"/>
+     </StackPanel>
+    </Border>
+    <Border Classes="HomeCard" Grid.Column="2">
+     <StackPanel>
+      <StackPanel Orientation="Horizontal" Spacing="10"><TextBlock Classes="HomeIcon" Text="&#xF108;"/><TextBlock Classes="SectionTitle" Text="Launcher health"/></StackPanel>
+      <Border Classes="Rule"/>
+      <Grid ColumnDefinitions="Auto,*" Margin="0,4,0,10">
+       <Border x:Name="HomeHealthMark" Width="46" Height="46" CornerRadius="23" BorderThickness="2" BorderBrush="{StaticResource OnlineBrush}" Margin="0,0,18,0"><TextBlock x:Name="HomeHealthGlyph" Text="✓" FontSize="26" Foreground="{StaticResource OnlineBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+       <TextBlock Grid.Column="1" x:Name="HomeHealthSummaryText" Text="Checking your setup…" FontSize="23" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+      </Grid>
+      <StackPanel x:Name="HomeHealthPanel"/>
+      <Button Classes="Shortcut" Content="View all checks  ↗" Click="OpenChecks_Click" Margin="0,8,0,0"/>
+     </StackPanel>
+    </Border>
+   <Border Classes="HomeCard" Grid.Row="2" MinHeight="{Binding #RecentSessionsCard.Bounds.Height}">
+    <StackPanel>
+     <StackPanel Orientation="Horizontal" Spacing="10"><TextBlock Classes="HomeIcon" Text="&#xF080;"/><TextBlock Classes="SectionTitle" Text="Playtime this month"/></StackPanel>
+     <Border Classes="Rule"/>
+     <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,24,Auto" Margin="0,6,0,4">
+      <StackPanel VerticalAlignment="Center"><TextBlock Text="TOTAL PLAY TIME" FontSize="10" LetterSpacing="1.5" Foreground="{StaticResource TextDimBrush}"/><TextBlock x:Name="MonthlyPlayTimeText" FontSize="26" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}" Margin="0,5,0,0"/></StackPanel>
+      <Border Grid.Column="1" BorderThickness="1,0,0,0" BorderBrush="#55406474" Padding="28,0" VerticalAlignment="Center"><StackPanel><TextBlock Text="SESSIONS" FontSize="10" LetterSpacing="1.5" Foreground="{StaticResource TextDimBrush}"/><TextBlock x:Name="MonthlySessionsText" FontSize="26" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}" Margin="0,5,0,0"/></StackPanel></Border>
+      <Viewbox Grid.Row="2" Grid.ColumnSpan="2" Stretch="Fill" Height="64"><Canvas x:Name="MonthlyActivityChart" Width="300" Height="64"/></Viewbox>
+     </Grid>
+     <Border Classes="Rule"/>
+     <Grid ColumnDefinitions="*,Auto" Margin="0,2,0,6">
+      <TextBlock Text="Last session" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource TextBrightBrush}"/>
+      <TextBlock x:Name="LastSessionRunnerText" Grid.Column="1" FontSize="12" Foreground="{StaticResource TextDimBrush}" TextTrimming="CharacterEllipsis" MaxWidth="180"/>
+     </Grid>
+     <TextBlock x:Name="LastSessionDetailsText" Text="No sessions recorded yet." FontSize="13" Foreground="{StaticResource TextBrush}" TextWrapping="Wrap"/>
+    </StackPanel>
+   </Border>
+   <Border Classes="HomeCard" Grid.Row="2" Grid.Column="2" MinHeight="{Binding #RecentSessionsCard.Bounds.Height}">
+    <StackPanel>
+     <StackPanel Orientation="Horizontal" Spacing="10"><TextBlock Classes="HomeIcon" Text="&#xF021;"/><TextBlock Classes="SectionTitle" Text="Updates needing action"/></StackPanel>
+     <Border Classes="Rule"/>
+     <TextBlock Text="Available updates detected by the launcher" FontSize="12" Foreground="{StaticResource TextDimBrush}" Margin="0,0,0,12"/>
+     <ScrollViewer MaxHeight="200" VerticalScrollBarVisibility="Auto"><StackPanel x:Name="HomeUpdatesPanel" Spacing="8"/></ScrollViewer>
+     <TextBlock x:Name="HomeUpdatesEmptyText" Text="No updates detected yet. Check runners or installed mods for the latest results." FontSize="13" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap"/>
+     <WrapPanel Margin="0,12,0,0">
+      <Button Classes="Shortcut" Content="Runners  ↗" Click="OpenRunners_Click"/>
+      <Button Classes="Shortcut" Content="Installed mods  ↗" Click="OpenInstalledMods_Click"/>
+     </WrapPanel>
+    </StackPanel>
+   </Border>
+   </Grid>
+  </StackPanel>
+ </ScrollViewer>
 </UserControl>

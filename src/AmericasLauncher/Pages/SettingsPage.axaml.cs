@@ -12,9 +12,57 @@ namespace AmericasLauncher.Pages;
 /// </summary>
 public partial class SettingsPage : UserControl
 {
-    public SettingsPage() => InitializeComponent();
+    private bool _linuxAvailable;
+    private string _selectedCategory = "GeneralSettingsCard";
+
+    public SettingsPage()
+    {
+        InitializeComponent();
+        ApplyCategory(_selectedCategory);
+    }
+
+    public void SetLinuxAvailable()
+    {
+        _linuxAvailable = true;
+        LinuxRuntimeFields.IsVisible = true;
+        GamePathsColumns.ColumnDefinitions[1].Width = new GridLength(1, GridUnitType.Star);
+        NvidiaCard.IsVisible = true;
+        PerformanceCard.IsVisible = true;
+        SettingsCategoryTabs.Children.OfType<Button>().Where(b => b.Tag?.ToString() is "GraphicsCard" or "LinuxCard").ToList().ForEach(b => b.IsVisible = true);
+        ApplyCategory(_selectedCategory);
+    }
+
+    private void ApplyCategory(string category)
+    {
+        _selectedCategory = category;
+        var general = category == "GeneralSettingsCard";
+        var game = category == "GamePathsCard";
+        var graphics = category == "GraphicsCard";
+        var linux = category == "LinuxCard";
+        var storage = category == "StorageCard";
+
+        UpdateCard.IsVisible = general;
+        GeneralSettingsCard.IsVisible = general;
+        GamePathsCard.IsVisible = general || game || linux;
+        GraphicsCard.IsVisible = _linuxAvailable && (general || graphics);
+        LinuxCard.IsVisible = _linuxAvailable && linux;
+        CustomRunnerCard.IsVisible = storage;
+        LaunchOptionsCard.IsVisible = storage;
+        StorageCard.IsVisible = storage;
+
+        SettingsScrollViewer.ScrollToHome();
+    }
 
     private static MainWindow? Host => MainWindow.Current;
+
+    private void SettingsCategory_Click(object? sender, RoutedEventArgs e)
+    {
+        if (sender is not Button { Tag: string name } selected) return;
+        foreach (var tab in SettingsCategoryTabs.Children.OfType<Button>())
+            tab.Classes.Remove("active");
+        selected.Classes.Add("active");
+        ApplyCategory(name);
+    }
 
     private void AddEnvRow_Click(object? sender, RoutedEventArgs e) => Host?.AddEnvRow_Click(sender!, e);
     private void AutoUpdate_Changed(object? sender, RoutedEventArgs e) => Host?.AutoUpdate_Changed(sender!, e);

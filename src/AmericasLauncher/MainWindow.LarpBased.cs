@@ -97,7 +97,6 @@ public partial class MainWindow
     }
 
     /// <summary>Larp Based > VODKA > VODKA Launcher: the VODKA page (its own launcher and its runtimes).</summary>
-    internal void CnfVodkaTools_Click(object? sender, RoutedEventArgs e) => VodkaNavButton.IsChecked = true;
 
     private void ApplyLarpBasedArt()
     {

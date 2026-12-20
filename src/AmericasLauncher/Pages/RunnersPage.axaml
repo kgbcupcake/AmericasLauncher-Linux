@@ -181,21 +181,6 @@
                 </ItemsControl>
             </StackPanel>
 
-            <!-- Programs of their own, outside the runner list -->
-            <TextBlock Classes="Section" Text="STANDALONE" Margin="2,16,0,10"/>
-            <UniformGrid Columns="2">
-                <Button Theme="{StaticResource RunnerCard}" Tag="https://github.com/readmet3xt-lab/foxhound" Click="PortRepo_Click">
-                    <Grid RowDefinitions="Auto,*,Auto">
-                        <TextBlock Text="FoxHound" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}"/>
-                        <TextBlock Grid.Row="1" Text="Standalone program. Opens its GitHub repository." FontSize="12.5" TextWrapping="Wrap"
-                                   Foreground="{StaticResource TextDimBrush}" Margin="0,6,0,14"/>
-                        <Grid Grid.Row="2" ColumnDefinitions="*,Auto">
-                            <TextBlock Classes="Repo" Text="github.com/readmet3xt-lab/foxhound"/>
-                            <TextBlock Grid.Column="1" Classes="Open" Text="Open GitHub ↗"/>
-                        </Grid>
-                    </Grid>
-                </Button>
-            </UniformGrid>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

@@ -16,6 +16,28 @@
                 </StackPanel>
             </Grid>
 
+            <Border Classes="ModUpdatesBar">
+                <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+                        <TextBlock x:Name="ModsUpdateTitle" Text="Built-in mod updates" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextBrightBrush}"/>
+                        <TextBlock x:Name="ModsUpdateText" Text="Check every installed mod for a newer release." FontSize="11.5"
+                                   Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button x:Name="ModsCheckUpdatesButton" Theme="{StaticResource SecondaryButton}" Content="Check for updates" Margin="0,0,8,0"
+                                ToolTip.Tip="Reads the newest release of every mod; each card then shows it. Nothing is downloaded." Click="ModsCheckUpdates_Click"/>
+                        <Button x:Name="ModsUpdateAllButton" Theme="{StaticResource PatriotBlueButton}" Content="Update all" IsEnabled="False"
+                                ToolTip.Tip="Updates every mod that has a newer release, for the runners it is installed for." Click="ModsUpdateAll_Click"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+            <Border Classes="ModUpdatesBar">
+                <StackPanel Spacing="6">
+                    <TextBlock Text="Portwatch mod updates" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextBrightBrush}"/>
+                    <ContentControl x:Name="PortwatchUpdatesHost" HorizontalContentAlignment="Stretch"/>
+                </StackPanel>
+            </Border>
+
             <Border Background="{StaticResource CardBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1"
                     CornerRadius="10" Padding="12,8" Margin="0,0,12,2">
                 <TextBlock x:Name="InstalledModsStatus" Text="Choose a runner to see its installed mods."
@@ -27,6 +49,19 @@
     </ScrollViewer>
 
     <UserControl.Styles>
+        <Style Selector="Border.ModUpdatesBar">
+            <Setter Property="Background" Value="{StaticResource CardBrush}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource CardBorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Padding" Value="14,10"/>
+            <Setter Property="Margin" Value="0,10,12,0"/>
+        </Style>
+        <Style Selector="Border.ModUpdatesBar Button">
+            <Setter Property="Padding" Value="12,6"/>
+            <Setter Property="FontSize" Value="12"/>
+        </Style>
+
         <Style Selector="Border.InstalledCard">
             <Setter Property="Background" Value="{StaticResource CardBrush}"/>
             <Setter Property="BorderBrush" Value="{StaticResource CardBorderBrush}"/>

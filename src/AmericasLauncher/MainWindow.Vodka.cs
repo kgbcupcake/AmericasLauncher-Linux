@@ -104,7 +104,9 @@ public partial class MainWindow
     }
 
     /// <summary>Windows: starts vodka-launcher.exe from the VODKA folder. Linux: VODKA's own Linux launcher (downloaded once).</summary>
-    internal async void VodkaLauncher_Click(object? sender, RoutedEventArgs e)
+    internal async void VodkaLauncher_Click(object? sender, RoutedEventArgs e) => await OpenVodkaLauncherAsync();
+
+    private async Task OpenVodkaLauncherAsync()
     {
         if (OperatingSystem.IsLinux())
         {

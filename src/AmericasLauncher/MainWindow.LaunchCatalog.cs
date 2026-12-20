@@ -68,32 +68,29 @@ public partial class MainWindow
         RunnerCatalogCards.Children.Clear();
         var available = _launchCatalog.ToDictionary(b => b.Id, StringComparer.OrdinalIgnoreCase);
         var selectedIds = CurrentPortwatchLaunchIds();
-        var entries = selectedIds.Where(available.ContainsKey).Select(id => BuildLaunchCatalogEntry(available[id])).ToList();
+        var entries = selectedIds.Distinct(StringComparer.OrdinalIgnoreCase).Where(available.ContainsKey)
+            .Select(id => BuildLaunchCatalogEntry(available[id])).OrderBy(e => e.Build.Rank).ToList();
         var query = (RunnerCatalogSearch?.Text ?? "").Trim();
-        var filtered = entries.Where(entry =>
+        var searchMatches = entries.Where(entry => query.Length == 0
+            || entry.Build.Name.Contains(query, StringComparison.OrdinalIgnoreCase)
+            || (entry.Build.Repo?.Contains(query, StringComparison.OrdinalIgnoreCase) ?? false)).ToList();
+        var installed = entries.Where(IsLaunchCatalogInstalled).Select(e => e.Build.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        bool MatchesFilter(LaunchCatalogEntry entry, string filter) => filter switch
         {
-            bool matchesSearch = query.Length == 0 || entry.Build.Name.Contains(query, StringComparison.OrdinalIgnoreCase)
-                || (entry.Build.Repo?.Contains(query, StringComparison.OrdinalIgnoreCase) ?? false);
-            bool matchesFilter = _launchCatalogFilter switch
-            {
-                "supported" => entry.Supported,
-                "installed" => IsLaunchCatalogInstalled(entry),
-                "nvidia" => entry.Build.NvidiaReports > 0,
-                "amd" => entry.Build.AmdReports > 0,
-                _ => true
-            };
-            return matchesSearch && matchesFilter;
-        }).ToList();
+            "supported" => entry.Supported,
+            "installed" => installed.Contains(entry.Build.Id),
+            "nvidia" => entry.Build.RunsOnNvidia,
+            "amd" => entry.Build.RunsOnAmd,
+            _ => true
+        };
+        var filtered = searchMatches.Where(e => MatchesFilter(e, _launchCatalogFilter)).ToList();
 
         RunnerCatalogFilters.Children.Clear();
-        AddLaunchCatalogFilter("all", $"All · {entries.Count}");
-        AddLaunchCatalogFilter("supported", $"Supported · {entries.Count(e => e.Supported)}");
-        AddLaunchCatalogFilter("installed", $"Installed · {entries.Count(IsLaunchCatalogInstalled)}");
-        AddLaunchCatalogFilter("nvidia", $"NVIDIA · {entries.Count(e => e.Build.NvidiaReports > 0)}");
-        AddLaunchCatalogFilter("amd", $"AMD · {entries.Count(e => e.Build.AmdReports > 0)}");
+        foreach (var (filter, label) in new[] { ("all", "All"), ("supported", "Supported"), ("installed", "Installed"), ("nvidia", "NVIDIA"), ("amd", "AMD") })
+            AddLaunchCatalogFilter(filter, $"{label} · {searchMatches.Count(e => MatchesFilter(e, filter))}");
 
         foreach (var entry in filtered) RunnerCatalogCards.Children.Add(BuildLaunchCatalogCard(entry));
-        RunnerCatalogCount.Text = _launchCatalog.Count == 0 ? "" : $"{filtered.Count} shown · {entries.Count} selected";
+        RunnerCatalogCount.Text = _launchCatalog.Count == 0 ? "" : $"Showing {filtered.Count} of {entries.Count} runners";
         if (filtered.Count == 0 && entries.Count > 0)
             RunnerCatalogStatus.Text = query.Length > 0 ? "No builds match that search." : "No builds match this filter.";
         else if (entries.Count > 0)

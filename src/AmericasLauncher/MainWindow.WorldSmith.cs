@@ -215,7 +215,9 @@ public partial class MainWindow
     }
 
     /// <summary>Install: downloads the newest worldsmith.dll.</summary>
-    internal async void WsInstallLatest_Click(object? sender, RoutedEventArgs e)
+    internal async void WsInstallLatest_Click(object? sender, RoutedEventArgs e) => await WsInstallLatestAsync();
+
+    private async Task WsInstallLatestAsync()
     {
         WsInstallMenu.IsOpen = false;
         if (_wsBusy) return;

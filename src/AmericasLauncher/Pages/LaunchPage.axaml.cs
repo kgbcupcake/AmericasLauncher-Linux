@@ -16,6 +16,33 @@ public partial class LaunchPage : UserControl
 
     private static MainWindow? Host => MainWindow.Current;
 
+    private async void SixMLauncher_Click(object? sender, RoutedEventArgs e)
+    {
+        if (Host is { } host) await host.OpenExternalLauncherAsync(sixM: true);
+    }
+
+    private async void AmericasMLauncher_Click(object? sender, RoutedEventArgs e)
+    {
+        if (Host is { } host) await host.OpenExternalLauncherAsync(sixM: false);
+    }
+
+    private async void SixMSetup_Click(object? sender, RoutedEventArgs e)
+    {
+        if (Host is { } host) await host.OpenExternalLauncherAsync(sixM: true, setup: true);
+    }
+
+    private async void AmericasMSetup_Click(object? sender, RoutedEventArgs e)
+    {
+        if (Host is { } host) await host.OpenExternalLauncherAsync(sixM: false, setup: true);
+    }
+
+    private async void VODKALauncher_Click(object? sender, RoutedEventArgs e)
+    {
+        if (Host is { } host) await host.OpenVodkaLauncherCardAsync();
+    }
+
+    private void VODKASetup_Click(object? sender, RoutedEventArgs e) => Host?.ShowVodkaLauncherOptions();
+
     private void RunnerCatalogSearch_Changed(object? sender, TextChangedEventArgs e) => Host?.PortwatchLaunchSearchChanged();
     private void RunnerCatalogRefresh_Click(object? sender, RoutedEventArgs e) => Host?.RefreshPortwatchLaunchCatalog();
     private void RunnerCatalogManage_Click(object? sender, RoutedEventArgs e) => Host?.ManagePortwatchLaunchRunners();

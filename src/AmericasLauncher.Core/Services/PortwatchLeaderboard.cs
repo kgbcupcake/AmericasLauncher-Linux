@@ -6,7 +6,11 @@ namespace AmericasLauncher.Services;
 /// <summary>A tested port build from PortWatch's public community leaderboard.</summary>
 internal sealed record PortwatchLeaderboardBuild(
     string Id, string Name, string? Repo, string Status, double Score, int Testers, int Reports,
-    int NvidiaReports, int AmdReports, double? AverageFps, string? IconUrl, int Rank, bool FullyTested);
+    int NvidiaReports, int AmdReports, double? AverageFps, string? IconUrl, int Rank, bool FullyTested)
+{
+    public bool RunsOnNvidia { get; init; }
+    public bool RunsOnAmd { get; init; }
+}
 
 internal static class PortwatchLeaderboard
 {
@@ -29,6 +33,7 @@ internal static class PortwatchLeaderboard
             var fps = Property(item, "gta");
             double? averageFps = Number(fps, "fps", out var value) ? value : null;
             var vendors = Property(item, "byVendor");
+            var gpuSupport = ReadGpuSupport(item, property.Name, ReadText(item, "repo"));
             ranked.Add(new(
                 property.Name,
                 ReadText(item, "name") is { Length: > 0 } name ? name : property.Name,
@@ -42,11 +47,41 @@ internal static class PortwatchLeaderboard
                 averageFps,
                 ReadText(item, "iconUrl") is { Length: > 0 } icon ? icon : null,
                 0,
-                AllNeedsMet(need)));
+                AllNeedsMet(need))
+            {
+                RunsOnNvidia = gpuSupport.Nvidia,
+                RunsOnAmd = gpuSupport.Amd
+            });
         }
 
         return ranked.OrderByDescending(b => b.Score).ThenByDescending(b => b.Testers)
             .Take(Math.Clamp(take, 1, 500)).Select((b, i) => b with { Rank = i + 1 }).ToList();
+    }
+
+    private static (bool Nvidia, bool Amd) ReadGpuSupport(JsonElement item, string id, string? repo)
+    {
+        // Known vendor-specific variants keep their intended GPU family. A test report is not a support claim.
+        var identity = id.ToLowerInvariant();
+        var repository = (repo ?? "").Trim().TrimEnd('/').ToLowerInvariant();
+        if (repository.EndsWith(".git", StringComparison.Ordinal)) repository = repository[..^4];
+        if (identity is "vodka-rdna" or "larp-amd" or "larp-amd-rdna1"
+            || repository is "vglalala/vodka-rdna" or "https://github.com/vglalala/vodka-rdna") return (false, true);
+        if (identity == "vodka" || repository is "skuza-oss/vodka" or "https://github.com/skuza-oss/vodka") return (true, false);
+
+        // PortWatch's runs-on rule: RT-on results, at least five reports, and >= half the best vendor's FPS.
+        // https://portwatch-vi.xyz/assets/js/lab-engine.js (LAB_GPU_MIN_REPORTS / LAB_GPU_SHARE).
+        var rtOn = ReadText(item, "rt") == "on" ? item : Property(Property(item, "modes"), "on");
+        var vendors = Property(rtOn, "byVendor");
+        double? Fps(string vendor)
+        {
+            var row = Property(vendors, vendor);
+            return ReadInt(row, "reports") >= 5 && Number(row, "fps", out var fps) && fps > 0 ? fps : null;
+        }
+        var nvidia = Fps("NVIDIA");
+        var amd = Fps("AMD");
+        var best = new[] { nvidia, amd, Fps("Intel") }.Max();
+        return (nvidia is { } n && best is { } b && n >= b * 0.5,
+                amd is { } a && best is { } top && a >= top * 0.5);
     }
 
     private static bool AllNeedsMet(JsonElement need)

@@ -2,21 +2,23 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="AmericasLauncher.Pages.ModsPage">
     <!-- Portwatch catalog and launcher-managed mod installers. Runner folder management lives in Library > Mods > Folders. -->
-    <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <StackPanel MaxWidth="1400" HorizontalAlignment="Left" Margin="0,0,0,16">
-            <Grid ColumnDefinitions="*,Auto" Margin="0,0,12,4">
-                <StackPanel VerticalAlignment="Center">
-                    <TextBlock Text="Mods Installer" FontSize="22" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}"/>
-                    <TextBlock Text="Install, update or remove a mod for the runners you pick. Hover a description to read all of it."
-                               FontSize="12" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" Margin="0,2,0,0"/>
-                </StackPanel>
-                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Spacing="8">
-                    <Button Theme="{StaticResource SecondaryButton}" Content="Run a Windows program" VerticalAlignment="Center"
-                            ToolTip.Tip="Runs a mod's setup or tool (.exe) in the launcher's Wine prefix, where it can see your runners." Click="RunWindowsProgram_Click"/>
-                    <Button x:Name="BrowsePortwatchButton" Theme="{StaticResource PatriotBlueButton}" Content="Browse Portwatch mods" VerticalAlignment="Center"
-                            ToolTip.Tip="The catalog of mods Portwatch lists, with a review before anything is installed." Click="BrowsePortwatch_Click"/>
-                </StackPanel>
-            </Grid>
+    <Grid RowDefinitions="Auto,*">
+
+        <Grid ColumnDefinitions="*,Auto" Margin="0,0,12,4">
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="Mods" FontSize="22" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}"/>
+                <TextBlock Text="Browse, install and manage mods for your runners."
+                           FontSize="12" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Spacing="8">
+                <Button Theme="{StaticResource SecondaryButton}" Content="Run a Windows program" VerticalAlignment="Center"
+                        ToolTip.Tip="Runs a mod's setup or tool (.exe) in the launcher's Wine prefix, where it can see your runners." Click="RunWindowsProgram_Click"/>
+
+            </StackPanel>
+        </Grid>
+        <ContentControl x:Name="PortwatchBrowserHost" Grid.Row="1" Margin="0,14,12,16" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/>
+        <!-- Retained controls back the dedicated installers and update status. -->
+        <StackPanel IsVisible="False">
 
             <!-- MFG Unlocker for Nvidia: winmm.dll in the chosen runners' mods folders. Hidden, as upstream v3.4.0 took it
                  off the Mods page (Darner's MFG options stay). A winmm.dll installed before is still loaded at the start. -->
@@ -44,32 +46,6 @@
                 </StackPanel>
             </Border>
 
-            <!-- Updates of every installed mod at once (MainWindow.ModUpdates.cs). -->
-            <Border Classes="ModUpdatesBar">
-                <Grid ColumnDefinitions="*,Auto">
-                    <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
-                        <TextBlock x:Name="ModsUpdateTitle" Text="Mod updates" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextBrightBrush}"/>
-                        <TextBlock x:Name="ModsUpdateText" Text="Check every installed mod for a newer release." FontSize="11.5"
-                                   Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" Margin="0,2,0,0"/>
-                    </StackPanel>
-                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                        <Button x:Name="ModsCheckUpdatesButton" Theme="{StaticResource SecondaryButton}" Content="Check for updates" Margin="0,0,8,0"
-                                ToolTip.Tip="Reads the newest release of every mod; each card then shows it. Nothing is downloaded." Click="ModsCheckUpdates_Click"/>
-                        <Button x:Name="ModsUpdateAllButton" Theme="{StaticResource PatriotBlueButton}" Content="Update all" IsEnabled="False"
-                                ToolTip.Tip="Updates every mod that has a newer release, for the runners it is installed for." Click="ModsUpdateAll_Click"/>
-                    </StackPanel>
-                </Grid>
-            </Border>
-            <Grid ColumnDefinitions="*,Auto" Margin="0,14,12,0">
-                <StackPanel>
-                    <TextBlock Classes="ModSection" Text="Top 15 Portwatch mods" Margin="2,0,0,0"/>
-                    <TextBlock x:Name="PortwatchCatalogStatus" Text="Loading the live Portwatch catalog…" FontSize="11.5"
-                               Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" Margin="2,2,0,8"/>
-                </StackPanel>
-                <Button Grid.Column="1" Theme="{StaticResource SecondaryButton}" Content="Browse and install" VerticalAlignment="Center"
-                        ToolTip.Tip="Open the full catalog to review compatibility and install a mod." Click="BrowsePortwatch_Click"/>
-            </Grid>
-            <WrapPanel x:Name="PortwatchCatalogPanel" ItemWidth="330"/>
             <TextBlock Classes="ModSection" Text="Mods" IsVisible="False"/>
             <!-- The cards built in code (Truekeys, Menyoo, Achievements ...) are added after World Smith. -->
             <WrapPanel x:Name="ModsExtraPanel" ItemWidth="450" IsVisible="False">
@@ -99,9 +75,8 @@
                 </Border>
             </WrapPanel>
 
-
         </StackPanel>
-    </ScrollViewer>
+    </Grid>
 
     <UserControl.Styles>
         <!-- One look for every card on the page, those built in code too (they take the same classes). -->
@@ -110,18 +85,6 @@
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Foreground" Value="{StaticResource TextDimBrush}"/>
             <Setter Property="Margin" Value="2,14,0,8"/>
-        </Style>
-        <Style Selector="Border.ModUpdatesBar">
-            <Setter Property="Background" Value="{StaticResource CardBrush}"/>
-            <Setter Property="BorderBrush" Value="{StaticResource CardBorderBrush}"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CornerRadius" Value="10"/>
-            <Setter Property="Padding" Value="14,10"/>
-            <Setter Property="Margin" Value="0,10,12,0"/>
-        </Style>
-        <Style Selector="Border.ModUpdatesBar Button">
-            <Setter Property="Padding" Value="12,6"/>
-            <Setter Property="FontSize" Value="12"/>
         </Style>
         <Style Selector="Border.ModCard TextBlock.ModStatus.ModUpdate">
             <Setter Property="Foreground" Value="{StaticResource WarningBrush}"/>

@@ -302,7 +302,6 @@ public partial class MainWindow
         CnfCardLmb.Classes.Set("Open", CnfIsLmb);
         ShowSuspectOrRunner();
         CnfTitleText.Text = CnfRunnerName;
-        CnfVodkaToolsButton.IsVisible = CnfActive == CnfRunner.Vodka;   // the VODKA page is about VODKA's own folder
         CnfChooseFolderButton.IsVisible = CnfIsOriginal;
         CnfHeaderDescription.Text = Localizer.T(CnfActive switch
         {

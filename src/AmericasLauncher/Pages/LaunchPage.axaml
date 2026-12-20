@@ -7,8 +7,8 @@
             <StackPanel MaxWidth="1500" HorizontalAlignment="Left" Margin="0,0,0,16" Spacing="12">
                 <Grid ColumnDefinitions="*,Auto,Auto" Margin="0,0,12,0">
                     <StackPanel VerticalAlignment="Center">
-                        <TextBlock Text="PORTS &amp; RUNNERS" FontSize="26" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}"/>
-                        <TextBlock Text="Community builds, ranked by PortWatch testing. Choose a supported runner to install, update, or play."
+                        <TextBlock Text="LAUNCH" FontSize="26" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}"/>
+                        <TextBlock Text="Open a launcher, or choose a community runner to install and play."
                                    FontSize="12.5" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" Margin="0,3,0,0"/>
                     </StackPanel>
                     <Button Grid.Column="1" x:Name="RunnerCatalogManage" Theme="{StaticResource SecondaryButton}" Content="Manage runners" Padding="14,7"
@@ -17,6 +17,64 @@
                             VerticalAlignment="Center" Click="RunnerCatalogRefresh_Click"/>
                 </Grid>
 
+                <WrapPanel Margin="0,0,0,6">
+                    <Grid Width="300" Height="206" Margin="0,0,12,8">
+                        <Button Classes="LauncherTile" Theme="{StaticResource SecondaryButton}" Click="SixMLauncher_Click"
+                                HorizontalAlignment="Stretch" VerticalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                                Padding="20" CornerRadius="14" Background="{StaticResource CardBrush}"
+                                BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1"
+                                AutomationProperties.Name="Open SixM launcher">
+                            <StackPanel Spacing="10" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <Image Source="/assets/launchers/sixm.png" Width="76" Height="76" Stretch="Uniform"/>
+                                <TextBlock Text="SixM" FontSize="19" FontWeight="SemiBold" Foreground="{StaticResource TextBrightBrush}" HorizontalAlignment="Center"/>
+                                <TextBlock Text="Open launcher ↗" FontSize="12" Foreground="{StaticResource TextDimBrush}" HorizontalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Theme="{StaticResource CardIconButton}" HorizontalAlignment="Right" VerticalAlignment="Top"
+                                Margin="0,10,10,0" Width="30" Height="30" Click="SixMSetup_Click"
+                                ToolTip.Tip="SixM setup and options" AutomationProperties.Name="SixM setup and options">
+                            <TextBlock Classes="Glyph" Text="&#xF013;" FontSize="12"/>
+                        </Button>
+                    </Grid>
+                    <Grid Width="300" Height="206" Margin="0,0,12,8">
+                        <Button Classes="LauncherTile" Theme="{StaticResource SecondaryButton}" Click="AmericasMLauncher_Click"
+                                HorizontalAlignment="Stretch" VerticalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                                Padding="20" CornerRadius="14" Background="{StaticResource CardBrush}"
+                                BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1"
+                                AutomationProperties.Name="Open AmericasM launcher">
+                            <StackPanel Spacing="10" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <Image Source="/assets/launchers/americasm.png" Width="76" Height="76" Stretch="Uniform"/>
+                                <TextBlock Text="AmericasM" FontSize="19" FontWeight="SemiBold" Foreground="{StaticResource TextBrightBrush}" HorizontalAlignment="Center"/>
+                                <TextBlock Text="Open launcher ↗" FontSize="12" Foreground="{StaticResource TextDimBrush}" HorizontalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Theme="{StaticResource CardIconButton}" HorizontalAlignment="Right" VerticalAlignment="Top"
+                                Margin="0,10,10,0" Width="30" Height="30" Click="AmericasMSetup_Click"
+                                ToolTip.Tip="AmericasM setup and options" AutomationProperties.Name="AmericasM setup and options">
+                            <TextBlock Classes="Glyph" Text="&#xF013;" FontSize="12"/>
+                        </Button>
+                    </Grid>
+                    <Grid Width="300" Height="206" Margin="0,0,12,8">
+                        <Button Classes="LauncherTile" Theme="{StaticResource SecondaryButton}" Click="VODKALauncher_Click"
+                                HorizontalAlignment="Stretch" VerticalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                                Padding="20" CornerRadius="14" Background="{StaticResource CardBrush}"
+                                BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1"
+                                AutomationProperties.Name="Open VODKA launcher">
+                            <StackPanel Spacing="10" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <Image Source="/assets/launchers/vodka.png" Width="76" Height="76" Stretch="Uniform"/>
+                                <TextBlock Text="VODKA" FontSize="19" FontWeight="SemiBold" Foreground="{StaticResource TextBrightBrush}" HorizontalAlignment="Center"/>
+                                <TextBlock Text="Open launcher ↗" FontSize="12" Foreground="{StaticResource TextDimBrush}" HorizontalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Theme="{StaticResource CardIconButton}" HorizontalAlignment="Right" VerticalAlignment="Top"
+                                Margin="0,10,10,0" Width="30" Height="30" Click="VODKASetup_Click"
+                                ToolTip.Tip="VODKA setup and options" AutomationProperties.Name="VODKA setup and options">
+                            <TextBlock Classes="Glyph" Text="&#xF013;" FontSize="12"/>
+                        </Button>
+                    </Grid>
+                </WrapPanel>
+
+                <TextBlock Text="Community runners" FontSize="18" FontWeight="SemiBold" Foreground="{StaticResource TextBrightBrush}"/>
                 <StackPanel x:Name="RunnerCatalogFilters" Orientation="Horizontal" Spacing="7"/>
 
                 <Grid ColumnDefinitions="*,Auto" Margin="0,0,12,0">

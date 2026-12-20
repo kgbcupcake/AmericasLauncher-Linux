@@ -9,61 +9,65 @@ using AmericasLauncher.Services;
 namespace AmericasLauncher;
 
 /// <summary>
-/// Mods Installer > Browse Portwatch mods: opens <see cref="PortwatchBrowser"/> in its own window. Only the runners that
+/// The Mods page hosts <see cref="PortwatchBrowser"/> inside the main window. Only the runners that
 /// are really installed and whose mods or plugins folder is not a game, saves or launcher folder are offered. A mod the
 /// launcher has an installer for is started with that installer when the player picks it; the catalog cannot supply a command.
 /// </summary>
 public partial class MainWindow
 {
-    private bool _portwatchOpen;
+    private PortwatchBrowser? _portwatchBrowser;
 
     private bool ModInstallBusy => _keroseneBusy || _achBusy || _radioBusy || _menyooBusy || _trueKeysBusy || _wsBusy || _mfgBusy || _homesteadBusy || SaveBackupGameRunning;
 
-    internal async void BrowsePortwatch_Click(object? sender, RoutedEventArgs e)
+    private async Task ShowPortwatchPageAsync()
     {
-        if (_portwatchOpen) return;
-        _portwatchOpen = true;
-        var initialSearch = (sender as Control)?.Tag as string;
+        if (_portwatchBrowser != null)
+        {
+            _portwatchBrowser.RefreshInstalled();
+            return;
+        }
         var browser = new PortwatchBrowser(PortwatchRunners, CheckPortwatchRunner, BuiltInInstalled, BuiltInRemoveAsync,
             installVise: runner => InstallViseAsync(runner.Name, Path.GetDirectoryName(runner.Exe)!),
-            favourites: _config.PortwatchFavourites, saveFavourites: () => _configService.Save(_config), initialSearch: initialSearch);
-        var win = NewDialog("Portwatch Mods", 1100, 740);
-        win.Content = new Border { Padding = new Avalonia.Thickness(20), Child = browser };
-        bool closeAfterCleanup = false;
-        win.Closing += (_, args) =>
+            favourites: _config.PortwatchFavourites, saveFavourites: () => _configService.Save(_config),
+            installBuiltIn: InstallPortwatchBuiltInAsync);
+        _portwatchBrowser = browser;
+        ModsView.FindControl<ContentControl>("PortwatchBrowserHost")!.Content = browser;
+        InstalledModsView.FindControl<ContentControl>("PortwatchUpdatesHost")!.Content = browser.BuildUpdateControls();
+        Activated += (_, _) => browser.RefreshInstalled();
+        browser.InstallingChanged += installing => IsEnabled = !installing;
+        browser.InstalledChanged += () => { if (InstalledModsView.IsVisible) RefreshInstalledModsCards(); };
+        Closing += async (_, args) =>
         {
-            if (browser.IsBusy) { args.Cancel = closeAfterCleanup = true; }
+            if (!browser.IsBusy) { browser.Close(); return; }
+            args.Cancel = true;
             browser.Close();
+            await browser.Completion;
+            Close();
         };
-        browser.InstallingChanged += installing => win.IsEnabled = !installing;
-        // A mod's own card can install or remove it while the browser is open; look again when the browser comes back.
-        win.Activated += (_, _) => browser.RefreshInstalled();
-        win.Show(this);
-        try { await browser.BrowseAsync(); }
-        finally { _portwatchOpen = false; }
-        if (closeAfterCleanup || win.IsVisible) win.Close();
-        RefreshCnfPaths();
+        await browser.InitializeAsync();
+    }
 
-        // Only launcher-owned names can start the dedicated installers; each keeps its own runner choice and checks.
-        if (browser.BuiltIn == null) return;
+    private async Task InstallPortwatchBuiltInAsync(string name)
+    {
         if (ModInstallBusy)
         {
             await LocBox.Show("Wait for the current operation or game to finish.", "Mods", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
-        switch (browser.BuiltIn)
+        switch (name)
         {
             case "Menyoo DX12": await MenyooInstallAsync(); break;
             case "Kerosene": await KeroseneInstallAsync(null); break;
-            case "World Smith": WsInstallLatest_Click(sender, e); break;
+            case "World Smith": await WsInstallLatestAsync(); break;
             case "SumoNoir Achievements": await AchievementsInstallLatestAsync(); break;
             case "Custom Radio": await RadioRunAsync("/install"); break;
-            case "MFG Unlocker": MfgInstallLatest_Click(sender, e); break;
+            case "MFG Unlocker": await MfgInstallLatestAsync(); break;
             case "Leonida Exchange": await LeonidaInstallAsync(null); break;
             default:
-                if (ReleaseModCard(browser.BuiltIn) is { } card) await ReleaseModInstallAsync(card, update: false);
+                if (ReleaseModCard(name) is { } card) await ReleaseModInstallAsync(card, update: false);
                 break;
         }
+        RefreshCnfPaths();
     }
 
     /// <summary>A release-mod card on the Mods page by its title (Modmee Character Editor, VarIable Weather Everywhere).</summary>

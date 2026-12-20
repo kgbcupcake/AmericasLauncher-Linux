@@ -16,14 +16,11 @@ public partial class ModsPage : UserControl
 
     private static MainWindow? Host => MainWindow.Current;
 
-    private void BrowsePortwatch_Click(object? sender, RoutedEventArgs e) => Host?.BrowsePortwatch_Click(sender, e);
     private void CnfModsOpen_Click(object? sender, RoutedEventArgs e) => Host?.CnfModsOpen_Click(sender!, e);
     private void CnfCommunityModsOpen_Click(object? sender, RoutedEventArgs e) => Host?.CnfCommunityModsOpen_Click(sender!, e);
     private void ModsOpen_Click(object? sender, RoutedEventArgs e) => Host?.ModsOpen_Click(sender!, e);
     private void ModsRefresh_Click(object? sender, RoutedEventArgs e) => Host?.ModsRefresh_Click(sender!, e);
     private void ModsVicOpen_Click(object? sender, RoutedEventArgs e) => Host?.ModsVicOpen_Click(sender!, e);
-    private void ModsCheckUpdates_Click(object? sender, RoutedEventArgs e) => Host?.ModsCheckUpdates_Click(sender, e);
-    private void ModsUpdateAll_Click(object? sender, RoutedEventArgs e) => Host?.ModsUpdateAll_Click(sender, e);
     private void BogdyAddMod_Click(object? sender, RoutedEventArgs e) => Host?.BogdyAddMod_Click(sender, e);
     private void RunWindowsProgram_Click(object? sender, RoutedEventArgs e) => Host?.RunWindowsProgram_Click(sender, e);
     private void LocalModInstall_Click(object? sender, RoutedEventArgs e) => Host?.LocalModInstall_Click(sender, e);

@@ -13,11 +13,11 @@ namespace AmericasLauncher.Controls;
 /// </summary>
 public sealed class AmbientBackground : Control
 {
-    private static readonly Color Pink = Color.Parse("#ff3d8b");
-    private static readonly Color Orange = Color.Parse("#ff8a3d");
-    private static readonly Color Purple = Color.Parse("#8b3dff");
+    private static readonly Color Teal = Color.Parse("#54CFC5");
+    private static readonly Color Orange = Color.Parse("#FFB183");
+    private static readonly Color Lavender = Color.Parse("#8E9FC8");
 
-    private const double Strength = 0.55;   // 0..1: how strong the lights are
+    private const double Strength = 0.30;   // 0..1: how strong the lights are
     private const double Speed = 0.35;      // how fast they drift
 
     private readonly Stopwatch _clock = Stopwatch.StartNew();
@@ -57,9 +57,9 @@ public sealed class AmbientBackground : Control
     {
         var rect = new Rect(Bounds.Size);
         var t = _clock.Elapsed.TotalSeconds * Speed;
-        Radial(context, rect, Pink, 0.22 + 0.18 * Math.Sin(t * 0.31), 0.18 + 0.14 * Math.Cos(t * 0.23), 0.70, 0.30);
+        Radial(context, rect, Teal, 0.22 + 0.18 * Math.Sin(t * 0.31), 0.18 + 0.14 * Math.Cos(t * 0.23), 0.70, 0.30);
         Radial(context, rect, Orange, 0.80 + 0.15 * Math.Cos(t * 0.27), 0.78 + 0.15 * Math.Sin(t * 0.19), 0.75, 0.26);
-        Radial(context, rect, Purple, 0.5 + 0.28 * Math.Sin(t * 0.17 + 2), 0.5 + 0.22 * Math.Cos(t * 0.21 + 1), 0.55, 0.12);
+        Radial(context, rect, Lavender, 0.5 + 0.28 * Math.Sin(t * 0.17 + 2), 0.5 + 0.22 * Math.Cos(t * 0.21 + 1), 0.55, 0.12);
     }
 
     private static void Radial(DrawingContext context, Rect rect, Color color, double x, double y, double radius, double alpha)

@@ -24,9 +24,38 @@ public sealed record RaceEntry(
     string Key = "",
     bool Followed = false)
 {
+    public string IconUrl { get; init; } = "";
+    public string CreatorAvatarUrl => HasRepo && Uri.TryCreate(RepoUrl, UriKind.Absolute, out var uri)
+        && uri.Host.Equals("github.com", StringComparison.OrdinalIgnoreCase)
+        && uri.AbsolutePath.Split('/', StringSplitOptions.RemoveEmptyEntries) is [var owner, ..]
+            ? $"https://avatars.githubusercontent.com/{Uri.EscapeDataString(owner)}?s=96" : "";
+    public string RepositoryLabel => HasRepo ? RepoUrl.Replace("https://github.com/", "") : "Community build";
+    public string RepositoryButtonText => HasRepo ? "GitHub ↗" : "Repo unavailable";
+    public int Testers { get; init; }
+    public string CrashRateText { get; init; } = "—";
+    public bool HasCrashRate { get; init; }
+    public bool HasWindows { get; init; }
+    public bool HasLinux { get; init; }
+    public bool HasNvidia => GpuText.Contains("Nvidia", StringComparison.OrdinalIgnoreCase);
+    public bool HasAmd => GpuText.Contains("AMD", StringComparison.OrdinalIgnoreCase);
+    public double PerformanceProgress { get; init; }
+    public double RenderProgress { get; init; }
+    public double MemoryProgress { get; init; }
+    private static readonly string[] StageLabels = ["Exe runs", "First frame", "Main menu", "In the world", "Playable"];
+    public IReadOnlyList<RaceStage> Stages
+    {
+        get
+        {
+            var reached = Reached == "Complete" ? StageLabels.Length - 1 : Array.IndexOf(StageLabels, Reached);
+            return StageLabels.Select((label, index) => new RaceStage(label, index <= reached)).ToArray();
+        }
+    }
+
     /// <summary>The follow button of the build's card.</summary>
     public string FollowText => Followed ? "★ Following" : "☆ Follow";
 }
+
+public sealed record RaceStage(string Label, bool Reached);
 
 public sealed record PortStatusReport(string UpdatedAt, RaceEntry? Leader, double Top3Average, IReadOnlyList<RaceEntry> Race);
 
@@ -148,8 +177,24 @@ public sealed class PortStatusService
             $"{r.Score:0.0}%", r.Score, ReachedLabel(r.Reached),
             fpsText, renderText, memText, rtText,
             $"{testers} testers · {r.Evidence} with evidence", gpuText, "",
-            ReportUrlPrefix + Uri.EscapeDataString(r.Key), r.Key);
+            ReportUrlPrefix + Uri.EscapeDataString(r.Key), r.Key)
+        {
+            IconUrl = Str(b, "iconUrl", ""),
+            Testers = testers,
+            HasCrashRate = b.TryGetProperty("crashesPerHour", out var crash) && crash.ValueKind == JsonValueKind.Number,
+            CrashRateText = b.TryGetProperty("crashesPerHour", out var rate) && rate.ValueKind == JsonValueKind.Number && rate.TryGetDouble(out var crashRate)
+                ? $"ϟ {crashRate:0.##}/h" : "—",
+            HasWindows = HasReports(b, "Windows"),
+            HasLinux = HasReports(b, "Linux"),
+            PerformanceProgress = Math.Clamp(Num(tracks, "perf") * 100, 0, 100),
+            RenderProgress = Math.Clamp(render * 100, 0, 100),
+            MemoryProgress = Math.Clamp(Num(tracks, "memory") * 100, 0, 100)
+        };
     }
+
+    private static bool HasReports(JsonElement build, string os) =>
+        build.TryGetProperty("byOs", out var platforms) && platforms.ValueKind == JsonValueKind.Object
+        && platforms.TryGetProperty(os, out var row) && Int(row, "reports") > 0;
 
     private static string ReachedLabel(string key) => key switch
     {

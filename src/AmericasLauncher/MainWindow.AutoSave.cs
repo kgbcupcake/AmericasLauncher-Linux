@@ -3,6 +3,8 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
+using Avalonia.Media.Imaging;
+using Avalonia.Platform;
 using System.IO;
 using AmericasLauncher.Controls;
 using AmericasLauncher.Services;
@@ -31,10 +33,18 @@ public partial class MainWindow
     private const string AutoSaveBackupName = "saves.old";
 
     /// <summary>One row of the list: the save, and the runners it is installed in.</summary>
-    public sealed record AutoSaveItem(string Name, string Url, string InstalledOn)
+    public sealed record AutoSaveItem(string Name, string Url, string InstalledOn, Bitmap Artwork)
     {
         public override string ToString() => Name + InstalledOn;
     }
+
+    // Share decoded artwork across cards and refreshes, matching the Ports page's asset loading.
+    private static readonly Lazy<Bitmap[]> SaveCardArtwork = new(() =>
+        new[] { "neon-skyline", "night-drive", "palms", "sunset-coast" }.Select(name =>
+        {
+            using var stream = AssetLoader.Open(new Uri($"avares://AmericasLauncher/assets/port-status/{name}.png"));
+            return Bitmap.DecodeToWidth(stream, 440);
+        }).ToArray());
 
     private bool _autoSaveBusy;
 
@@ -131,10 +141,11 @@ public partial class MainWindow
         UpdateAutoSaveButtons();
         var installed = _config.AutoSaveInstalled;
         var selected = (AutoSaveListBox.SelectedItem as AutoSaveItem)?.Url;
-        var items = _autoSaveSaves.Concat(LocalSaveItems()).OrderBy(s => s.Name, StringComparer.OrdinalIgnoreCase).Select(save =>
+        var artwork = SaveCardArtwork.Value;
+        var items = _autoSaveSaves.Concat(LocalSaveItems()).OrderBy(s => s.Name, StringComparer.OrdinalIgnoreCase).Select((save, index) =>
         {
             var runners = AutoSaveAllLabels.Where(l => installed.TryGetValue(l, out var n) && n == save.Name).ToList();
-            return new AutoSaveItem(save.Name, save.Url, runners.Count == 0 ? "" : "   Installed: " + string.Join(", ", runners));
+            return new AutoSaveItem(save.Name, save.Url, runners.Count == 0 ? "" : "   Installed: " + string.Join(", ", runners), artwork[index % artwork.Length]);
         }).ToList();
         AutoSaveListBox.ItemsSource = items;
         AutoSaveListBox.SelectedItem = items.FirstOrDefault(i => i.Url == selected);
@@ -159,54 +170,30 @@ public partial class MainWindow
         }
 
         AutoSaveLog($"Install \"{save.Name}\" pressed ({save.Url})");
-        // 1) The first Install keeps the current saves folder of each runner as saves.old. Made only when there is none yet.
-        var made = new List<string>();
-        try
+        // Detect save destinations each time the picker opens; stale folders are checked again before installation.
+        var destinations = AutoSaveAllLabels.Select(label => (Label: label, Folder: AutoSaveSavesFolder(label)))
+            .ToList();
+        var readyCount = destinations.Count(d => d.Folder is { } folder && Directory.Exists(folder));
+        var boxes = destinations.Select(d =>
         {
-            foreach (var label in AutoSaveAllLabels)
+            var ready = d.Folder is { } folder && Directory.Exists(folder);
+            var box = new CheckBox
             {
-                var saves = AutoSaveSavesFolder(label);
-                if (saves == null) continue;
-                var backup = AutoSaveBackupPath(saves);
-                if (Directory.Exists(backup)) continue;
-                await Task.Run(() => SaveZip.CopyBackup(saves, backup));
-                made.Add(label);
-                AutoSaveLog($"  backup made: {backup}");
-            }
-        }
-        catch (Exception ex)
-        {
-            AutoSaveLog("  backup failed: " + ex);
-            await LocBox.Show("Could not make the saves.old backup: " + ex.Message, "Auto Save", MessageBoxButton.OK, MessageBoxImage.Error);
-            return;
-        }
-        if (made.Count > 0)
-        {
-            await LocBox.Show(
-                "Your current save was kept in a backup folder called saves.old, next to the saves folder, for: " +
-                string.Join(", ", made) + ".\n\n" +
-                "This backup stays the same from now on, however often you install. To bring your current save back, press Re-Save.",
-                "Auto Save", MessageBoxButton.OK, MessageBoxImage.Information);
-        }
-
-        // 2) Which runner(s) to install the save into.
-        CheckBox Box(string text, bool on) => new() { Content = text, IsChecked = on, Margin = new Thickness(0, 0, 0, 8), FontSize = 13 };
-        var darnerBox = Box("Darner", true);
-        var victoryBox = Box("VIctory Based Runners", false);
-        var cnfBox = Box("CNF", false);
-        var communityBox = Box("Community CNF-Larp", false);
-        var vodkaBox = Box("VODKA", false);
-        var vodkaRdnaBox = Box("Vodka-RDNA", false);
-        var miniXsBox = Box("MiniXS", false);
-        var gimzzyBox = Box("Gimzzy", false);
-        var bogdyBox = Box("VIctory - Bogdy", false);
-        var boxes = new[] { (darnerBox, AutoSaveDarner), (victoryBox, AutoSaveVictory), (cnfBox, AutoSaveCnf), (communityBox, AutoSaveCommunity), (vodkaBox, AutoSaveVodka), (vodkaRdnaBox, AutoSaveVodkaRdna), (miniXsBox, AutoSaveMiniXs), (gimzzyBox, AutoSaveGimzzy), (bogdyBox, AutoSaveBogdy) };
+                Content = d.Label + (ready ? " · Ready" : " · No save folder yet"),
+                IsEnabled = ready,
+                IsChecked = ready && readyCount == 1,
+                Margin = new Thickness(0, 0, 0, 8), FontSize = 13
+            };
+            ToolTip.SetTip(box, ready ? Win(d.Folder!) : "Install and start this runner once, then reopen this picker.");
+            return (box, d.Label);
+        }).ToArray();
         var ok = Dialogs.NewButton("Install", primary: true);
         ok.IsDefault = true;
         ok.Margin = new Thickness(0, 0, 8, 0);
         var cancel = Dialogs.NewButton("Cancel", primary: false);
         cancel.IsCancel = true;
-        var win = Dialogs.NewWindow("Install save", 460, 515);
+        var win = Dialogs.NewWindow("Install save", 520, 560);
+        ok.IsEnabled = readyCount > 0;
         var picked = false;
         ok.Click += async (_, _) =>
         {
@@ -220,7 +207,15 @@ public partial class MainWindow
         };
         cancel.Click += (_, _) => win.Close();
         var title = new TextBlock { Text = "Install \"" + save.Name + "\" into:", FontSize = 14, Margin = new Thickness(0, 0, 0, 12), TextWrapping = Avalonia.Media.TextWrapping.Wrap };
-        win.Content = Dialogs.Layout([title, darnerBox, victoryBox, cnfBox, communityBox, vodkaBox, miniXsBox], ok, cancel);
+        var choices = new StackPanel();
+        foreach (var (box, _) in boxes) choices.Children.Add(box);
+        var detection = new TextBlock
+        {
+            Text = readyCount > 0 ? $"{readyCount} save destinations detected. Choose where to install."
+                : "No save destinations detected. Install and start a runner once, then try again.",
+            TextWrapping = Avalonia.Media.TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 12)
+        };
+        win.Content = Dialogs.Layout([title, detection, new ScrollViewer { Content = choices, MaxHeight = 340 }], ok, cancel);
         await Dialogs.ShowAsync(win, this);
         if (!picked)
         {
@@ -248,6 +243,18 @@ public partial class MainWindow
         var done = new List<string>();
         try
         {
+            // Back up only the chosen destinations, after the picker is confirmed.
+            foreach (var label in targets)
+            {
+                var saves = AutoSaveSavesFolder(label);
+                if (saves == null || !Directory.Exists(saves)) continue;
+                var backup = AutoSaveBackupPath(saves);
+                if (!Directory.Exists(backup))
+                {
+                    await Task.Run(() => SaveZip.CopyBackup(saves, backup));
+                    AutoSaveLog($"  backup made: {backup}");
+                }
+            }
             AutoSaveInfoText.Text = "Installing " + save.Name + "...";
             if (save.Url.StartsWith(LocalSaveUrlPrefix, StringComparison.OrdinalIgnoreCase))
             {

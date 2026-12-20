@@ -101,6 +101,7 @@ public partial class MainWindow
     /// <summary>Shows or hides the update badges, from what is known now. Cheap: called whenever a tag may have changed.</summary>
     private void RefreshUpdateBadges()
     {
+        RefreshHomeUpdates();
         if (DarnerUpdateBadge == null) return;
         var darner = NewerRelease(DarnerReleaseKey, _config.NvidiaTag);
         var fox = NewerRelease(FoxHoundReleaseKey, _config.FoxHoundTag);

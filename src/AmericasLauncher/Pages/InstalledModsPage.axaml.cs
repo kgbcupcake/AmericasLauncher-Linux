@@ -13,4 +13,6 @@ public partial class InstalledModsPage : UserControl
 
     private void Runner_SelectionChanged(object? sender, SelectionChangedEventArgs e) => Host?.InstalledModsRunnerChanged();
     private void RefreshInstalledMods_Click(object? sender, RoutedEventArgs e) => Host?.RefreshInstalledMods_Click(sender, e);
+    private void ModsCheckUpdates_Click(object? sender, RoutedEventArgs e) => Host?.ModsCheckUpdates_Click(sender, e);
+    private void ModsUpdateAll_Click(object? sender, RoutedEventArgs e) => Host?.ModsUpdateAll_Click(sender, e);
 }

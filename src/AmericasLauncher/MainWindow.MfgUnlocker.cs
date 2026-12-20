@@ -177,7 +177,9 @@ public partial class MainWindow
     }
 
     /// <summary>Install: downloads the newest MFGUnlocker zip.</summary>
-    internal async void MfgInstallLatest_Click(object? sender, RoutedEventArgs e)
+    internal async void MfgInstallLatest_Click(object? sender, RoutedEventArgs e) => await MfgInstallLatestAsync();
+
+    private async Task MfgInstallLatestAsync()
     {
         MfgInstallMenu.IsOpen = false;
         if (_mfgBusy) return;

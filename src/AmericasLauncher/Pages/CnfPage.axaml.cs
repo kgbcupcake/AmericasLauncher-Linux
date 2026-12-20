@@ -31,7 +31,6 @@ public partial class CnfPage : UserControl
     private void CnfRuntime_Click(object? sender, RoutedEventArgs e) => Host?.CnfRuntime_Click(sender, e);
     private void CnfPerformance_Click(object? sender, RoutedEventArgs e) => Host?.CnfPerformance_Click(sender, e);
     private void CnfPreSettings_Click(object? sender, RoutedEventArgs e) => Host?.CnfPreSettings_Click(sender, e);
-    private void CnfVodkaTools_Click(object? sender, RoutedEventArgs e) => Host?.CnfVodkaTools_Click(sender, e);
     private void CnfReport_Click(object? sender, RoutedEventArgs e) => Host?.CnfReport_Click(sender, e);
     private void CnfCheckFolder_Click(object? sender, RoutedEventArgs e) => Host?.CnfCheckFolder_Click(sender, e);
     private void CnfMoveFolder_Click(object? sender, RoutedEventArgs e) => Host?.CnfMoveFolder_Click(sender, e);

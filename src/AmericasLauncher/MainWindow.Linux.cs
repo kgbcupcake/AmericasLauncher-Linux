@@ -23,9 +23,7 @@ public partial class MainWindow
     private void InitLinuxSettings()
     {
         if (Linux is not { } linux) return;
-        LinuxCard.IsVisible = true;
-        NvidiaCard.IsVisible = true;
-        PerformanceCard.IsVisible = true;
+        SettingsView.SetLinuxAvailable();
         _linuxLoading = true;
 
         ProtonBox.Items.Clear();

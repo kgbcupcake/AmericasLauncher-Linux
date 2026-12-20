@@ -27,11 +27,13 @@
 
   <ItemGroup>
     <!-- Every release note is shown in Home > Release Notes. -->
-    <EmbeddedResource Include="..\..\release-notes\v*.md" LogicalName="relnotes/%(Filename)%(Extension)" />
     <AvaloniaResource Include="assets\logo.png" />
+    <AvaloniaResource Include="assets\port-status\*.png" />
+    <AvaloniaResource Include="assets\launchers\*.png" />
     <!-- Also next to the app: the Linux menu entry (scripts/install-linux.sh) uses it as the icon. -->
     <Content Include="assets\logo.png" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <AvaloniaResource Include="assets\background.jpg" />
+    <AvaloniaResource Include="assets\home-coast-banner.png" />
     <!-- Upstream's cover collage: the Larp Based page's banner and a portrait cut from it for each runner row. -->
     <AvaloniaResource Include="assets\covers\cover.png" />
     <!-- The pictures in the sidebar and on buttons (house, gear, ...): drawn from this font on every system. -->

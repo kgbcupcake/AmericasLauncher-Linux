@@ -3,16 +3,23 @@
              xmlns:controls="clr-namespace:AmericasLauncher.Controls"
              x:Class="AmericasLauncher.Pages.SavePage">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <StackPanel MaxWidth="820" HorizontalAlignment="Left" Width="820" Margin="0,0,0,16">
-            <TextBlock Text="Save" FontSize="22" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}"/>
-            <TextBlock Text="All Victory-based runners support this page."
-                       FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource WarningBrush}" TextWrapping="Wrap" Margin="0,6,0,12"/>
+        <StackPanel MaxWidth="1380" HorizontalAlignment="Stretch" Margin="0,0,20,20" Spacing="14">
+            <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,2">
+                <StackPanel Spacing="4">
+                    <TextBlock Text="Save Manager" FontSize="28" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}"/>
+                    <TextBlock Text="Manage cloud saves and open runner save folders from one place."
+                               FontSize="13" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap"/>
+                </StackPanel>
+                <Border Grid.Column="1" Background="{StaticResource HoverBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="14,9" VerticalAlignment="Center">
+                    <TextBlock Text="VICTORY RUNNERS" FontSize="10" FontWeight="Bold" Foreground="{StaticResource WarningBrush}"/>
+                </Border>
+            </Grid>
             <!-- Auto Save: the saves of isaac-btw/AmericasLauncher's saves folder and the saves exported or imported on this PC -->
-            <Border Background="{StaticResource CardBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20,16" Margin="0,0,0,16">
-                <StackPanel>
-                    <TextBlock Text="Auto Save" FontSize="14" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}"/>
-                    <TextBlock Text="Choose a save and press Install to put it into the saves folder of the runners you pick. The first Install keeps your current saves as saves.old next to the saves folder; Re-Save brings them back. Export/Import keeps saves on this PC: they show in the list too."
-                               FontSize="12" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" Margin="0,4,0,10"/>
+            <Border Background="{StaticResource CardBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20,16" Margin="0">
+                <StackPanel Spacing="2">
+                    <TextBlock Text="Auto Save" FontSize="18" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}"/>
+                    <TextBlock Text="Choose a save card, then install it to one or more runners. Your current saves are backed up first."
+                               FontSize="12.5" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" Margin="0,4,0,8"/>
                     <WrapPanel Margin="0,0,0,8">
                         <Button x:Name="AutoSaveInstallButton" Theme="{StaticResource PatriotBlueButton}" Content="Install" Margin="0,0,10,0" Click="AutoSaveInstall_Click"/>
                         <Button x:Name="AutoSaveReSaveButton" Theme="{StaticResource SecondaryButton}" Content="Re-Save" IsEnabled="False" Margin="0,0,10,0" Click="AutoSaveReSave_Click"/>
@@ -24,26 +31,38 @@
                         <Button Theme="{StaticResource SecondaryButton}" Content="Import Save" Click="AutoSaveImport_Click"/>
                     </StackPanel>
                     <TextBlock x:Name="AutoSaveInfoText" FontSize="12" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" Margin="0,0,0,8"/>
-                    <ListBox x:Name="AutoSaveListBox" Height="180" Background="{StaticResource InputBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="10"
-                             Foreground="{StaticResource TextBrush}" FontSize="12.5">
+                    <ListBox x:Name="AutoSaveListBox" MinHeight="90" MaxHeight="230" Background="Transparent" BorderThickness="0"
+                             Foreground="{StaticResource TextBrush}" FontSize="12.5" SelectionMode="Single">
+                        <ListBox.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ListBox.ItemsPanel>
                         <ListBox.ItemTemplate>
                             <DataTemplate>
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="{Binding Name}" Foreground="{StaticResource TextBrush}"/>
-                                    <TextBlock Text="{Binding InstalledOn}" Foreground="{StaticResource OnlineBrush}"/>
-                                </StackPanel>
+                                <Border Width="220" Height="158" Background="{StaticResource InputBrush}" BorderBrush="{StaticResource CardBorderBrush}"
+                                        BorderThickness="1" CornerRadius="12" Margin="0,0,9,9" ClipToBounds="True">
+                                    <Grid RowDefinitions="108,*">
+                                        <Border Grid.Row="0" ClipToBounds="True">
+                                            <Image Source="{Binding Artwork}" Stretch="Uniform" Margin="5"/>
+                                        </Border>
+
+                                        <StackPanel Grid.Row="1" Margin="9,5,9,5" Spacing="2">
+                                            <TextBlock Text="{Binding Name}" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource TextBrightBrush}" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Text="{Binding InstalledOn}" FontSize="9.5" Foreground="{StaticResource OnlineBrush}" TextTrimming="CharacterEllipsis"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
                             </DataTemplate>
                         </ListBox.ItemTemplate>
                     </ListBox>
                 </StackPanel>
             </Border>
 
-            <Border Background="{StaticResource CardBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20,16" Margin="0,0,0,16">
+            <TextBlock Text="Runner save folders" FontSize="18" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}"/>
+            <WrapPanel>
+            <Border Background="{StaticResource CardBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="14" Padding="14,12" Margin="0,0,0,0">
                 <StackPanel>
-                    <TextBlock Text="Darner Save folder" FontSize="14" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}"/>
-                    <TextBlock Text="Found automatically: %LOCALAPPDATA%\darner\data\&lt;TITLE_ID&gt;\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here."
-                               FontSize="12" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" Margin="0,4,0,10"/>
-                    <TextBox x:Name="SavePathBox" IsReadOnly="True" Theme="{StaticResource ModernTextBox}" FontFamily="Cascadia Mono,Consolas,DejaVu Sans Mono,monospace" FontSize="12.5" Margin="0,0,0,10"/>
+                    <TextBlock Text="Darner" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}"/>
+                    <TextBlock Text="Located automatically: %LOCALAPPDATA%\darner\data\&lt;TITLE_ID&gt;\saves. The launcher finds the title ID automatically. This folder cannot be changed here."
+                               FontSize="12" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" IsVisible="False" Margin="0,4,0,8"/>
+                    <TextBox x:Name="SavePathBox" IsReadOnly="True" Theme="{StaticResource ModernTextBox}" FontFamily="Cascadia Mono,Consolas,DejaVu Sans Mono,monospace" FontSize="12" Margin="0,0,0,8"/>
                     <WrapPanel Margin="0,0,0,8">
                         <Button x:Name="SaveOpenButton" Theme="{StaticResource PatriotBlueButton}" Content="Open save folder" Margin="0,0,10,0" Click="SaveOpen_Click"/>
                         <Button Theme="{StaticResource SecondaryButton}" Content="Refresh" Click="SaveRefresh_Click"/>
@@ -51,13 +70,12 @@
                     <TextBlock x:Name="SaveInfoText" FontSize="12" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" IsVisible="False"/>
                 </StackPanel>
             </Border>
-
-            <Border Background="{StaticResource CardBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20,16" Margin="0,0,0,16">
+            <Border Background="{StaticResource CardBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="14" Padding="14,12" Margin="0,0,0,0">
                 <StackPanel>
-                    <TextBlock Text="VIctory Based Runners Save folder" FontSize="14" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}"/>
-                    <TextBlock Text="Found automatically: %LOCALAPPDATA%\victory\data\&lt;TITLE_ID&gt;\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here."
-                               FontSize="12" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" Margin="0,4,0,10"/>
-                    <TextBox x:Name="SaveVicPathBox" IsReadOnly="True" Theme="{StaticResource ModernTextBox}" FontFamily="Cascadia Mono,Consolas,DejaVu Sans Mono,monospace" FontSize="12.5" Margin="0,0,0,10"/>
+                    <TextBlock Text="VIctory Based" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}"/>
+                    <TextBlock Text="Located automatically: %LOCALAPPDATA%\victory\data\&lt;TITLE_ID&gt;\saves. The launcher finds the title ID automatically. This folder cannot be changed here."
+                               FontSize="12" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" IsVisible="False" Margin="0,4,0,8"/>
+                    <TextBox x:Name="SaveVicPathBox" IsReadOnly="True" Theme="{StaticResource ModernTextBox}" FontFamily="Cascadia Mono,Consolas,DejaVu Sans Mono,monospace" FontSize="12" Margin="0,0,0,8"/>
                     <WrapPanel Margin="0,0,0,8">
                         <Button x:Name="SaveVicOpenButton" Theme="{StaticResource PatriotBlueButton}" Content="Open save folder" Margin="0,0,10,0" Click="SaveVicOpen_Click"/>
                         <Button Theme="{StaticResource SecondaryButton}" Content="Refresh" Click="SaveVicRefresh_Click"/>
@@ -65,32 +83,31 @@
                     <TextBlock x:Name="SaveVicInfoText" FontSize="12" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" IsVisible="False"/>
                 </StackPanel>
             </Border>
-
-            <Border Background="{StaticResource CardBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20,16" Margin="0,0,0,16">
+            <Border Background="{StaticResource CardBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="14" Padding="14,12" Margin="0,0,0,0">
                 <StackPanel>
-                    <TextBlock Text="Original CNF save folder" FontSize="14" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}"/>
-                    <TextBlock Text="Found automatically: %LOCALAPPDATA%\CNF-Larp\data\&lt;TITLE_ID&gt;\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here."
-                               FontSize="12" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" Margin="0,4,0,10"/>
-                    <TextBox x:Name="CnfSavePathBox" IsReadOnly="True" Theme="{StaticResource ModernTextBox}" FontFamily="Cascadia Mono,Consolas,DejaVu Sans Mono,monospace" FontSize="12.5" Margin="0,0,0,10"/>
+                    <TextBlock Text="Original CNF" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}"/>
+                    <TextBlock Text="Located automatically: %LOCALAPPDATA%\CNF-Larp\data\&lt;TITLE_ID&gt;\saves. The launcher finds the title ID automatically. This folder cannot be changed here."
+                               FontSize="12" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" IsVisible="False" Margin="0,4,0,8"/>
+                    <TextBox x:Name="CnfSavePathBox" IsReadOnly="True" Theme="{StaticResource ModernTextBox}" FontFamily="Cascadia Mono,Consolas,DejaVu Sans Mono,monospace" FontSize="12" Margin="0,0,0,8"/>
                     <WrapPanel>
                         <Button x:Name="CnfSaveOpenButton" Theme="{StaticResource PatriotBlueButton}" Content="Open save folder" Margin="0,0,10,0" Click="CnfSaveOpen_Click"/>
                         <Button Theme="{StaticResource SecondaryButton}" Content="Refresh" Click="CnfSaveRefresh_Click"/>
                     </WrapPanel>
                 </StackPanel>
             </Border>
-
-            <Border Background="{StaticResource CardBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20,16">
+            <Border Background="{StaticResource CardBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="14" Padding="14,12">
                 <StackPanel>
-                    <TextBlock Text="Larpcity (Community) save folder" FontSize="14" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}"/>
-                    <TextBlock Text="Found automatically: %LOCALAPPDATA%\CNF-Larp-Community\data\&lt;TITLE_ID&gt;\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here."
-                               FontSize="12" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" Margin="0,4,0,10"/>
-                    <TextBox x:Name="CnfCommunitySavePathBox" IsReadOnly="True" Theme="{StaticResource ModernTextBox}" FontFamily="Cascadia Mono,Consolas,DejaVu Sans Mono,monospace" FontSize="12.5" Margin="0,0,0,10"/>
+                    <TextBlock Text="Larpcity Community" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}"/>
+                    <TextBlock Text="Located automatically: %LOCALAPPDATA%\CNF-Larp-Community\data\&lt;TITLE_ID&gt;\saves. The launcher finds the title ID automatically. This folder cannot be changed here."
+                               FontSize="12" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" IsVisible="False" Margin="0,4,0,8"/>
+                    <TextBox x:Name="CnfCommunitySavePathBox" IsReadOnly="True" Theme="{StaticResource ModernTextBox}" FontFamily="Cascadia Mono,Consolas,DejaVu Sans Mono,monospace" FontSize="12" Margin="0,0,0,8"/>
                     <WrapPanel>
                         <Button x:Name="CnfCommunitySaveOpenButton" Theme="{StaticResource PatriotBlueButton}" Content="Open save folder" Margin="0,0,10,0" Click="CnfCommunitySaveOpen_Click"/>
                         <Button Theme="{StaticResource SecondaryButton}" Content="Refresh" Click="CnfSaveRefresh_Click"/>
                     </WrapPanel>
                 </StackPanel>
             </Border>
+            </WrapPanel>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

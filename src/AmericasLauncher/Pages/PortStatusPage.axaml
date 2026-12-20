@@ -2,6 +2,77 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:controls="clr-namespace:AmericasLauncher.Controls"
              x:Class="AmericasLauncher.Pages.PortStatusPage">
+    <UserControl.Resources>
+        <LinearGradientBrush x:Key="RaceGradient" StartPoint="0%,0%" EndPoint="100%,0%">
+            <GradientStop Color="#04BFA9" Offset="0"/>
+            <GradientStop Color="#3185FF" Offset="0.6"/>
+            <GradientStop Color="#7757FF" Offset="1"/>
+        </LinearGradientBrush>
+        <ControlTheme x:Key="RaceButton" TargetType="Button" BasedOn="{StaticResource SecondaryButton}">
+            <Setter Property="CornerRadius" Value="20"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Name="ButtonSurface" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}" Padding="{TemplateBinding Padding}">
+                        <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+            <Style Selector="^:pointerover /template/ Border#ButtonSurface">
+                <Setter Property="Opacity" Value="0.8"/>
+            </Style>
+            <Style Selector="^:pressed /template/ Border#ButtonSurface">
+                <Setter Property="Opacity" Value="0.6"/>
+            </Style>
+            <Style Selector="^:focus-visible /template/ Border#ButtonSurface">
+                <Setter Property="BorderBrush" Value="#62ACFF"/>
+                <Setter Property="BorderThickness" Value="2"/>
+            </Style>
+            <Style Selector="^:disabled">
+                <Setter Property="Opacity" Value="0.45"/>
+            </Style>
+            <Setter Property="Padding" Value="16,9"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Background" Value="#202A3A"/>
+            <Setter Property="BorderBrush" Value="#315F9B"/>
+            <Setter Property="Foreground" Value="#62ACFF"/>
+        </ControlTheme>
+        <ControlTheme x:Key="RaceToggleButton" TargetType="ToggleButton" BasedOn="{StaticResource RaceButton}">
+            <Style Selector="^:checked">
+                <Setter Property="Background" Value="#24456B"/>
+            </Style>
+        </ControlTheme>
+    </UserControl.Resources>
+    <UserControl.Styles>
+        <Style Selector="TextBlock.raceMuted">
+            <Setter Property="Foreground" Value="#969AAA"/>
+            <Setter Property="FontSize" Value="11"/>
+        </Style>
+        <Style Selector="Border.raceBadge">
+            <Setter Property="CornerRadius" Value="14"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="9,3"/>
+            <Setter Property="Margin" Value="0,0,6,6"/>
+        </Style>
+        <Style Selector="ProgressBar.raceBar">
+            <Setter Property="Foreground" Value="{StaticResource RaceGradient}"/>
+            <Setter Property="Background" Value="#272934"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Minimum" Value="0"/>
+            <Setter Property="Maximum" Value="100"/>
+            <Setter Property="MinHeight" Value="0"/>
+            <Setter Property="MinWidth" Value="0"/>
+            <Setter Property="Height" Value="5"/>
+            <Setter Property="CornerRadius" Value="7"/>
+        </Style>
+        <Style Selector="Ellipse.stageDot">
+            <Setter Property="Fill" Value="#434655"/>
+        </Style>
+        <Style Selector="Ellipse.stageDot.reached">
+            <Setter Property="Fill" Value="#328BFF"/>
+        </Style>
+    </UserControl.Styles>
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -35,18 +106,17 @@
                     Content="Refresh" VerticalAlignment="Center" Click="PortRefresh_Click"/>
         </Grid>
 
-        <Border Grid.Row="1" Background="{StaticResource CardBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1"
-                CornerRadius="12" Padding="18,14" Margin="0,0,0,16">
+        <Border Grid.Row="1" Background="#191B24" BorderBrush="#303342" BorderThickness="1"
+                CornerRadius="18" Padding="18,14" Margin="0,0,0,16">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
                 <StackPanel>
-                    <TextBlock Text="Closest effort to playable" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource TextDimBrush}"/>
+                    <TextBlock Text="Leading the race" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource TextDimBrush}"/>
                     <TextBlock x:Name="PortLeaderNameText" Text="-" FontSize="18" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}" Margin="0,4,0,8"/>
-                    <ProgressBar x:Name="PortOverallProgressBar" Height="10" Minimum="0" Maximum="100" Value="0"
-                                 Background="{StaticResource SidebarGlassBrush}" Foreground="{StaticResource AccentBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1"/>
+                    <ProgressBar x:Name="PortOverallProgressBar" Classes="raceBar" Height="8" Value="0"/>
                 </StackPanel>
                 <StackPanel Grid.Column="1" HorizontalAlignment="Right" Margin="20,0,0,0">
                     <TextBlock x:Name="PortOverallScoreText" Text="--%" FontSize="26" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}" HorizontalAlignment="Right"/>
@@ -55,84 +125,122 @@
             </Grid>
         </Border>
 
-        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
-            <ItemsControl x:Name="PortRaceList">
+        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <ItemsControl x:Name="PortRaceList" Margin="0,0,8,0">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                        <Border Background="{StaticResource CardBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1"
-                                CornerRadius="12" Padding="18,14" Margin="0,0,0,10">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                </Grid.ColumnDefinitions>
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="Auto"/>
-                                    <RowDefinition Height="Auto"/>
-                                    <RowDefinition Height="Auto"/>
-                                </Grid.RowDefinitions>
-
-                                <StackPanel Grid.Row="0" Grid.Column="0" Orientation="Horizontal">
-                                    <TextBlock Text="{Binding Rank, StringFormat='#{0}'}" FontSize="13" FontWeight="Bold" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                                    <TextBlock Text="{Binding Name}" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}" VerticalAlignment="Center"/>
-                                    <Border Background="{StaticResource AccentFillBrush}" CornerRadius="4" Padding="6,2" Margin="10,0,0,0" VerticalAlignment="Center">
-                                        <TextBlock Text="{Binding Reached}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource AccentBrush}"/>
+                        <Border Background="#191B24" BorderBrush="#303342" BorderThickness="1"
+                                CornerRadius="22" Padding="24" Margin="0,0,0,16">
+                            <Grid ColumnDefinitions="48,*">
+                                <TextBlock Text="{Binding Rank}" FontSize="34" FontWeight="Bold" Foreground="#328BFF" Margin="0,0,10,0"/>
+                                <StackPanel Grid.Column="1">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <Grid ColumnDefinitions="44,*" Margin="0,4,16,0">
+                                            <Border Background="#272934" CornerRadius="13" Width="44" Height="44" VerticalAlignment="Top" ClipToBounds="True">
+                                                <Image Source="avares://AmericasLauncher/assets/port-status/palms.png" Stretch="UniformToFill"
+                                                       Tag="{Binding}" Loaded="CreatorIcon_Loaded" ToolTip.Tip="Creator icon"/>
+                                            </Border>
+                                            <StackPanel Grid.Column="1" Margin="14,0,0,0">
+                                                <TextBlock Text="{Binding Name}" Foreground="#ECEEF5" FontSize="22" FontWeight="Bold" TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock Text="{Binding RepositoryLabel}" Classes="raceMuted" FontSize="12" Margin="0,3,0,0" TextTrimming="CharacterEllipsis"/>
+                                            </StackPanel>
+                                        </Grid>
+                                        <StackPanel Grid.Column="1" HorizontalAlignment="Right">
+                                            <TextBlock Text="{Binding ScoreText}" FontSize="34" FontWeight="Bold" Foreground="#ECEEF5" HorizontalAlignment="Right"/>
+                                            <TextBlock Text="{Binding Reached}" Classes="raceMuted" HorizontalAlignment="Right" Margin="0,0,0,4"/>
+                                        </StackPanel>
+                                    </Grid>
+                                    <Grid ColumnDefinitions="*,Auto" Margin="0,16,0,10">
+                                        <WrapPanel ToolTip.Tip="Platforms and GPU vendors with community test reports. This does not guarantee compatibility.">
+                                            <Border Classes="raceBadge" BorderBrush="#DFE2EB" IsVisible="{Binding HasWindows}">
+                                                <TextBlock Text="▦ Windows" Foreground="#DFE2EB" FontSize="11" FontWeight="SemiBold"/>
+                                            </Border>
+                                            <Border Classes="raceBadge" BorderBrush="#DFE2EB" IsVisible="{Binding HasLinux}">
+                                                <TextBlock Text="Linux" Foreground="#DFE2EB" FontSize="11" FontWeight="SemiBold"/>
+                                            </Border>
+                                            <Border Classes="raceBadge" BorderBrush="#A9DE33" IsVisible="{Binding HasNvidia}">
+                                                <TextBlock Text="NVIDIA" Foreground="#A9DE33" FontSize="11" FontWeight="SemiBold"/>
+                                            </Border>
+                                            <Border Classes="raceBadge" BorderBrush="#FF6B72" IsVisible="{Binding HasAmd}">
+                                                <TextBlock Text="AMD" Foreground="#FF6B72" FontSize="11" FontWeight="SemiBold"/>
+                                            </Border>
+                                        </WrapPanel>
+                                        <WrapPanel Grid.Column="1" VerticalAlignment="Top" Margin="12,0,0,0">
+                                            <Border Background="#22252F" CornerRadius="14" Padding="10,4" Margin="0,0,6,6" ToolTip.Tip="Number of community testers">
+                                                <TextBlock Text="{Binding Testers, StringFormat='Testers  {0}'}" Foreground="#C9CDDA" FontSize="11" FontWeight="SemiBold"/>
+                                            </Border>
+                                            <Border Background="#16332E" CornerRadius="14" Padding="10,4" IsVisible="{Binding HasCrashRate}" ToolTip.Tip="Reported crashes per hour">
+                                                <TextBlock Text="{Binding CrashRateText}" Foreground="#46E0AC" FontSize="11" FontWeight="SemiBold"/>
+                                            </Border>
+                                        </WrapPanel>
+                                    </Grid>
+                                    <ProgressBar Classes="raceBar" Height="14" Value="{Binding Score}" ToolTip.Tip="Community progress score"/>
+                                    <ItemsControl ItemsSource="{Binding Stages}" Margin="0,9,0,0">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <StackPanel Orientation="Horizontal" Spacing="5" Margin="0,0,14,6">
+                                                    <Ellipse Classes="stageDot" Classes.reached="{Binding Reached}" Width="7" Height="7" VerticalAlignment="Center"/>
+                                                    <TextBlock Text="{Binding Label}" FontSize="10.5" Foreground="#CED2DE"/>
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <Border BorderBrush="#303342" BorderThickness="0,1,0,1" Padding="0,13" Margin="0,7,0,14">
+                                        <Grid ColumnDefinitions="*,*,*">
+                                            <Grid Grid.Column="0" RowDefinitions="Auto,Auto" Margin="0,0,18,0">
+                                                <StackPanel Orientation="Horizontal" Spacing="5">
+                                                    <TextBlock Text="◴" Foreground="#328BFF" FontSize="12"/>
+                                                    <TextBlock Text="Frame rate" FontSize="11" FontWeight="SemiBold" Foreground="#C8CCD8"/>
+                                                </StackPanel>
+                                                <StackPanel Grid.Row="1" Margin="0,5,0,0">
+                                                    <TextBlock Text="{Binding FpsText}" Classes="raceMuted" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                                                    <ProgressBar Classes="raceBar" Value="{Binding PerformanceProgress}" ToolTip.Tip="Performance track from community reports"/>
+                                                </StackPanel>
+                                            </Grid>
+                                            <Grid Grid.Column="1" RowDefinitions="Auto,Auto" Margin="0,0,18,0">
+                                                <StackPanel Orientation="Horizontal" Spacing="5">
+                                                    <TextBlock Text="▧" Foreground="#328BFF" FontSize="12"/>
+                                                    <TextBlock Text="Graphical fidelity" FontSize="11" FontWeight="SemiBold" Foreground="#C8CCD8"/>
+                                                </StackPanel>
+                                                <StackPanel Grid.Row="1" Margin="0,5,0,0">
+                                                    <TextBlock Text="{Binding RenderText}" Classes="raceMuted" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                                                    <ProgressBar Classes="raceBar" Value="{Binding RenderProgress}" ToolTip.Tip="Graphical fidelity from community reports"/>
+                                                </StackPanel>
+                                            </Grid>
+                                            <Grid Grid.Column="2" RowDefinitions="Auto,Auto" Margin="0,0,0,0">
+                                                <StackPanel Orientation="Horizontal" Spacing="5">
+                                                    <TextBlock Text="▤" Foreground="#328BFF" FontSize="12"/>
+                                                    <TextBlock Text="Memory use" FontSize="11" FontWeight="SemiBold" Foreground="#C8CCD8"/>
+                                                </StackPanel>
+                                                <StackPanel Grid.Row="1" Margin="0,5,0,0">
+                                                    <TextBlock Text="{Binding MemoryText}" Classes="raceMuted" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                                                    <ProgressBar Classes="raceBar" Value="{Binding MemoryProgress}" ToolTip.Tip="Memory efficiency track from community reports"/>
+                                                </StackPanel>
+                                            </Grid>
+                                        </Grid>
                                     </Border>
-                                    <!-- Hidden in the WPF version too (its style collapsed it in every case). -->
-                                    <Border Background="{StaticResource OfflineSubtleBrush}" CornerRadius="4" Padding="6,2" Margin="8,0,0,0" VerticalAlignment="Center" IsVisible="False">
-                                        <TextBlock Text="{Binding Status}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource OfflineSoftBrush}"/>
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <WrapPanel>
+                                            <Button Theme="{StaticResource RaceButton}" Content="Report a test" Background="{StaticResource RaceGradient}" Foreground="White" BorderThickness="0"
+                                                    Margin="0,0,12,6" Tag="{Binding ReportUrl}" Click="PortRepo_Click"/>
+                                            <ToggleButton x:Name="StatsToggle" Theme="{StaticResource RaceToggleButton}" Content="▥ Stats ⌄" IsChecked="False" Margin="0,0,12,6"/>
+                                            <Button Theme="{StaticResource RaceButton}" Content="{Binding FollowText}" Tag="{Binding Key}"
+                                                    ToolTip.Tip="Receive a desktop notification when this build reaches another stage." Click="PortFollow_Click" Margin="0,0,0,6"/>
+                                        </WrapPanel>
+                                        <Button Grid.Column="1" Theme="{StaticResource RaceButton}" Content="{Binding RepositoryButtonText}" Tag="{Binding RepoUrl}"
+                                                Background="#ECEEF5" Foreground="#191B24" BorderThickness="0" IsEnabled="{Binding HasRepo}"
+                                                Click="PortRepo_Click" VerticalAlignment="Top" Margin="12,0,0,6"/>
+                                    </Grid>
+                                    <Border IsVisible="{Binding IsChecked, ElementName=StatsToggle}" BorderBrush="#303342" BorderThickness="0,1,0,0" Margin="0,8,0,0" Padding="0,12,0,0">
+                                        <WrapPanel>
+                                            <TextBlock Text="{Binding PlatformText}" Classes="raceMuted" Margin="0,0,18,6"/>
+                                            <TextBlock Text="{Binding RtText}" Classes="raceMuted" Margin="0,0,18,6"/>
+                                            <TextBlock Text="{Binding GpuText}" Classes="raceMuted" Margin="0,0,0,6"/>
+                                        </WrapPanel>
                                     </Border>
-                                </StackPanel>
-                                <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding ScoreText}" FontSize="20" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}" VerticalAlignment="Center"/>
-
-                                <WrapPanel Grid.Row="1" Grid.Column="0" Margin="0,10,0,10">
-                                    <Border Background="{StaticResource PanelBrush}" CornerRadius="6" Padding="8,3" Margin="0,0,6,6">
-                                        <TextBlock Text="{Binding RtText}" FontSize="11.5" Foreground="{StaticResource TextBrush}"/>
-                                    </Border>
-                                    <Border Background="{StaticResource PanelBrush}" CornerRadius="6" Padding="8,3" Margin="0,0,6,6">
-                                        <TextBlock Text="{Binding PlatformText}" FontSize="11.5" Foreground="{StaticResource TextBrush}"/>
-                                    </Border>
-                                    <Border Background="{StaticResource PanelBrush}" CornerRadius="6" Padding="8,3" Margin="0,0,6,6">
-                                        <TextBlock Text="{Binding GpuText}" FontSize="11.5" Foreground="{StaticResource TextBrush}"/>
-                                    </Border>
-                                </WrapPanel>
-
-                                <Grid Grid.Row="2" Grid.Column="0">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="*"/>
-                                    </Grid.ColumnDefinitions>
-                                    <StackPanel Grid.Column="0">
-                                        <TextBlock Text="Frame rate" FontSize="11" Foreground="{StaticResource TextDimBrush}"/>
-                                        <TextBlock Text="{Binding FpsText}" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource TextBrightBrush}" Margin="0,3,0,0"/>
-                                    </StackPanel>
-                                    <StackPanel Grid.Column="1">
-                                        <TextBlock Text="Graphical fidelity" FontSize="11" Foreground="{StaticResource TextDimBrush}"/>
-                                        <TextBlock Text="{Binding RenderText}" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource TextBrightBrush}" TextWrapping="Wrap" Margin="0,3,0,0"/>
-                                    </StackPanel>
-                                    <StackPanel Grid.Column="2">
-                                        <TextBlock Text="Memory use" FontSize="11" Foreground="{StaticResource TextDimBrush}"/>
-                                        <TextBlock Text="{Binding MemoryText}" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource TextBrightBrush}" Margin="0,3,0,0"/>
-                                    </StackPanel>
-                                </Grid>
-
-                                <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal"
-                                            VerticalAlignment="Bottom" HorizontalAlignment="Right">
-                                    <Button Theme="{StaticResource SecondaryButton}" Content="{Binding FollowText}" Padding="12,6"
-                                            Margin="0,0,8,0"
-                                            Tag="{Binding Key}"
-                                            ToolTip.Tip="Follow this build: a desktop notification says so when it reaches another stage."
-                                            Click="PortFollow_Click"/>
-                                    <Button Theme="{StaticResource SecondaryButton}" Content="Report a test" Padding="12,6"
-                                            Margin="0,0,8,0"
-                                            Tag="{Binding ReportUrl}"
-                                            ToolTip.Tip="Open this build's test report on portwatch-vi.xyz"
-                                            Click="PortRepo_Click"/>
-                                    <Button Theme="{StaticResource SecondaryButton}" Content="GitHub ↗" Padding="12,6"
-                                            Tag="{Binding RepoUrl}" IsEnabled="{Binding HasRepo}"
-                                            ToolTip.Tip="Open this project's repository"
-                                            Click="PortRepo_Click"/>
                                 </StackPanel>
                             </Grid>
                         </Border>

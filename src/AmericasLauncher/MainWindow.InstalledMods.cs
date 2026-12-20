@@ -33,6 +33,7 @@ public partial class MainWindow
     private async Task RefreshInstalledModsPageAsync(bool forceCatalog = false)
     {
         if (_installedModsLoading || InstalledModsRunnerBox == null) return;
+        OnInstalledModsPageShown();
         _installedModsLoading = true;
         try
         {

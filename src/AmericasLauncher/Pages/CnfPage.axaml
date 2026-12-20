@@ -233,8 +233,6 @@
                                         </Border>
                                     </Popup>
                                     <Button x:Name="CnfCheckButton" Theme="{StaticResource SecondaryButton}" Content="Check for updates" Margin="0,0,6,0" Click="CnfCheck_Click"/>
-                                    <Button x:Name="CnfVodkaToolsButton" Theme="{StaticResource SecondaryButton}" Content="VODKA Launcher ›" Margin="0,0,6,0" IsVisible="False"
-                                            Click="CnfVodkaTools_Click" ToolTip.Tip="VODKA's own launcher and which runtimes are in its folder."/>
                                 </WrapPanel>
                             </Border>
 
