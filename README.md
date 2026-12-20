@@ -23,10 +23,8 @@
 
 Americas Launcher sets up, builds, and starts Xbox Series X|S (GDK) compatibility runners on Linux. It is a native app that builds supported runners on Linux and starts them through Proton. This is the Linux fork of [Americas Launcher](https://github.com/isaac-btw/AmericasLauncher) by isaac-btw.
 
-<div style="border-left: 4px solid #a371f7; background-color: transparent; padding: 12px 16px; margin: 18px 0;">
-  <div style="color: #bc8cff; font-weight: 700; margin-bottom: 8px;">ℹ Important</div>
-  <div style="color: #f0f6fc;">Only use the launcher with games you legally own and unpack on your own PC. Americas Launcher does not include, download, or distribute games, keys, or console SDK files.</div>
-</div>
+> [!IMPORTANT]
+> Only use the launcher with games you legally own and unpack on your own PC. Americas Launcher does not include, download, or distribute games, keys, or console SDK files.
 
 <table align="center" border="1" cellpadding="8" cellspacing="0">
   <tr>
