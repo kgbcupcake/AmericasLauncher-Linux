@@ -3,6 +3,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Interactivity;
+using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
 using AmericasLauncher.Models;
@@ -220,6 +221,11 @@ public partial class MainWindow
 
     private LaunchCatalogEntry BuildLaunchCatalogEntry(PortwatchLeaderboardBuild build)
     {
+        // PortWatch can omit the repository even when its stable build id is known. Keep this main-page
+        // repository action useful after VIctory - Bogdy moved from GTAHub to its official Gitea.
+        if (string.Equals(build.Id, "victory-bogdy", StringComparison.OrdinalIgnoreCase)
+            && string.IsNullOrWhiteSpace(build.Repo))
+            build = build with { Repo = BogdyPackage.PageUrl };
         var cnf = CnfRunnerFor(build);
         if (cnf is { } knownCnf) return new(build, null, knownCnf);
         var profile = _launchProfiles.FirstOrDefault(p => p.HasGitUrl && string.Equals(
@@ -318,11 +324,11 @@ public partial class MainWindow
         });
         body.Children.Add(new TextBlock
         {
-            Text = build.Repo ?? "No public repository listed",
+            Text = LaunchCreator(build),
             FontSize = 11, Foreground = new SolidColorBrush(Color.Parse("#AFA3BB")),
             TextTrimming = TextTrimming.CharacterEllipsis
         });
-        ToolTip.SetTip(body.Children[^1], build.Repo);
+        ToolTip.SetTip(body.Children[^1], build.Repo ?? "Creator not listed");
         var stats = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12, Margin = new Thickness(0, 3, 0, 5) };
         stats.Children.Add(new TextBlock { Text = $"♙ {build.Testers} testers", FontSize = 10.5, Foreground = new SolidColorBrush(Color.Parse("#C8C1D0")) });
         if (build.AverageFps is { } fps)
@@ -353,12 +359,25 @@ public partial class MainWindow
         }
         body.Children.Add(buttons);
         card.Children.Add(body);
-        return new Border
+        var cardBorder = new Border
         {
             Width = 286, Margin = new Thickness(0, 0, 12, 12), Background = new SolidColorBrush(Color.Parse("#18131E")),
             BorderBrush = new SolidColorBrush(Color.Parse("#39253E")), BorderThickness = new Thickness(1),
             CornerRadius = new CornerRadius(12), ClipToBounds = true, Child = card
         };
+        if (entry.Supported)
+        {
+            cardBorder.Cursor = new Cursor(StandardCursorType.Hand);
+            cardBorder.PointerPressed += (_, e) =>
+            {
+                if (!e.GetCurrentPoint(cardBorder).Properties.IsLeftButtonPressed) return;
+                for (Control? source = e.Source as Control; source != null && source != cardBorder; source = source.Parent as Control)
+                    if (source is Button) return; // Keep Play, repository and menu controls on their own actions.
+                OpenLaunchRunnerSettings(entry);
+                e.Handled = true;
+            };
+        }
+        return cardBorder;
     }
 
     private ContextMenu BuildLaunchCatalogMenu(LaunchCatalogEntry entry)
@@ -371,33 +390,26 @@ public partial class MainWindow
             menu.Items.Add(item);
         }
 
+        if (IsLaunchCatalogInstalled(entry))
+        {
+            if (entry.Cnf is { } cnf)
+                Add("Uninstall runner", () => { CnfSelectRunner(cnf); CnfUninstall_Click(null, new RoutedEventArgs()); });
+            else if (entry.Profile is { } profile)
+                Add("Uninstall runner", () => DeleteRunner_Click(new Button { Tag = profile }, new RoutedEventArgs()));
+        }
+        Add("Remove from Launch page", () => RemovePortwatchLaunchRunner(entry.Build.Id));
+        return menu;
+    }
+
+    private void OpenLaunchRunnerSettings(LaunchCatalogEntry entry)
+    {
         if (entry.Cnf is { } cnf)
         {
-            if (_cnfRunning && _cnfRunningRunner == cnf)
-                Add("Stop", () => CnfStop_Click(null, new RoutedEventArgs()));
-            else
-            {
-                Add("Play Series S", () => { CnfSelectRunner(cnf); CnfPlayS_Click(null, new RoutedEventArgs()); });
-                Add("Play Series X", () => { CnfSelectRunner(cnf); CnfPlayX_Click(null, new RoutedEventArgs()); });
-            }
-            Add("Open runner settings", () => { CnfSelectRunner(cnf); CnfNavButton.IsChecked = true; });
+            CnfSelectRunner(cnf);
+            CnfNavButton.IsChecked = true;
         }
         else if (entry.Profile is { } profile)
-        {
-            Add("Launch / stop", () => { RunnerBox.SelectedItem = profile; Launch_Click(null, new RoutedEventArgs()); });
-            Add("Switch GPU", () => { RunnerBox.SelectedItem = profile; Gpu_Click(null, new RoutedEventArgs()); });
-            if (profile.SupportsConsole) Add("Switch console", () => { RunnerBox.SelectedItem = profile; Console_Click(null, new RoutedEventArgs()); });
-            Add("Runner settings", () => OpenRunnerSettings_Click(new Button { Tag = profile }, new RoutedEventArgs()));
-        }
-        // PortWatch housekeeping belongs to its cards. The runner menu stays focused on starting and configuring.
-        if (entry.Cnf == null)
-        {
-            Add("Open PortWatch leaderboard", () => Platforms.Current.OpenUrl("https://portwatch-vi.xyz/"));
-            if (BuildLaunchRepoUrl(entry.Build.Repo) is { } repoUrl)
-                Add("Open PortWatch / repository", () => Platforms.Current.OpenUrl(repoUrl));
-            Add("Remove from Launch page", () => RemovePortwatchLaunchRunner(entry.Build.Id));
-        }
-        return menu;
+            OpenRunnerSettings_Click(new Button { Tag = profile }, new RoutedEventArgs());
     }
 
     private void RemovePortwatchLaunchRunner(string id)
@@ -450,7 +462,7 @@ public partial class MainWindow
             else
             {
                 CnfSelectRunner(cnf);
-                CnfPlayX_Click(sender, e);
+                CnfQuickPlay_Click(sender, e);
             }
         }
     }
@@ -467,10 +479,28 @@ public partial class MainWindow
         var value = repo.Trim();
         if (System.Text.RegularExpressions.Regex.IsMatch(value, @"\A[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+\z"))
             return "https://github.com/" + value;
-        if (System.Text.RegularExpressions.Regex.IsMatch(value, @"\A(?:github\.com|codefloe\.com|codeberg\.org|git\.gtahub\.st|git\.larpcity\.xyz)/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+\z", System.Text.RegularExpressions.RegexOptions.IgnoreCase))
+        if (Uri.TryCreate(value, UriKind.Absolute, out var uri)
+            && uri.Scheme == Uri.UriSchemeHttps
+            && uri.Query.Length == 0 && uri.Fragment.Length == 0
+            && System.Text.RegularExpressions.Regex.IsMatch(uri.Host, @"\A(?:github\.com|codefloe\.com|codeberg\.org|git\.gtahub\.st|git\.larpcity\.xyz|git\.victorybogdy\.com)\z", System.Text.RegularExpressions.RegexOptions.IgnoreCase)
+            && System.Text.RegularExpressions.Regex.IsMatch(uri.AbsolutePath.TrimEnd('/'), @"\A/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+\z"))
+            return uri.GetLeftPart(UriPartial.Path).TrimEnd('/');
+        if (System.Text.RegularExpressions.Regex.IsMatch(value, @"\A(?:github\.com|codefloe\.com|codeberg\.org|git\.gtahub\.st|git\.larpcity\.xyz|git\.victorybogdy\.com)/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+\z", System.Text.RegularExpressions.RegexOptions.IgnoreCase))
             return "https://" + value;
         if (System.Text.RegularExpressions.Regex.IsMatch(value, @"\Arad:[z1-9A-HJ-NP-Za-km-z]{10,80}@iris\.radicle\.network\z", System.Text.RegularExpressions.RegexOptions.IgnoreCase))
             return "https://radicle.network/nodes/iris.radicle.network/" + value.Split('@')[0];
         return null;
+    }
+
+    private static string LaunchCreator(PortwatchLeaderboardBuild build)
+    {
+        if (build.Id.Equals("victory-bogdy", StringComparison.OrdinalIgnoreCase)) return "By Bogdy";
+        if (string.IsNullOrWhiteSpace(build.Repo)) return "Creator not listed";
+        var value = build.Repo.Trim().TrimEnd('/');
+        if (Uri.TryCreate(value, UriKind.Absolute, out var uri) && uri.Scheme is "https" or "http")
+            value = uri.AbsolutePath.Trim('/');
+        var parts = value.Split('/', StringSplitOptions.RemoveEmptyEntries);
+        var owner = parts.Length >= 3 && parts[0].Contains('.') ? parts[1] : parts.FirstOrDefault();
+        return string.IsNullOrWhiteSpace(owner) ? "Creator not listed" : "By " + owner;
     }
 }

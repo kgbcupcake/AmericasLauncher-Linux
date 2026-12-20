@@ -272,6 +272,7 @@ public partial class MainWindow
     private Button CnfCheckButton => CnfView?.CnfCheckButton!;
     private Button CnfPlaySButton => CnfView?.CnfPlaySButton!;
     private Button CnfPlayXButton => CnfView?.CnfPlayXButton!;
+    private ComboBox CnfQuickPlayBox => CnfView?.CnfQuickPlayBox!;
     private Button CnfPlayProButton => CnfView?.CnfPlayProButton!;
     private WrapPanel CnfExtrasPanel => CnfView?.CnfExtrasPanel!;
     private ComboBox CnfResolutionBox => CnfView?.CnfResolutionBox!;

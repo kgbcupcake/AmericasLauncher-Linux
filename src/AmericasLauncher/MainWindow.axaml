@@ -334,7 +334,7 @@
                             </StackPanel>
                         </StackPanel>
 
-                        <!-- More: Sessions, Port Status, Runners and Settings, at the bottom (Settings lowest) -->
+                        <!-- More: Port Status, Runners and Settings, at the bottom (Settings lowest) -->
                         <StackPanel Grid.Row="2">
 <!-- MORE: the heading folds the section open and closed (MainWindow.NavSections.cs) -->
                             <Button Classes="NavSectionHeader" Tag="more" Click="NavSection_Click">
@@ -344,12 +344,6 @@
                                 </Grid>
                             </Button>
                             <StackPanel x:Name="NavMoreItems">
-                            <RadioButton x:Name="SessionsNavButton" GroupName="Nav" Theme="{StaticResource NavRadioStyle}" Checked="Nav_Checked">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Classes="Glyph" Text="&#xF1DA;" VerticalAlignment="Center"/>
-                                    <TextBlock Text="Sessions" VerticalAlignment="Center"/>
-                                </StackPanel>
-                            </RadioButton>
                             <RadioButton x:Name="PortStatusNavButton" GroupName="Nav" Theme="{StaticResource NavRadioStyle}" Checked="Nav_Checked">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Classes="Glyph" Text="&#xF519;" VerticalAlignment="Center"/>

@@ -82,8 +82,7 @@ public sealed class LaunchService
         options = merged;
 
         var env = LaunchOptionsService.ResolveEnv(options, RunnerService.SourceDir(p), gameFolder, gameExe, log, platform.ToRunnerPath);
-        if (!env.ContainsKey("VICTORY_NO_WATCHDOG"))
-            env["VICTORY_NO_WATCHDOG"] = "1";
+        if (p.Id is "vodka" or "vodka-rdna") CnfService.ApplyVodkaDefaults(env);
         if (!string.IsNullOrWhiteSpace(RunnerService.CustomCacheRoot) && !env.ContainsKey("VICTORY_CACHE_DIR"))
             env["VICTORY_CACHE_DIR"] = platform.ToRunnerPath(RunnerService.CustomCacheRoot);
         if (preset != null)

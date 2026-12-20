@@ -28,7 +28,8 @@ public partial class MainWindow
     private const string WsKeyVodka = "vodka";
     private const string WsKeyVodkaRdna = "vodka-rdna";
     private const string WsKeyBogdy = "victory-bogdy";   // upstream v3.4.8
-    private static readonly string[] WsKeys = [WsKeyDarner, WsKeyVictory, WsKeyBogdy, WsKeyVodka, WsKeyVodkaRdna, WsKeyCommunity];
+    private const string WsKeyLmb = "lmb";
+    private static readonly string[] WsKeys = [WsKeyDarner, WsKeyVictory, WsKeyBogdy, WsKeyVodka, WsKeyVodkaRdna, WsKeyCommunity, WsKeyLmb];
 
     private string? _wsLatestTag;   // null until "Check for updates" (or Install) has read the release
     private string? _wsLatestUrl;
@@ -41,6 +42,7 @@ public partial class MainWindow
         WsKeyVodka => "VODKA",
         WsKeyVodkaRdna => "Vodka-RDNA",
         WsKeyBogdy => "VIctory - Bogdy",
+        WsKeyLmb => "Larp More Better",
         _ => "Larpcity (Community)"
     };
 
@@ -52,6 +54,7 @@ public partial class MainWindow
         WsKeyVodka => Path.Combine(CnfVodkaFolder, "mods"),
         WsKeyVodkaRdna => Path.Combine(CnfVodkaRdnaFolder, "mods"),
         WsKeyBogdy => Path.Combine(BogdyPackage.Root, "mods"),
+        WsKeyLmb => Path.Combine(CnfLmbFolder, "mods"),
         _ => Path.Combine(CnfCommunityFolder, "mods")
     };
 
@@ -178,7 +181,23 @@ public partial class MainWindow
     /// <summary>Asks which runner(s) to install into. Installed runners start checked. Null when cancelled.</summary>
     private async Task<List<string>?> WsAskRunners(List<string> preselected)
     {
-        var boxes = WsKeys.Select(key => (Key: key, Box: new CheckBox
+        var available = WsKeys.Where(key => key switch
+        {
+            WsKeyLmb => File.Exists(CnfExeFor(CnfRunner.Lmb)),
+            WsKeyCommunity => File.Exists(CnfExeFor(CnfRunner.Community)),
+            WsKeyVodka => File.Exists(CnfExeFor(CnfRunner.Vodka)),
+            WsKeyVodkaRdna => File.Exists(CnfExeFor(CnfRunner.VodkaRdna)),
+            WsKeyBogdy => File.Exists(BogdyPackage.ExePath),
+            WsKeyDarner => File.Exists(Path.Combine(_config.NvidiaFolder, "darner.exe")),
+            _ => _profiles.Any(p => !p.IsPageRunner && RunnerInstalled(p) &&
+                Path.GetFileName(RunnerService.ExePath(p)).Equals("victory.exe", StringComparison.OrdinalIgnoreCase))
+        }).ToList();
+        if (available.Count == 0)
+        {
+            await LocBox.Show("No supported runner is installed. Install a runner first.", WsTitle, MessageBoxButton.OK, MessageBoxImage.Information);
+            return null;
+        }
+        var boxes = available.Select(key => (Key: key, Box: new CheckBox
         {
             Content = WsRunnerName(key), IsChecked = preselected.Count == 0 ? key == WsKeyDarner : preselected.Contains(key),
             Margin = new Thickness(0, 0, 0, 8), FontSize = 13

@@ -217,6 +217,14 @@
                                 <Button x:Name="CnfPlayProButton" Theme="{StaticResource PlayButton}" Content="Play PS5 Pro" Margin="0,0,8,8" Click="CnfPlayPro_Click" IsVisible="False" ToolTip.Tip="Applies VODKA's PS5 Pro graphics preset before starting."/>
                                 <Button x:Name="CnfStopButton" Theme="{StaticResource SecondaryButton}" Content="Stop" IsEnabled="False" Margin="0,0,8,8" Click="CnfStop_Click"/>
                             </WrapPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" Margin="0,2,0,0">
+                                <TextBlock Text="Quick Play" FontSize="12" Foreground="{StaticResource TextDimBrush}" VerticalAlignment="Center"/>
+                                <ComboBox x:Name="CnfQuickPlayBox" Width="155" SelectionChanged="CnfQuickPlay_Changed">
+                                    <ComboBoxItem Tag="" Content="Choose console…"/>
+                                    <ComboBoxItem Tag="s" Content="Series S"/>
+                                    <ComboBoxItem Tag="x" Content="Series X"/>
+                                </ComboBox>
+                            </StackPanel>
 
                             <Border Background="{StaticResource OverlayBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="10"
                                     Padding="6" HorizontalAlignment="Left" Margin="0,4,0,0">

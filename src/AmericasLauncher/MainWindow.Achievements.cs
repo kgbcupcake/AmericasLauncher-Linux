@@ -25,7 +25,8 @@ public partial class MainWindow
     private const string AchKeyVodkaRdna = "Vodka-RDNA";
     private const string AchKeyCommunity = "Community";
     private const string AchKeyMiniXs = "MiniXS";
-    private static readonly string[] AchKeys = [AchKeyVodka, AchKeyVodkaRdna, AchKeyCommunity, AchKeyMiniXs];
+    private const string AchKeyLmb = "lmb";
+    private static readonly string[] AchKeys = [AchKeyVodka, AchKeyVodkaRdna, AchKeyCommunity, AchKeyMiniXs, AchKeyLmb];
 
     private string? _achLatestTag;   // null until "Check for updates" (or Install) has read the release
     private string? _achLatestUrl;
@@ -38,6 +39,7 @@ public partial class MainWindow
         AchKeyVodka => "VODKA",
         AchKeyVodkaRdna => "Vodka-RDNA",
         AchKeyCommunity => "Larpcity (Community)",
+        AchKeyLmb => "Larp More Better",
         _ => "MiniXS"
     };
 
@@ -46,6 +48,7 @@ public partial class MainWindow
         AchKeyVodka => Path.Combine(CnfVodkaFolder, "mods"),
         AchKeyVodkaRdna => Path.Combine(CnfVodkaRdnaFolder, "mods"),
         AchKeyCommunity => Path.Combine(CnfCommunityFolder, "mods"),
+        AchKeyLmb => Path.Combine(CnfLmbFolder, "mods"),
         _ => Path.Combine(CnfMiniXsFolder, "mods")
     };
 

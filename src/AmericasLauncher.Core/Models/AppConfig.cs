@@ -169,6 +169,9 @@ public sealed class AppConfig
     /// <summary>Runner id -> "x", "s", or "off" (default "x").</summary>
     public Dictionary<string, string> ConsoleMode { get; set; } = new();
 
+    /// <summary>Larp Based runner id -> the console mode used by Quick Play ("x" or "s"); absent until chosen.</summary>
+    public Dictionary<string, string> CnfQuickPlayConsoleMode { get; set; } = new();
+
     /// <summary>VODKA's game preset: "s", "x", or "pro" (PS5 Pro quality settings).</summary>
     public string CnfVodkaConsoleMode { get; set; } = "x";
 

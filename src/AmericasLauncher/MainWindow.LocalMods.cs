@@ -30,7 +30,7 @@ public partial class MainWindow
     }
 
     private static readonly (string Build, string Title)[] CodeRunnerCards =
-        [("vodka", "VODKA"), ("vodka-rdna", "Vodka-RDNA"), ("gimmzy", "Gimzzy"), ("minixs", "MiniXS")];
+        [("vodka", "VODKA"), ("vodka-rdna", "Vodka-RDNA"), ("gimmzy", "Gimzzy"), ("minixs", "MiniXS"), ("lmb", "Larp More Better")];
 
     private readonly Dictionary<string, RunnerModsCard> _runnerModCards = new();
     private readonly HashSet<string> _localModBusy = new();

@@ -136,7 +136,7 @@ public partial class MainWindow : Window
                 "launch" => LaunchNavButton, "settings" => SettingsNavButton, "port" => PortStatusNavButton,
                 "runners" => RunnersNavButton, "darner" => NvidiaNavButton, "checks" => LaunchNavButton, "report" => NvidiaNavButton, "compare" => NvidiaNavButton,
                 "home" => HomeNavButton, "foxhound" => FoxHoundNavButton, "cnf" => CnfNavButton, "save" => SaveNavButton, "mods" => ModsNavButton, "installed" => InstalledModsNavButton, "folders" => FoldersNavButton,
-                "sessions" => SessionsNavButton, "suspect" => CnfNavButton, _ => null
+                "suspect" => CnfNavButton, _ => null
             };
             if (nav != null) nav.IsChecked = true;
             if (page == "suspect") Dispatcher.UIThread.Post(() => CnfCardSuspect_Click(null, new RoutedEventArgs()), DispatcherPriority.Background);

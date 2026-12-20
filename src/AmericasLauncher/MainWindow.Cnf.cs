@@ -1057,6 +1057,18 @@ public partial class MainWindow
 
     internal void CnfPlayX_Click(object? sender, RoutedEventArgs e) => _ = CnfRunAsync(seriesS: false);
 
+    internal void CnfQuickPlay_Click(object? sender, RoutedEventArgs e)
+    {
+        var mode = _config.CnfQuickPlayConsoleMode.GetValueOrDefault(CnfRunnerKey, "");
+        if (mode == "s") CnfPlayS_Click(sender, e);
+        else if (mode == "x") CnfPlayX_Click(sender, e);
+        else
+        {
+            CnfNavButton.IsChecked = true;
+            CnfLog($"Choose Series S or Series X for {CnfRunnerName} under Quick Play in runner settings, then use Play.");
+        }
+    }
+
     internal void CnfPlayPro_Click(object? sender, RoutedEventArgs e) => _ = CnfRunAsync(seriesS: false, ps5Pro: true);
 
     internal void CnfRunnerSettingsBack_Click(object? sender, RoutedEventArgs e) => LaunchNavButton.IsChecked = true;

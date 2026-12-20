@@ -175,6 +175,7 @@ public partial class MainWindow
             switch (t.Name)
             {
                 case "Larpcity (Community)": Add("cnf", "LarpCity (Community)", exe, t.ModsDir); break;
+                case "Larp More Better": Add("lmb", t.Name, exe, t.ModsDir); break;
                 case "VODKA": Add("vodka", t.Name, exe, t.ModsDir); break;
                 case "Vodka-RDNA": Add("vodka-rdna", t.Name, exe, t.ModsDir); break;
                 // Portwatch spells Gimzzy's build "gimmzy".

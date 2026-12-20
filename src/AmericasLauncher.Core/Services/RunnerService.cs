@@ -960,6 +960,7 @@ public sealed class RunnerService
             log($"Already built from this source ({after}).");
             // (A failed download is said in the log; the launch tries again.)
             await AgilityService.EnsureRuntimeAsync(SourceExePath(p), log, ct);
+            if (!await InstallBuiltVodkaShadersAsync(p, dir, log, ct)) return false;
             UseSourceBuild(p, log);
             return true;
         }
@@ -1006,12 +1007,21 @@ public sealed class RunnerService
                     "\"the device supports SM 0x65 only\" (not a Rust/cargo runner?).");
         }
 
+        if (!await InstallBuiltVodkaShadersAsync(p, dir, log, ct)) return false;
         config.InstalledVersions[p.Id] = after;
         UseSourceBuild(p, log);
         log(p.IsCustom
             ? $"[ok] {p.Name} compiled ({after}). Check the project's instructions for additional files such as replacement shaders and runtime libraries."
             : $"[ok] {p.Name} is ready ({after}).");
         return true;
+    }
+
+    private static Task<bool> InstallBuiltVodkaShadersAsync(RunnerProfile p, string source, Action<string> log, CancellationToken ct)
+    {
+        var output = Path.GetDirectoryName(SourceExePath(p))!;
+        if (p.Id == "vodka-rdna") return VodkaShaderPack.InstallRdnaAsync(source, output, log, ct);
+        if (p.Id == "vodka") return Task.FromResult(VodkaShaderPack.Install(Path.Combine(source, "target", "shader-replace"), output, source, log));
+        return Task.FromResult(true);
     }
 
     /// <summary>After a build from source, Launch Game starts the build instead of an installed release (which stays).</summary>

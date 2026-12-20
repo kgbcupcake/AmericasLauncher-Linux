@@ -25,6 +25,7 @@ public partial class MainWindow
     ];
 
     private bool _resolutionLoading;
+    private bool _quickPlayLoading;
 
     /// <summary>The key the active runner's picture size is kept under in the config.</summary>
     private string CnfResolutionKey => CnfIsGimzzy ? "gimzzy" : CnfIsVodkaRdna ? "vodka-rdna" : CnfIsVodka ? "vodka" : "minixs";
@@ -58,6 +59,18 @@ public partial class MainWindow
     /// <summary>Shows the picture size and runner setup cards for VODKA and MiniXS, with the saved size selected.</summary>
     private void RefreshCnfExtras()
     {
+        if (CnfQuickPlayBox != null)
+        {
+            _quickPlayLoading = true;
+            try
+            {
+                var mode = _config.CnfQuickPlayConsoleMode.GetValueOrDefault(CnfRunnerKey, "");
+                CnfQuickPlayBox.SelectedItem = CnfQuickPlayBox.Items.OfType<ComboBoxItem>()
+                    .FirstOrDefault(i => string.Equals(i.Tag as string, mode, StringComparison.OrdinalIgnoreCase))
+                    ?? CnfQuickPlayBox.Items.OfType<ComboBoxItem>().First();
+            }
+            finally { _quickPlayLoading = false; }
+        }
         if (CnfWatchdogOffBox != null)
         {
             _watchdogLoading = true;
@@ -96,6 +109,17 @@ public partial class MainWindow
         CnfLog($"{CnfRunnerName} picture size: {(value == "default" ? "the game's saved setting" : value)}. It applies from the next start.");
     }
 
+    internal void CnfQuickPlay_Changed(object? sender, SelectionChangedEventArgs e)
+    {
+        if (_quickPlayLoading || CnfQuickPlayBox.SelectedItem is not ComboBoxItem { Tag: string mode }) return;
+        if (mode is "s" or "x") _config.CnfQuickPlayConsoleMode[CnfRunnerKey] = mode;
+        else _config.CnfQuickPlayConsoleMode.Remove(CnfRunnerKey);
+        _configService.Save(_config);
+        CnfLog(mode is "s" or "x"
+            ? $"Quick Play for {CnfRunnerName} is set to Series {mode.ToUpperInvariant()}."
+            : $"Quick Play for {CnfRunnerName} needs a console choice.");
+    }
+
     internal async void CnfRuntime_Click(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
     {
         if (!CnfInstalled || _cnfBusy || _cnfRunning) return;
@@ -128,6 +152,7 @@ public partial class MainWindow
     private async Task VodkaRuntimeAsync()
     {
         var folder = CnfFolderPath;
+        var rdna = CnfIsVodkaRdna; // capture the runner before any asynchronous work or page changes
         var script = Directory.Exists(folder) ? Directory.EnumerateFiles(folder, "get-runtimes.ps1", SearchOption.AllDirectories).FirstOrDefault() : null;
         if (script == null)
         {
@@ -168,7 +193,7 @@ public partial class MainWindow
         // (its get-runtimes.ps1 "Shaders", which the list above cannot carry: its files come from VODKA's release).
         var shaderBox = new CheckBox
         {
-            Content = Localizer.T("VODKA replacement shaders (latest, from skuza-oss/vodka)") + (shadersThere ? "  (installed)" : ""),
+            Content = Localizer.T(rdna ? "Vodka-RDNA replacement shaders (matched to this release)" : "VODKA replacement shaders (latest, from skuza-oss/vodka)") + (shadersThere ? "  (installed)" : ""),
             IsChecked = !shadersThere, Margin = new Thickness(0, 0, 0, 8), FontSize = 13, Foreground = Hex("#E2E8F0"),
         };
         // DLSS 5 Neural Rendering (NVIDIA only, not in VODKA's list): its own pinned archive, one build per card generation.
@@ -204,7 +229,13 @@ public partial class MainWindow
                 {
                     _cnfNote = "Downloading VODKA's replacement shaders...";
                     UpdateCnfState();
-                    await VodkaShaders.SyncAsync(NvidiaHttp, folder, CnfLog);
+                    if (rdna)
+                    {
+                        var source = Path.GetDirectoryName(Path.GetDirectoryName(script))!;
+                        if (!await VodkaShaderPack.InstallRdnaAsync(source, folder, CnfLog, CancellationToken.None))
+                            throw new IOException("Vodka-RDNA's shader pack was not installed. The previous pack and manifest were kept.");
+                    }
+                    else await VodkaShaders.SyncAsync(NvidiaHttp, folder, CnfLog);
                 }
                 foreach (var (component, box) in boxes.Where(b => b.Box.IsChecked == true))
                 {

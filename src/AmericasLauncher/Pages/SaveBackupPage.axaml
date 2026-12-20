@@ -5,7 +5,7 @@
         <StackPanel>
             <TextBlock Text="Save Backup" FontSize="26" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}" Margin="0,0,0,4"/>
             <TextBlock FontSize="13" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" Margin="0,0,0,14"
-                       Text="Finds your best save across every runner and keeps it in 10 backup slots. Restore puts a backup into any runner's saves folder."/>
+                       Text="Finds and backs up saves for your runners, with automatic backups and history."/>
             <!-- The cards (Automatic backup, Saves found, Backups) are built in MainWindow.SaveBackup.cs -->
             <StackPanel x:Name="SaveBackupPanel"/>
         </StackPanel>

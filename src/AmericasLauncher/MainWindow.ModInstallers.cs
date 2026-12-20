@@ -42,6 +42,7 @@ public partial class MainWindow
             new("VODKA", CnfVodkaFolder, CnfVodkaFolder, CnfService.VodkaExe, Path.Combine(CnfVodkaFolder, "mods"), true, false),
             new("Vodka-RDNA", CnfVodkaRdnaFolder, CnfVodkaRdnaFolder, CnfService.VodkaExe, Path.Combine(CnfVodkaRdnaFolder, "mods"), true, false),
             Larp("Larpcity (Community)", CnfCommunityFolder),
+            Larp("Larp More Better", CnfLmbFolder),
             Larp("Original CNF", CnfOriginalFolder),
             Larp("Gimzzy", CnfGimzzyFolder),
             new("VIctory - Bogdy", BogdyPackage.Root, BogdyPackage.Root, BogdyPackage.Exe, Path.Combine(BogdyPackage.Root, "mods"), false, false),

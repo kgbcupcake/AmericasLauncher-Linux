@@ -27,7 +27,7 @@ public partial class MainWindow
         // round), so the page that was open would stay visible: uncheck the others first.
         if (sender is RadioButton clicked)
             foreach (var other in new[] { HomeNavButton, LaunchNavButton, NvidiaNavButton, FoxHoundNavButton, CnfNavButton, VodkaNavButton, SaveNavButton,
-                         ModsNavButton, InstalledModsNavButton, FoldersNavButton, SaveBackupNavButton, SessionsNavButton, PortStatusNavButton, RunnersNavButton, SettingsNavButton })
+                         ModsNavButton, InstalledModsNavButton, FoldersNavButton, SaveBackupNavButton, PortStatusNavButton, RunnersNavButton, SettingsNavButton })
                 if (other != clicked) other.IsChecked = false;
         if (sender is RadioButton opened) UnfoldNavSectionOf(opened);   // a page opened from elsewhere shows where it is
         FlushLaunchOptionsSave();   // an edit made just before leaving Settings is saved
@@ -72,8 +72,7 @@ public partial class MainWindow
         }
         SaveBackupView.IsVisible = SaveBackupNavButton.IsChecked == true;
         if (SaveBackupNavButton.IsChecked == true) _ = RefreshSaveBackupPageAsync();
-        SessionsView.IsVisible = SessionsNavButton.IsChecked == true;
-        if (SessionsNavButton.IsChecked == true) RefreshSessionsPage();
+        SessionsView.IsVisible = false;
         PortStatusView.IsVisible = PortStatusNavButton.IsChecked == true;
         RunnersView.IsVisible = RunnersNavButton.IsChecked == true;
         SettingsView.IsVisible = SettingsNavButton.IsChecked == true;

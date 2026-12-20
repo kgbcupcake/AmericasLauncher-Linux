@@ -8,6 +8,30 @@
             <Setter Property="Foreground" Value="{StaticResource AccentBrush}"/>
             <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
         </Style>
+        <Style Selector="TextBlock.SettingsIcon">
+            <Setter Property="FontFamily" Value="avares://AmericasLauncher/assets/fonts#Font Awesome 6 Free"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style Selector="ToggleButton.settings-switch">
+            <Setter Property="Width" Value="36"/>
+            <Setter Property="Height" Value="20"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Name="Track" Background="{StaticResource BorderStrongBrush}" CornerRadius="10" Padding="3">
+                        <Border Name="Thumb" Width="14" Height="14" CornerRadius="7" Background="{StaticResource TextDimBrush}" HorizontalAlignment="Left"/>
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="ToggleButton.settings-switch:checked /template/ Border#Track">
+            <Setter Property="Background" Value="{StaticResource AccentBrush}"/>
+        </Style>
+        <Style Selector="ToggleButton.settings-switch:checked /template/ Border#Thumb">
+            <Setter Property="HorizontalAlignment" Value="Right"/>
+            <Setter Property="Background" Value="{StaticResource TextBrightBrush}"/>
+        </Style>
     </UserControl.Styles>
     <ScrollViewer x:Name="SettingsScrollViewer" VerticalScrollBarVisibility="Auto">
         <StackPanel MaxWidth="1000" HorizontalAlignment="Left" Margin="0,0,0,24" Spacing="0">
@@ -22,11 +46,21 @@
 
             <Border Background="{StaticResource CardBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="6" Margin="0,0,0,12">
                 <WrapPanel x:Name="SettingsCategoryTabs">
-                    <Button Classes="settings-tab active" Content="General" Theme="{StaticResource SecondaryButton}" Click="SettingsCategory_Click" Tag="GeneralSettingsCard" Margin="0,0,6,0"/>
-                    <Button Classes="settings-tab" Content="Game" Theme="{StaticResource SecondaryButton}" Click="SettingsCategory_Click" Tag="GamePathsCard" Margin="0,0,6,0"/>
-                    <Button Classes="settings-tab" IsVisible="False" Content="Graphics" Theme="{StaticResource SecondaryButton}" Click="SettingsCategory_Click" Tag="GraphicsCard" Margin="0,0,6,0"/>
-                    <Button Classes="settings-tab" IsVisible="False" Content="Linux" Theme="{StaticResource SecondaryButton}" Click="SettingsCategory_Click" Tag="LinuxCard" Margin="0,0,6,0"/>
-                    <Button Classes="settings-tab" Content="Storage" Theme="{StaticResource SecondaryButton}" Click="SettingsCategory_Click" Tag="StorageCard"/>
+                    <Button Classes="settings-tab active" Theme="{StaticResource SecondaryButton}" Click="SettingsCategory_Click" Tag="GeneralSettingsCard" Margin="0,0,6,0">
+                        <StackPanel Orientation="Horizontal" Spacing="9"><TextBlock Classes="SettingsIcon" Text="&#xF013;"/><TextBlock Text="General" VerticalAlignment="Center"/></StackPanel>
+                    </Button>
+                    <Button Classes="settings-tab" Theme="{StaticResource SecondaryButton}" Click="SettingsCategory_Click" Tag="GamePathsCard" Margin="0,0,6,0">
+                        <StackPanel Orientation="Horizontal" Spacing="9"><TextBlock Classes="SettingsIcon" Text="&#xF11B;"/><TextBlock Text="Game" VerticalAlignment="Center"/></StackPanel>
+                    </Button>
+                    <Button Classes="settings-tab" IsVisible="False" Theme="{StaticResource SecondaryButton}" Click="SettingsCategory_Click" Tag="GraphicsCard" Margin="0,0,6,0">
+                        <StackPanel Orientation="Horizontal" Spacing="9"><TextBlock Classes="SettingsIcon" Text="&#xF108;"/><TextBlock Text="Graphics" VerticalAlignment="Center"/></StackPanel>
+                    </Button>
+                    <Button Classes="settings-tab" IsVisible="False" Theme="{StaticResource SecondaryButton}" Click="SettingsCategory_Click" Tag="LinuxCard" Margin="0,0,6,0">
+                        <StackPanel Orientation="Horizontal" Spacing="9"><TextBlock Classes="SettingsIcon" Text="&#xF0C3;"/><TextBlock Text="Linux" VerticalAlignment="Center"/></StackPanel>
+                    </Button>
+                    <Button Classes="settings-tab" Theme="{StaticResource SecondaryButton}" Click="SettingsCategory_Click" Tag="StorageCard">
+                        <StackPanel Orientation="Horizontal" Spacing="9"><TextBlock Classes="SettingsIcon" Text="&#xF1C0;"/><TextBlock Text="Storage" VerticalAlignment="Center"/></StackPanel>
+                    </Button>
                 </WrapPanel>
             </Border>
 
@@ -50,80 +84,50 @@
             <Border x:Name="GeneralSettingsCard" Background="{StaticResource CardBrush}" BorderBrush="{StaticResource CardBorderBrush}"
                     BorderThickness="1" CornerRadius="10" Padding="14,12" Margin="0,0,0,10">
                 <StackPanel>
-                    <TextBlock Text="GENERAL SETTINGS" Theme="{StaticResource FieldLabel}" Margin="0,0,0,6"/>
-                    <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,5">
-                    <ToggleButton x:Name="AutoUpdateToggle"
-                                  Grid.Column="0"
-                                  Theme="{StaticResource SwitchToggleStyle}"
-                                  Content="Auto Update: OFF"
-                                  IsChecked="False"
-                                  Checked="AutoUpdate_Changed"
-                                  Unchecked="AutoUpdate_Changed"
-                                  Margin="0"/>
-                        <TextBlock Grid.Column="1" Text="Keep the launcher up to date automatically." FontSize="11.5" Foreground="{StaticResource TextDimBrush}" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                    <Grid ColumnDefinitions="42,*" Margin="0,0,0,12">
+                        <Border Width="32" Height="32" Background="{StaticResource AccentSubtleBrush}" CornerRadius="8">
+                            <TextBlock Classes="SettingsIcon" Text="&#xF013;" Foreground="{StaticResource AccentBrush}" HorizontalAlignment="Center"/>
+                        </Border>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock Text="GENERAL" Theme="{StaticResource FieldLabel}" Margin="0"/>
+                            <TextBlock Text="General Settings" FontSize="15" FontWeight="SemiBold" Foreground="{StaticResource TextBrightBrush}"/>
+                        </StackPanel>
                     </Grid>
-                    <Border Height="1" Background="{StaticResource BorderBrush}" Margin="0,3,0,7"/>
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
-                    <ToggleButton x:Name="ReviewBeforeBuildToggle"
-                                  Grid.Column="0"
-                                  Theme="{StaticResource SwitchToggleStyle}"
-                                  Content="Review Before Build: OFF"
-                                  IsChecked="False"
-                                  Checked="ReviewBeforeBuild_Changed"
-                                  Unchecked="ReviewBeforeBuild_Changed"/>
-                    <TextBlock Grid.Column="1"
-                               Margin="16,0,0,0"
-                               VerticalAlignment="Center"
-                               FontSize="12.5"
-                               Foreground="{StaticResource TextDimBrush}"
-                               TextWrapping="Wrap"
-                               Text="Splits Install / Update into Update Source (downloads the runner with git, builds and runs nothing) and Build (builds the downloaded source without updating it), so a runner's new code can be checked before it is built."/>
-                </Grid>
-                    <Border Height="1" Background="{StaticResource BorderBrush}" Margin="0,7,0,7"/>
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
-                    <ToggleButton x:Name="ShowPreLaunchTipsToggle"
-                                  Grid.Column="0"
-                                  Theme="{StaticResource SwitchToggleStyle}"
-                                  Content="Show Pre-launch Tips: ON"
-                                  IsChecked="True"
-                                  Checked="ShowPreLaunchTips_Changed"
-                                  Unchecked="ShowPreLaunchTips_Changed"/>
-                    <TextBlock Grid.Column="1"
-                               Margin="16,0,0,0"
-                               VerticalAlignment="Center"
-                               FontSize="12.5"
-                               Foreground="{StaticResource TextDimBrush}"
-                               TextWrapping="Wrap"
-                               Text="Shows the Before you launch tips each time the game starts. The tips have a Don't show this again box; turn this on to see them again."/>
-                </Grid>                    <Border Height="1" Background="{StaticResource BorderBrush}" Margin="0,7,0,7"/>
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
-                    <ToggleButton x:Name="DiscordRpcToggle"
-                                  Grid.Column="0"
-                                  Theme="{StaticResource SwitchToggleStyle}"
-                                  Content="Discord RPC: ON"
-                                  IsChecked="True"
-                                  Checked="DiscordRpc_Changed"
-                                  Unchecked="DiscordRpc_Changed"/>
-                    <TextBlock Grid.Column="1"
-                               Margin="16,0,0,0"
-                               VerticalAlignment="Center"
-                               FontSize="12.5"
-                               Foreground="{StaticResource TextDimBrush}"
-                               TextWrapping="Wrap"
-                               Text="Shows Americas Launcher in your Discord status, with the runner while the game runs. Discord must be running on this PC (it is reached through its socket in $XDG_RUNTIME_DIR)."/>
-                </Grid>
+                    <Grid ColumnDefinitions="*,Auto" Margin="0,5">
+                        <StackPanel Grid.Column="0" Margin="0,0,16,0">
+                            <TextBlock Text="Automatic launcher updates" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource TextBrightBrush}"/>
+                            <TextBlock Text="Keep the launcher up to date automatically." FontSize="11.5" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                        </StackPanel>
+                        <ToggleButton x:Name="AutoUpdateToggle" Grid.Column="1" Classes="settings-switch" Theme="{x:Null}" IsChecked="False" VerticalAlignment="Center"
+                                      AutomationProperties.Name="Automatic launcher updates" Checked="AutoUpdate_Changed" Unchecked="AutoUpdate_Changed"/>
+                    </Grid>
+                    <Border Height="1" Background="{StaticResource BorderBrush}" Margin="0,4"/>
+                    <Grid ColumnDefinitions="*,Auto" Margin="0,5">
+                        <StackPanel Grid.Column="0" Margin="0,0,16,0">
+                            <TextBlock Text="Review before build" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource TextBrightBrush}"/>
+                            <TextBlock Text="Download runner source first, then build when you are ready." FontSize="11.5" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                        </StackPanel>
+                        <ToggleButton x:Name="ReviewBeforeBuildToggle" Grid.Column="1" Classes="settings-switch" Theme="{x:Null}" IsChecked="False" VerticalAlignment="Center"
+                                      AutomationProperties.Name="Review before build" Checked="ReviewBeforeBuild_Changed" Unchecked="ReviewBeforeBuild_Changed"/>
+                    </Grid>
+                    <Border Height="1" Background="{StaticResource BorderBrush}" Margin="0,4"/>
+                    <Grid ColumnDefinitions="*,Auto" Margin="0,5">
+                        <StackPanel Grid.Column="0" Margin="0,0,16,0">
+                            <TextBlock Text="Show pre-launch tips" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource TextBrightBrush}"/>
+                            <TextBlock Text="Show helpful tips before the game starts." FontSize="11.5" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                        </StackPanel>
+                        <ToggleButton x:Name="ShowPreLaunchTipsToggle" Grid.Column="1" Classes="settings-switch" Theme="{x:Null}" IsChecked="True" VerticalAlignment="Center"
+                                      AutomationProperties.Name="Show pre-launch tips" Checked="ShowPreLaunchTips_Changed" Unchecked="ShowPreLaunchTips_Changed"/>
+                    </Grid>
+                    <Border Height="1" Background="{StaticResource BorderBrush}" Margin="0,4"/>
+                    <Grid ColumnDefinitions="*,Auto" Margin="0,5">
+                        <StackPanel Grid.Column="0" Margin="0,0,16,0">
+                            <TextBlock Text="Discord activity" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource TextBrightBrush}"/>
+                            <TextBlock Text="Show the launcher and current runner in your Discord status." FontSize="11.5" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                        </StackPanel>
+                        <ToggleButton x:Name="DiscordRpcToggle" Grid.Column="1" Classes="settings-switch" Theme="{x:Null}" IsChecked="True" VerticalAlignment="Center"
+                                      AutomationProperties.Name="Discord activity" Checked="DiscordRpc_Changed" Unchecked="DiscordRpc_Changed"/>
+                    </Grid>
                 </StackPanel>
             </Border>
 

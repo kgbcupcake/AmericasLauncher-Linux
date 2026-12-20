@@ -9,3 +9,4 @@ HANDOFF.md
 
 # Tests stay local only; they are not published to GitHub.
 tests/
+docs/upstream-v3.5.1.md

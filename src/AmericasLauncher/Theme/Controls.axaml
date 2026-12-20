@@ -475,6 +475,29 @@
         </Style>
     </ControlTheme>
 
+    <!-- Save artwork cards: keep selection visible with a fine rounded outline, never a filled square. -->
+    <ControlTheme x:Key="SaveCardItemStyle" TargetType="ListBoxItem">
+        <Setter Property="Padding" Value="0"/>
+        <Setter Property="Margin" Value="0"/>
+        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+        <Setter Property="VerticalContentAlignment" Value="Stretch"/>
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Name="SaveCardFrame" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" CornerRadius="13">
+                    <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}"
+                                      ContentTemplate="{TemplateBinding ContentTemplate}"
+                                      HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+        <Style Selector="^:pointerover /template/ Border#SaveCardFrame">
+            <Setter Property="BorderBrush" Value="{StaticResource AccentHoverBrush}"/>
+        </Style>
+        <Style Selector="^:selected /template/ Border#SaveCardFrame">
+            <Setter Property="BorderBrush" Value="{StaticResource AccentDimBrush}"/>
+        </Style>
+    </ControlTheme>
+
     <!-- An inline web link (WPF Hyperlink) -->
     <ControlTheme x:Key="LinkButton" TargetType="Button">
         <Setter Property="Foreground" Value="{StaticResource AccentDimBrush}"/>

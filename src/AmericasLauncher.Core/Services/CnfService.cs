@@ -497,6 +497,7 @@ public static partial class CnfService
         };
         if (streamline) environment["LARP_MFG_UNLOCKER"] = home + "\\mfg\\MFGUnlocker.dll";
         var skipIntro = ApplyVodkaOptions(environment, options, rainFix);
+        ApplyVodkaDefaults(environment);
         ApplyResolution(environment, resolution);
         ApplyTitleWatchdog(environment, watchdogOff);
         // Arguments after "--" are the game's; -skipToIIS there skips the intro (upstream: "after -- so the run command parses").
@@ -677,10 +678,14 @@ public static partial class CnfService
     public static bool VodkaOptionOn(VodkaOption option, IReadOnlyDictionary<string, bool>? choices) =>
         choices != null && choices.TryGetValue(option.Key, out var on) ? on : option.DefaultOn;
 
-    /// <summary>
-    /// Writes the options the player chose (one not chosen is left to VODKA). Rain fix only where the runner has it.
-    /// Returns whether the intro is skipped (default: not, as upstream's Skip intro box and VODKA's earlier starts here).
-    /// </summary>
+    /// <summary>Upstream v3.5.1 defaults, preserving explicit and inherited environment settings.</summary>
+    public static void ApplyVodkaDefaults(IDictionary<string, string?> environment)
+    {
+        foreach (var (key, value) in new[] { ("LARP_DSTORAGE_CACHE_GB", "256"), ("LARP_LAZY_PIPELINES", "0") })
+            if (!environment.ContainsKey(key) && Environment.GetEnvironmentVariable(key) == null) environment[key] = value;
+    }
+
+    /// <summary>Apply the player's choices and return whether the intro should be skipped.</summary>
     public static bool ApplyVodkaOptions(IDictionary<string, string?> environment, IReadOnlyDictionary<string, bool>? choices, bool rainFix = true)
     {
         if (choices != null)
