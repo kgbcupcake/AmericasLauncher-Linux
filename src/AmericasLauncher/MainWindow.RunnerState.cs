@@ -57,6 +57,7 @@ public partial class MainWindow
             profile.HealthState = RunnerHealthState.UpToDate;   // it was updated: the yellow card turns green again
 
         if (profile.HealthState != before && Selected?.Id == profile.Id) UpdateRunnerLegendAndButtons(profile);
+        RenderPortwatchRunnerCards();
     }
 
     private async Task<bool> CanCheckRunnerUpdatesAsync()
@@ -165,6 +166,7 @@ public partial class MainWindow
 
     private void SetBusy(bool busy)
     {
+        if (busy && LaunchNavButton.IsChecked == true) LaunchConsoleExpander.IsExpanded = true;
         var isBroken = Selected?.HealthState == RunnerHealthState.Broken;
         var missingCustom = IsMissingCustomUrl(Selected);
         UpdateSourceButton.IsEnabled = !busy && !isBroken && !missingCustom;
@@ -174,6 +176,7 @@ public partial class MainWindow
         Progress.IsIndeterminate = busy;
         UpdateLeilaButtons();
         ApplyPlayLock();
+        RenderPortwatchRunnerCards();
     }
 
     /// <summary>Switches the Launch button between "Launch Game" and "Stop Game" and locks the rest of the UI.</summary>
@@ -189,6 +192,7 @@ public partial class MainWindow
         Progress.IsIndeterminate = active;
         UpdateLeilaButtons();
         ApplyPlayLock();
+        RenderPortwatchRunnerCards();
     }
 
     private void EndLaunch(CancellationTokenSource cts)
@@ -264,6 +268,7 @@ public partial class MainWindow
             RunnerColorLegendText.Text = "Please select a runner";
             UpdateSourceButton.IsEnabled = false;
             InstallButton.IsEnabled = false;
+            RenderPortwatchRunnerCards();
             return;
         }
 
@@ -283,5 +288,6 @@ public partial class MainWindow
         UpdateSourceButton.IsEnabled = enabled;
         InstallButton.IsEnabled = enabled;
         LaunchButton.IsEnabled = !Progress.IsIndeterminate && !missingCustom;
+        RenderPortwatchRunnerCards();
     }
 }

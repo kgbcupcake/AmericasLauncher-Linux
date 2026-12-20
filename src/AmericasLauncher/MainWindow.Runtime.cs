@@ -9,7 +9,7 @@ using AmericasLauncher.Services;
 namespace AmericasLauncher;
 
 /// <summary>
-/// CNF page > VODKA and MiniXS: the picture size they start with, and Runtime, the files they need beside the exe (the
+/// Runner settings page > VODKA and MiniXS: the picture size they start with, and Runtime, the files they need beside the exe (the
 /// Direct3D 12 Agility SDK, DLSS, Streamline, FSR, XeSS, SDL3 ...). VODKA's own scripts/get-runtimes.ps1 lists the files
 /// with their addresses and SHA-256: the launcher reads that table and downloads and checks the files itself, so no
 /// PowerShell is needed. MiniXS has its own get-d3d12 / get-dlss / get-fsr / get-mfg commands, which are run for it.
@@ -55,7 +55,7 @@ public partial class MainWindow
             : $"{CnfRunnerName}: the 30-second watchdog is on again from the next start.");
     }
 
-    /// <summary>Shows the picture size and Runtime controls for VODKA and MiniXS only, with the saved size selected.</summary>
+    /// <summary>Shows the picture size and runner setup cards for VODKA and MiniXS, with the saved size selected.</summary>
     private void RefreshCnfExtras()
     {
         if (CnfWatchdogOffBox != null)
@@ -67,6 +67,7 @@ public partial class MainWindow
         }
         if (CnfExtrasPanel == null) return;
         CnfExtrasPanel.IsVisible = CnfIsVodka || CnfIsMiniXs || CnfIsGimzzy;
+        CnfRunnerToolsPanel.IsVisible = CnfIsVodka || CnfIsMiniXs;
         CnfRuntimeButton.IsVisible = CnfIsVodka || CnfIsMiniXs;   // Gimzzy brings its DLSS and FSR files in its zip
         CnfPerformanceButton.IsVisible = CnfIsVodka && !CnfIsVodkaRdna;   // the options are for NVIDIA cards
         CnfPreSettingsButton.IsVisible = CnfIsVodka;
@@ -83,6 +84,7 @@ public partial class MainWindow
         finally { _resolutionLoading = false; }
         CnfRuntimeButton.IsEnabled = CnfInstalled && !_cnfBusy && !_cnfRunning;
         CnfPreSettingsButton.IsEnabled = CnfRuntimeButton.IsEnabled;
+        CnfPerformanceButton.IsEnabled = CnfRuntimeButton.IsEnabled;
     }
 
     internal void CnfResolution_Changed(object? sender, SelectionChangedEventArgs e)
@@ -177,61 +179,60 @@ public partial class MainWindow
             Content = Localizer.T("NVIDIA DLSS 5 Neural Rendering 310.9.16 (experimental, about 745 MB)") + (nrThere ? "  (installed)" : "") + "  (optional)",
             IsChecked = false, Margin = new Thickness(0, 0, 0, 8), FontSize = 13, Foreground = Hex("#E2E8F0"),
         };
-        var ok = new Button { Content = "Install", Theme = Dialogs.Theme("PatriotBlueButton"), Padding = new Thickness(18, 8), IsDefault = true };
-        var cancel = new Button { Content = "Cancel", Theme = Dialogs.Theme("SecondaryButton"), Padding = new Thickness(18, 8), IsCancel = true };
-        var win = NewDialog($"{CnfRunnerName} Runtime", 600, 0);
-        var picked = false;
-        ok.Click += (_, _) => { picked = shaderBox.IsChecked == true || nrBox?.IsChecked == true || boxes.Any(b => b.Box.IsChecked == true); win.Close(); };
-        var body = new List<Control>
+        var install = CnfToolActionButton("Install selected files", primary: true);
+        var close = CnfToolActionButton("Back to runner settings");
+        var items = new List<Control> { CnfToolOptionCard(shaderBox) };
+        items.AddRange(boxes.Select(b => CnfToolOptionCard(b.Box)));
+        if (nrBox != null) items.Add(CnfToolOptionCard(nrBox));
+        items.Add(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { install, close } });
+        close.Click += (_, _) => CnfToolDetailPanel.IsVisible = false;
+        install.Click += async (_, _) =>
         {
-            Txt("Files VODKA needs beside vodka.exe. Download only the ones you use (DLSS and Streamline are for NVIDIA cards, FSR for AMD, XeSS for Intel). Every file is checked against the SHA-256 in VODKA's own list.", 12.5, "#94A3B8"),
-        };
-        body.Add(shaderBox);
-        body.AddRange(boxes.Select(b => (Control)b.Box));
-        if (nrBox != null) body.Add(nrBox);
-        win.Content = DialogLayout(body, ok, cancel);
-        await Dialogs.ShowAsync(win, this);
-        if (!picked) return;
-
-        _cnfBusy = true;
-        UpdateCnfState();
-        try
-        {
-            if (nrBox?.IsChecked == true)
-            {
-                _cnfNote = "Downloading DLSS 5 Neural Rendering (about 745 MB)...";
-                UpdateCnfState();
-                await DlssNeuralRendering.InstallAsync(NvidiaHttp, folder, blackwell, CnfLog);
-            }
-            if (shaderBox.IsChecked == true)
-            {
-                _cnfNote = "Downloading VODKA's replacement shaders...";
-                UpdateCnfState();
-                await VodkaShaders.SyncAsync(NvidiaHttp, folder, CnfLog);
-            }
-            foreach (var (c, box) in boxes.Where(b => b.Box.IsChecked == true))
-            {
-                _cnfNote = $"Downloading {c.Label}...";
-                UpdateCnfState();
-                await RuntimeInstaller.InstallAsync(c, folder, RuntimeInstaller.HttpDownload(NvidiaHttp), CnfLog);
-            }
-            _cnfNote = "The runtime files are installed.";
-        }
-        catch (Exception ex)
-        {
-            CnfLog("Runtime: " + ex.Message);
-            _cnfNote = "Runtime failed: " + ex.Message;
-        }
-        finally
-        {
-            _cnfBusy = false;
+            if (shaderBox.IsChecked != true && nrBox?.IsChecked != true && boxes.All(b => b.Box.IsChecked != true)) return;
+            install.IsEnabled = false;
+            _cnfBusy = true;
             UpdateCnfState();
-        }
+            try
+            {
+                if (nrBox?.IsChecked == true)
+                {
+                    _cnfNote = "Downloading DLSS 5 Neural Rendering (about 745 MB)...";
+                    UpdateCnfState();
+                    await DlssNeuralRendering.InstallAsync(NvidiaHttp, folder, blackwell, CnfLog);
+                }
+                if (shaderBox.IsChecked == true)
+                {
+                    _cnfNote = "Downloading VODKA's replacement shaders...";
+                    UpdateCnfState();
+                    await VodkaShaders.SyncAsync(NvidiaHttp, folder, CnfLog);
+                }
+                foreach (var (component, box) in boxes.Where(b => b.Box.IsChecked == true))
+                {
+                    _cnfNote = $"Downloading {component.Label}...";
+                    UpdateCnfState();
+                    await RuntimeInstaller.InstallAsync(component, folder, RuntimeInstaller.HttpDownload(NvidiaHttp), CnfLog);
+                }
+                _cnfNote = "The runtime files are installed.";
+            }
+            catch (Exception ex)
+            {
+                CnfLog("Runtime: " + ex.Message);
+                _cnfNote = "Runtime failed: " + ex.Message;
+            }
+            finally
+            {
+                _cnfBusy = false;
+                UpdateCnfState();
+                install.IsEnabled = true;
+            }
+        };
+        ShowCnfToolPage($"{CnfRunnerName} runtime files",
+            "Select runtime components to install. Every file is checked against VODKA's own SHA-256 list.", items);
     }
 
     // ---- MiniXS: its own commands -----------------------------------------------------------------------------------
 
-    private async Task MiniXsRuntimeAsync()
+    private Task MiniXsRuntimeAsync()
     {
         var commands = new (string Command, string Label)[]
         {
@@ -244,28 +245,30 @@ public partial class MainWindow
         {
             Content = c.Label, IsChecked = i == 0, Margin = new Thickness(0, 0, 0, 8), FontSize = 13, Foreground = Hex("#E2E8F0")
         })).ToList();
-        var ok = new Button { Content = "Install", Theme = Dialogs.Theme("PatriotBlueButton"), Padding = new Thickness(18, 8), IsDefault = true };
-        var cancel = new Button { Content = "Cancel", Theme = Dialogs.Theme("SecondaryButton"), Padding = new Thickness(18, 8), IsCancel = true };
-        var win = NewDialog("MiniXS Runtime", 560, 0);
-        var picked = false;
-        ok.Click += (_, _) => { picked = boxes.Any(b => b.Box.IsChecked == true); win.Close(); };
-        var body = new List<Control> { Txt("MiniXS downloads these itself, each with its own check. They run here in the same window as other installers.", 12.5, "#94A3B8") };
-        body.AddRange(boxes.Select(b => (Control)b.Box));
-        win.Content = DialogLayout(body, ok, cancel);
-        await Dialogs.ShowAsync(win, this);
-        if (!picked) return;
-
-        _cnfBusy = true;
-        UpdateCnfState();
-        try
+        var install = CnfToolActionButton("Install selected files", primary: true);
+        var close = CnfToolActionButton("Back to runner settings");
+        var items = boxes.Select(b => CnfToolOptionCard(b.Box)).Cast<Control>().ToList();
+        items.Add(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { install, close } });
+        close.Click += (_, _) => CnfToolDetailPanel.IsVisible = false;
+        install.Click += async (_, _) =>
         {
-            foreach (var (c, _) in boxes.Where(b => b.Box.IsChecked == true))
-                await RunModScriptAsync($"MiniXS: {c.Command}", new ModScript(CnfExePath, [c.Command], CnfFolderPath));
-        }
-        finally
-        {
-            _cnfBusy = false;
+            if (boxes.All(b => b.Box.IsChecked != true)) return;
+            install.IsEnabled = false;
+            _cnfBusy = true;
             UpdateCnfState();
-        }
+            try
+            {
+                foreach (var (component, _) in boxes.Where(b => b.Box.IsChecked == true))
+                    await RunModScriptAsync($"MiniXS: {component.Command}", new ModScript(CnfExePath, [component.Command], CnfFolderPath));
+            }
+            finally
+            {
+                _cnfBusy = false;
+                UpdateCnfState();
+                install.IsEnabled = true;
+            }
+        };
+        ShowCnfToolPage("MiniXS runtime files", "Select the runtime commands MiniXS should run. Each command checks its files.", items);
+        return Task.CompletedTask;
     }
 }

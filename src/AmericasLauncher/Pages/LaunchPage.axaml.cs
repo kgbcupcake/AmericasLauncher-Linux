@@ -16,6 +16,10 @@ public partial class LaunchPage : UserControl
 
     private static MainWindow? Host => MainWindow.Current;
 
+    private void RunnerCatalogSearch_Changed(object? sender, TextChangedEventArgs e) => Host?.PortwatchLaunchSearchChanged();
+    private void RunnerCatalogRefresh_Click(object? sender, RoutedEventArgs e) => Host?.RefreshPortwatchLaunchCatalog();
+    private void RunnerCatalogManage_Click(object? sender, RoutedEventArgs e) => Host?.ManagePortwatchLaunchRunners();
+
     private void Checks_Click(object? sender, RoutedEventArgs e) => Host?.Checks_Click(sender!, e);
     private void Console_Click(object? sender, RoutedEventArgs e) => Host?.Console_Click(sender!, e);
     private void Gpu_Click(object? sender, RoutedEventArgs e) => Host?.Gpu_Click(sender!, e);

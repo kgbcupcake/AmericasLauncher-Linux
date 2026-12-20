@@ -6,15 +6,16 @@ using AmericasLauncher.Services;
 namespace AmericasLauncher;
 
 /// <summary>
-/// Larp Based > VODKA > Performance: VODKA's pipeline and video memory variables (CnfService.VodkaPerformanceOptions) as
+/// Runner settings > VODKA > Performance: VODKA's pipeline and video memory variables (CnfService.VodkaPerformanceOptions) as
 /// checkboxes, with profiles (CnfService.VodkaProfiles) that set them together. Like the options grid, each choice is kept
 /// per runner in the config and put into the next start by CnfService.ApplyVodkaOptions; a profile only sets the choices.
+/// The controls are rendered in the runner settings page, not in a separate window.
 /// </summary>
 public partial class MainWindow
 {
     private const string CustomProfileId = "custom";
 
-    internal async void CnfPerformance_Click(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    internal void CnfPerformance_Click(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
     {
         if (!CnfIsVodka || CnfIsVodkaRdna) return;
         var choices = _config.VodkaOptions.GetValueOrDefault(CnfVodkaKey);
@@ -73,30 +74,26 @@ public partial class MainWindow
             CnfLog($"{CnfRunnerName}: performance profile {profile.Name}. It applies from the next start.");
         };
 
-        var close = new Button { Content = "Close", Theme = Dialogs.Theme("PatriotBlueButton"), Padding = new Thickness(18, 8), IsDefault = true, IsCancel = true };
-        var win = NewDialog($"{CnfRunnerName} Performance", 640, 0);
-        close.Click += (_, _) => win.Close();
-        var body = new List<Control>
-        {
-            Txt("VODKA's tuning options, from its README. Some are experimental: if the game stutters or runs out of memory, go back to " +
-                "the VODKA default. Changes apply from the next start. Motion blur has no variable: use F10 in the game.", 12.5, "#94A3B8"),
-            Txt("Profile", 12, "#94A3B8"),
-            profileBox,
-            description,
-        };
-        var list = new StackPanel();
+        var profileCard = new StackPanel { Spacing = 7 };
+        profileCard.Children.Add(new TextBlock { Text = "PROFILE", FontSize = 10, FontWeight = Avalonia.Media.FontWeight.Bold, Foreground = Hex("#FF2C93") });
+        profileCard.Children.Add(profileBox);
+        profileCard.Children.Add(description);
+        var body = new List<Control> { CnfToolOptionCard(profileCard) };
         foreach (var group in CnfService.VodkaPerformanceOptions.GroupBy(o => o.Group))
         {
-            list.Children.Add(new TextBlock
+            var groupCard = new StackPanel { Spacing = 7 };
+            groupCard.Children.Add(new TextBlock
             {
                 Text = Localizer.T(group.Key).ToUpperInvariant(), FontSize = 10.5, FontWeight = Avalonia.Media.FontWeight.Bold,
                 Foreground = Hex("#64748B"), Margin = new Thickness(0, 10, 0, 6),
             });
-            foreach (var option in group) list.Children.Add(boxes[option.Key]);
+            foreach (var option in group) groupCard.Children.Add(boxes[option.Key]);
+            body.Add(CnfToolOptionCard(groupCard));
         }
-        body.Add(new ScrollViewer { MaxHeight = 380, Content = list });
-        win.Content = DialogLayout(body, close);
+        var close = CnfToolActionButton("Back to runner settings");
+        close.Click += (_, _) => CnfToolDetailPanel.IsVisible = false;
+        body.Add(new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, Children = { close } });
         ShowProfile();
-        await Dialogs.ShowAsync(win, this);
+        ShowCnfToolPage("VODKA performance", "Tune VODKA's pipeline and video memory. Changes apply from the next start; revert to the default if performance becomes unstable.", body);
     }
 }

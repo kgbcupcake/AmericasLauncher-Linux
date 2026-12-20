@@ -31,6 +31,7 @@ public partial class MainWindow
         RunnerBox.ItemsSource = null;
         RunnerBox.ItemsSource = _launchProfiles;
         RunnerBox.SelectedItem = _launchProfiles.FirstOrDefault(p => p.Id == selectedId) ?? _launchProfiles.FirstOrDefault();
+        RenderPortwatchRunnerCards();
 
         var nvidiaShown = visible.Any(IsNvidiaProfile);
         NvidiaNavButton.IsVisible = nvidiaShown;

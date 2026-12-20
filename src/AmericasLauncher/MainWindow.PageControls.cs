@@ -46,6 +46,13 @@ public partial class MainWindow
     private AnsiLogBox LogBox => LaunchView?.LogBox!;
     private Grid LogInputPanel => LaunchView?.LogInputPanel!;
     private TextBox LogInputBox => LaunchView?.LogInputBox!;
+    private TextBox RunnerCatalogSearch => LaunchView?.RunnerCatalogSearch!;
+    private TextBlock RunnerCatalogCount => LaunchView?.RunnerCatalogCount!;
+    private TextBlock RunnerCatalogStatus => LaunchView?.RunnerCatalogStatus!;
+    private StackPanel RunnerCatalogFilters => LaunchView?.RunnerCatalogFilters!;
+    private Button RunnerCatalogManage => LaunchView?.RunnerCatalogManage!;
+    private WrapPanel RunnerCatalogCards => LaunchView?.RunnerCatalogCards!;
+    private Expander LaunchConsoleExpander => LaunchView?.LaunchConsoleExpander!;
 
     // ---- HomePage (HomeView)
     private TextBlock OneClickInfoText => HomeView?.OneClickInfoText!;
@@ -257,11 +264,17 @@ public partial class MainWindow
     private Button CnfCheckButton => CnfView?.CnfCheckButton!;
     private Button CnfPlaySButton => CnfView?.CnfPlaySButton!;
     private Button CnfPlayXButton => CnfView?.CnfPlayXButton!;
+    private Button CnfPlayProButton => CnfView?.CnfPlayProButton!;
     private WrapPanel CnfExtrasPanel => CnfView?.CnfExtrasPanel!;
     private ComboBox CnfResolutionBox => CnfView?.CnfResolutionBox!;
     private Button CnfRuntimeButton => CnfView?.CnfRuntimeButton!;
     private Button CnfPerformanceButton => CnfView?.CnfPerformanceButton!;
     private Button CnfPreSettingsButton => CnfView?.CnfPreSettingsButton!;
+    private Border CnfRunnerToolsPanel => CnfView?.CnfRunnerToolsPanel!;
+    private Border CnfToolDetailPanel => CnfView?.CnfToolDetailPanel!;
+    private TextBlock CnfToolDetailTitle => CnfView?.CnfToolDetailTitle!;
+    private TextBlock CnfToolDetailDescription => CnfView?.CnfToolDetailDescription!;
+    private StackPanel CnfToolDetailContent => CnfView?.CnfToolDetailContent!;
     private CheckBox CnfWatchdogOffBox => CnfView?.CnfWatchdogOffBox!;
     private Button CnfStopButton => CnfView?.CnfStopButton!;
     private TextBlock CnfSettingsStatusText => CnfView?.CnfSettingsStatusText!;

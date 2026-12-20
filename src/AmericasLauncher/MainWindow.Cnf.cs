@@ -156,7 +156,12 @@ public partial class MainWindow
     /// <summary>Installed: the runner is in its folder (also when it was put there by hand), or the launcher installed it.</summary>
     private bool CnfInstalled => File.Exists(CnfExePath) || (!string.IsNullOrEmpty(CnfActiveTag) && Directory.Exists(CnfFolderPath));
 
-    private void CnfLog(string msg) => _cnfLogQueue.Enqueue(msg);
+    private void CnfLog(string msg)
+    {
+        _cnfLogQueue.Enqueue(msg);
+        if (LaunchNavButton?.IsChecked == true)
+            _logQueue.Enqueue("[Larp Based] " + msg);
+    }
 
     /// <summary>
     /// A Larpcity build installed before the page had two runners sits in CNF-Larp, noted as "community vX": it is moved
@@ -223,6 +228,8 @@ public partial class MainWindow
         CnfCheckButton.IsEnabled = idle;
         CnfPlaySButton.IsEnabled = installed && idle;
         CnfPlayXButton.IsEnabled = installed && idle;
+        CnfPlayProButton.IsVisible = CnfActive == CnfRunner.Vodka;
+        CnfPlayProButton.IsEnabled = installed && idle;
         CnfStopButton.IsEnabled = CnfOpenIsRunning;
         CnfOriginalFolderItems.IsVisible = CnfIsOriginal;
         CnfSetDefaultFolderButton.IsVisible = CnfIsOriginal && !string.IsNullOrWhiteSpace(_config.CnfFolder);
@@ -230,6 +237,7 @@ public partial class MainWindow
         RefreshCnfExtras();
         RefreshUpdateBadges();
         ApplyPlayLock();
+        RenderPortwatchRunnerCards();
     }
 
     // ---- The runner cards -----------------------------------------------------------------------------------------
@@ -265,6 +273,7 @@ public partial class MainWindow
         _suspectShown = false;
         if (CnfActive != runner)
         {
+            CnfToolDetailPanel.IsVisible = false;
             _cnfNote = null;
             _cnfLatestTag = null;
             _cnfLatestUrl = null;
@@ -298,7 +307,7 @@ public partial class MainWindow
         CnfHeaderDescription.Text = Localizer.T(CnfActive switch
         {
             CnfRunner.Community => "Install downloads a FULL build from git.larpcity.xyz/larpcity/larp, extracts it and writes game-dir.txt with your Game Folder. Play runs series-s.cmd or series-x.cmd.",
-            CnfRunner.Bogdy => "Install downloads the newest VIctory - Bogdy release (its v releases on git.gtahub.st/ByBogdy/victory-bogdy), checks it against the release's SHA256SUMS.txt and unpacks it into VIctoryBogdy beside your other data. Nothing is built. Play starts the package's own linux/play.sh, which runs it under Proton through umu-launcher (umu-run must be installed). Its saves, settings and mods stay when you update.",
+            CnfRunner.Bogdy => "Install downloads the newest VIctory - Bogdy release (git.victorybogdy.com/victory-bogdy/victory-bogdy), checks it against the release's SHA256SUMS.txt and unpacks it into VIctoryBogdy beside your other data. Nothing is built. Play starts the package's own linux/play.sh, which runs it under Proton through umu-launcher (umu-run must be installed). Its saves, settings and mods stay when you update.",
             CnfRunner.Gimzzy => "Install downloads the newest GimzzyLarp zip from git.gtahub.st/gimzzy/GimzzyLarp (a larp build with its own fixes), extracts it and writes game-dir.txt with your Game Folder. Play starts bin\\larp.exe with what its launch.ps1 would set: options.ini, bin\\extra-env.txt (else the release's defaults), its keyboard bindings and its DLSS and FSR files.",
             CnfRunner.VodkaRdna => "Install downloads vodka-rdna-win64.zip from github.com/VGLALALA/vodka-rdna (VODKA for AMD Radeon cards, RDNA 2 and 3), extracts it and writes game-dir.txt with your Game Folder. Play starts vodka.exe. Runtime downloads its replacement shaders, Direct3D 12 and FSR beside it. Use FSR: the DLSS options need an NVIDIA card.",
             CnfRunner.Vodka => "Install downloads vodka-win64.zip from github.com/skuza-oss/vodka (NVIDIA RTX only), extracts it and writes game-dir.txt with your Game Folder. Play starts vodka.exe. Its runtimes (Direct3D, DLSS...) are installed by vodka-launcher.exe or scripts\\get-runtimes.ps1.",
@@ -351,6 +360,8 @@ public partial class MainWindow
         var network = ex is System.Net.Http.HttpRequestException or TaskCanceledException or System.Net.Sockets.SocketException
                       || ex.InnerException is System.Net.Sockets.SocketException;
         if (!network) return what + ": " + ex.Message;
+        if (CnfIsBogdy)
+            return "Could not connect to git.victorybogdy.com. The site may be blocked on your network or temporarily unavailable. Check your internet connection, then try again.";
         return CnfIsCommunity || CnfIsVodka || CnfIsMiniXs || CnfIsLmb
             ? "Could not connect to github.com. Check your internet connection, then try again."
             : "Could not connect to git.gtahub.st. The site may be blocked on your network or temporarily unavailable. Check your internet connection (or try a different network), then try again.";
@@ -1047,6 +1058,52 @@ public partial class MainWindow
 
     internal void CnfPlayX_Click(object? sender, RoutedEventArgs e) => _ = CnfRunAsync(seriesS: false);
 
+    internal void CnfPlayPro_Click(object? sender, RoutedEventArgs e) => _ = CnfRunAsync(seriesS: false, ps5Pro: true);
+
+    internal void CnfRunnerSettingsBack_Click(object? sender, RoutedEventArgs e) => LaunchNavButton.IsChecked = true;
+
+    private static readonly IReadOnlyDictionary<string, string> CnfPs5ProSettings = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+    {
+        ["bvh_quality"] = "ultra", ["rt_directional_shadows"] = "low", ["rt_lod_light_shadows"] = "on",
+        ["rt_dynamic_shadows"] = "on", ["global_illumination_quality"] = "high", ["reflection_quality"] = "high",
+        ["mirror_quality"] = "high", ["directional_shadow_quality"] = "high", ["local_shadow_quality"] = "high",
+        ["shadow_soft_shadows"] = "high", ["directional_screen_space_shadow_quality"] = "2", ["lighting_quality"] = "high",
+        ["particle_quality"] = "high", ["subsurface_scatter_quality"] = "high", ["tessellation"] = "high",
+        ["texture_quality"] = "high", ["volumetrics_quality"] = "medium", ["water_quality"] = "high",
+        ["async_compute_enabled"] = "on", ["damage_models_enabled"] = "on", ["decal_quality"] = "high",
+        ["decoration_resolution_shift"] = "0", ["deepsurface_quality"] = "high", ["fur_display_quality"] = "high",
+        ["hair_gpu_memory_budget"] = "high", ["hair_simulation_quality"] = "high", ["texture_streaming_quality"] = "medium",
+        ["ped_max_texture_quality"] = "high", ["ped_prop_max_texture_quality"] = "high", ["pom_quality"] = "high",
+        ["shadow_alpha_shadow_quality"] = "high", ["shadow_alpha_tinted_shadows"] = "on", ["shadow_grass_shadows"] = "high",
+        ["shadow_long_shadows"] = "on", ["shadow_particle_shadows"] = "on", ["tree_tessellation_enabled"] = "off",
+        ["vehicle_max_texture_quality"] = "ultra", ["vehicle_hd_count"] = "2", ["volumetrics_lighting_quality"] = "medium",
+        ["volumetrics_raymarch_resolution_unclamped"] = "on", ["water_lighting_quality"] = "high",
+        ["water_simulation_quality"] = "high", ["water_surface_wave_sim_quality"] = "high",
+        ["weapon_max_texture_quality"] = "medium", ["map_msaa"] = "on", ["vrs_enabled"] = "on",
+        ["timecycle_quality"] = "medium"
+    };
+
+    private void CnfSetVodkaPs5Pro(bool enabled)
+    {
+        var settings = Path.Combine(CnfFolderPath, "data", "settings.ini");
+        if (!File.Exists(settings))
+        {
+            CnfLog("VODKA has no data/settings.ini yet; start it once to create game settings before applying the PS5 Pro preset.");
+            return;
+        }
+        var text = File.ReadAllText(settings);
+        var values = CnfService.ParseIniValues(text);
+        foreach (var (key, proValue) in CnfPs5ProSettings)
+        {
+            if (enabled) text = CnfService.SetIniValue(text, "Graphics", key, proValue);
+            else if (values.TryGetValue(key, out var current) && string.Equals(current, proValue, StringComparison.OrdinalIgnoreCase))
+                text = CnfService.SetIniValue(text, "Graphics", key, "default");
+        }
+        var temp = settings + ".tmp";
+        File.WriteAllText(temp, text);
+        File.Move(temp, settings, overwrite: true);
+    }
+
     /// <summary>The script of the runner's folder under the name it has there (the zips are made for Windows, where case does not matter).</summary>
     private string? CnfScriptName(string script)
     {
@@ -1069,9 +1126,18 @@ public partial class MainWindow
     /// (bin\launch.ps1), which Proton does not have: Linux starts bin\larp.exe itself, with what the script would
     /// start it with (see <see cref="CnfService.PlanStart"/>). The output goes to the log below.
     /// </summary>
-    private async Task CnfRunAsync(bool seriesS)
+    private async Task CnfRunAsync(bool seriesS, bool ps5Pro = false)
     {
         if (!CnfInstalled || _cnfRunning || _cnfBusy) return;
+        if (ps5Pro && CnfActive != CnfRunner.Vodka) return;
+        if (CnfActive == CnfRunner.Vodka)
+        {
+            var enablePro = ps5Pro;
+            if (enablePro || _config.CnfVodkaConsoleMode == "pro")
+                CnfSetVodkaPs5Pro(enablePro);
+            _config.CnfVodkaConsoleMode = enablePro ? "pro" : seriesS ? "s" : "x";
+            _configService.Save(_config);
+        }
         if (CnfIsBogdy)
         {
             await BogdyRunAsync(seriesS);
@@ -1176,7 +1242,7 @@ public partial class MainWindow
                 }
                 var exe = CnfExePath;
                 PlayLine($"> {Win(exe)} {start.Arguments}");
-                PlayLine($"{runnerName}, game: {Win(gameExe)}, as an Xbox Series {(seriesS ? "S" : "X")}");
+                PlayLine($"{runnerName}, game: {Win(gameExe)}, as {(ps5Pro ? "a PS5 Pro" : $"an Xbox Series {(seriesS ? "S" : "X")}")}");
                 if (!vodka && !miniXs) PlayLine($"options.ini: {start.FrameRate} frames a second, stream budget {start.StreamBudget}");
                 PlayLine($"log:  {Win(Path.Combine(logs, "play.log"))}");
                 if (CnfWatchdogOff) PlayLine("watchdog: off (LARP_TITLE_WATCHDOG=0, chosen on the Larp Based page): a long stall no longer closes the game");

@@ -9,7 +9,7 @@ using AmericasLauncher.Services;
 namespace AmericasLauncher;
 
 /// <summary>
-/// Larp Based > VODKA / Vodka-RDNA > Pre-Settings (upstream v3.4.4's Use Pre-Settings): one pop-up sets the runner up for an
+/// Runner settings > VODKA / Vodka-RDNA > Pre-Settings (upstream v3.4.4's Use Pre-Settings): inline cards set the runner up for an
 /// AMD or an NVIDIA card. It downloads the runtime files that are missing (and VODKA's replacement shaders), turns VODKA's
 /// options on with Skip intro, and writes the game's graphics settings. The game creates settings.ini on its first run, so when
 /// it is not there yet the values are written as soon as it appears. Upstream's NVIDIA driver profile step (vodka.exe nvprofile)
@@ -30,36 +30,36 @@ public partial class MainWindow
     // loading included for AMD and NVIDIA alike (upstream v3.4.8).
     private static readonly string[] PreSettingsLeftAlone = ["LARP_ULTRAWIDE", "LARP_VSYNC"];
 
-    internal async void CnfPreSettings_Click(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    internal void CnfPreSettings_Click(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
     {
         if (!CnfIsVodka || !CnfInstalled || _cnfBusy || _cnfRunning) return;
         var runner = CnfActive;
         var name = CnfRunnerName;
-        var win = NewDialog("Pre-Settings - " + name, 520, 0);
         var status = Txt("Choose your graphics card. The runtime files, VODKA's options and the game settings are set for it.", 13, "#E2E8F0");
-        var amd = new Button { Content = Localizer.T("Pre-Settings for AMD"), Theme = Dialogs.Theme("SecondaryButton"), Padding = new Thickness(14, 6), Margin = new Thickness(0, 0, 10, 0) };
-        var nvidia = new Button { Content = Localizer.T("Pre-Settings for NVIDIA"), Theme = Dialogs.Theme("SecondaryButton"), Padding = new Thickness(14, 6) };
-        var close = new Button { Content = "Close", Theme = Dialogs.Theme("PatriotBlueButton"), Padding = new Thickness(18, 8), IsCancel = true };
+        var amd = new Button { Theme = Dialogs.Theme("SecondaryButton"), Padding = new Thickness(14), HorizontalContentAlignment = Avalonia.Layout.HorizontalAlignment.Stretch };
+        amd.Content = new StackPanel { Spacing = 5, Children =
+        {
+            new TextBlock { Text = "AMD GRAPHICS", FontSize = 10, FontWeight = Avalonia.Media.FontWeight.Bold, Foreground = Hex("#FF2C93") },
+            new TextBlock { Text = "Install AMD runtime files and apply the recommended FSR game settings.", FontSize = 12, Foreground = Hex("#E2E8F0"), TextWrapping = Avalonia.Media.TextWrapping.Wrap },
+        } };
+        var nvidia = new Button { Theme = Dialogs.Theme("SecondaryButton"), Padding = new Thickness(14), HorizontalContentAlignment = Avalonia.Layout.HorizontalAlignment.Stretch };
+        nvidia.Content = new StackPanel { Spacing = 5, Children =
+        {
+            new TextBlock { Text = "NVIDIA GRAPHICS", FontSize = 10, FontWeight = Avalonia.Media.FontWeight.Bold, Foreground = Hex("#FF2C93") },
+            new TextBlock { Text = "Install NVIDIA runtime files and apply the recommended DLSS and Reflex settings.", FontSize = 12, Foreground = Hex("#E2E8F0"), TextWrapping = Avalonia.Media.TextWrapping.Wrap },
+        } };
         // Vodka-RDNA is VODKA for AMD cards: NVIDIA's files have nothing to do there.
         nvidia.IsVisible = runner != CnfRunner.VodkaRdna;
 
-        var busy = false;
         void SetBusy(bool on)
         {
-            busy = on;
-            amd.IsEnabled = nvidia.IsEnabled = close.IsEnabled = !on;
+            amd.IsEnabled = nvidia.IsEnabled = !on;
         }
-        close.Click += (_, _) => win.Close();
-        win.Closing += (_, args) => { if (busy) args.Cancel = true; };
         amd.Click += async (_, _) => await ApplyPreSettingsAsync(runner, nvidiaCard: false, status, SetBusy);
         nvidia.Click += async (_, _) => await ApplyPreSettingsAsync(runner, nvidiaCard: true, status, SetBusy);
-
-        win.Content = DialogLayout(new List<Control>
-        {
-            status,
-            new WrapPanel { Margin = new Thickness(0, 16, 0, 0), Children = { amd, nvidia } },
-        }, close);
-        await Dialogs.ShowAsync(win, this);
+        ShowCnfToolPage("Pre-settings · " + name,
+            "Pick a graphics profile. This installs the required runtime files and applies the matching runner and game settings.",
+            [CnfToolOptionCard(amd), CnfToolOptionCard(nvidia), CnfToolOptionCard(status)]);
     }
 
     private async Task ApplyPreSettingsAsync(CnfRunner runner, bool nvidiaCard, TextBlock status, Action<bool> setBusy)

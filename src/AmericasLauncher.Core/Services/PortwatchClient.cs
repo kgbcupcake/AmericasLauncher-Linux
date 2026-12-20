@@ -33,6 +33,13 @@ internal sealed class PortwatchClient
         return Parse(await file, await live);
     }
 
+    /// <summary>Fetches PortWatch's public, tested build leaderboard for the Launch page.</summary>
+    internal async Task<IReadOnlyList<PortwatchLeaderboardBuild>> FetchLeaderboardAsync(CancellationToken token)
+    {
+        var feed = await JsonAsync("https://portwatch-vi.xyz/data/community.json", token).ConfigureAwait(false);
+        return PortwatchLeaderboard.Parse(feed, 500);
+    }
+
     private async Task<JsonElement> CatalogFeedAsync(string url, CancellationToken token)
     {
         try { return await JsonAsync(url, token).ConfigureAwait(false); }

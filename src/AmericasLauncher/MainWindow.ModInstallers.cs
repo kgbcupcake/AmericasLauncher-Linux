@@ -798,7 +798,7 @@ public partial class MainWindow
     private void BuildTrueKeysCard()
     {
         _trueKeys = BuildModCard("Truekeys-Only for Vodka Runner",
-            "Keyboard and mouse controls for VODKA, through truekeys' own installer. Install downloads the newest release, checks its SHA-256 and puts truekeys into your game folder (the installer runs in Wine on Linux). It is told the game runs under VODKA (--vodka); switch VODKA's own keyboard mode off in its bindings.ini if both fight over the keys.",
+            "Keyboard and mouse controls for VODKA. Install downloads the newest release, checks its SHA-256 and runs truekeys.exe from the zip with --install or --uninstall (in Wine on Linux). It is told the game runs under VODKA (--vodka); switch VODKA's own keyboard mode off in its bindings.ini if both fight over the keys.",
             TrueKeysService.RepoUrl, () => TrueKeysRunAsync(true), () => TrueKeysRunAsync(true), () => TrueKeysRunAsync(false),
             "Truekeys does not work in some missions and may prevent you from completing them. Mod makers are working on these issues.");
         _modRefreshers.Add(RefreshTrueKeys);

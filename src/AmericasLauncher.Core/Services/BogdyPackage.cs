@@ -8,7 +8,7 @@ using System.Text.RegularExpressions;
 namespace AmericasLauncher.Services;
 
 /// <summary>
-/// VIctory - Bogdy (git.gtahub.st/ByBogdy/victory-bogdy) as a ready-made package, as upstream v3.4.6 installs it: the
+/// VIctory - Bogdy (git.victorybogdy.com/victory-bogdy/victory-bogdy) as a ready-made package: the
 /// newest release tag that starts with "v" (launcher-* and other tags are not the game) is downloaded as its zip parts,
 /// joined, checked against the release's SHA256SUMS.txt, and unpacked into <see cref="Root"/>. Nothing is built.
 /// On Linux the package's own linux/play.sh starts it (Proton through umu-launcher, packages from v2.4 on), told the
@@ -16,8 +16,8 @@ namespace AmericasLauncher.Services;
 /// </summary>
 public static partial class BogdyPackage
 {
-    public const string Repo = "ByBogdy/victory-bogdy";
-    public const string Site = "https://git.gtahub.st";
+    public const string Repo = "victory-bogdy/victory-bogdy";
+    public const string Site = "https://git.victorybogdy.com";
     public const string PageUrl = Site + "/" + Repo;
     public const string ReleasesApi = Site + "/api/v1/repos/" + Repo + "/releases?limit=50";
     public const string Exe = "victory-amd.exe";

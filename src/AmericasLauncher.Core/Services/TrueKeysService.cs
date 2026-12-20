@@ -10,9 +10,8 @@ namespace AmericasLauncher.Services;
 
 /// <summary>
 /// truekeys (github.com/FiveNine/truekeys): keyboard and mouse controls for the console build of a game. A release
-/// zip holds truekeys-installer.exe and truekeys.dll (they must stay together). The installer does the install and the
-/// uninstall; the launcher downloads the zip, checks it against the release's SHA-256 list when there is one, extracts
-/// it and runs the installer.
+/// zip holds truekeys.exe and truekeys.dll (they must stay together). The app also installs and uninstalls from its
+/// command line; the launcher downloads the zip, checks it against the release's SHA-256 list, extracts it and runs it.
 /// </summary>
 public static class TrueKeysService
 {
@@ -71,7 +70,7 @@ public static class TrueKeysService
     }
 
     /// <summary>
-    /// Makes sure the release is downloaded, checked and extracted, and returns the path of truekeys-installer.exe.
+    /// Makes sure the release is downloaded, checked and extracted, and returns truekeys.exe with its sibling DLL.
     /// Throws <see cref="UnverifiedReleaseException"/> when there is no hash list and <paramref name="allowUnverified"/> is false.
     /// </summary>
     public static async Task<string> PrepareAsync(Release release, bool allowUnverified = false, CancellationToken ct = default)
@@ -118,10 +117,10 @@ public static class TrueKeysService
         File.Delete(zip);
 
         return FindInstaller(pkg)
-            ?? throw new InvalidOperationException("truekeys-installer.exe was not found in the zip.");
+            ?? throw new InvalidOperationException("truekeys.exe (with truekeys.dll beside it) was not found in the zip.");
     }
 
-    /// <summary>An installer from an earlier download, if one is still on disk (uninstall works without a download).</summary>
+    /// <summary>truekeys.exe from an earlier download, if one is still on disk (uninstall works without a download).</summary>
     public static string? FindAnyInstaller()
     {
         if (!Directory.Exists(Root)) return null;
@@ -134,7 +133,8 @@ public static class TrueKeysService
     private static string? FindInstaller(string folder)
     {
         if (!Directory.Exists(folder)) return null;
-        return Directory.EnumerateFiles(folder, "truekeys-installer*.exe", SearchOption.AllDirectories).FirstOrDefault();
+        return Directory.EnumerateFiles(folder, "truekeys.exe", SearchOption.AllDirectories)
+            .FirstOrDefault(exe => File.Exists(Path.Combine(Path.GetDirectoryName(exe)!, "truekeys.dll")));
     }
 
     private static string? ExpectedHash(string sums, string fileName)

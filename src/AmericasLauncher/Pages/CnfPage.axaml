@@ -6,14 +6,14 @@
     <!-- Larp Based, laid out as upstream's v3.3 page: the runners in a list on the left, the chosen one on the right
          (a banner with its state, name, Play and install buttons beside the cover art, then its options, game settings
          and log). Drawn in this port's colours. MainWindow.LarpBased.cs puts the cover art and the portraits in. -->
-    <Grid ColumnDefinitions="260,*">
+    <Grid ColumnDefinitions="*">
 
         <!-- ═════════════ The runners ═════════════ -->
-        <Border Grid.Column="0" Background="{StaticResource CardBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1"
+        <Border Grid.Column="0" IsVisible="False" Background="{StaticResource CardBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1"
                 CornerRadius="14" Padding="8" Margin="0,0,14,0" VerticalAlignment="Top">
             <StackPanel Spacing="4">
-                <TextBlock Text="Larp Based" FontSize="18" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}" Margin="8,6,8,0"/>
-                <TextBlock Text="Runners built on larp. Pick one." FontSize="12" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" Margin="8,2,8,8"/>
+                <TextBlock Text="Runner settings" FontSize="18" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}" Margin="8,6,8,0"/>
+                <TextBlock Text="Choose a runner to install, configure or play." FontSize="12" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" Margin="8,2,8,8"/>
 
                 <Border x:Name="CnfCardVodka" Classes="LarpRow" Tapped="CnfCardVodka_Tapped">
                     <Grid ColumnDefinitions="Auto,*">
@@ -164,11 +164,13 @@
         </Border>
 
         <!-- VIctory Suspect, in place of the chosen runner while its row is open (MainWindow.Suspect.cs) -->
-        <pages:SuspectPage x:Name="SuspectView" Grid.Column="1" IsVisible="False"/>
+        <pages:SuspectPage x:Name="SuspectView" Grid.Column="0" IsVisible="False"/>
 
         <!-- ═════════════ The chosen runner ═════════════ -->
-        <ScrollViewer x:Name="CnfDetailScroll" Grid.Column="1" VerticalScrollBarVisibility="Auto">
+        <ScrollViewer x:Name="CnfDetailScroll" Grid.Column="0" VerticalScrollBarVisibility="Auto">
             <StackPanel x:Name="CnfDetailPanel" Spacing="10">
+
+                <Button HorizontalAlignment="Left" Theme="{StaticResource LinkButton}" Content="← Back to Launch" Padding="0,4" Click="CnfRunnerSettingsBack_Click"/>
 
                 <!-- Banner: text on a solid ground at the left, the cover art at the right fading into it -->
                 <Border x:Name="CnfHero" Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1"
@@ -212,13 +214,8 @@
                             <WrapPanel>
                                 <Button x:Name="CnfPlaySButton" Theme="{StaticResource PlayButton}" Content="Play Series S" Margin="0,0,8,8" Click="CnfPlayS_Click"/>
                                 <Button x:Name="CnfPlayXButton" Theme="{StaticResource PlayButton}" Content="Play Series X" Margin="0,0,8,8" Click="CnfPlayX_Click"/>
+                                <Button x:Name="CnfPlayProButton" Theme="{StaticResource PlayButton}" Content="Play PS5 Pro" Margin="0,0,8,8" Click="CnfPlayPro_Click" IsVisible="False" ToolTip.Tip="Applies VODKA's PS5 Pro graphics preset before starting."/>
                                 <Button x:Name="CnfStopButton" Theme="{StaticResource SecondaryButton}" Content="Stop" IsEnabled="False" Margin="0,0,8,8" Click="CnfStop_Click"/>
-                                <Button x:Name="CnfRuntimeButton" Theme="{StaticResource SecondaryButton}" Content="Runtime" Margin="0,0,8,8" Click="CnfRuntime_Click" IsVisible="False"
-                                        ToolTip.Tip="Download the files this runner needs beside its exe (Direct3D 12, DLSS, Streamline, FSR ...)."/>
-                                <Button x:Name="CnfPreSettingsButton" Theme="{StaticResource SecondaryButton}" Content="Pre-Settings" Margin="0,0,8,8" Click="CnfPreSettings_Click" IsVisible="False"
-                                        ToolTip.Tip="Set this runner up for an AMD or an NVIDIA card: the missing runtime files, VODKA's options and the game's graphics settings."/>
-                                <Button x:Name="CnfPerformanceButton" Theme="{StaticResource SecondaryButton}" Content="Performance" Margin="0,0,8,8" Click="CnfPerformance_Click" IsVisible="False"
-                                        ToolTip.Tip="Pipeline and video memory options for VODKA, with profiles such as RTX 3080 10 GB."/>
                             </WrapPanel>
 
                             <Border Background="{StaticResource OverlayBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="10"
@@ -249,6 +246,43 @@
                             </StackPanel>
                         </StackPanel>
                     </Grid>
+                </Border>
+
+                <!-- Runner-specific setup tools, shown here instead of crowding the Launch card menu. -->
+                <Border x:Name="CnfRunnerToolsPanel" IsVisible="False" Background="{StaticResource CardBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="16,14">
+                    <StackPanel Spacing="10">
+                        <StackPanel>
+                            <TextBlock Text="Runner setup" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}"/>
+                            <TextBlock Text="Runtime files and hardware presets for this runner." FontSize="12" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                        </StackPanel>
+                        <UniformGrid Columns="3">
+                            <Button x:Name="CnfRuntimeButton" Theme="{StaticResource SecondaryButton}" HorizontalContentAlignment="Stretch" Padding="14" Margin="0,0,8,0"
+                                    Click="CnfRuntime_Click" IsVisible="False" ToolTip.Tip="Download verified runtime files beside this runner's exe.">
+                                <StackPanel Spacing="5"><TextBlock Text="RUNTIME FILES" FontSize="10" FontWeight="Bold" Foreground="{StaticResource AccentBrush}"/><TextBlock Text="Install or review Direct3D, DLSS, FSR and other runtime files." FontSize="12" Foreground="{StaticResource TextBrightBrush}" TextWrapping="Wrap"/></StackPanel>
+                            </Button>
+                            <Button x:Name="CnfPreSettingsButton" Theme="{StaticResource SecondaryButton}" HorizontalContentAlignment="Stretch" Padding="14" Margin="0,0,8,0"
+                                    Click="CnfPreSettings_Click" IsVisible="False" ToolTip.Tip="Apply the graphics setup for your AMD or NVIDIA card.">
+                                <StackPanel Spacing="5"><TextBlock Text="PRE-SETTINGS" FontSize="10" FontWeight="Bold" Foreground="{StaticResource AccentBrush}"/><TextBlock Text="Choose a GPU profile and apply its recommended game and runner settings." FontSize="12" Foreground="{StaticResource TextBrightBrush}" TextWrapping="Wrap"/></StackPanel>
+                            </Button>
+                            <Button x:Name="CnfPerformanceButton" Theme="{StaticResource SecondaryButton}" HorizontalContentAlignment="Stretch" Padding="14" Margin="0"
+                                    Click="CnfPerformance_Click" IsVisible="False" ToolTip.Tip="Tune VODKA's pipeline and video memory options.">
+                                <StackPanel Spacing="5"><TextBlock Text="PERFORMANCE" FontSize="10" FontWeight="Bold" Foreground="{StaticResource AccentBrush}"/><TextBlock Text="Tune video memory, pipeline workers and processor behavior." FontSize="12" Foreground="{StaticResource TextBrightBrush}" TextWrapping="Wrap"/></StackPanel>
+                            </Button>
+                        </UniformGrid>
+                    </StackPanel>
+                </Border>
+
+                <Border x:Name="CnfToolDetailPanel" IsVisible="False" Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource AccentBrush}" BorderThickness="1" CornerRadius="12" Padding="16,14">
+                    <StackPanel Spacing="10">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <StackPanel>
+                                <TextBlock x:Name="CnfToolDetailTitle" Text="Runner tool" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}"/>
+                                <TextBlock x:Name="CnfToolDetailDescription" Text="" FontSize="12" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                            </StackPanel>
+                            <Button Grid.Column="1" Theme="{StaticResource LinkButton}" Content="Close panel" Padding="12,4" Click="CnfToolDetailClose_Click"/>
+                        </Grid>
+                        <StackPanel x:Name="CnfToolDetailContent" Spacing="8"/>
+                    </StackPanel>
                 </Border>
 
                 <!-- Already have it? A zip on this PC, or for the original CNF a folder set up by hand -->

@@ -255,7 +255,7 @@
                             <!-- Larp Based, Darner and FoxHound: sub-pages of Launch -->
                             <!-- Larp Based (the CNF page): the runners built on larp, as upstream names it -->
                             <RadioButton x:Name="CnfNavButton" GroupName="Nav" Theme="{StaticResource NavRadioStyle}"
-                                         Margin="16,0,0,0" Height="32" FontSize="12.5" Checked="Nav_Checked">
+                                         Margin="16,0,0,0" Height="32" FontSize="12.5" IsVisible="False" Checked="Nav_Checked">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Classes="Glyph" Text="↳" VerticalAlignment="Center"/>
                                     <TextBlock Text="Larp Based" VerticalAlignment="Center"/>
@@ -271,7 +271,7 @@
                                 </StackPanel>
                             </RadioButton>
                             <RadioButton x:Name="FoxHoundNavButton" GroupName="Nav" Theme="{StaticResource NavRadioStyle}"
-                                         Margin="16,0,0,0" Height="32" FontSize="12.5" Checked="Nav_Checked">
+                                         Margin="16,0,0,0" Height="32" FontSize="12.5" IsVisible="False" Checked="Nav_Checked">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Classes="Glyph" Text="↳" VerticalAlignment="Center"/>
                                     <TextBlock Text="FoxHound" VerticalAlignment="Center"/>

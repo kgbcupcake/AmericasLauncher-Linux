@@ -2,10 +2,58 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:controls="clr-namespace:AmericasLauncher.Controls"
              x:Class="AmericasLauncher.Pages.LaunchPage">
-    <!-- Other runners, laid out like Larp Based: the runners in a list on the left, the chosen one on the right (a banner with
-         its state, name, buttons and settings, then the progress bar and the log). Only the layout differs from the old
-         page: every control keeps its name, so MainWindow's code is unchanged. -->
-    <Grid ColumnDefinitions="260,*">
+    <Grid RowDefinitions="*,Auto" Margin="0,0,0,14">
+        <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto">
+            <StackPanel MaxWidth="1500" HorizontalAlignment="Left" Margin="0,0,0,16" Spacing="12">
+                <Grid ColumnDefinitions="*,Auto,Auto" Margin="0,0,12,0">
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="PORTS &amp; RUNNERS" FontSize="26" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}"/>
+                        <TextBlock Text="Community builds, ranked by PortWatch testing. Choose a supported runner to install, update, or play."
+                                   FontSize="12.5" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                    </StackPanel>
+                    <Button Grid.Column="1" x:Name="RunnerCatalogManage" Theme="{StaticResource SecondaryButton}" Content="Manage runners" Padding="14,7"
+                            VerticalAlignment="Center" Margin="0,0,8,0" Click="RunnerCatalogManage_Click"/>
+                    <Button Grid.Column="2" x:Name="RunnerCatalogRefresh" Theme="{StaticResource SecondaryButton}" Content="Refresh" Padding="14,7"
+                            VerticalAlignment="Center" Click="RunnerCatalogRefresh_Click"/>
+                </Grid>
+
+                <StackPanel x:Name="RunnerCatalogFilters" Orientation="Horizontal" Spacing="7"/>
+
+                <Grid ColumnDefinitions="*,Auto" Margin="0,0,12,0">
+                    <TextBox x:Name="RunnerCatalogSearch" Watermark="Search runners or repositories" Height="38" MaxLength="120"
+                             TextChanged="RunnerCatalogSearch_Changed"/>
+                    <TextBlock x:Name="RunnerCatalogCount" Grid.Column="1" Text="Loading PortWatch…" FontSize="11.5"
+                               Foreground="{StaticResource TextDimBrush}" VerticalAlignment="Center" Margin="14,0,0,0"/>
+                </Grid>
+
+                <TextBlock x:Name="RunnerCatalogStatus" Text="" FontSize="12" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap"/>
+                <WrapPanel x:Name="RunnerCatalogCards" ItemWidth="300"/>
+            </StackPanel>
+        </ScrollViewer>
+
+        <Expander x:Name="LaunchConsoleExpander" Grid.Row="1" Header="Runner console" IsExpanded="False" Margin="0,0,12,0">
+            <Border Background="{StaticResource InputBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="4" Height="230">
+                <Grid RowDefinitions="Auto,*">
+                    <ProgressBar x:Name="Progress" Height="7" Margin="4,0,4,4" Background="{StaticResource SidebarGlassBrush}"
+                                 Foreground="{StaticResource AccentBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"/>
+                    <Grid Grid.Row="1" RowDefinitions="*,Auto">
+                        <controls:AnsiLogBox x:Name="LogBox" Background="Transparent" Foreground="{StaticResource TextBrush}"
+                                             BorderThickness="0" FontFamily="Cascadia Mono,Consolas,DejaVu Sans Mono,monospace" FontSize="11.5" Padding="8"/>
+                        <Grid x:Name="LogInputPanel" Grid.Row="1" Margin="4,3,4,3" ColumnDefinitions="*,Auto">
+                            <TextBox x:Name="LogInputBox" Grid.Column="0" Background="{StaticResource SidebarGlassBrush}"
+                                     Foreground="{StaticResource TextBrightBrush}" CaretBrush="{StaticResource TextBrightBrush}"
+                                     BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" FontFamily="Cascadia Mono,Consolas,DejaVu Sans Mono,monospace"
+                                     FontSize="12" Padding="8,5" KeyDown="LogInputBox_KeyDown"/>
+                            <Button Grid.Column="1" Content="Send" Theme="{StaticResource PatriotBlueButton}" Padding="14,5" Margin="8,0,0,0" Click="LogInputSend_Click"/>
+                        </Grid>
+                    </Grid>
+                </Grid>
+            </Border>
+        </Expander>
+
+        <!-- Hidden legacy controls keep the existing runner services and settings actions wired to the selected card. -->
+        <StackPanel IsVisible="False">
+        <Grid ColumnDefinitions="260,*">
 
         <!-- ═════════════ The runners ═════════════ -->
         <Border Grid.Column="0" Background="{StaticResource CardBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1"
@@ -135,7 +183,7 @@
         </StackPanel>
 
         <!-- Progress Bar (Paint green bar) -->
-        <ProgressBar x:Name="Progress"
+        <ProgressBar x:Name="LegacyProgress"
                      Grid.Row="2"
                      Height="10"
                      Margin="0,0,0,12"
@@ -156,7 +204,7 @@
                     <RowDefinition Height="*"/>
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
-                <controls:AnsiLogBox x:Name="LogBox"
+                <controls:AnsiLogBox x:Name="LegacyLogBox"
                          Grid.Row="0"
                          Background="Transparent"
                          Foreground="{StaticResource TextBrush}"
@@ -164,14 +212,14 @@
                          FontFamily="Cascadia Mono,Consolas,DejaVu Sans Mono,monospace"
                          FontSize="12.5"
                          Padding="10"/>
-                <Grid x:Name="LogInputPanel"
+                <Grid x:Name="LegacyLogInputPanel"
                       Grid.Row="1"
                       Margin="6,4,6,6">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <TextBox x:Name="LogInputBox"
+                    <TextBox x:Name="LegacyLogInputBox"
                              Grid.Column="0"
                              Background="{StaticResource SidebarGlassBrush}"
                              Foreground="{StaticResource TextBrightBrush}"
@@ -192,5 +240,7 @@
             </Grid>
         </Border>
         </Grid>
+        </Grid>
+        </StackPanel>
     </Grid>
 </UserControl>

@@ -47,6 +47,9 @@ public partial class CnfPage : UserControl
     private void CnfInstall_Click(object? sender, RoutedEventArgs e) => Host?.CnfInstall_Click(sender!, e);
     private void CnfPlayS_Click(object? sender, RoutedEventArgs e) => Host?.CnfPlayS_Click(sender!, e);
     private void CnfPlayX_Click(object? sender, RoutedEventArgs e) => Host?.CnfPlayX_Click(sender!, e);
+    private void CnfRunnerSettingsBack_Click(object? sender, RoutedEventArgs e) => Host?.CnfRunnerSettingsBack_Click(sender!, e);
+    private void CnfToolDetailClose_Click(object? sender, RoutedEventArgs e) => Host?.CnfToolDetailClose_Click(sender!, e);
+    private void CnfPlayPro_Click(object? sender, RoutedEventArgs e) => Host?.CnfPlayPro_Click(sender!, e);
     private void CnfSend_Click(object? sender, RoutedEventArgs e) => Host?.CnfSend_Click(sender!, e);
     private void CnfStop_Click(object? sender, RoutedEventArgs e) => Host?.CnfStop_Click(sender!, e);
 }

@@ -101,6 +101,11 @@ public sealed class AppConfig
     /// <summary>The Portwatch mods the player starred, by their Portwatch id.</summary>
     public List<string> PortwatchFavourites { get; set; } = new();
 
+    /// <summary>PortWatch runner IDs shown on Launch after the player customizes its runner catalog.</summary>
+    public List<string> PortwatchLaunchRunnerIds { get; set; } = new();
+    /// <summary>Whether PortWatchLaunchRunnerIds is an intentional selection (including an empty one).</summary>
+    public bool PortwatchLaunchCatalogCustomized { get; set; }
+
     /// <summary>Home > Quick Play: the runner of the finished setup ("" = no setup).</summary>
     public string OneClickRunnerId { get; set; } = "";
 
@@ -163,6 +168,9 @@ public sealed class AppConfig
 
     /// <summary>Runner id -> "x", "s", or "off" (default "x").</summary>
     public Dictionary<string, string> ConsoleMode { get; set; } = new();
+
+    /// <summary>VODKA's game preset: "s", "x", or "pro" (PS5 Pro quality settings).</summary>
+    public string CnfVodkaConsoleMode { get; set; } = "x";
 
     /// <summary>Runner id -> the LARP_RESOLUTION to start with ("default" or a size such as "1920x1080").</summary>
     public Dictionary<string, string> Resolution { get; set; } = new();

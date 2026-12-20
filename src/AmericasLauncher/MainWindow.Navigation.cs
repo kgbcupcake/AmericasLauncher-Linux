@@ -112,6 +112,7 @@ public partial class MainWindow
             RefreshRunnerModCards();
         }
         LaunchView.IsVisible = LaunchNavButton.IsChecked == true;
+        if (LaunchNavButton.IsChecked == true) _ = RefreshPortwatchLaunchCatalogAsync();
         SixMView.IsVisible = SixMNavButton.IsChecked == true;
         if (SixMNavButton.IsChecked == true) UpdateSixMPage();
         AmericasMView.IsVisible = AmericasMNavButton.IsChecked == true;
