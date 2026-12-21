@@ -6,3 +6,4 @@ Launcher icons are bundled so the cards work without a network connection.
 - `vodka.png`: skuza-oss/vodka, `launcher/src-tauri/icons/icon.png`.
 
 These marks belong to their respective projects.
+- `vimp.png`: VI-MP/VI-MP, `cli/vimp.ico` (256 px frame, scaled).

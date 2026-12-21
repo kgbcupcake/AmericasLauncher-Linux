@@ -148,6 +148,19 @@ public partial class MainWindow
     // ---- External launcher setup, opened from the cards on Launch
     private Pages.SixMPage SixMView { get; } = new();
     private Pages.AmericasMPage AmericasMView { get; } = new();
+    private Pages.VimpPage VimpView { get; } = new();
+
+    // ---- VimpPage (VimpView)
+    private TextBlock VimpStateText => VimpView?.VimpStateText!;
+    private Ellipse VimpStateDot => VimpView?.VimpStateDot!;
+    private TextBlock VimpRunnersText => VimpView?.VimpRunnersText!;
+    private TextBlock VimpStatusText => VimpView?.VimpStatusText!;
+    private Button VimpOpenButton => VimpView?.VimpOpenButton!;
+    private Button VimpInstallButton => VimpView?.VimpInstallButton!;
+    private Button VimpCheckButton => VimpView?.VimpCheckButton!;
+    private Button VimpUpdateButton => VimpView?.VimpUpdateButton!;
+    private Button VimpDeleteButton => VimpView?.VimpDeleteButton!;
+    private Button VimpFolderButton => VimpView?.VimpFolderButton!;
 
     // ---- SixMPage (SixMView)
     private TextBlock SixMStatusText => SixMView?.SixMStatusText!;

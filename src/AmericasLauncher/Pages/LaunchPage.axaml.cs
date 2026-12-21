@@ -43,6 +43,16 @@ public partial class LaunchPage : UserControl
 
     private void VODKASetup_Click(object? sender, RoutedEventArgs e) => Host?.ShowVodkaLauncherOptions();
 
+    private async void VimpLauncher_Click(object? sender, RoutedEventArgs e)
+    {
+        if (Host is { } host) await host.OpenVimpCardAsync();
+    }
+
+    private async void VimpSetup_Click(object? sender, RoutedEventArgs e)
+    {
+        if (Host is { } host) await host.OpenVimpCardAsync(setup: true);
+    }
+
     private void RunnerCatalogSearch_Changed(object? sender, TextChangedEventArgs e) => Host?.PortwatchLaunchSearchChanged();
     private void RunnerCatalogRefresh_Click(object? sender, RoutedEventArgs e) => Host?.RefreshPortwatchLaunchCatalog();
     private void RunnerCatalogManage_Click(object? sender, RoutedEventArgs e) => Host?.ManagePortwatchLaunchRunners();
