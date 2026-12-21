@@ -39,6 +39,7 @@ public partial class CnfPage : UserControl
     private void CnfCheck_Click(object? sender, RoutedEventArgs e) => Host?.CnfCheck_Click(sender!, e);
     private void CnfGear_Click(object? sender, RoutedEventArgs e) => Host?.CnfGear_Click(sender!, e);
     private void CnfGitHub_Click(object? sender, RoutedEventArgs e) => Host?.CnfGitHub_Click(sender!, e);
+    private void CnfOpenFolder_Click(object? sender, RoutedEventArgs e) => Host?.CnfOpenFolder_Click();
     private void CnfInputBox_KeyDown(object? sender, KeyEventArgs e) => Host?.CnfInputBox_KeyDown(sender!, e);
     private void CnfInstallFile_Click(object? sender, RoutedEventArgs e) => Host?.CnfInstallFile_Click(sender!, e);
     private void CnfInstallLast_Click(object? sender, RoutedEventArgs e) => Host?.CnfInstallLast_Click(sender!, e);
@@ -47,6 +48,7 @@ public partial class CnfPage : UserControl
     private void CnfPlayS_Click(object? sender, RoutedEventArgs e) => Host?.CnfPlayS_Click(sender!, e);
     private void CnfPlayX_Click(object? sender, RoutedEventArgs e) => Host?.CnfPlayX_Click(sender!, e);
     private void CnfQuickPlay_Changed(object? sender, SelectionChangedEventArgs e) => Host?.CnfQuickPlay_Changed(sender, e);
+    private void CnfPresetDefault_Click(object? sender, Avalonia.Interactivity.RoutedEventArgs e) => Host?.CnfPresetDefault_Click();
     private void CnfRunnerSettingsBack_Click(object? sender, RoutedEventArgs e) => Host?.CnfRunnerSettingsBack_Click(sender!, e);
     private void CnfToolDetailClose_Click(object? sender, RoutedEventArgs e) => Host?.CnfToolDetailClose_Click(sender!, e);
     private void CnfPlayLowSpec_Click(object? sender, RoutedEventArgs e) => Host?.CnfPlayLowSpec_Click(sender, e);

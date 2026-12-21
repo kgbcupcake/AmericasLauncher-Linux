@@ -27,8 +27,17 @@ public partial class MainWindow
         profileBox.Items.Add(new ComboBoxItem { Tag = CustomProfileId, Content = Localizer.T("Custom") });
         var description = Txt("", 12, "#94A3B8");
 
+        // The switches the runner's preset owns carry a "Preset" tag, shown again after every change here.
+        void TagPresetSwitches()
+        {
+            var owned = CnfPresetOwnedKeys;
+            foreach (var option in CnfService.VodkaPerformanceOptions)
+                if (boxes.TryGetValue(option.Key, out var b)) b.Content = PresetTagged(Localizer.T(option.Label), owned.Contains(option.Key));
+        }
+
         void ShowProfile()
         {
+            TagPresetSwitches();
             var match = CnfService.MatchingVodkaProfile(_config.VodkaOptions.GetValueOrDefault(CnfVodkaKey));
             var id = match?.Id ?? CustomProfileId;
             loading = true;
@@ -51,6 +60,7 @@ public partial class MainWindow
                 if (loading) return;
                 SetVodkaOption(captured.Key, captured.Label, box.IsChecked == true);
                 ShowProfile();
+                ShowVodkaOptions();
             };
             boxes[option.Key] = box;
         }
@@ -72,6 +82,9 @@ public partial class MainWindow
             _configService.Save(_config);
             description.Text = Localizer.T(profile.Description);
             CnfLog($"{CnfRunnerName}: performance profile {profile.Name}. It applies from the next start.");
+            ShowCnfPresets();
+            ShowVodkaOptions();
+            TagPresetSwitches();
         };
 
         var profileCard = new StackPanel { Spacing = 7 };

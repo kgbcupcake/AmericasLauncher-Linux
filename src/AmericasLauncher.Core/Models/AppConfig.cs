@@ -204,11 +204,8 @@ public sealed class AppConfig
     /// </summary>
     public Dictionary<string, Dictionary<string, bool>> VodkaOptions { get; set; } = new();
 
-    /// <summary>Preset page: runner key ("launch:ID" or "cnf:KEY") -> the id of the RunnerPreset last picked for it.</summary>
+    /// <summary>Larp Based runner key (vodka, lmb ...) -> the id of the RunnerPreset card last picked on its page.</summary>
     public Dictionary<string, string> RunnerPresets { get; set; } = new();
-
-    /// <summary>Preset page: a card picked for one runner is given to every runner.</summary>
-    public bool PresetOnEveryRunner { get; set; }
 
     /// <summary>Runner id -> "amd", "nvidia", or "off": the graphics card whose recommended settings are used.</summary>
     public Dictionary<string, string> RunnerGpu { get; set; } = new();

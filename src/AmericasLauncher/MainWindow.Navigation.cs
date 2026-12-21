@@ -22,11 +22,11 @@ public partial class MainWindow
 {
     private async void Nav_Checked(object? sender, RoutedEventArgs e)
     {
-        if (LaunchView == null || GtaHubView == null || PortStatusView == null || RunnersView == null || SettingsView == null || NvidiaView == null || FoxHoundView == null || CnfView == null || VodkaView == null || HomeView == null || SaveBackupView == null || SaveView == null || SaveProfilesView == null || PresetView == null || ModsView == null || InstalledModsView == null || FoldersView == null) return;
+        if (LaunchView == null || GtaHubView == null || PortStatusView == null || RunnersView == null || SettingsView == null || NvidiaView == null || FoxHoundView == null || CnfView == null || VodkaView == null || HomeView == null || SaveBackupView == null || SaveView == null || SaveProfilesView == null || ModsView == null || InstalledModsView == null || FoldersView == null) return;
         // Avalonia raises Checked before it unchecks the group's other buttons (WPF does it the other way
         // round), so the page that was open would stay visible: uncheck the others first.
         if (sender is RadioButton clicked)
-            foreach (var other in new[] { HomeNavButton, LaunchNavButton, NvidiaNavButton, FoxHoundNavButton, CnfNavButton, VodkaNavButton, SaveNavButton, SaveProfilesNavButton, PresetNavButton,
+            foreach (var other in new[] { HomeNavButton, LaunchNavButton, NvidiaNavButton, FoxHoundNavButton, CnfNavButton, VodkaNavButton, SaveNavButton, SaveProfilesNavButton,
                          ModsNavButton, InstalledModsNavButton, FoldersNavButton, SaveBackupNavButton, GtaHubNavButton, PortStatusNavButton, RunnersNavButton, SettingsNavButton })
                 if (other != clicked) other.IsChecked = false;
         if (sender is RadioButton opened) UnfoldNavSectionOf(opened);   // a page opened from elsewhere shows where it is
@@ -39,8 +39,6 @@ public partial class MainWindow
         SaveView.IsVisible = SaveNavButton.IsChecked == true;
         SaveProfilesView.IsVisible = SaveProfilesNavButton.IsChecked == true;
         if (SaveProfilesView.IsVisible) RefreshSaveProfilesPage();
-        PresetView.IsVisible = PresetNavButton.IsChecked == true;
-        if (PresetView.IsVisible) RefreshPresetPage();
         if (SaveNavButton.IsChecked == true) { RefreshSavePage(); RefreshVictorySavePage(); RefreshAutoSavePage(); }
         ModsView.IsVisible = ModsNavButton.IsChecked == true;
         if (ModsNavButton.IsChecked == true) { RefreshMfgPanel(); RefreshWsPanel(); }

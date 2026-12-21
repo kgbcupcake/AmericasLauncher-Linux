@@ -243,6 +243,11 @@ public partial class MainWindow
         CnfOriginalFolderItems.IsVisible = CnfIsOriginal;
         CnfSetDefaultFolderButton.IsVisible = CnfIsOriginal && !string.IsNullOrWhiteSpace(_config.CnfFolder);
         CnfFolderText.Text = Localizer.T("Folder:") + " " + Win(CnfFolderPath);
+        if (CnfView?.CnfOpenFolderButton is { } openFolder)
+        {
+            openFolder.IsEnabled = Directory.Exists(CnfFolderPath);
+            ToolTip.SetTip(openFolder, openFolder.IsEnabled ? CnfFolderPath : Localizer.T("The folder is made when the runner is installed."));
+        }
         RefreshCnfExtras();
         RefreshUpdateBadges();
         ApplyPlayLock();
@@ -443,6 +448,12 @@ public partial class MainWindow
     }
 
     internal void CnfGitHub_Click(object? sender, RoutedEventArgs e) => Platforms.Current.OpenUrl(CnfPageUrlFor);
+
+    /// <summary>Opens the runner's folder (its exe and files) in the file manager; on Linux that is inside the Wine prefix.</summary>
+    internal void CnfOpenFolder_Click()
+    {
+        if (Directory.Exists(CnfFolderPath)) OpenFolder(CnfFolderPath);
+    }
 
     internal void CnfInstall_Click(object? sender, RoutedEventArgs e) => CnfInstallMenu.IsOpen = true;
 

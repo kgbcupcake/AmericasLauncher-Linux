@@ -40,6 +40,7 @@ public partial class MainWindow
         if (!CnfIsVodka) return;
 
         var choices = CnfVodkaChoices;
+        var owned = CnfPresetOwnedKeys;
         var options = CnfService.VodkaOptions.Where(o => !(CnfIsVodkaRdna && o.Key == CnfService.VodkaRainFixKey))
             .Select(o => (o.Key, o.Label, On: CnfService.VodkaOptionOn(o, choices), Tip: o.Key))
             .Append((CnfService.VodkaSkipIntroKey, "Skip intro",
@@ -48,7 +49,7 @@ public partial class MainWindow
         {
             var box = new CheckBox
             {
-                Content = Localizer.T(label), IsChecked = on, FontSize = 12.5, Margin = new Thickness(0, 0, 12, 6),
+                Content = PresetTagged(Localizer.T(label), owned.Contains(key)), IsChecked = on, FontSize = 12.5, Margin = new Thickness(0, 0, 12, 6),
             };
             ToolTip.SetTip(box, tip);
             if (key == WeatherFixKey && VarIableLocksWeatherFix())
@@ -56,7 +57,11 @@ public partial class MainWindow
                 box.IsEnabled = false;
                 ToolTip.SetTip(box, Localizer.T("Turned off while VarIable Weather Everywhere is installed for this runner (Mods page)."));
             }
-            box.IsCheckedChanged += (_, _) => SetVodkaOption(key, label, box.IsChecked == true);
+            box.IsCheckedChanged += (_, _) =>
+            {
+                SetVodkaOption(key, label, box.IsChecked == true);
+                Avalonia.Threading.Dispatcher.UIThread.Post(ShowVodkaOptions);   // the Preset tags follow the change
+            };
             CnfVodkaOptionsGrid.Children.Add(box);
         }
     }
@@ -69,5 +74,6 @@ public partial class MainWindow
         choices[key] = on;
         _configService.Save(_config);
         CnfLog($"{CnfRunnerName}: {label} {(on ? "on" : "off")}. It applies from the next start.");
+        ShowCnfPresets();
     }
 }

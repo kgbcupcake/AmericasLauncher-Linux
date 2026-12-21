@@ -85,6 +85,7 @@ public partial class MainWindow
         CnfPerformanceButton.IsVisible = CnfIsVodka && !CnfIsVodkaRdna;   // the options are for NVIDIA cards
         CnfPreSettingsButton.IsVisible = CnfIsVodka;
         ShowVodkaOptions();
+        ShowCnfPresets();
         if (!CnfExtrasPanel.IsVisible) return;
         if (CnfResolutionBox.Items.Count == 0)
             foreach (var (tag, label) in RunnerResolutions) CnfResolutionBox.Items.Add(new ComboBoxItem { Tag = tag, Content = label });
@@ -107,6 +108,7 @@ public partial class MainWindow
         _config.Resolution[CnfResolutionKey] = value;
         _configService.Save(_config);
         CnfLog($"{CnfRunnerName} picture size: {(value == "default" ? "the game's saved setting" : value)}. It applies from the next start.");
+        ShowCnfPresets();
     }
 
     internal void CnfQuickPlay_Changed(object? sender, SelectionChangedEventArgs e)
@@ -118,6 +120,7 @@ public partial class MainWindow
         CnfLog(mode is "s" or "x"
             ? $"Quick Play for {CnfRunnerName} is set to Series {mode.ToUpperInvariant()}."
             : $"Quick Play for {CnfRunnerName} needs a console choice.");
+        ShowCnfPresets();
     }
 
     internal async void CnfRuntime_Click(object? sender, Avalonia.Interactivity.RoutedEventArgs e)

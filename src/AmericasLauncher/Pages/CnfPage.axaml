@@ -253,12 +253,31 @@
 
                             <StackPanel Orientation="Horizontal" Spacing="14" Margin="2,10,0,0">
                                 <TextBlock x:Name="CnfFolderText" Text="" FontSize="11" Foreground="{StaticResource MutedBrush}" TextTrimming="CharacterEllipsis" MaxWidth="380" VerticalAlignment="Center"/>
+                                <Button x:Name="CnfOpenFolderButton" Theme="{StaticResource LinkButton}" FontSize="11.5" Click="CnfOpenFolder_Click">
+                                    <TextBlock Text="Open folder"/>
+                                </Button>
                                 <Button x:Name="CnfGitHubButton" Theme="{StaticResource LinkButton}" FontSize="11.5" Click="CnfGitHub_Click">
                                     <TextBlock Text="GitHub ↗"/>
                                 </Button>
                             </StackPanel>
                         </StackPanel>
                     </Grid>
+                </Border>
+
+                <!-- Preset cards: several of this runner's start settings in one pick (MainWindow.CnfPresets.cs). -->
+                <Border x:Name="CnfPresetPanel" IsVisible="False" Background="{StaticResource CardBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="16,14">
+                    <StackPanel Spacing="10">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <StackPanel>
+                                <TextBlock Text="Preset" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}"/>
+                                <TextBlock x:Name="CnfPresetNoteText" FontSize="12" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                            </StackPanel>
+                            <Button Grid.Column="1" x:Name="CnfPresetDefaultButton" Theme="{StaticResource LinkButton}" Content="Back to default" FontSize="12"
+                                    VerticalAlignment="Top" Click="CnfPresetDefault_Click"
+                                    ToolTip.Tip="Everything the preset cards set goes back to its default: Quick Play asks for the console, the resolution is the game's, and the switches the presets own are left to VODKA."/>
+                        </Grid>
+                        <UniformGrid x:Name="CnfPresetCards" Columns="3" ColumnSpacing="10"/>
+                    </StackPanel>
                 </Border>
 
                 <!-- Runner-specific setup tools, shown here instead of crowding the Launch card menu. -->
