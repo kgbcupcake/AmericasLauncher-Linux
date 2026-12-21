@@ -267,7 +267,31 @@ internal sealed class PortwatchBrowser : UserControl
             DockPanel.SetDock(star, Dock.Right);
             titleRow.Children.Add(star);
         }
-        if (row.Installed)
+        if (row.Update)
+        {
+            // A small Update button on the card itself: it downloads the newer release and shows the usual review.
+            var update = new Button
+            {
+                Content = "⟳ " + T("Update"), FontSize = 10, FontWeight = FontWeight.SemiBold, Padding = new Thickness(8, 1, 8, 2),
+                MinHeight = 0, Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center,
+                Background = Hex("#4A3410"), Foreground = Hex("#FCD34D"), BorderBrush = Hex("#8A6420"), BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(5), Cursor = new Cursor(StandardCursorType.Hand)
+            };
+            var due = _installs.Where(i => i.ModId == row.Item.Id && HasUpdate(i)).ToList();
+            ToolTip.SetTip(update, string.Join("\n", due.Select(i => $"{i.RunnerName}: {i.Version} → {_latest[i.ModId][0].Tag}")));
+            update.Click += async (_, e) =>
+            {
+                e.Handled = true;
+                _selectedRow = row;
+                ShowDetails();
+                // One runner at a time, as the review shows one install: the runner picked in the browser first.
+                var pick = due.FirstOrDefault(i => i.Build == Build) ?? due.FirstOrDefault();
+                if (pick != null) await UpdateAsync(pick);
+            };
+            DockPanel.SetDock(update, Dock.Right);
+            titleRow.Children.Add(update);
+        }
+        else if (row.Installed)
         {
             var tag = new Border
             {
