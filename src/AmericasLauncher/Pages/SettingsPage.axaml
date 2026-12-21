@@ -137,6 +137,14 @@
                         <ToggleButton x:Name="ReShadeToggle" Grid.Column="1" Classes="settings-switch" Theme="{x:Null}" IsChecked="True" VerticalAlignment="Center"
                                       AutomationProperties.Name="ReShade" Checked="ReShade_Changed" Unchecked="ReShade_Changed"/>
                     </Grid>
+                    <Grid ColumnDefinitions="*,Auto,Auto" Margin="0,2,0,5">
+                        <TextBlock x:Name="ReShadeStatusText" Grid.Column="0" Text="ReShade is not installed." FontSize="11.5"
+                                   Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,16,0"/>
+                        <Button Grid.Column="1" Theme="{StaticResource SecondaryButton}" Content="Get ReShade" Click="GetReShade_Click" Margin="0,0,8,0"
+                                ToolTip.Tip="Opens reshade.me to download ReShade's setup exe"/>
+                        <Button x:Name="InstallReShadeButton" Grid.Column="2" Theme="{StaticResource SecondaryButton}" Content="Install ReShade…" Click="InstallReShade_Click"
+                                ToolTip.Tip="Choose ReShade's setup exe (or ReShade64.dll); it is put next to the game as dxgi.dll"/>
+                    </Grid>
                 </StackPanel>
             </Border>
 

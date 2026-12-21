@@ -450,4 +450,5 @@ public partial class MainWindow
     private ToggleButton ShowPreLaunchTipsToggle => SettingsView?.ShowPreLaunchTipsToggle!;
     private ToggleButton DiscordRpcToggle => SettingsView?.DiscordRpcToggle!;
     private ToggleButton ReShadeToggle => SettingsView?.ReShadeToggle!;
+    private TextBlock ReShadeStatusText => SettingsView?.ReShadeStatusText!;
 }

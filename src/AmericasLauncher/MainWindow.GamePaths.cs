@@ -127,6 +127,7 @@ public partial class MainWindow
             GameFolderBox.Text = Win(_config.GameFolder = Path.GetDirectoryName(file) ?? "");
 
         _configService.Save(_config);
+        UpdateReShadeStatus();
         UpdateMissingPathsBanner();
     }
 }

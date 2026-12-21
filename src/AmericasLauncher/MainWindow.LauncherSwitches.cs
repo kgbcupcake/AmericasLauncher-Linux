@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Interactivity;
 using AmericasLauncher.Controls;
 using AmericasLauncher.Models;
+using AmericasLauncher.Platform;
 using AmericasLauncher.Services;
 
 namespace AmericasLauncher;
@@ -37,12 +38,76 @@ public partial class MainWindow
     /// so a ReShade copied in while the switch is off stays off.</summary>
     private void ApplyReShade()
     {
-        var folders = new List<string>();
-        if (!string.IsNullOrWhiteSpace(_config.GameFolder)) folders.Add(_config.GameFolder);
-        if (!string.IsNullOrWhiteSpace(_config.GameExe) && Path.GetDirectoryName(_config.GameExe) is { Length: > 0 } exeDir) folders.Add(exeDir);
-        if (!string.IsNullOrWhiteSpace(_config.NvidiaFolder)) folders.Add(_config.NvidiaFolder);
-        foreach (var line in ReShadeService.Apply(folders, _config.ReShadeEnabled))
+        foreach (var line in ReShadeService.Apply(ReShadeFolders(), _config.ReShadeEnabled))
             Log(line);
+        UpdateReShadeStatus();
+    }
+
+    /// <summary>The game exe's folder first (where ReShade is installed), then the game folder and Darner's.</summary>
+    private List<string> ReShadeFolders()
+    {
+        var folders = new List<string>();
+        if (!string.IsNullOrWhiteSpace(_config.GameExe) && Path.GetDirectoryName(_config.GameExe) is { Length: > 0 } exeDir) folders.Add(exeDir);
+        if (!string.IsNullOrWhiteSpace(_config.GameFolder)) folders.Add(_config.GameFolder);
+        if (!string.IsNullOrWhiteSpace(_config.NvidiaFolder)) folders.Add(_config.NvidiaFolder);
+        return folders;
+    }
+
+    /// <summary>The line under the ReShade switch: whether ReShade is there, where, and whether the game will load it.</summary>
+    private void UpdateReShadeStatus()
+    {
+        if (ReShadeStatusText == null) return;
+        var found = ReShadeService.Find(ReShadeFolders());
+        if (found is not { } f)
+        {
+            ReShadeStatusText.Text = "ReShade is not installed. Get its setup exe, then Install ReShade.";
+            ReShadeStatusText.Foreground = Dialogs.Hex("#94A3B8");
+            return;
+        }
+        var name = Path.GetFileName(f.Path);
+        (ReShadeStatusText.Text, ReShadeStatusText.Foreground) = (f.On, _config.ReShadeEnabled) switch
+        {
+            (true, _) => ($"✓ ReShade is installed and loads with the game ({name}).", Dialogs.Hex("#4ADE80")),
+            (false, false) => ($"ReShade is installed but turned off ({name}).", Dialogs.Hex("#FBBF24")),
+            (false, true) => ($"ReShade is installed but still renamed ({name}). It is turned on before the next launch.", Dialogs.Hex("#FBBF24")),
+        };
+    }
+
+    internal void GetReShade_Click(object? sender, RoutedEventArgs e) => Platforms.Current.OpenUrl("https://reshade.me");
+
+    internal async void InstallReShade_Click(object? sender, RoutedEventArgs e)
+    {
+        var gameDir = ReShadeFolders().FirstOrDefault(Directory.Exists);
+        if (gameDir == null)
+        {
+            await LocBox.Show(this, "Choose the game exe in Settings > Game Paths first. ReShade is installed next to it.",
+                "Install ReShade", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        var downloads = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
+        var source = await Dialogs.PickFileAsync(this, "Choose ReShade's setup exe (or ReShade64.dll)", "ReShade (*.exe, *.dll)",
+            ["*.exe", "*.EXE", "*.dll", "*.DLL"], Directory.Exists(downloads) ? downloads : null);
+        if (source == null) return;
+
+        try
+        {
+            var target = await Task.Run(() => ReShadeService.Install(source, gameDir, _config.ReShadeEnabled));
+            Log($"ReShade installed: {target}");
+            UpdateReShadeStatus();
+            var more = OperatingSystem.IsLinux()
+                ? "\n\nThe launcher already tells Proton to load it. Press Home in game to open ReShade's menu. " +
+                  "For effects, put the reshade-shaders folder (Shaders and Textures) next to the game exe."
+                : "\n\nPress Home in game to open ReShade's menu. For effects, put the reshade-shaders folder (Shaders and Textures) next to the game exe.";
+            await LocBox.Show(this, $"ReShade was installed as {Path.GetFileName(target)} in:\n{gameDir}" + more +
+                                     "\n\nTurn the ReShade switch off before playing online: the Addon build can be flagged by anti-cheat.",
+                "Install ReShade", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or IOException or UnauthorizedAccessException)
+        {
+            Log($"ReShade install failed: {ex.Message}");
+            await LocBox.Show(this, ex.Message, "Install ReShade", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
     }
 
     internal void ShowPreLaunchTips_Changed(object? sender, RoutedEventArgs e)
