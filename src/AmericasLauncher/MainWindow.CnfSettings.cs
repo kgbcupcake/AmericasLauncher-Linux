@@ -87,10 +87,22 @@ public partial class MainWindow
 
         var file = Path.Combine(title, "settings.ini");
         Dictionary<string, string> values;
-        try { values = CnfService.ParseIniValues(File.Exists(file) ? File.ReadAllText(file) : ""); }
+        string text;
+        try
+        {
+            text = File.Exists(file) ? File.ReadAllText(file) : "";
+            values = CnfService.ParseIniValues(text);
+        }
         catch (Exception ex)
         {
             CnfSettingsStatusText.Text = "settings.ini could not be read: " + ex.Message;
+            return;
+        }
+        // Upstream v3.5.0 (PR #997): a build that writes "; Values: ..." above its keys shows exactly its own options.
+        // The fixed lists stay for a file without these comments (an older build, or none yet).
+        if (ShowAnnotatedCnfSettings(file, text))
+        {
+            CnfSettingsStatusText.Text = "These are the options of this build's own settings.ini. Changes are written to " + Win(file) + " at once. Some take effect at the next start.";
             return;
         }
         _cnfLoading = true;
@@ -106,6 +118,94 @@ public partial class MainWindow
         }
         finally { _cnfLoading = false; }
         CnfSettingsStatusText.Text = "Changes are written to " + Win(file) + " at once. Some take effect at the next start.";
+    }
+
+    private readonly List<Control> _cnfAnnotatedRows = new();
+
+    /// <summary>
+    /// Builds the rows from the annotated entries of settings.ini, hiding the fixed rows. False (fixed rows shown again)
+    /// when the file has no annotations. The resolution is left out for the runners whose own Resolution picker is
+    /// passed at the start (LARP_RESOLUTION), which wins over the file.
+    /// </summary>
+    private bool ShowAnnotatedCnfSettings(string file, string text)
+    {
+        foreach (var row in _cnfAnnotatedRows) (row.Parent as Panel)?.Children.Remove(row);
+        _cnfAnnotatedRows.Clear();
+        var annotated = CnfIni.Rows(text).Where(r => r.Setting != null)
+            .GroupBy(r => (r.Section, r.Key)).Select(g => g.Last()).ToList();
+        var ownResolution = CnfIsVodka || CnfIsGimzzy || CnfIsMiniXs;
+        if (ownResolution) annotated.RemoveAll(r => r.Key == "resolution");
+        var fixedRows = CnfPicturePanel.Children.Concat(CnfOtherPanel.Children).ToList();
+        foreach (var row in fixedRows) row.IsVisible = annotated.Count == 0 && (!_cnfVodkaRows.Contains(row) || CnfIsVodka);
+        if (annotated.Count == 0) return false;
+        foreach (var row in annotated)
+        {
+            var control = BuildAnnotatedCnfRow(file, row);
+            _cnfAnnotatedRows.Add(control);
+            (row.Section == CnfPictureSection ? CnfPicturePanel : CnfOtherPanel).Children.Add(control);
+        }
+        return true;
+    }
+
+    private Control BuildAnnotatedCnfRow(string file, CnfIni.Row row)
+    {
+        var setting = row.Setting!;
+        var (section, key) = (row.Section, row.Key);
+        var stored = row.Value;
+        var panel = new StackPanel { Margin = new Thickness(0, 0, 24, 12), Width = 270 };
+        var label = new TextBlock
+        {
+            Text = setting.Label.ToUpperInvariant(), FontSize = 11.5, FontWeight = FontWeight.SemiBold, Foreground = Hex("#94A3B8"),
+            TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 4)
+        };
+        ToolTip.SetTip(label, setting.Hint);
+        panel.Children.Add(label);
+        bool Save(string value)
+        {
+            try
+            {
+                CnfIni.Save(file, section, key, value, stored);
+                stored = value;
+                CnfSettingsStatusText.Text = $"{key} = {value} written to settings.ini.";
+                return true;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or InvalidOperationException)
+            {
+                CnfSettingsStatusText.Text = "Not written: " + ex.Message;
+                return false;
+            }
+        }
+        if (setting.FreeForm || (section == "layer" && key == "pipeline_cache_dir"))
+        {
+            // A value of the user's own, such as a folder: typed, then applied.
+            var line = new DockPanel { Width = 260, HorizontalAlignment = HorizontalAlignment.Left };
+            var apply = new Button { Content = "Apply", Theme = Dialogs.Theme("SecondaryButton"), Margin = new Thickness(6, 0, 0, 0) };
+            DockPanel.SetDock(apply, Dock.Right);
+            var field = new TextBox { Text = stored };
+            ToolTip.SetTip(field, setting.Hint);
+            apply.Click += (_, _) =>
+            {
+                var value = (field.Text ?? "").Trim();
+                if (value.Length == 0) value = "default";
+                if (value != stored && !Save(value)) field.Text = stored;
+            };
+            line.Children.Add(apply);
+            line.Children.Add(field);
+            panel.Children.Add(line);
+            return panel;
+        }
+        var combo = new ComboBox { Width = 260, HorizontalAlignment = HorizontalAlignment.Left, Theme = Dialogs.Theme("ModernComboBox") };
+        ToolTip.SetTip(combo, setting.Hint);
+        foreach (var (value, text) in setting.Values) combo.Items.Add(new ComboBoxItem { Tag = value, Content = text });
+        if (!setting.Values.Any(v => v.Value == stored)) combo.Items.Add(new ComboBoxItem { Tag = stored, Content = stored });
+        combo.SelectedItem = combo.Items.OfType<ComboBoxItem>().First(i => (string)i.Tag! == stored);
+        combo.SelectionChanged += (_, _) =>
+        {
+            if (combo.SelectedItem is not ComboBoxItem { Tag: string value } || value == stored) return;
+            if (!Save(value)) combo.SelectedItem = combo.Items.OfType<ComboBoxItem>().First(i => (string)i.Tag! == stored);
+        };
+        panel.Children.Add(combo);
+        return panel;
     }
 
     private void CnfWriteSetting(string key, string section, string value)
