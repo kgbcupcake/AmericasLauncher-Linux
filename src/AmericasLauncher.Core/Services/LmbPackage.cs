@@ -19,7 +19,9 @@ public static partial class LmbPackage
     public const string PageUrl = "https://github.com/larp-more-better/larp-more-better";
     public const string FolderName = "larp-more-better";
 
-    [GeneratedRegex(@"^larp-more-better-v\d+\.\d+\.\d+-universal\.zip$", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
+    /// <summary>LarpMoreBetter-0.8.1.zip (0.8.0 and later) or larp-more-better-v0.6.3-universal.zip (older). The 0.8.1
+    /// "dropin" zip only patches an install, so it is left out.</summary>
+    [GeneratedRegex(@"^(?:LarpMoreBetter-\d+\.\d+\.\d+|larp-more-better-v\d+\.\d+\.\d+-universal)\.zip$", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
     private static partial Regex ZipName();
 
     /// <summary>The universal zip of a release and the SHA-256 GitHub reports for it (null when it gives none); ("", null) when there is no such zip.</summary>
@@ -61,5 +63,95 @@ public static partial class LmbPackage
             psi.ArgumentList.Add(arg);
         psi.Environment["LARP_LINUX_RUNNER"] = umuRun;
         return psi;
+    }
+
+    /// <summary>LMB 0.8.0 and later start through their own launcher: larp-launcher.exe --play [--hardware JSON] [--profile NAME].</summary>
+    public const string LauncherExe = "larp-launcher.exe";
+
+    /// <summary>The five presets larp-launcher.exe takes after --profile (upstream v3.5.2).</summary>
+    public static readonly string[] Presets = ["Series S", "Series X", "PS5 Pro", "Low-Spec 8GB", "High-End PC"];
+
+    /// <summary>A 0.8.0+ install: larp-launcher.exe and bin\larp.exe in the folder.</summary>
+    public static bool HasLauncher(string folder) =>
+        File.Exists(Path.Combine(folder, LauncherExe)) && File.Exists(Path.Combine(folder, "bin", "larp.exe"));
+
+    private static string AppliedProfileFile(string folder) => Path.Combine(folder, "al-applied-profile.txt");
+
+    /// <summary>The preset applied at the last start that finished. --profile rewrites lmb.toml, so it is passed only when
+    /// the preset changes; the settings changed in the game (F10) are kept otherwise (upstream v3.5.3).</summary>
+    public static string? AppliedProfile(string folder)
+    {
+        try { return File.Exists(AppliedProfileFile(folder)) ? File.ReadAllText(AppliedProfileFile(folder)).Trim() : null; }
+        catch (IOException) { return null; }
+    }
+
+    public static void MarkProfileApplied(string folder, string profile)
+    {
+        try { File.WriteAllText(AppliedProfileFile(folder), profile); }
+        catch (IOException) { }
+    }
+
+    /// <summary>The arguments of larp-launcher.exe for a start: --play, the hardware reading when there is one, and --profile when it changed.</summary>
+    public static List<string> PlayArguments(string folder, string profile, string? hardwareJson)
+    {
+        var args = new List<string> { "--play" };
+        if (!string.IsNullOrWhiteSpace(hardwareJson)) args.AddRange(["--hardware", hardwareJson.Trim()]);
+        if (!string.Equals(AppliedProfile(folder), profile, StringComparison.Ordinal)) args.AddRange(["--profile", profile]);
+        return args;
+    }
+}
+
+/// <summary>
+/// The lmb.toml values Americas Launcher sets (upstream v3.5.2/v3.5.3): the DLC switches in [addons], read by the game
+/// at its start, and the game folder in [meta] game_dir, which larp-launcher.exe uses to find the game.
+/// </summary>
+public static class LmbToml
+{
+    public const string UltimateEdition = "ultimate_edition";
+    public const string ViceCityPack = "vice_city_pack";
+
+    private static string FilePath(string folder) => Path.Combine(folder, "lmb.toml");
+
+    public static bool Read(string folder, string key)
+    {
+        var path = FilePath(folder);
+        if (!File.Exists(path)) return false;
+        var rx = new Regex(@"^\s*" + Regex.Escape(key) + @"\s*=\s*(true|false)\b");
+        foreach (var line in File.ReadAllLines(path))
+        {
+            var m = rx.Match(line);
+            if (m.Success) return m.Groups[1].Value == "true";
+        }
+        return false;
+    }
+
+    public static void WriteAddon(string folder, string key, bool value) => Set(folder, "addons", key, value ? "true" : "false");
+
+    /// <summary>meta.game_dir as larp-launcher.exe writes it: the Windows path (Z:\… under Wine), backslashes escaped.</summary>
+    public static void WriteGameDir(string folder, string windowsPath) =>
+        Set(folder, "meta", "game_dir", "\"" + windowsPath.Replace("\\", "\\\\").Replace("\"", "\\\"") + "\"");
+
+    /// <summary>Replaces the line of one key, or adds it at the end of its section (making the section when needed).</summary>
+    internal static void Set(string folder, string section, string key, string valueText)
+    {
+        var path = FilePath(folder);
+        var lines = File.Exists(path) ? File.ReadAllLines(path).ToList() : [];
+        var rx = new Regex(@"^\s*" + Regex.Escape(key) + @"\s*=");
+        var text = $"{key} = {valueText}";
+        var header = "[" + section + "]";
+        var sec = lines.FindIndex(l => l.Trim() == header);
+        var end = sec < 0 ? -1 : lines.FindIndex(sec + 1, l => l.TrimStart().StartsWith('['));
+        if (end < 0 && sec >= 0) end = lines.Count;
+        var at = sec < 0 ? -1 : lines.FindIndex(sec + 1, end - sec - 1, l => rx.IsMatch(l));
+        if (at >= 0) lines[at] = text;
+        else if (sec >= 0) lines.Insert(end, text);
+        else
+        {
+            if (lines.Count > 0 && lines[^1].Trim().Length > 0) lines.Add("");
+            lines.Add(header);
+            lines.Add(text);
+        }
+        Directory.CreateDirectory(folder);
+        File.WriteAllLines(path, lines);
     }
 }

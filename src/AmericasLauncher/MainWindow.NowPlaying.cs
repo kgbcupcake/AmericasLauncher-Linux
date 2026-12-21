@@ -93,6 +93,9 @@ public partial class MainWindow
         }
         Lock(CnfPlaySButton);
         Lock(CnfPlayXButton);
+        Lock(CnfPlayProButton);
+        Lock(CnfPlayLowSpecButton);
+        Lock(CnfPlayHighEndButton);
         Lock(NvidiaFramegenButton);
         Lock(OneClickPlayButton);
         Lock(FoxHoundOpenButton);

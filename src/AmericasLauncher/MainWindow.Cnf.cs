@@ -114,7 +114,7 @@ public partial class MainWindow
     private string CnfGitHubApi => CnfIsLmb ? LmbPackage.Api : CnfIsMiniXs ? MiniXsApi : CnfIsVodkaRdna ? VodkaRdnaApi : VodkaApi;
 
     /// <summary>The asset a release of the shown runner is installed from: MiniXS.exe, vodka-win64.zip or larp.zip.</summary>
-    private string CnfAssetName => CnfIsLmb ? "larp-more-better-vX.Y.Z-universal.zip" : CnfIsMiniXs ? CnfService.MiniXsExe : CnfIsVodkaRdna ? CnfService.VodkaRdnaZipName : CnfIsVodka ? CnfService.VodkaZipName : CnfService.ZipName;
+    private string CnfAssetName => CnfIsLmb ? "LarpMoreBetter-X.Y.Z.zip" : CnfIsMiniXs ? CnfService.MiniXsExe : CnfIsVodkaRdna ? CnfService.VodkaRdnaZipName : CnfIsVodka ? CnfService.VodkaZipName : CnfService.ZipName;
 
     private string CnfAssetUrl(JsonElement release) =>
         CnfIsLmb ? LmbAssetUrl(release) : CnfIsMiniXs ? CnfService.NamedAssetUrl(release, CnfAssetName) : CnfService.AssetUrl(release, CnfAssetName);
@@ -228,8 +228,17 @@ public partial class MainWindow
         CnfCheckButton.IsEnabled = idle;
         CnfPlaySButton.IsEnabled = installed && idle;
         CnfPlayXButton.IsEnabled = installed && idle;
-        CnfPlayProButton.IsVisible = CnfActive == CnfRunner.Vodka;
+        var lmbPresets = CnfIsLmb && LmbPackage.HasLauncher(CnfLmbFolder);
+        CnfPlayProButton.IsVisible = CnfActive == CnfRunner.Vodka || lmbPresets;
         CnfPlayProButton.IsEnabled = installed && idle;
+        CnfPlayLowSpecButton.IsVisible = CnfPlayHighEndButton.IsVisible = lmbPresets;
+        CnfPlayLowSpecButton.IsEnabled = CnfPlayHighEndButton.IsEnabled = installed && idle;
+        CnfLmbAddons.IsVisible = lmbPresets;
+        if (lmbPresets)
+        {
+            CnfLmbUltimate.IsChecked = LmbToml.Read(CnfLmbFolder, LmbToml.UltimateEdition);
+            CnfLmbViceCity.IsChecked = LmbToml.Read(CnfLmbFolder, LmbToml.ViceCityPack);
+        }
         CnfStopButton.IsEnabled = CnfOpenIsRunning;
         CnfOriginalFolderItems.IsVisible = CnfIsOriginal;
         CnfSetDefaultFolderButton.IsVisible = CnfIsOriginal && !string.IsNullOrWhiteSpace(_config.CnfFolder);
@@ -311,7 +320,7 @@ public partial class MainWindow
             CnfRunner.VodkaRdna => "Install downloads vodka-rdna-win64.zip from github.com/VGLALALA/vodka-rdna (VODKA for AMD Radeon cards, RDNA 2 and 3), extracts it and writes game-dir.txt with your Game Folder. Play starts vodka.exe. Runtime downloads its replacement shaders, Direct3D 12 and FSR beside it. Use FSR: the DLSS options need an NVIDIA card.",
             CnfRunner.Vodka => "Install downloads vodka-win64.zip from github.com/skuza-oss/vodka (NVIDIA RTX only), extracts it and writes game-dir.txt with your Game Folder. Play starts vodka.exe. Its runtimes (Direct3D, DLSS...) are installed by vodka-launcher.exe or scripts\\get-runtimes.ps1.",
             CnfRunner.MiniXs => "Install downloads MiniXS.exe from github.com/Androtim/MiniXS (NVIDIA and AMD), checks its SHA-256 and writes game-dir.txt with your Game Folder. Play starts MiniXS.exe. Run MiniXS.exe get-d3d12 once for its Direct3D 12 Agility SDK; MiniXS-Launcher also manages its runtimes.",
-            CnfRunner.Lmb => "Install downloads the universal zip of a release from github.com/larp-more-better/larp-more-better, checks it against the SHA-256 GitHub gives for it, extracts it and writes game-dir.txt with your Game Folder. Play runs its bin/launch.ps1 with PowerShell 7 (pwsh), which starts larp.exe under Proton with umu-run (both must be installed); on Windows it runs series-s.cmd or series-x.cmd.",
+            CnfRunner.Lmb => "Install downloads a release of github.com/larp-more-better/larp-more-better, checks it against the SHA-256 GitHub gives for it and extracts it. 0.8.0 and later start through larp-launcher.exe under Proton with one of five presets; the game folder is written to lmb.toml, and your in-game (F10) settings are kept until you pick another preset. Older releases run bin/launch.ps1 with PowerShell 7 and umu-run.",
             _ => "Install downloads larp.zip, extracts it and writes game-dir.txt with your Game Folder. Play runs series-s.cmd or series-x.cmd.",
         });
         ToolTip.SetTip(CnfGitHubButton, CnfPageUrlFor);
@@ -789,7 +798,13 @@ public partial class MainWindow
         // VIctory - Bogdy runs natively through its linux/play.sh, which is given the folder as it is here.
         if (CnfIsBogdy) File.WriteAllText(Path.Combine(BogdyPackage.Root, BogdyPackage.GameFolderFile), _config.GameFolder);
         // Larp More Better's launch.ps1 runs here under PowerShell 7 and reads the folder as it is here (Linux).
-        else if (CnfIsLmb && !OperatingSystem.IsWindows()) File.WriteAllText(CnfGameDirFile, _config.GameFolder);
+        else if (CnfIsLmb && !OperatingSystem.IsWindows())
+        {
+            File.WriteAllText(CnfGameDirFile, _config.GameFolder);
+            // 0.8.0 and later: larp-launcher.exe finds the game through lmb.toml [meta] game_dir, written after each
+            // install and before each start, so "Select target executable" no longer appears (upstream v3.5.3).
+            if (LmbPackage.HasLauncher(CnfLmbFolder)) LmbToml.WriteGameDir(CnfLmbFolder, Win(_config.GameFolder));
+        }
         else File.WriteAllText(CnfGameDirFile, Win(_config.GameFolder));
     }
 
@@ -1071,6 +1086,11 @@ public partial class MainWindow
 
     internal void CnfPlayPro_Click(object? sender, RoutedEventArgs e) => _ = CnfRunAsync(seriesS: false, ps5Pro: true);
 
+    /// <summary>Larp More Better 0.8+: the two presets beyond the consoles (upstream v3.5.2).</summary>
+    internal void CnfPlayLowSpec_Click(object? sender, RoutedEventArgs e) => _ = CnfRunAsync(seriesS: true, lmbProfile: "Low-Spec 8GB");
+
+    internal void CnfPlayHighEnd_Click(object? sender, RoutedEventArgs e) => _ = CnfRunAsync(seriesS: false, lmbProfile: "High-End PC");
+
     internal void CnfRunnerSettingsBack_Click(object? sender, RoutedEventArgs e) => LaunchNavButton.IsChecked = true;
 
     private static readonly IReadOnlyDictionary<string, string> CnfPs5ProSettings = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
@@ -1137,10 +1157,10 @@ public partial class MainWindow
     /// (bin\launch.ps1), which Proton does not have: Linux starts bin\larp.exe itself, with what the script would
     /// start it with (see <see cref="CnfService.PlanStart"/>). The output goes to the log below.
     /// </summary>
-    private async Task CnfRunAsync(bool seriesS, bool ps5Pro = false)
+    private async Task CnfRunAsync(bool seriesS, bool ps5Pro = false, string? lmbProfile = null)
     {
         if (!CnfInstalled || _cnfRunning || _cnfBusy) return;
-        if (ps5Pro && CnfActive != CnfRunner.Vodka) return;
+        if (ps5Pro && CnfActive != CnfRunner.Vodka && !CnfIsLmb) return;
         if (CnfActive == CnfRunner.Vodka)
         {
             var enablePro = ps5Pro;
@@ -1156,7 +1176,7 @@ public partial class MainWindow
         }
         if (CnfIsLmb && !OperatingSystem.IsWindows())
         {
-            await LmbRunAsync(seriesS);
+            await LmbRunAsync(seriesS, lmbProfile ?? (ps5Pro ? "PS5 Pro" : null));
             return;
         }
         var vodka = CnfIsVodka;

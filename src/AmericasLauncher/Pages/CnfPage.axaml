@@ -193,6 +193,11 @@
                                         <Button x:Name="CnfSetDefaultFolderButton" Theme="{StaticResource SecondaryButton}" Content="Set default folder" Margin="0,6,0,0" IsVisible="False"
                                                 ToolTip.Tip="Use the standard CNF-Larp folder in your AppData again. Files are not moved." Click="CnfSetDefaultFolder_Click"/>
                                     </StackPanel>
+                                    <StackPanel x:Name="CnfLmbAddons" IsVisible="False" Margin="0,10,0,0" Spacing="2">
+                                        <TextBlock Text="DLC (from the next start)" FontSize="11" Foreground="{StaticResource TextDimBrush}"/>
+                                        <CheckBox x:Name="CnfLmbUltimate" Content="DLC: Ultimate Edition" Tag="ultimate_edition" Click="LmbAddon_Click"/>
+                                        <CheckBox x:Name="CnfLmbViceCity" Content="DLC: Vice City" Tag="vice_city_pack" Click="LmbAddon_Click"/>
+                                    </StackPanel>
                                     <Button Theme="{StaticResource PatriotRedButton}" Content="Uninstall this runner" Margin="0,10,0,0"
                                             ToolTip.Tip="Removes this runner's program files, cache and logs. Your saves and settings (data), mods, options.ini, controls.ini and game-dir.txt stay, so installing it again finds them." Click="CnfUninstall_Click"/>
                                 </StackPanel>
@@ -214,7 +219,9 @@
                             <WrapPanel>
                                 <Button x:Name="CnfPlaySButton" Theme="{StaticResource PlayButton}" Content="Play Series S" Margin="0,0,8,8" Click="CnfPlayS_Click"/>
                                 <Button x:Name="CnfPlayXButton" Theme="{StaticResource PlayButton}" Content="Play Series X" Margin="0,0,8,8" Click="CnfPlayX_Click"/>
-                                <Button x:Name="CnfPlayProButton" Theme="{StaticResource PlayButton}" Content="Play PS5 Pro" Margin="0,0,8,8" Click="CnfPlayPro_Click" IsVisible="False" ToolTip.Tip="Applies VODKA's PS5 Pro graphics preset before starting."/>
+                                <Button x:Name="CnfPlayProButton" Theme="{StaticResource PlayButton}" Content="Play PS5 Pro" Margin="0,0,8,8" Click="CnfPlayPro_Click" IsVisible="False" ToolTip.Tip="Starts with the PS5 Pro graphics preset."/>
+                                <Button x:Name="CnfPlayLowSpecButton" Theme="{StaticResource PlayButton}" Content="Play Low-Spec 8GB" Margin="0,0,8,8" Click="CnfPlayLowSpec_Click" IsVisible="False" ToolTip.Tip="Larp More Better's preset for 8 GB graphics cards."/>
+                                <Button x:Name="CnfPlayHighEndButton" Theme="{StaticResource PlayButton}" Content="Play High-End PC" Margin="0,0,8,8" Click="CnfPlayHighEnd_Click" IsVisible="False" ToolTip.Tip="Larp More Better's preset for fast PCs."/>
                                 <Button x:Name="CnfStopButton" Theme="{StaticResource SecondaryButton}" Content="Stop" IsEnabled="False" Margin="0,0,8,8" Click="CnfStop_Click"/>
                             </WrapPanel>
                             <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" Margin="0,2,0,0">

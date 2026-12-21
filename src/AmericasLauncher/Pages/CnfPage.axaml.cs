@@ -49,6 +49,9 @@ public partial class CnfPage : UserControl
     private void CnfQuickPlay_Changed(object? sender, SelectionChangedEventArgs e) => Host?.CnfQuickPlay_Changed(sender, e);
     private void CnfRunnerSettingsBack_Click(object? sender, RoutedEventArgs e) => Host?.CnfRunnerSettingsBack_Click(sender!, e);
     private void CnfToolDetailClose_Click(object? sender, RoutedEventArgs e) => Host?.CnfToolDetailClose_Click(sender!, e);
+    private void CnfPlayLowSpec_Click(object? sender, RoutedEventArgs e) => Host?.CnfPlayLowSpec_Click(sender, e);
+    private void CnfPlayHighEnd_Click(object? sender, RoutedEventArgs e) => Host?.CnfPlayHighEnd_Click(sender, e);
+    private void LmbAddon_Click(object? sender, RoutedEventArgs e) => Host?.LmbAddon_Click(sender, e);
     private void CnfPlayPro_Click(object? sender, RoutedEventArgs e) => Host?.CnfPlayPro_Click(sender!, e);
     private void CnfSend_Click(object? sender, RoutedEventArgs e) => Host?.CnfSend_Click(sender!, e);
     private void CnfStop_Click(object? sender, RoutedEventArgs e) => Host?.CnfStop_Click(sender!, e);

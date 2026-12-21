@@ -268,6 +268,11 @@ public partial class MainWindow
     private Button CnfPlayXButton => CnfView?.CnfPlayXButton!;
     private ComboBox CnfQuickPlayBox => CnfView?.CnfQuickPlayBox!;
     private Button CnfPlayProButton => CnfView?.CnfPlayProButton!;
+    private Button CnfPlayLowSpecButton => CnfView?.CnfPlayLowSpecButton!;
+    private Button CnfPlayHighEndButton => CnfView?.CnfPlayHighEndButton!;
+    private StackPanel CnfLmbAddons => CnfView?.CnfLmbAddons!;
+    private CheckBox CnfLmbUltimate => CnfView?.CnfLmbUltimate!;
+    private CheckBox CnfLmbViceCity => CnfView?.CnfLmbViceCity!;
     private WrapPanel CnfExtrasPanel => CnfView?.CnfExtrasPanel!;
     private ComboBox CnfResolutionBox => CnfView?.CnfResolutionBox!;
     private Button CnfRuntimeButton => CnfView?.CnfRuntimeButton!;
