@@ -340,6 +340,12 @@ public partial class MainWindow
             var options = _launchStore.Get(DarnerOptionsId(build));
             var env = LaunchOptionsService.ResolveEnv(options, Path.GetDirectoryName(exe)!, _config.GameFolder, _config.GameExe,
                 NvidiaLog, Platforms.Current.ToRunnerPath);
+            if (SaveProfilePaths.SelectedDataRoot(_config, "darner") is { } saveDataRoot)
+            {
+                Directory.CreateDirectory(saveDataRoot);
+                env["DARNER_DATA_DIR"] = Platforms.Current.ToRunnerPath(saveDataRoot);
+                env["VICTORY_DATA_DIR"] = Platforms.Current.ToRunnerPath(saveDataRoot);
+            }
             if (preload) env["VICTORY_PRELOAD"] = "1";
             var code = await ProcessRunner.RunInteractiveAsync(
                 Platforms.Current.ExeStartInfo(exe, LaunchOptionsService.ComposeArgs("", options), Path.GetDirectoryName(exe)!, game: true), output,

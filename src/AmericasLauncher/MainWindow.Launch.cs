@@ -177,7 +177,8 @@ public partial class MainWindow
                 options: options,
                 consoleMode: SelectedConsoleMode,
                 gpu: SelectedGpu,
-                useRecommended: _config.UseRecommended);
+                useRecommended: _config.UseRecommended,
+                saveDataRoot: SaveProfilePaths.SelectedDataRoot(_config, profile.Id));
 
             // Stop was clicked just as the game process was being started: close it right away.
             if (!ReferenceEquals(_launchCts, cts))

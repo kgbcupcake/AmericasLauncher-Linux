@@ -25,7 +25,7 @@ public sealed class LaunchService
         RunnerProfile p, string gameFolder, string gameExe, Action<string> log,
         Action? onExited = null, CancellationToken ct = default,
         RunnerLaunchOptions? options = null, string consoleMode = "x", string gpu = "amd", bool useRecommended = true,
-        string resolution = "default", Action<RunProblem>? onProblem = null)
+        string resolution = "default", Action<RunProblem>? onProblem = null, string? saveDataRoot = null)
     {
         // A Custom Runner that runs its installed release does not use its source folder.
         if (!RunnerService.UsesRelease(p) && await RunnerService.CustomSourceProblemAsync(p, ct) is { } problem)
@@ -82,6 +82,14 @@ public sealed class LaunchService
         options = merged;
 
         var env = LaunchOptionsService.ResolveEnv(options, RunnerService.SourceDir(p), gameFolder, gameExe, log, platform.ToRunnerPath);
+        if (saveDataRoot != null)
+        {
+            Directory.CreateDirectory(saveDataRoot);
+            var data = platform.ToRunnerPath(saveDataRoot);
+            env["LARP_DATA_DIR"] = data;
+            env["VICTORY_DATA_DIR"] = data;
+            env["DARNER_DATA_DIR"] = data;
+        }
         if (p.Id is "vodka" or "vodka-rdna") CnfService.ApplyVodkaDefaults(env);
         if (!string.IsNullOrWhiteSpace(RunnerService.CustomCacheRoot) && !env.ContainsKey("VICTORY_CACHE_DIR"))
             env["VICTORY_CACHE_DIR"] = platform.ToRunnerPath(RunnerService.CustomCacheRoot);

@@ -56,7 +56,7 @@ public partial class MainWindow
     private readonly Dictionary<string, SaveScanner.Fingerprint> _saveBackupSeen = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>True while a game started from this launcher runs: a save cannot be restored then.</summary>
-    private bool SaveBackupGameRunning => _cnfRunning || _runningProcess is { HasExited: false };
+    private bool SaveBackupGameRunning => _cnfRunning || _nvidiaRunning || _runningProcess is { HasExited: false };
 
     // ---- Sources ------------------------------------------------------------------------------------------------
 
@@ -64,17 +64,27 @@ public partial class MainWindow
     {
         var list = new List<BackupSource>
         {
-            new("Darner", FindSavesFolder(), Path.Combine(VictoryHome(), "data"), false, AutoSaveDarner),
+            new("Darner", FindDefaultSavesFolder(), Path.Combine(VictoryHome(), "data"), false, AutoSaveDarner),
             new("VIctory Based Runners", FindSavesFolderIn(Path.Combine(VictoryBasedHome(), "data")), Path.Combine(VictoryBasedHome(), "data"), false, AutoSaveVictory),
-            new("Original CNF", CnfSavesIn(CnfOriginalFolder), Path.Combine(CnfOriginalFolder, "data"), false, AutoSaveCnf),
-            new("Larpcity (Community)", CnfSavesIn(CnfCommunityFolder), Path.Combine(CnfCommunityFolder, "data"), false, AutoSaveCommunity),
-            new("VODKA", CnfSavesIn(CnfVodkaFolder), Path.Combine(CnfVodkaFolder, "data"), false, AutoSaveVodka),
-            new("Vodka-RDNA", CnfSavesIn(CnfVodkaRdnaFolder), Path.Combine(CnfVodkaRdnaFolder, "data"), false, AutoSaveVodkaRdna),
-            new("Gimzzy", CnfSavesIn(CnfGimzzyFolder), Path.Combine(CnfGimzzyFolder, "data"), false, AutoSaveGimzzy),
-            new("VIctory - Bogdy", CnfSavesIn(BogdyPackage.Root), Path.Combine(BogdyPackage.Root, "data"), false, AutoSaveBogdy),
-            new("MiniXS", CnfSavesIn(CnfMiniXsFolder), Path.Combine(CnfMiniXsFolder, "data"), false, AutoSaveMiniXs),
-            new("Larp More Better", CnfSavesIn(CnfLmbFolder), Path.Combine(CnfLmbFolder, "data"), false, null),   // upstream v3.4.8
+            new("Original CNF", CnfDefaultSavesIn(CnfOriginalFolder), Path.Combine(CnfOriginalFolder, "data"), false, AutoSaveCnf),
+            new("Larpcity (Community)", CnfDefaultSavesIn(CnfCommunityFolder), Path.Combine(CnfCommunityFolder, "data"), false, AutoSaveCommunity),
+            new("VODKA", CnfDefaultSavesIn(CnfVodkaFolder), Path.Combine(CnfVodkaFolder, "data"), false, AutoSaveVodka),
+            new("Vodka-RDNA", CnfDefaultSavesIn(CnfVodkaRdnaFolder), Path.Combine(CnfVodkaRdnaFolder, "data"), false, AutoSaveVodkaRdna),
+            new("Gimzzy", CnfDefaultSavesIn(CnfGimzzyFolder), Path.Combine(CnfGimzzyFolder, "data"), false, AutoSaveGimzzy),
+            new("VIctory - Bogdy", CnfDefaultSavesIn(BogdyPackage.Root), Path.Combine(BogdyPackage.Root, "data"), false, AutoSaveBogdy),
+            new("MiniXS", CnfDefaultSavesIn(CnfMiniXsFolder), Path.Combine(CnfMiniXsFolder, "data"), false, AutoSaveMiniXs),
+            new("Larp More Better", CnfDefaultSavesIn(CnfLmbFolder), Path.Combine(CnfLmbFolder, "data"), false, null),   // upstream v3.4.8
         };
+        foreach (var profile in _config.SaveProfiles ?? new())
+        {
+            try
+            {
+                var data = SaveProfilePaths.DataRoot(profile);
+                list.Add(new BackupSource(profile.RunnerId + " / " + profile.Name,
+                    FindSavesFolderIn(data), data, false, null));
+            }
+            catch (Exception ex) when (ex is InvalidDataException or IOException) { /* invalid stored profile cannot point a backup at an arbitrary path */ }
+        }
         foreach (var folder in _config.SaveBackupFolders)
             list.Add(new BackupSource(CustomFolderLabel(folder), ResolveSavesFolder(folder), folder, true, null, folder));
 

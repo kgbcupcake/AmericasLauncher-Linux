@@ -134,15 +134,15 @@ public partial class MainWindow
             : null;
 
     /// <summary>The values of VODKA's settings.ini (data\TITLE_ID\settings.ini), or null before the game has made it.</summary>
-    private static Dictionary<string, string>? CnfVodkaIni(string folder)
+    private Dictionary<string, string>? CnfVodkaIni(string folder)
     {
         try
         {
-            var data = Path.Combine(folder, "data");
+            var data = SaveProfilePaths.SelectedDataRoot(_config, "cnf-" + CnfRunnerKey) ?? Path.Combine(folder, "data");
             var ini = Directory.Exists(data) ? Directory.EnumerateFiles(data, "settings.ini", SearchOption.AllDirectories).FirstOrDefault() : null;
             return ini == null ? null : CnfService.ParseIniValues(File.ReadAllText(ini));
         }
-        catch (IOException) { return null; }
+        catch (Exception ex) when (ex is IOException or InvalidDataException) { return null; }
     }
 
     // ---- VODKA: the table of its own script -------------------------------------------------------------------------

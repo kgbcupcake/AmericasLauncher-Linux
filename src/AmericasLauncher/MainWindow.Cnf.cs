@@ -1116,7 +1116,7 @@ public partial class MainWindow
 
     private void CnfSetVodkaPs5Pro(bool enabled)
     {
-        var settings = Path.Combine(CnfFolderPath, "data", "settings.ini");
+        var settings = Path.Combine(SaveProfilePaths.SelectedDataRoot(_config, "cnf-" + CnfRunnerKey) ?? Path.Combine(CnfFolderPath, "data"), "settings.ini");
         if (!File.Exists(settings))
         {
             CnfLog("VODKA has no data/settings.ini yet; start it once to create game settings before applying the PS5 Pro preset.");
@@ -1160,6 +1160,9 @@ public partial class MainWindow
     private async Task CnfRunAsync(bool seriesS, bool ps5Pro = false, string? lmbProfile = null)
     {
         if (!CnfInstalled || _cnfRunning || _cnfBusy) return;
+        string? saveDataRoot;
+        try { saveDataRoot = SaveProfilePaths.SelectedDataRoot(_config, "cnf-" + CnfRunnerKey); }
+        catch (Exception ex) when (ex is InvalidDataException or IOException) { CnfLog("ERROR: " + ex.Message); return; }
         if (ps5Pro && CnfActive != CnfRunner.Vodka && !CnfIsLmb) return;
         if (CnfActive == CnfRunner.Vodka)
         {
@@ -1182,7 +1185,7 @@ public partial class MainWindow
         var vodka = CnfIsVodka;
         var miniXs = CnfIsMiniXs;
         var gimzzy = CnfIsGimzzy;
-        var direct = vodka || miniXs || gimzzy || !OperatingSystem.IsWindows();   // Gimzzy has no series-*.cmd: always direct
+        var direct = vodka || miniXs || gimzzy || !OperatingSystem.IsWindows() || saveDataRoot != null;
         var exeName = vodka ? CnfService.VodkaExe : miniXs ? CnfService.MiniXsExe : "larp.exe";
         var script = seriesS ? "series-s.cmd" : "series-x.cmd";
         var name = direct ? exeName : CnfScriptName(script);
@@ -1259,8 +1262,14 @@ public partial class MainWindow
                     : miniXs ? CnfService.PlanMiniXsStart(Win(folder), Win(gameExe), seriesS, CnfResolution, watchdogOff: CnfWatchdogOff)
                     : gimzzy ? GimzzyStart(folder, gameExe, seriesS)
                     : CnfService.PlanStart(File.Exists(options) ? File.ReadAllText(options) : "", Win(folder), Win(gameExe), seriesS, watchdogOff: CnfWatchdogOff);
+                var startEnv = new Dictionary<string, string?>(start.Environment);
+                if (saveDataRoot != null)
+                {
+                    Directory.CreateDirectory(saveDataRoot);
+                    startEnv["LARP_DATA_DIR"] = Platforms.Current.ToRunnerPath(saveDataRoot);
+                }
                 Directory.CreateDirectory(Path.Combine(folder, "cache"));
-                Directory.CreateDirectory(Path.Combine(folder, "data"));
+                Directory.CreateDirectory(saveDataRoot ?? Path.Combine(folder, "data"));
                 // What launch.ps1 does on Windows: the output is kept in logs\play.log too (written anew at each start),
                 // the file larp's bug reports ask for.
                 var logs = Path.Combine(folder, "logs");
@@ -1284,7 +1293,7 @@ public partial class MainWindow
                 var startedUtc = DateTime.UtcNow;
                 gameStartedUtc = startedUtc;
                 runExe = exe;
-                var code = await ProcessRunner.RunInteractiveAsync(psi, PlayLine, send => { _cnfSend = send; }, cts.Token, start.Environment);
+                var code = await ProcessRunner.RunInteractiveAsync(psi, PlayLine, send => { _cnfSend = send; }, cts.Token, startEnv);
                 PlayLine($"{exeName} exited with code {code}.");
                 gameStartedUtc = null;
                 // Kept as a session too, so its play time shows on Home and on the Sessions page.
@@ -1340,7 +1349,25 @@ public partial class MainWindow
     // ---- Save and Mods pages --------------------------------------------------------------------------------------
 
     /// <summary>A runner's saves folder (data\TITLE_ID\saves), or null until the game has made it.</summary>
-    private static string? CnfSavesIn(string folder) => FindSavesFolderIn(Path.Combine(folder, "data"));
+    private static string? CnfDefaultSavesIn(string folder) => FindSavesFolderIn(Path.Combine(folder, "data"));
+
+    private string? CnfSavesIn(string folder)
+    {
+        var key = string.Equals(folder, CnfOriginalFolder, StringComparison.OrdinalIgnoreCase) ? "original"
+            : string.Equals(folder, CnfCommunityFolder, StringComparison.OrdinalIgnoreCase) ? "community"
+            : string.Equals(folder, CnfVodkaFolder, StringComparison.OrdinalIgnoreCase) ? "vodka"
+            : string.Equals(folder, CnfVodkaRdnaFolder, StringComparison.OrdinalIgnoreCase) ? "vodka-rdna"
+            : string.Equals(folder, CnfGimzzyFolder, StringComparison.OrdinalIgnoreCase) ? "gimzzy"
+            : string.Equals(folder, CnfMiniXsFolder, StringComparison.OrdinalIgnoreCase) ? "minixs"
+            : string.Equals(folder, CnfLmbFolder, StringComparison.OrdinalIgnoreCase) ? "lmb"
+            : string.Equals(folder, BogdyPackage.Root, StringComparison.OrdinalIgnoreCase) ? "victory-bogdy" : null;
+        try
+        {
+            return FindSavesFolderIn(key == null ? Path.Combine(folder, "data")
+                : SaveProfilePaths.SelectedDataRoot(_config, "cnf-" + key) ?? Path.Combine(folder, "data"));
+        }
+        catch (Exception ex) when (ex is InvalidDataException or IOException) { return null; }
+    }
 
     /// <summary>The saves folder of the runner that is shown.</summary>
     private string? CnfSavesPath => CnfSavesIn(CnfFolderPath);
@@ -1360,7 +1387,7 @@ public partial class MainWindow
         SetCnfModsBox(CnfCommunityModsPathBox, CnfCommunityModsOpenButton, CnfCommunityFolder);
     }
 
-    private static void SetCnfSaveBox(TextBox box, Button open, string folder)
+    private void SetCnfSaveBox(TextBox box, Button open, string folder)
     {
         var saves = CnfSavesIn(folder);
         box.Text = saves != null ? Win(saves)

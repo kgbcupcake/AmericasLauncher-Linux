@@ -6,9 +6,9 @@ using System.Text.Json;
 namespace AmericasLauncher.Services;
 
 /// <summary>
-/// The save backups: at most <see cref="SlotCount"/> zips in one folder, with an index.json beside them. Each zip has a
+/// The save backups: at most <see cref="SlotCount"/> zips per source, with an index.json beside them. Each zip has a
 /// "saves/" top folder, the layout the Auto Save zips use, so a backup can be restored the same way as an Auto Save.
-/// When a new backup would make more than <see cref="SlotCount"/>, the oldest backup that is not locked is deleted.
+/// When a source would have more than <see cref="SlotCount"/> backups, its oldest backup that is not locked is deleted.
 /// A locked backup is never deleted by the rotation; when every slot is locked, no new backup is made.
 /// </summary>
 public sealed class SaveBackupStore
@@ -78,7 +78,9 @@ public sealed class SaveBackupStore
             var raw = Load();
             var list = raw.Where(e => System.IO.File.Exists(PathOf(e))).ToList();
             var adopted = AdoptOrphans(list);
-            var same = list.FirstOrDefault(e => e.Hash == hash);
+            var sourceKey = sourcePath ?? saves;
+            var same = list.FirstOrDefault(e => e.Hash == hash &&
+                string.Equals(e.SourcePath, sourceKey, StringComparison.OrdinalIgnoreCase));
             if (same != null)
             {
                 if (list.Count != raw.Count || adopted) Write(list);
@@ -86,8 +88,9 @@ public sealed class SaveBackupStore
             }
 
             // Room for one more: the oldest backups that are not locked make way.
-            var removable = list.Where(e => !e.Locked).OrderBy(e => e.CreatedUtc).ToList();
-            var toRemove = Math.Max(0, list.Count + 1 - SlotCount);
+            var sourceEntries = list.Where(e => string.Equals(e.SourcePath, sourceKey, StringComparison.OrdinalIgnoreCase)).ToList();
+            var removable = sourceEntries.Where(e => !e.Locked).OrderBy(e => e.CreatedUtc).ToList();
+            var toRemove = Math.Max(0, sourceEntries.Count + 1 - SlotCount);
             if (toRemove > removable.Count)
             {
                 if (list.Count != raw.Count || adopted) Write(list);
@@ -173,6 +176,23 @@ public sealed class SaveBackupStore
             e.Locked = locked;
             entry.Locked = locked;
             Write(list);
+        }
+    }
+
+    /// <summary>Update the display name of a source without moving its backups or changing its stable data path.</summary>
+    public void RenameSourceUnder(string dataRoot, string name)
+    {
+        lock (_gate)
+        {
+            var root = Path.TrimEndingDirectorySeparator(Path.GetFullPath(dataRoot)) + Path.DirectorySeparatorChar;
+            var list = Load();
+            var changed = false;
+            foreach (var entry in list.Where(e => e.SourcePath.StartsWith(root, StringComparison.OrdinalIgnoreCase)))
+            {
+                entry.Source = name;
+                changed = true;
+            }
+            if (changed) Write(list);
         }
     }
 

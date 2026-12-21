@@ -297,6 +297,12 @@
                                 </Grid>
                             </Button>
                             <StackPanel x:Name="NavLibraryItems">
+                            <RadioButton x:Name="SaveProfilesNavButton" GroupName="Nav" Theme="{StaticResource NavRadioStyle}" Checked="Nav_Checked">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Classes="Glyph" Text="&#xF007;" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Profiles" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </RadioButton>
                             <RadioButton x:Name="SaveNavButton" GroupName="Nav" Theme="{StaticResource NavRadioStyle}" Checked="Nav_Checked">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Classes="Glyph" Text="&#xF0C7;" VerticalAlignment="Center"/>
@@ -453,6 +459,7 @@
 
                 <!-- ═════════════ PAGES ═════════════ -->
                 <Grid Grid.Column="1" Margin="28,22" RowDefinitions="*,Auto">
+                    <pages:SaveProfilesPage x:Name="SaveProfilesView" IsVisible="False"/>
                     <pages:SaveBackupPage x:Name="SaveBackupView" IsVisible="False"/>
                     <pages:LaunchPage x:Name="LaunchView" IsVisible="False"/>
                     <pages:HomePage x:Name="HomeView" IsVisible="True"/>

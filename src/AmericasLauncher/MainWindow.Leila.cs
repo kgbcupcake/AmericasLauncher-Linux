@@ -213,7 +213,14 @@ public partial class MainWindow
                 EndLaunch(cts);
                 return;
             }
-            var process = Process.Start(Platforms.Current.ExeStartInfo(LeilaExe, "", _config.LeilaFolder, game: true))
+            var startInfo = Platforms.Current.ExeStartInfo(LeilaExe, "", _config.LeilaFolder, game: true);
+            if (SaveProfilePaths.SelectedDataRoot(_config, profile.Id) is { } saveDataRoot)
+            {
+                Directory.CreateDirectory(saveDataRoot);
+                startInfo.Environment["LARP_DATA_DIR"] = Platforms.Current.ToRunnerPath(saveDataRoot);
+                startInfo.Environment["VICTORY_DATA_DIR"] = Platforms.Current.ToRunnerPath(saveDataRoot);
+            }
+            var process = Process.Start(startInfo)
                 ?? throw new InvalidOperationException("leila.exe did not start");
             process.EnableRaisingEvents = true;
             process.Exited += (_, _) =>

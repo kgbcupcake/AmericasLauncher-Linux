@@ -11,6 +11,9 @@ public sealed record LauncherCheck(DateTimeOffset CheckedAt, string Version, boo
 
 public sealed class AppConfig
 {
+    /// <summary>Named save profiles and the selected profile ID for each runner. Missing selection means Default.</summary>
+    public List<SaveProfile> SaveProfiles { get; set; } = new();
+    public Dictionary<string, string> SelectedSaveProfiles { get; set; } = new();
     /// <summary>Darner page: the folder darner.exe was downloaded to (next to the game files and exe).</summary>
     public string NvidiaFolder { get; set; } = "";
 

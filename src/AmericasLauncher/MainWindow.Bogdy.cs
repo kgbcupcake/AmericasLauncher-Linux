@@ -143,6 +143,15 @@ public partial class MainWindow
             File.WriteAllText(Path.Combine(BogdyPackage.Root, BogdyPackage.GameFolderFile), _config.GameFolder);
             var psi = BogdyPackage.PlayStartInfo(_config.GameFolder, seriesS);
             var environment = BogdyPackage.PlayEnvironment();
+            if (SaveProfilePaths.SelectedDataRoot(_config, "cnf-victory-bogdy") is { } saveDataRoot)
+            {
+                Directory.CreateDirectory(saveDataRoot);
+                if (OperatingSystem.IsLinux())
+                    // linux/play.sh derives its data and Proton prefix from this host path.
+                    environment["VICTORY_LINUX_DATA"] = Path.GetDirectoryName(saveDataRoot);
+                else
+                    environment["VICTORY_DATA_DIR"] = saveDataRoot;
+            }
             Directory.CreateDirectory(environment["VICTORY_LINUX_LOGS"]!);
             CnfLog($"> {psi.FileName} {string.Join(' ', psi.ArgumentList.Select(a => a.Contains(' ') ? $"\"{a}\"" : a))}");
             CnfLog($"VIctory - Bogdy {tag}, as an Xbox Series {(seriesS ? "S" : "X")}. Proton: linux/play.sh's own choice" +

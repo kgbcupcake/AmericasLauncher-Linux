@@ -1,0 +1,69 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="AmericasLauncher.Pages.SaveProfilesPage">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel MaxWidth="1160" HorizontalAlignment="Stretch" Spacing="20" Margin="0,0,20,24">
+            <StackPanel Spacing="6">
+                <TextBlock Text="Profiles" FontSize="28" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}"/>
+                <TextBlock Text="Give each player a private save folder. Pick a runner, then choose which profile its next Play uses."
+                           FontSize="13" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap"/>
+            </StackPanel>
+            <Grid ColumnDefinitions="1.35*,18,1*">
+                <Border Grid.Column="0" Background="{StaticResource CardBrush}" BorderBrush="{StaticResource CardBorderBrush}"
+                        BorderThickness="1" CornerRadius="14" Padding="22">
+                    <StackPanel Spacing="14">
+                        <StackPanel Spacing="5">
+                            <TextBlock Text="RUNNER" FontSize="11" FontWeight="Bold" Foreground="{StaticResource AccentBrush}"/>
+                            <ComboBox x:Name="SaveProfileRunnerBox" HorizontalAlignment="Stretch" SelectionChanged="Runner_Changed"/>
+                        </StackPanel>
+                        <StackPanel Spacing="5">
+                            <TextBlock Text="SAVE PROFILES" FontSize="11" FontWeight="Bold" Foreground="{StaticResource AccentBrush}"/>
+                            <TextBlock Text="The selected profile is used by Play and Quick Play."
+                                       FontSize="12" Foreground="{StaticResource TextDimBrush}"/>
+                        </StackPanel>
+                        <ListBox x:Name="SaveProfileBox" MinHeight="160" MaxHeight="420" HorizontalAlignment="Stretch"
+                                 Background="Transparent" BorderThickness="0" SelectionChanged="Profile_Changed"
+                                 ItemContainerTheme="{StaticResource SaveCardItemStyle}">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="{StaticResource InputBrush}" BorderBrush="{StaticResource CardBorderBrush}"
+                                            BorderThickness="1" CornerRadius="10" Padding="12,10" Margin="0,0,0,7">
+                                        <StackPanel Spacing="3">
+                                            <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource TextBrightBrush}"/>
+                                            <TextBlock Text="{Binding Detail}" FontSize="11" Foreground="{StaticResource TextDimBrush}"/>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                        <WrapPanel>
+                            <Button Content="New profile" Theme="{StaticResource PatriotBlueButton}" Click="New_Click" Margin="0,0,10,0"/>
+                            <Button x:Name="RenameButton" Content="Rename selected" Theme="{StaticResource SecondaryButton}" Click="Rename_Click" Margin="0,0,10,0"/>
+                            <Button x:Name="RemoveButton" Content="Remove selected" Theme="{StaticResource SecondaryButton}" Click="Remove_Click"/>
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="2" Background="{StaticResource CardBrush}" BorderBrush="{StaticResource CardBorderBrush}"
+                        BorderThickness="1" CornerRadius="14" Padding="22">
+                    <StackPanel Spacing="14">
+                        <TextBlock Text="CURRENT SELECTION" FontSize="11" FontWeight="Bold" Foreground="{StaticResource AccentBrush}"/>
+                        <TextBlock x:Name="SelectedSaveProfileNameText" FontSize="24" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}"/>
+                        <TextBlock x:Name="SelectedSaveProfileDetailText" FontSize="12.5" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap"/>
+                        <Border Background="{StaticResource InputBrush}" BorderBrush="{StaticResource CardBorderBrush}"
+                                BorderThickness="1" CornerRadius="10" Padding="12">
+                            <StackPanel Spacing="7">
+                                <TextBlock Text="DATA FOLDER" FontSize="10.5" FontWeight="Bold" Foreground="{StaticResource TextDimBrush}"/>
+                                <TextBlock x:Name="SaveProfilePathText" FontSize="12" FontFamily="Cascadia Mono,Consolas,DejaVu Sans Mono,monospace"
+                                           Foreground="{StaticResource TextBrush}" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Border>
+                        <Button x:Name="OpenDataButton" Content="Open data folder" Theme="{StaticResource SecondaryButton}"
+                                HorizontalAlignment="Left" Click="Open_Click"/>
+                        <TextBlock Text="Renaming a named profile keeps its saves and backup history. Default always uses the runner's existing folder. Some runner options are shared across profiles."
+                                   FontSize="12" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

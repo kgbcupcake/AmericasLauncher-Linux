@@ -29,7 +29,27 @@ public partial class MainWindow
     private const string AutoSaveGimzzy = "Gimzzy";
     private const string AutoSaveBogdy = "VIctory - Bogdy";
     private const string AutoSaveMiniXs = "MiniXS";
-    private static readonly string[] AutoSaveAllLabels = [AutoSaveDarner, AutoSaveVictory, AutoSaveCnf, AutoSaveCommunity, AutoSaveVodka, AutoSaveVodkaRdna, AutoSaveMiniXs, AutoSaveGimzzy, AutoSaveBogdy];
+    private const string AutoSaveLmb = "Larp More Better";
+    private static readonly string[] AutoSaveAllLabels = [AutoSaveDarner, AutoSaveVictory, AutoSaveCnf, AutoSaveCommunity, AutoSaveVodka, AutoSaveVodkaRdna, AutoSaveMiniXs, AutoSaveGimzzy, AutoSaveBogdy, AutoSaveLmb];
+    private IEnumerable<string> AutoSaveLabels => AutoSaveAllLabels.Concat(
+        _launchProfiles.Where(p => _config.SelectedSaveProfiles.TryGetValue(p.Id, out var selected) &&
+            _config.SaveProfiles.Any(s => s.RunnerId == p.Id && s.Id == selected)).Select(p => "Launch:" + p.Id));
+
+    private string AutoSaveDisplayLabel(string label) => label.StartsWith("Launch:", StringComparison.Ordinal)
+        ? (_launchProfiles.FirstOrDefault(p => p.Id == label[7..])?.Name ?? label[7..]) + " (Launch)" : label;
+
+    private string AutoSaveInstalledKey(string label)
+    {
+        var runner = label switch
+        {
+            AutoSaveDarner => "darner", AutoSaveCnf => "cnf-original", AutoSaveCommunity => "cnf-community",
+            AutoSaveVodka => "cnf-vodka", AutoSaveVodkaRdna => "cnf-vodka-rdna", AutoSaveMiniXs => "cnf-minixs",
+            AutoSaveGimzzy => "cnf-gimzzy", AutoSaveBogdy => "cnf-victory-bogdy", AutoSaveLmb => "cnf-lmb",
+            var launch when launch.StartsWith("Launch:", StringComparison.Ordinal) => launch[7..], _ => ""
+        };
+        return runner.Length > 0 && _config.SelectedSaveProfiles.TryGetValue(runner, out var id)
+            ? label + "/" + id : label;
+    }
     private const string AutoSaveBackupName = "saves.old";
 
     /// <summary>One row of the list: the save, and the runners it is installed in.</summary>
@@ -62,14 +82,17 @@ public partial class MainWindow
     /// <summary>The saves folder of a runner (its newest data\TITLE_ID\saves), or null when the game has not made one yet.</summary>
     private string? AutoSaveSavesFolder(string label) => label switch
     {
-        AutoSaveDarner => FindSavesFolder(),
-        AutoSaveCnf => CnfSavesIn(CnfOriginalFolder),
-        AutoSaveCommunity => CnfSavesIn(CnfCommunityFolder),
-        AutoSaveVodka => CnfSavesIn(CnfVodkaFolder),
-        AutoSaveVodkaRdna => CnfSavesIn(CnfVodkaRdnaFolder),
-        AutoSaveGimzzy => CnfSavesIn(CnfGimzzyFolder),
-        AutoSaveBogdy => CnfSavesIn(BogdyPackage.Root),
-        AutoSaveMiniXs => CnfSavesIn(CnfMiniXsFolder),
+        AutoSaveDarner => SaveProfileSaves("darner", Environment.GetEnvironmentVariable("VICTORY_DATA_DIR") ?? Path.Combine(VictoryHome(), "data")),
+        AutoSaveCnf => SaveProfileSaves("cnf-original", Path.Combine(CnfOriginalFolder, "data")),
+        AutoSaveCommunity => SaveProfileSaves("cnf-community", Path.Combine(CnfCommunityFolder, "data")),
+        AutoSaveVodka => SaveProfileSaves("cnf-vodka", Path.Combine(CnfVodkaFolder, "data")),
+        AutoSaveVodkaRdna => SaveProfileSaves("cnf-vodka-rdna", Path.Combine(CnfVodkaRdnaFolder, "data")),
+        AutoSaveGimzzy => SaveProfileSaves("cnf-gimzzy", Path.Combine(CnfGimzzyFolder, "data")),
+        AutoSaveBogdy => SaveProfileSaves("cnf-victory-bogdy", Path.Combine(BogdyPackage.Root, "data")),
+        AutoSaveMiniXs => SaveProfileSaves("cnf-minixs", Path.Combine(CnfMiniXsFolder, "data")),
+        AutoSaveLmb => SaveProfileSaves("cnf-lmb", Path.Combine(CnfLmbFolder, "data")),
+        var launch when launch.StartsWith("Launch:", StringComparison.Ordinal) =>
+            SaveProfileSaves(launch[7..], Path.Combine(VictoryBasedHome(), "data")),
         _ => FindSavesFolderIn(Path.Combine(VictoryBasedHome(), "data"))
     };
 
@@ -78,7 +101,7 @@ public partial class MainWindow
 
     /// <summary>True when a runner's saves.old backup exists, so Re-Save has something to bring back.</summary>
     private bool AutoSaveHasBackup() =>
-        AutoSaveAllLabels.Any(label => AutoSaveSavesFolder(label) is { } saves && Directory.Exists(AutoSaveBackupPath(saves)));
+        AutoSaveLabels.Any(label => AutoSaveSavesFolder(label) is { } saves && Directory.Exists(AutoSaveBackupPath(saves)));
 
     /// <summary>Install and Export/Import are off while busy; Re-Save is off while busy or until a saves.old backup exists.</summary>
     private void UpdateAutoSaveButtons()
@@ -158,8 +181,8 @@ public partial class MainWindow
         var artwork = SaveCardArtwork.Value;
         var items = _autoSaveSaves.Concat(LocalSaveItems()).OrderBy(s => s.Name, StringComparer.OrdinalIgnoreCase).Select((save, index) =>
         {
-            var runners = AutoSaveAllLabels.Where(l => installed.TryGetValue(l, out var n) && n == save.Name).ToList();
-            return new AutoSaveItem(save.Name, save.Url, runners.Count == 0 ? "" : "   Installed: " + string.Join(", ", runners), artwork[index % artwork.Length]);
+            var runners = AutoSaveLabels.Where(l => installed.TryGetValue(AutoSaveInstalledKey(l), out var n) && n == save.Name).ToList();
+            return new AutoSaveItem(save.Name, save.Url, runners.Count == 0 ? "" : "   Installed: " + string.Join(", ", runners.Select(AutoSaveDisplayLabel)), artwork[index % artwork.Length]);
         }).ToList();
         AutoSaveListBox.ItemsSource = items;
         AutoSaveListBox.SelectedItem = items.FirstOrDefault(i => i.Url == selected);
@@ -185,7 +208,7 @@ public partial class MainWindow
 
         AutoSaveLog($"Install \"{save.Name}\" pressed ({save.Url})");
         // Detect save destinations each time the picker opens; stale folders are checked again before installation.
-        var destinations = AutoSaveAllLabels.Select(label => (Label: label, Folder: AutoSaveSavesFolder(label)))
+        var destinations = AutoSaveLabels.Select(label => (Label: label, Folder: AutoSaveSavesFolder(label)))
             .ToList();
         var readyCount = destinations.Count(d => d.Folder is { } folder && Directory.Exists(folder));
         var boxes = destinations.Select(d =>
@@ -193,7 +216,7 @@ public partial class MainWindow
             var ready = d.Folder is { } folder && Directory.Exists(folder);
             var box = new CheckBox
             {
-                Content = d.Label + (ready ? " · Ready" : " · No save folder yet"),
+                Content = AutoSaveDisplayLabel(d.Label) + (ready ? " · Ready" : " · No save folder yet"),
                 IsEnabled = ready,
                 IsChecked = ready && readyCount == 1,
                 Margin = new Thickness(0, 0, 0, 8), FontSize = 13
@@ -298,7 +321,7 @@ public partial class MainWindow
                     continue;
                 }
                 await Task.Run(() => SaveZip.ReplaceSavesFolder(zipPath, saves));
-                _config.AutoSaveInstalled[label] = save.Name;
+                _config.AutoSaveInstalled[AutoSaveInstalledKey(label)] = save.Name;
                 done.Add(label);
                 AutoSaveLog($"  installed into {saves}: {Directory.EnumerateFiles(saves, "*", SearchOption.AllDirectories).Count()} files");
             }
@@ -369,7 +392,7 @@ public partial class MainWindow
     {
         if (!await CanModifyAutoSavesAsync("Re-Save")) return;
         var backups = new List<(string Label, string Saves, string Backup)>();
-        foreach (var label in AutoSaveAllLabels)
+        foreach (var label in AutoSaveLabels)
         {
             var saves = AutoSaveSavesFolder(label);
             if (saves == null) continue;
@@ -408,7 +431,7 @@ public partial class MainWindow
                     if (Directory.Exists(b.Saves)) Directory.Delete(b.Saves, true);
                     Directory.Move(b.Backup, b.Saves);
                 });
-                _config.AutoSaveInstalled.Remove(b.Label);
+                _config.AutoSaveInstalled.Remove(AutoSaveInstalledKey(b.Label));
                 done.Add(b.Label);
             }
             AutoSaveInfoText.Text = "Re-Saved: " + string.Join(", ", done) + ".";

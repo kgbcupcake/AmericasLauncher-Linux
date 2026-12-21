@@ -86,6 +86,11 @@ public partial class MainWindow
                 var hardware = await LmbHardwareAsync(exe, folder, cts.Token);
                 var args = LmbPackage.PlayArguments(folder, profile, hardware);
                 var psi = Platforms.Current.ExeStartInfo(exe, "", folder, game: true);
+                if (SaveProfilePaths.SelectedDataRoot(_config, "cnf-lmb") is { } saveDataRoot)
+                {
+                    Directory.CreateDirectory(saveDataRoot);
+                    psi.Environment["LARP_DATA_DIR"] = Platforms.Current.ToRunnerPath(saveDataRoot);
+                }
                 foreach (var arg in args) psi.ArgumentList.Add(arg);
                 CnfLog($"> larp-launcher.exe {string.Join(' ', args.Select(a => a.StartsWith('{') ? "<hardware>" : a.Contains(' ') ? $"\"{a}\"" : a))}");
                 CnfLog(args.Contains("--profile")
@@ -103,6 +108,11 @@ public partial class MainWindow
                 var environment = proton.Environment
                     .Where(v => v.Value != Environment.GetEnvironmentVariable(v.Key))
                     .ToDictionary(v => v.Key, v => v.Value);
+                if (SaveProfilePaths.SelectedDataRoot(_config, "cnf-lmb") is { } saveDataRoot)
+                {
+                    Directory.CreateDirectory(saveDataRoot);
+                    environment["LARP_DATA_DIR"] = Platforms.Current.ToRunnerPath(saveDataRoot);
+                }
                 var psi = LmbPackage.PlayStartInfo(ModFindTool("pwsh")!, folder, seriesS, ModFindTool("umu-run")!);
                 CnfLog($"> pwsh bin/launch.ps1 -Profile \"{LmbPackage.Profile(seriesS)}\"");
                 CnfLog($"Larp More Better {tag}, as an Xbox Series {(seriesS ? "S" : "X")}. game-dir.txt: {_config.GameFolder}");

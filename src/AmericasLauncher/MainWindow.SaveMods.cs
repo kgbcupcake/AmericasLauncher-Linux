@@ -49,10 +49,20 @@ public partial class MainWindow
         catch { return null; }
     }
 
-    private static string? FindSavesFolder()
+    private static string? FindDefaultSavesFolder()
     {
         var dataOverride = Environment.GetEnvironmentVariable("VICTORY_DATA_DIR");
         return FindSavesFolderIn(string.IsNullOrWhiteSpace(dataOverride) ? Path.Combine(VictoryHome(), "data") : dataOverride);
+    }
+
+    private string? FindSavesFolder()
+    {
+        try
+        {
+            return SaveProfilePaths.SelectedDataRoot(_config, "darner") is { } data
+                ? FindSavesFolderIn(data) : FindDefaultSavesFolder();
+        }
+        catch (Exception ex) when (ex is InvalidDataException or IOException) { return null; }
     }
 
     private static string FileListText(string root, out int count, bool filesOnly)

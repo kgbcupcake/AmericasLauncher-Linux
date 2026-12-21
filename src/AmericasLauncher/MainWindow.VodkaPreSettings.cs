@@ -102,8 +102,9 @@ public partial class MainWindow
 
             // 3. The game's graphics settings: now if settings.ini is there, else as soon as the game makes it.
             var values = PreSettingsGameValues(nvidiaCard);
-            var existing = Directory.Exists(Path.Combine(folder, "data"))
-                ? Directory.EnumerateFiles(Path.Combine(folder, "data"), "settings.ini", SearchOption.AllDirectories).FirstOrDefault()
+            var data = SaveProfilePaths.SelectedDataRoot(_config, "cnf-" + CnfRunnerKey) ?? Path.Combine(folder, "data");
+            var existing = Directory.Exists(data)
+                ? Directory.EnumerateFiles(data, "settings.ini", SearchOption.AllDirectories).FirstOrDefault()
                 : null;
             if (existing != null)
             {
@@ -113,7 +114,7 @@ public partial class MainWindow
             }
             else
             {
-                StartPreSettingsWait(Path.Combine(folder, "data", VodkaTitleId, "settings.ini"), values, name);
+                StartPreSettingsWait(Path.Combine(data, VodkaTitleId, "settings.ini"), values, name);
                 CnfLog($"{name}: Pre-Settings for {(nvidiaCard ? "NVIDIA" : "AMD")} are set. The game settings are written when the game makes its settings.ini.");
                 Status("Setup complete. Start the game once: its graphics settings are written as soon as the game creates its settings file.");
             }
