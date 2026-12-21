@@ -3,8 +3,11 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Media.Imaging;
+using Avalonia.Platform;
 using Avalonia.Threading;
 using AmericasLauncher.Controls;
+using AmericasLauncher.Models;
 using AmericasLauncher.Services;
 using System.IO;
 
@@ -337,7 +340,8 @@ public partial class MainWindow
         var best = PickBestSave(_saveBackupScanned);
 
         SaveBackupPanel.Children.Clear();
-        SaveBackupPanel.Children.Add(AutoBackupCard(best));
+        SaveBackupPanel.Children.Add(AutoBackupCard(best, backups));
+        SaveBackupPanel.Children.Add(SaveBackupStats(backups));
         SaveBackupPanel.Children.Add(SourcesLibrarySection());
         SaveBackupPanel.Children.Add(BackupsCard(backups));
         LocalizerScreen.ApplyAll();
@@ -380,30 +384,55 @@ public partial class MainWindow
         return s;
     }
 
-    private Control AutoBackupCard(ScannedSource? best)
+    private Control AutoBackupCard(ScannedSource? best, List<SaveBackupStore.Entry> backups)
     {
         var content = new Grid
         {
-            Margin = new Thickness(18, 14, 18, 12),
+            Margin = new Thickness(18, 16, 18, 12),
             ColumnDefinitions = new ColumnDefinitions("2.2*,Auto,Auto,Auto,Auto,Auto"),
             RowDefinitions = new RowDefinitions("Auto,Auto"),
         };
-        var info = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-        info.Children.Add(SbTitle("Automatic backup"));
-        var bestLine = new TextBlock
-        {
-            FontSize = 12, Foreground = Hex("#CBD5E1"), TextWrapping = TextWrapping.Wrap,
-            Margin = new Thickness(0, 4, 14, 0),
-        };
+        var info = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 14, 0) };
+        var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+        Grid.SetColumn(text, 1);
+        info.Children.Add(text);
         if (best == null)
-            bestLine.Text = "No saves found yet. Start a runner and save the game once, or add a folder below.";
+        {
+            text.Children.Add(SbTitle("Automatic backup"));
+            text.Children.Add(new TextBlock
+            {
+                Text = "No saves found yet. Start a runner and save the game once, or add a folder below.",
+                FontSize = 12, Foreground = Hex("#CBD5E1"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 0),
+            });
+        }
         else
         {
             var s = best.Summary!;
-            bestLine.Text = "Best save: " + best.Source.Label + " · " + (string.IsNullOrEmpty(s.Title) ? "untitled" : s.Title)
-                + " · " + SaveScanner.FormatProgress(s.Progress);
+            var logo = SaveBackupLogo(best.Source, 60);
+            logo.Margin = new Thickness(0, 0, 14, 0);
+            logo.VerticalAlignment = VerticalAlignment.Center;
+            info.Children.Add(logo);
+            text.Children.Add(new TextBlock { Text = "Best save · " + best.Source.Label, FontSize = 12, Foreground = Hex("#A4B9C0") });
+            text.Children.Add(new TextBlock
+            {
+                Text = string.IsNullOrEmpty(s.Title) ? "Untitled save" : s.Title,
+                FontSize = 20, FontWeight = FontWeight.Bold, Foreground = Hex("#F8FAFC"), TextTrimming = TextTrimming.CharacterEllipsis,
+            });
+            var line = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 2, 0, 0) };
+            line.Children.Add(new TextBlock { Text = SaveScanner.FormatProgress(s.Progress), FontSize = 20, FontWeight = FontWeight.Bold, Foreground = Hex("#7BE0D4"), VerticalAlignment = VerticalAlignment.Center });
+            var last = backups.Where(b => b.Source == best.Source.Label).Select(b => (DateTime?)b.CreatedUtc).DefaultIfEmpty().Max();
+            line.Children.Add(new TextBlock
+            {
+                Text = last is { } at ? "Backed up " + SbAgo(at) : "Not backed up yet",
+                FontSize = 12, Foreground = Hex("#A4B9C0"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(10, 2, 0, 0),
+            });
+            line.Children.Add(new TextBlock
+            {
+                Text = "Automatic backup", FontSize = 11, Foreground = Hex("#718B98"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(10, 2, 0, 0),
+            });
+            text.Children.Add(line);
+            text.Children.Add(SbProgressBar(s.Progress, 4, new Thickness(0, 8, 0, 0)));
         }
-        info.Children.Add(bestLine);
         content.Children.Add(info);
 
         var toggle = new CheckBox { IsChecked = _config.SaveBackupAuto, Content = "Automatic backup", Foreground = Hex("#F8FAFC") };
@@ -468,12 +497,69 @@ public partial class MainWindow
         content.Children.Add(open);
 
         var status = _saveBackupStatus;
-        if (string.IsNullOrEmpty(status) && _saveBackupLastCheck is { } last) status = "Last check: " + last.ToString("t");
-        _saveBackupStatusText = new TextBlock { Text = status, FontSize = 12, Foreground = Hex("#94A3B8"), TextWrapping = TextWrapping.Wrap };
+        if (string.IsNullOrEmpty(status) && _saveBackupLastCheck is { } lastCheck) status = "Last check: " + lastCheck.ToString("t");
+        _saveBackupStatusText = new TextBlock { Text = status, FontSize = 12, Foreground = Hex("#94A3B8"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 10, 0, 0) };
         Grid.SetRow(_saveBackupStatusText, 1);
         Grid.SetColumnSpan(_saveBackupStatusText, 6);
         content.Children.Add(_saveBackupStatusText);
-        return SbCard(content, featured: true);
+
+        // The coast banner behind the card, darkest under the text so it stays readable.
+        // A brush, not an Image: the picture fills the card without making it as tall as the picture.
+        var layers = new Grid();
+        if (SaveBackupHeroArt.Value is { } art)
+            layers.Background = new ImageBrush(art) { Stretch = Avalonia.Media.Stretch.UniformToFill, Opacity = 0.55, AlignmentY = AlignmentY.Center };
+        layers.Children.Add(new Border
+        {
+            Background = new LinearGradientBrush
+            {
+                StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(1, 0, RelativeUnit.Relative),
+                GradientStops =
+                {
+                    new GradientStop(Color.Parse("#F2142936"), 0), new GradientStop(Color.Parse("#D0142936"), 0.45),
+                    new GradientStop(Color.Parse("#E6142936"), 1),
+                },
+            },
+        });
+        layers.Children.Add(content);
+        var card = SbCard(layers, featured: true);
+        card.ClipToBounds = true;
+        return card;
+    }
+
+    /// <summary>Backups, size, oldest and locked at a glance, between the hero card and the saves.</summary>
+    private static Control SaveBackupStats(List<SaveBackupStore.Entry> backups)
+    {
+        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("*,*,*,*"), Margin = new Thickness(-5, 0, -5, 12) };
+        var oldest = backups.Count == 0 ? "—" : backups.Min(b => b.CreatedUtc).ToLocalTime().ToString("MMM d");
+        var tiles = new (string Label, string Value, string Icon)[]
+        {
+            ("Backups", backups.Count + " of " + SaveBackupStore.SlotCount, ""),
+            ("Total size", SbBytes(backups.Sum(b => b.Bytes)), ""),
+            ("Oldest", oldest, ""),
+            ("Locked", backups.Count(b => b.Locked).ToString(), ""),
+        };
+        for (var i = 0; i < tiles.Length; i++)
+        {
+            var row = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*") };
+            row.Children.Add(new TextBlock
+            {
+                Text = tiles[i].Icon, FontFamily = new FontFamily(Program.IconFont), FontSize = 16, Foreground = Hex("#5DCAA5"),
+                VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 12, 0),
+            });
+            var stack = new StackPanel();
+            stack.Children.Add(new TextBlock { Text = tiles[i].Label, FontSize = 11.5, Foreground = Hex("#94A3B8") });
+            stack.Children.Add(new TextBlock { Text = tiles[i].Value, FontSize = 17, FontWeight = FontWeight.Bold, Foreground = Hex("#F8FAFC") });
+            Grid.SetColumn(stack, 1);
+            row.Children.Add(stack);
+            var tile = new Border
+            {
+                Background = Hex("#E01A2733"), BorderBrush = Hex("#2E3A52"), BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(10), Padding = new Thickness(14, 10), Margin = new Thickness(5, 0), Child = row,
+            };
+            Grid.SetColumn(tile, i);
+            grid.Children.Add(tile);
+        }
+        return grid;
     }
 
     private Control SourcesLibrarySection()
@@ -561,32 +647,66 @@ public partial class MainWindow
         var card = new Border
         {
             Background = Hex("#162633"), BorderBrush = Hex("#2E4554"), BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(9), Margin = new Thickness(6), Padding = new Thickness(14, 12),
+            CornerRadius = new CornerRadius(10), Margin = new Thickness(6), ClipToBounds = true,
         };
-        var stack = new StackPanel();
-        var top = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
-        var title = new TextBlock { Text = s.Source.Label, FontSize = 14, FontWeight = FontWeight.SemiBold, Foreground = Hex("#F8FAFC"), VerticalAlignment = VerticalAlignment.Center };
-        top.Children.Add(title);
+        var layout = new StackPanel();
+
+        // Banner: a bundled picture across the card (the same one for a runner every time), decoded at full size so
+        // it stays sharp. A brush in a fixed-height banner, so the picture never sets the card's height.
+        var banner = new Grid
+        {
+            Height = 150,
+            Background = new ImageBrush(SaveBackupBanner(s.Source.Label)) { Stretch = Avalonia.Media.Stretch.UniformToFill, Opacity = s.HasSaves ? 0.95 : 0.4 },
+        };
+        banner.Children.Add(new Border
+        {
+            Background = new LinearGradientBrush
+            {
+                StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(0, 1, RelativeUnit.Relative),
+                GradientStops = { new GradientStop(Color.Parse("#00162633"), 0.6), new GradientStop(Color.Parse("#FF162633"), 1) },
+            },
+        });
+        Border? badge = null;
         if (s.HasSaves)
-        {
-            var progress = SbPill(SaveScanner.FormatProgress(s.Summary!.Progress), "#17443F", "#7BE0D4");
-            Grid.SetColumn(progress, 1);
-            top.Children.Add(progress);
-        }
+            badge = new Border
+            {
+                Background = Hex("#D90F2E2B"), BorderBrush = Hex("#347A76"), BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(7), Padding = new Thickness(9, 3),
+                Child = new TextBlock { Text = SaveScanner.FormatProgress(s.Summary!.Progress), FontSize = 14, FontWeight = FontWeight.Bold, Foreground = Hex("#7BE0D4") },
+            };
         else if (s.Source.Custom)
+            badge = SbPill("Added", "#D929384A", "#B9C7D8");
+        if (badge != null)
         {
-            var added = SbPill("Added", "#29384A", "#B9C7D8");
-            Grid.SetColumn(added, 1);
-            top.Children.Add(added);
+            badge.HorizontalAlignment = HorizontalAlignment.Right;
+            badge.VerticalAlignment = VerticalAlignment.Top;
+            badge.Margin = new Thickness(0, 10, 10, 0);
+            banner.Children.Add(badge);
         }
-        stack.Children.Add(top);
+        layout.Children.Add(banner);
+
+        // The runner's icon beside its name, under the banner.
+        var stack = new StackPanel { Margin = new Thickness(14, 10, 14, 12) };
+        var head = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*") };
+        var logo = SaveBackupLogo(s.Source, 34);
+        logo.VerticalAlignment = VerticalAlignment.Center;
+        head.Children.Add(logo);
+        var title = new TextBlock
+        {
+            Text = s.Source.Label, FontSize = 15, FontWeight = FontWeight.SemiBold, Foreground = Hex("#F8FAFC"),
+            VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(10, 0, 0, 0),
+        };
+        Grid.SetColumn(title, 1);
+        head.Children.Add(title);
+        stack.Children.Add(head);
+        if (s.HasSaves) stack.Children.Add(SbProgressBar(s.Summary!.Progress, 4, new Thickness(0, 10, 0, 0)));
 
         var details = s.Error != null ? "Could not read: " + s.Error
             : s.Source.Saves == null ? "No saves folder found in " + s.Source.Hint
             : !s.HasSaves ? "No save slots in this folder yet."
-            : "Last save: " + (string.IsNullOrEmpty(s.Summary!.Title) ? "untitled" : s.Summary.Title)
+            : (string.IsNullOrEmpty(s.Summary!.Title) ? "untitled" : s.Summary.Title)
                 + " · " + s.Summary.SavedAtUtc!.Value.ToLocalTime().ToString("g");
-        stack.Children.Add(new TextBlock { Text = details, FontSize = 12, Foreground = Hex("#A4B9C0"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 5, 0, 0) });
+        stack.Children.Add(new TextBlock { Text = details, FontSize = 12, Foreground = Hex("#A4B9C0"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 0) });
         if (s.HasSaves)
             stack.Children.Add(new TextBlock { Text = s.Summary!.Slots.Count + " save slot" + (s.Summary.Slots.Count == 1 ? "" : "s"), FontSize = 11.5, Foreground = Hex("#718B98"), Margin = new Thickness(0, 3, 0, 0) });
         if (s.Source.Saves != null) ToolTip.SetTip(card, s.Source.Saves);
@@ -606,9 +726,180 @@ public partial class MainWindow
                 await RefreshSaveBackupPageAsync();
             }, "Remove this added folder from the list. Its files and backups are not deleted."));
         stack.Children.Add(actions);
-        card.Child = stack;
+        layout.Children.Add(stack);
+        card.Child = layout;
         return card;
     }
+
+    // ---- Art ----------------------------------------------------------------------------------------------------
+
+    private static readonly Lazy<Bitmap?> SaveBackupHeroArt = new(() =>
+    {
+        try
+        {
+            using var stream = AssetLoader.Open(new Uri("avares://AmericasLauncher/assets/home-coast-banner.png"));
+            return Bitmap.DecodeToWidth(stream, 1400);
+        }
+        catch (Exception e) when (e is IOException or FileNotFoundException or InvalidOperationException or ArgumentException)
+        {
+            return null;
+        }
+    });
+
+    // Full size, not SaveCardArtwork's 440 px: a tile is ~700 px wide and a smaller picture is blown up and blurred.
+    private static readonly Lazy<Bitmap[]> SaveBackupBannerArt = new(() =>
+        new[] { "neon-skyline", "night-drive", "palms", "sunset-coast" }.Select(name =>
+        {
+            using var stream = AssetLoader.Open(new Uri($"avares://AmericasLauncher/assets/port-status/{name}.png"));
+            return Bitmap.DecodeToWidth(stream, 1254);
+        }).ToArray());
+
+    /// <summary>The banner of a save tile: one of the bundled pictures, picked from the label so it never changes.</summary>
+    private static Bitmap SaveBackupBanner(string label)
+    {
+        var art = SaveBackupBannerArt.Value;
+        uint hash = 0;
+        foreach (var c in label) hash = unchecked(hash * 31 + c);
+        return art[hash % (uint)art.Length];
+    }
+
+    /// <summary>The runner's picture: its portrait from the cover art, else its icon, in a rounded frame.</summary>
+    private Border SaveBackupLogo(BackupSource source, double size)
+    {
+        var profile = SaveBackupRunnerProfile(source);
+        var image = new Image { Stretch = Avalonia.Media.Stretch.UniformToFill, Source = Pages.RunnersPage.FallbackFor(profile?.Id ?? source.Label) };
+        if (SaveBackupBundledIcon(source.Label) is { } icon) image.Source = icon;
+        else if (SaveBackupRunnerPortrait(source.Label) is { } portrait) image.Source = portrait;
+        else if (profile != null) _ = SetRunnerCardIconAsync(image, profile);
+        return new Border
+        {
+            Width = size, Height = size, CornerRadius = new CornerRadius(Math.Round(size * 0.22)), ClipToBounds = true,
+            Background = Hex("#0F1B26"), BorderBrush = Hex("#162633"), BorderThickness = new Thickness(size >= 40 ? 3 : 1.5), Child = image,
+        };
+    }
+
+    private static readonly Dictionary<string, Bitmap?> SaveBackupIcons = new();
+
+    /// <summary>A runner's own app icon when it is bundled (assets/launchers): it beats the cover portrait.</summary>
+    private static Bitmap? SaveBackupBundledIcon(string label)
+    {
+        var file = label switch
+        {
+            "VODKA" or "Vodka-RDNA" => "vodka",
+            "Darner" => "darner",
+            _ => null,
+        };
+        if (file == null) return null;
+        if (SaveBackupIcons.TryGetValue(file, out var cached)) return cached;
+        Bitmap? bitmap = null;
+        try
+        {
+            using var stream = AssetLoader.Open(new Uri($"avares://AmericasLauncher/assets/launchers/{file}.png"));
+            bitmap = Bitmap.DecodeToWidth(stream, 128);
+        }
+        catch (Exception e) when (e is IOException or FileNotFoundException or InvalidOperationException or ArgumentException) { }
+        return SaveBackupIcons[file] = bitmap;
+    }
+
+    /// <summary>The logo for a backup, found by the label it was saved under.</summary>
+    private Border SaveBackupLogo(string label, double size) =>
+        SaveBackupLogo(_saveBackupScanned.Select(s => s.Source).FirstOrDefault(s => s.Label == label)
+            ?? new BackupSource(label, null, "", false, null), size);
+
+    private static Control SbProgressBar(double progress, double height, Thickness margin)
+    {
+        var p = Math.Clamp(progress, 0, 1);
+        var grid = new Grid { Height = height, Margin = margin };
+        grid.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(Math.Max(p, 0.001), GridUnitType.Star)));
+        grid.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(Math.Max(1 - p, 0.001), GridUnitType.Star)));
+        var track = new Border { Background = Hex("#22303F"), CornerRadius = new CornerRadius(height / 2) };
+        Grid.SetColumnSpan(track, 2);
+        grid.Children.Add(track);
+        grid.Children.Add(new Border { Background = Hex("#5DCAA5"), CornerRadius = new CornerRadius(height / 2), MinWidth = height });
+        return grid;
+    }
+
+    private static string SbAgo(DateTime utc)
+    {
+        var ago = DateTime.UtcNow - utc;
+        if (ago.TotalMinutes < 1) return "just now";
+        if (ago.TotalMinutes < 60) return (int)ago.TotalMinutes + " min ago";
+        if (ago.TotalHours < 24) return (int)ago.TotalHours + " h ago";
+        return utc.ToLocalTime().ToString("g");
+    }
+
+    private RunnerProfile? SaveBackupRunnerProfile(BackupSource source)
+    {
+        // Save source labels are friendlier than the catalog names, so resolve known ids first.
+        var id = source.AutoSaveLabel is { } label ? AutoSaveRunnerId(label) : "";
+        var profile = id.Length > 0 ? _profiles.FirstOrDefault(p => p.Id.Equals(id, StringComparison.OrdinalIgnoreCase)) : null;
+        if (profile != null) return profile;
+
+        // CNF launchers are not in the main runner catalog, but their storage entries carry the same runner ids.
+        profile = source.Label switch
+        {
+            "Original CNF" => _cnfStorageEntry,
+            "Larpcity (Community)" => _cnfCommunityStorageEntry,
+            "VODKA" => _cnfVodkaStorageEntry,
+            "Vodka-RDNA" => _cnfVodkaRdnaStorageEntry,
+            "Gimzzy" => _cnfGimzzyStorageEntry,
+            "VIctory - Bogdy" => _cnfBogdyStorageEntry,
+            "MiniXS" => _cnfMiniXsStorageEntry,
+            _ => null,
+        };
+        if (profile != null) return profile;
+
+        var aliases = source.Label switch
+        {
+            "Darner" => new[] { "nvidia" },
+            "VIctory Based Runners" => new[] { "revictory" },
+            "Original CNF" => new[] { "cnf-original" },
+            "Larpcity (Community)" => new[] { "cnf-community" },
+            "VODKA" => new[] { "cnf-vodka" },
+            "Vodka-RDNA" => new[] { "cnf-vodka-rdna" },
+            "Gimzzy" => new[] { "cnf-gimzzy" },
+            "VIctory - Bogdy" => new[] { "cnf-victory-bogdy" },
+            "MiniXS" => new[] { "cnf-minixs" },
+            "Larp More Better" => new[] { "cnf-lmb" },
+            _ => Array.Empty<string>(),
+        };
+        profile = _profiles.FirstOrDefault(p => aliases.Contains(p.Id, StringComparer.OrdinalIgnoreCase));
+        if (profile != null) return profile;
+
+        return _profiles.FirstOrDefault(p =>
+            source.Label.Contains(p.Name, StringComparison.OrdinalIgnoreCase)
+            || p.Name.Contains(source.Label, StringComparison.OrdinalIgnoreCase));
+    }
+
+    private static CroppedBitmap? SaveBackupRunnerPortrait(string label)
+    {
+        if (CoverArt.Value is not { } cover) return null;
+        var runner = label switch
+        {
+            "Original CNF" => CnfRunner.Original,
+            "Larpcity (Community)" => CnfRunner.Community,
+            "VODKA" => CnfRunner.Vodka,
+            "Vodka-RDNA" => CnfRunner.VodkaRdna,
+            "Gimzzy" => CnfRunner.Gimzzy,
+            "VIctory - Bogdy" => CnfRunner.Bogdy,
+            "MiniXS" => CnfRunner.MiniXs,
+            "Larp More Better" => CnfRunner.Lmb,
+            _ => (CnfRunner?)null,
+        };
+        if (runner is not { } key || !Portraits.TryGetValue(key, out var at)) return null;
+        var scaleX = cover.Size.Width / 1672d;
+        var scaleY = cover.Size.Height / 941d;
+        return new CroppedBitmap(cover, new PixelRect(
+            (int)((at.X - at.Side / 2) * scaleX),
+            (int)((at.Y - at.Side / 2) * scaleY),
+            Math.Max(1, (int)(at.Side * scaleX)),
+            Math.Max(1, (int)(at.Side * scaleY))));
+    }
+
+    /// <summary>Groups of backups the user opened (by the newest backup's file), kept across refreshes.</summary>
+    private readonly HashSet<string> _saveBackupExpanded = new(StringComparer.OrdinalIgnoreCase);
+
+    private const string BackupColumns = "48,*,150,110,80,Auto";
 
     private Control BackupsCard(List<SaveBackupStore.Entry> backups)
     {
@@ -618,30 +909,72 @@ public partial class MainWindow
         head.Children.Add(SbPill(backups.Count + " of " + SaveBackupStore.SlotCount));
         stack.Children.Add(head);
 
-        var columns = "34,*,130,170,90,Auto";
-        var tableHead = new Grid { ColumnDefinitions = new ColumnDefinitions(columns), Margin = new Thickness(16, 0, 16, 0) };
-        AddBackupTableHeader(tableHead, "#", 0);
+        var tableHead = new Grid { ColumnDefinitions = new ColumnDefinitions(BackupColumns), Margin = new Thickness(16, 0, 16, 0) };
         AddBackupTableHeader(tableHead, "SAVE", 1);
         AddBackupTableHeader(tableHead, "RUNNER", 2);
-        AddBackupTableHeader(tableHead, "BACKED UP", 3);
+        AddBackupTableHeader(tableHead, "TIME", 3);
         AddBackupTableHeader(tableHead, "SIZE", 4);
         stack.Children.Add(tableHead);
-        stack.Children.Add(SbDivider());
 
         if (backups.Count == 0)
         {
+            stack.Children.Add(SbDivider());
             stack.Children.Add(new TextBlock
             {
                 Text = "No backups yet. Use Back up now to save the best game save, or back up a source below.",
                 FontSize = 13, Foreground = Hex("#94A3B8"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(18, 14, 18, 16),
             });
+            return SbCard(stack, 0);
         }
-        else for (var i = 0; i < backups.Count; i++)
+
+        // By day, newest first; backups of the same save in a row become one row that opens.
+        var today = DateTime.Now.Date;
+        foreach (var day in backups.OrderByDescending(b => b.CreatedUtc).GroupBy(b => b.CreatedUtc.ToLocalTime().Date))
         {
-            stack.Children.Add(BackupRow(i + 1, backups[i]));
-            if (i < backups.Count - 1) stack.Children.Add(SbDivider());
+            var name = day.Key == today ? "TODAY" : day.Key == today.AddDays(-1) ? "YESTERDAY" : day.Key.ToString("dddd, MMM d").ToUpperInvariant();
+            stack.Children.Add(new Border
+            {
+                Background = Hex("#16222D"), BorderBrush = Hex("#2E3A52"), BorderThickness = new Thickness(0, 1, 0, 1), Padding = new Thickness(18, 5),
+                Child = new TextBlock { Text = name, FontSize = 10.5, FontWeight = FontWeight.Bold, Foreground = Hex("#718B98") },
+            });
+            var first = true;
+            foreach (var run in BackupRuns(day.ToList()))
+            {
+                if (!first) stack.Children.Add(SbDivider());
+                first = false;
+                if (run.Count == 1) { stack.Children.Add(BackupRow(run[0])); continue; }
+
+                var key = run[0].File;
+                var open = _saveBackupExpanded.Contains(key);
+                var children = new StackPanel { IsVisible = open, Background = Hex("#0D1720") };
+                foreach (var e in run)
+                {
+                    children.Children.Add(SbDivider());
+                    children.Children.Add(BackupRow(e, child: true));
+                }
+                stack.Children.Add(BackupGroupRow(run, open, expanded =>
+                {
+                    children.IsVisible = expanded;
+                    if (expanded) _saveBackupExpanded.Add(key); else _saveBackupExpanded.Remove(key);
+                }));
+                stack.Children.Add(children);
+            }
         }
         return SbCard(stack, 0);
+    }
+
+    /// <summary>Splits one day into runs of the same save (runner, title, progress, auto or manual). A locked backup stands alone.</summary>
+    private static List<List<SaveBackupStore.Entry>> BackupRuns(List<SaveBackupStore.Entry> day)
+    {
+        static string Key(SaveBackupStore.Entry e) => e.Source + "|" + e.Title + "|" + SaveScanner.FormatProgress(e.Progress) + "|" + e.Manual + "|" + e.Note;
+        var runs = new List<List<SaveBackupStore.Entry>>();
+        foreach (var e in day)
+        {
+            var last = runs.Count > 0 ? runs[^1] : null;
+            if (last != null && !e.Locked && !last[0].Locked && Key(last[0]) == Key(e)) last.Add(e);
+            else runs.Add(new List<SaveBackupStore.Entry> { e });
+        }
+        return runs;
     }
 
     private static void AddBackupTableHeader(Grid grid, string text, int column)
@@ -656,57 +989,126 @@ public partial class MainWindow
         grid.Children.Add(label);
     }
 
-    private static Control SlotNumber(int n, bool filled) => new TextBlock
+    private static TextBlock BackupCell(string text, string color = "#A4B9C0") => new()
     {
-        Text = n.ToString(), Width = 26, FontSize = 13, FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Top,
-        Margin = new Thickness(0, 1, 6, 0), Foreground = Hex(filled ? "#CBD5E1" : "#475569"),
+        Text = text, FontSize = 12, Foreground = Hex(color), VerticalAlignment = VerticalAlignment.Center,
+        TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(0, 0, 8, 0),
     };
 
-    private Control BackupRow(int n, SaveBackupStore.Entry e)
+    /// <summary>Runner, time and size columns, shared by single rows and group rows.</summary>
+    private void AddBackupCells(Grid grid, SaveBackupStore.Entry e, string time)
     {
-        var grid = new Grid { Margin = new Thickness(16, 9, 14, 9), ColumnDefinitions = new ColumnDefinitions("34,*,130,170,90,Auto") };
-        var number = SlotNumber(n, true);
-        number.VerticalAlignment = VerticalAlignment.Center;
-        Grid.SetColumn(number, 0);
-        grid.Children.Add(number);
+        var runner = BackupCell(e.Source);
+        Grid.SetColumn(runner, 2);
+        grid.Children.Add(runner);
+        var backedUp = BackupCell(time);
+        ToolTip.SetTip(backedUp, "Backed up " + e.CreatedUtc.ToLocalTime().ToString("g"));
+        Grid.SetColumn(backedUp, 3);
+        grid.Children.Add(backedUp);
+        var size = BackupCell(SbBytes(e.Bytes), "#718B98");
+        Grid.SetColumn(size, 4);
+        grid.Children.Add(size);
+    }
+
+    private Control BackupGroupRow(List<SaveBackupStore.Entry> run, bool open, Action<bool> toggle)
+    {
+        var newest = run[0];
+        var grid = new Grid { Margin = new Thickness(16, 9, 14, 9), ColumnDefinitions = new ColumnDefinitions(BackupColumns) };
+        var logo = SaveBackupLogo(newest.Source, 36);
+        logo.VerticalAlignment = VerticalAlignment.Center;
+        grid.Children.Add(logo);
+
+        var save = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+        var title = new StackPanel { Orientation = Orientation.Horizontal };
+        title.Children.Add(new TextBlock { Text = string.IsNullOrEmpty(newest.Title) ? "Untitled save" : newest.Title, FontSize = 13.5, FontWeight = FontWeight.SemiBold, Foreground = Hex("#F8FAFC") });
+        title.Children.Add(new TextBlock { Text = "×" + run.Count, FontSize = 13, Foreground = Hex("#7BE0D4"), Margin = new Thickness(6, 0, 0, 0) });
+        save.Children.Add(title);
+        var labels = new WrapPanel { Margin = new Thickness(-8, 3, 0, 0) };
+        if (newest.SlotsInSave > 0) labels.Children.Add(SbPill(SaveScanner.FormatProgress(newest.Progress), "#243342", "#D7E2E8"));
+        labels.Children.Add(SbPill(newest.Manual ? "Manual" : "Auto", "#243342", "#B9C7D8"));
+        labels.Children.Add(new TextBlock
+        {
+            Text = run[^1].CreatedUtc.ToLocalTime().ToString("t") + " – " + newest.CreatedUtc.ToLocalTime().ToString("t"),
+            FontSize = 11.5, Foreground = Hex("#718B98"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 0),
+        });
+        save.Children.Add(labels);
+        Grid.SetColumn(save, 1);
+        grid.Children.Add(save);
+        AddBackupCells(grid, newest, newest.CreatedUtc.ToLocalTime().ToString("t"));
+
+        var actions = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(10, 0, 0, 0) };
+        actions.Children.Add(SbRowButton("Restore", true, () => RestoreBackupAsync(newest), "Put the newest of these saves back into a runner's saves folder"));
+        var more = new Button
+        {
+            Content = open ? "Hide" : "Show " + run.Count, Theme = Dialogs.Theme("SecondaryButton"), Padding = new Thickness(12, 5),
+            Margin = new Thickness(6, 0, 0, 0), MinWidth = 74,
+        };
+        ToolTip.SetTip(more, "Show each backup of this save");
+        more.Click += (_, _) =>
+        {
+            open = !open;
+            more.Content = open ? "Hide" : "Show " + run.Count;
+            toggle(open);
+        };
+        actions.Children.Add(more);
+        Grid.SetColumn(actions, 5);
+        grid.Children.Add(actions);
+        return grid;
+    }
+
+    private Control BackupRow(SaveBackupStore.Entry e, bool child = false)
+    {
+        var grid = new Grid { Margin = new Thickness(child ? 13 : 16, child ? 6 : 9, 14, child ? 6 : 9), ColumnDefinitions = new ColumnDefinitions(BackupColumns) };
+        if (!child)
+        {
+            var logo = SaveBackupLogo(e.Source, 36);
+            logo.VerticalAlignment = VerticalAlignment.Center;
+            grid.Children.Add(logo);
+        }
 
         var save = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
         save.Children.Add(new TextBlock
         {
             Text = string.IsNullOrEmpty(e.Title) ? "Untitled save" : e.Title,
-            FontSize = 13.5, FontWeight = FontWeight.SemiBold, Foreground = Hex("#F8FAFC"),
+            FontSize = child ? 12.5 : 13.5, FontWeight = child ? FontWeight.Normal : FontWeight.SemiBold, Foreground = Hex(child ? "#CBD5E1" : "#F8FAFC"),
         });
-        var labels = new WrapPanel { Margin = new Thickness(0, 3, 0, 0) };
+        var labels = new WrapPanel { Margin = new Thickness(-8, 3, 0, 0) };
         if (e.SlotsInSave > 0) labels.Children.Add(SbPill(SaveScanner.FormatProgress(e.Progress), "#243342", "#D7E2E8"));
         labels.Children.Add(SbPill(e.Manual ? "Manual" : "Auto", "#243342", "#B9C7D8"));
-        if (e.Locked) labels.Children.Add(SbPill("Locked", "#1E3A8A", "#BFDBFE"));
+        if (e.Locked) labels.Children.Add(SbPill("  Locked", "#3D3115", "#FAC775"));
+        if (!string.IsNullOrEmpty(e.Note)) labels.Children.Add(SbPill(e.Note, "#243342", "#B9C7D8"));
         save.Children.Add(labels);
         if (e.SavedAtUtc is { } saved) ToolTip.SetTip(save, "Saved in game " + saved.ToLocalTime().ToString("g") + (string.IsNullOrEmpty(e.Note) ? "" : " · " + e.Note));
         Grid.SetColumn(save, 1);
         grid.Children.Add(save);
-
-        var runner = new TextBlock { Text = e.Source, FontSize = 12, Foreground = Hex("#A4B9C0"), VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(0, 0, 8, 0) };
-        Grid.SetColumn(runner, 2);
-        grid.Children.Add(runner);
-        var backedUp = new TextBlock { Text = e.CreatedUtc.ToLocalTime().ToString("g"), FontSize = 12, Foreground = Hex("#A4B9C0"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) };
-        Grid.SetColumn(backedUp, 3);
-        grid.Children.Add(backedUp);
-        var size = new TextBlock { Text = SbBytes(e.Bytes), FontSize = 12, Foreground = Hex("#718B98"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) };
-        Grid.SetColumn(size, 4);
-        grid.Children.Add(size);
+        AddBackupCells(grid, e, e.CreatedUtc.ToLocalTime().ToString("t"));
 
         var actions = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(10, 0, 0, 0) };
         actions.Children.Add(SbRowButton("Restore", true, () => RestoreBackupAsync(e), "Put this save back into a runner's saves folder"));
-        actions.Children.Add(SbRowButton(e.Locked ? "Unlock" : "Lock", true, async () =>
+
+        // Lock and Delete live behind ···, so the list is not a column of red buttons.
+        var menu = new ContextMenu();
+        var lockItem = new MenuItem { Header = e.Locked ? "Unlock" : "Lock" };
+        ToolTip.SetTip(lockItem, e.Locked ? "Let the rotation delete this backup when the slots are full" : "Keep this backup: the rotation never deletes a locked backup");
+        lockItem.Click += async (_, _) =>
         {
             await Task.Run(() => BackupStore.SetLocked(e, !e.Locked));
             SetSaveBackupStatus(e.Locked ? "Locked: this backup is kept when the slots fill up." : "Unlocked: this backup can make room for newer ones.");
             await RefreshSaveBackupPageAsync();
-        }, e.Locked ? "Let the rotation delete this backup when the slots are full" : "Keep this backup: the rotation never deletes a locked backup"));
-        actions.Children.Add(SbRowButton("Delete", true, () => DeleteBackupAsync(e), "Permanently delete this backup", danger: true));
+        };
+        menu.Items.Add(lockItem);
+        var deleteItem = new MenuItem { Header = "Delete", Foreground = Hex("#F87171") };
+        deleteItem.Click += async (_, _) => await DeleteBackupAsync(e);
+        menu.Items.Add(deleteItem);
+        var dots = new Button { Content = "···", Theme = Dialogs.Theme("SecondaryButton"), Padding = new Thickness(10, 5), Margin = new Thickness(6, 0, 0, 0), MinWidth = 74, ContextMenu = menu };
+        ToolTip.SetTip(dots, "Lock or delete this backup");
+        dots.Click += (_, _) => menu.Open(dots);
+        actions.Children.Add(dots);
         Grid.SetColumn(actions, 5);
         grid.Children.Add(actions);
-        return grid;
+
+        if (!e.Locked) return grid;
+        return new Border { BorderBrush = Hex("#D8A43A"), BorderThickness = new Thickness(3, 0, 0, 0), Background = Hex("#0FD8A43A"), Child = grid };
     }
 
     private static string SbBytes(long bytes) =>
