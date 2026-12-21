@@ -34,6 +34,8 @@
     <Content Include="assets\logo.png" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <AvaloniaResource Include="assets\background.jpg" />
     <AvaloniaResource Include="assets\home-coast-banner.png" />
+    <!-- Official VISE project banner, from github.com/letilav0/VISE/docs/assets/banner.jpg. -->
+    <AvaloniaResource Include="assets\mods\vise-banner.jpg" />
     <!-- Upstream's cover collage: the Larp Based page's banner and a portrait cut from it for each runner row. -->
     <AvaloniaResource Include="assets\covers\cover.png" />
     <!-- The pictures in the sidebar and on buttons (house, gear, ...): drawn from this font on every system. -->

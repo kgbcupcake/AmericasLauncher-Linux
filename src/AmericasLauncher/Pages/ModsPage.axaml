@@ -2,7 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="AmericasLauncher.Pages.ModsPage">
     <!-- Portwatch catalog and launcher-managed mod installers. Runner folder management lives in Library > Mods > Folders. -->
-    <Grid RowDefinitions="Auto,*">
+    <Grid RowDefinitions="Auto,Auto,*">
 
         <Grid ColumnDefinitions="*,Auto" Margin="0,0,12,4">
             <StackPanel VerticalAlignment="Center">
@@ -16,7 +16,15 @@
 
             </StackPanel>
         </Grid>
-        <ContentControl x:Name="PortwatchBrowserHost" Grid.Row="1" Margin="0,14,12,16" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/>
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8" Margin="0,12,12,0">
+            <Button x:Name="PortwatchSourceButton" Classes="ModSource Active" Theme="{StaticResource SecondaryButton}"
+                    Content="Portwatch" Click="PortwatchSource_Click"/>
+            <Button x:Name="Gta6ModsSourceButton" Classes="ModSource" Theme="{StaticResource SecondaryButton}"
+                    Content="GTA6 Mods" Click="Gta6ModsSource_Click"/>
+        </StackPanel>
+        <ContentControl x:Name="PortwatchBrowserHost" Grid.Row="2" Margin="0,14,12,16" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/>
+        <ContentControl x:Name="Gta6ModsHost" Grid.Row="2" IsVisible="False" Margin="0,14,12,16"
+                        HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/>
         <!-- Retained controls back the dedicated installers and update status. -->
         <StackPanel IsVisible="False">
 
@@ -79,6 +87,14 @@
     </Grid>
 
     <UserControl.Styles>
+        <Style Selector="Button.ModSource">
+            <Setter Property="Padding" Value="16,7"/>
+            <Setter Property="MinWidth" Value="112"/>
+        </Style>
+        <Style Selector="Button.ModSource.Active">
+            <Setter Property="Background" Value="{StaticResource AccentBrush}"/>
+            <Setter Property="Foreground" Value="{StaticResource TextBrightBrush}"/>
+        </Style>
         <!-- One look for every card on the page, those built in code too (they take the same classes). -->
         <Style Selector="TextBlock.ModSection">
             <Setter Property="FontSize" Value="13"/>

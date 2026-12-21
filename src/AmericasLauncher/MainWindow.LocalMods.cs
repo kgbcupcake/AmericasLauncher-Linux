@@ -171,6 +171,33 @@ public partial class MainWindow
         });
     }
 
+    internal IReadOnlyList<PortwatchRunner> Gta6ModsRunners() => PortwatchRunners();
+
+    internal async Task InstallGta6ModsFileAsync(Gta6ModsItem mod, string build, string path)
+    {
+        if (_localModBusy.Contains(build)) return;
+        if (PortwatchInstalls.Load().Any(i => i.ModId == "gta6-mods:" + mod.Id && i.Build == build))
+        {
+            await LocBox.Show("This mod is already installed for the selected runner. Remove it from Installed Mods before installing another version.",
+                mod.Name, MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+        await RunLocalModAsync(build, null, null, async runner =>
+        {
+            var fileName = Path.GetFileName(path);
+            if (Path.GetExtension(fileName).ToLowerInvariant() is not (".zip" or ".dll" or ".asi" or ".luau"))
+                throw new InvalidDataException(Localizer.T("Choose a .zip, .dll, .asi or .luau file."));
+            var package = await Task.Run(() =>
+            {
+                using var file = File.OpenRead(path);
+                if (file.Length is <= 0 or > 128L * 1024 * 1024)
+                    throw new InvalidDataException(Localizer.T("The file is empty or too large."));
+                return PortwatchPackage.Prepare(file, fileName, runner, CancellationToken.None);
+            });
+            return (package, mod.Name, "gta6-mods.fr", $"File: {fileName}\nSource: {mod.PageUrl}\n\n");
+        }, "gta6-mods:" + mod.Id, mod.ImageUrl.Length > 0 ? mod.ImageUrl : null);
+    }
+
     // ---- Build from source ----------------------------------------------------------------------------------------
 
     internal void LocalModBuild_Click(object? sender, RoutedEventArgs e)
@@ -249,7 +276,8 @@ public partial class MainWindow
     /// installs them on Yes and records the install. Errors are shown; nothing is written before the Yes.
     /// </summary>
     private async Task RunLocalModAsync(string build, Button? button, string? busyText,
-        Func<PortwatchRunner, Task<(PortwatchPackage Package, string Name, string Version, string Note)>> prepare)
+        Func<PortwatchRunner, Task<(PortwatchPackage Package, string Name, string Version, string Note)>> prepare,
+        string? recordId = null, string? imageUrl = null)
     {
         var title = RunnerTitle(build);
         if (await LocalRunnerAsync(build) is not { } runner) return;
@@ -272,10 +300,12 @@ public partial class MainWindow
 
             var ready = package;
             var folders = await Task.Run(() => ready.Install(() => Dispatcher.UIThread.Invoke(() => CheckPortwatchRunner(build)), CancellationToken.None));
+            // A hand install keeps matching catalog art in its record, so the card still has it when offline.
+            imageUrl ??= LocalModImages.Find(name, _installedModsCatalog?.Mods, _installedModsGta6Listing);
             try
             {
-                PortwatchInstalls.Add(new("local:" + Path.GetFileNameWithoutExtension(name), name, build, runner.Name,
-                    version, DateTimeOffset.Now, ready.Files.ToList(), folders.ToList()));
+                PortwatchInstalls.Add(new(recordId ?? "local:" + Path.GetFileNameWithoutExtension(name), name, build, runner.Name,
+                    version, DateTimeOffset.Now, ready.Files.ToList(), folders.ToList(), ImageUrl: imageUrl));
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { /* installed; only the record is missing */ }
             CnfLog($"{title} local mod installed: {string.Join(", ", files)}");

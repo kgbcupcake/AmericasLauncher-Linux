@@ -25,6 +25,9 @@ public partial class App : Application
                 return;
             }
             ReportCrash(e.Exception);
+            // A bug in one click or page handler must not close the whole launcher (and a game it is running):
+            // it is logged to crash.log and the UI goes on, as the launcher did before the Avalonia port.
+            if (!_shuttingDown) e.Handled = true;
         };
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {

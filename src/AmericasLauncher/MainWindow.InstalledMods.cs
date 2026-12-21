@@ -22,6 +22,8 @@ public partial class MainWindow
         string? ExternalFolder = null);
 
     private PortwatchCatalog? _installedModsCatalog;
+    // The saved GTA6 Mods listing, read once: only used to find art for hand-installed mods by name.
+    private IReadOnlyList<Gta6ModsItem>? _installedModsGta6Listing;
     private bool _installedModsLoading, _installedModsInitializingPicker, _installedModsRemoving;
 
     internal async void RefreshInstalledMods_Click(object? sender, RoutedEventArgs e) =>
@@ -64,6 +66,8 @@ public partial class MainWindow
                     Log($"[Installed Mods] Portwatch catalog unavailable: {ex.Message}");
                 }
             }
+            if (forceCatalog || _installedModsGta6Listing == null)
+                _installedModsGta6Listing = await Task.Run(() => (IReadOnlyList<Gta6ModsItem>?)Gta6ModsCatalog.LoadCache()?.Mods ?? []);
             RefreshInstalledModsCards();
         }
         finally
@@ -92,7 +96,8 @@ public partial class MainWindow
         {
             var mod = _installedModsCatalog?.Mods.FirstOrDefault(m => m.Id.Equals(install.ModId, StringComparison.OrdinalIgnoreCase));
             entries.Add(new(mod, install.ModId, install.ModName,
-                mod?.Description ?? "Installed from a local file or source build.", install.Version, runner,
+                mod?.Description ?? (install.ModId.StartsWith("gta6-mods:", StringComparison.Ordinal)
+                    ? "Installed from GTA6 Mods." : "Installed from a local file or source build."), install.Version, runner,
                 install.Files.Select(f => f.Path).ToList(), install));
             installedKeys.Add(install.ModId);
             foreach (var file in install.Files) claimed.Add(file.Path);
@@ -128,33 +133,139 @@ public partial class MainWindow
                         "Other folder", runner, found.Files, null, externalFolder));
         }
 
+        var viseVersion = ViseBundle.InstalledVersion(Path.GetDirectoryName(runner.Exe)!);
+        if (viseVersion != null)
+            InstalledModsCards.Children.Add(BuildInstalledViseCard(runner, viseVersion));
         foreach (var entry in entries.OrderBy(e => e.Name, StringComparer.OrdinalIgnoreCase))
             InstalledModsCards.Children.Add(BuildInstalledModCard(entry));
 
         var folderNote = runner.Mods is { } modsFolder ? $" Runner mod folder: {Win(modsFolder)}." : "";
         var externalCount = entries.Count(e => e.ExternalFolder != null);
+        var installedCount = entries.Count - externalCount + (viseVersion == null ? 0 : 1);
         var externalNote = externalCount > 0 ? $" {externalCount} found in a separate installer folder; loading is unconfirmed." : "";
-        if (entries.Count == 0)
+        if (entries.Count == 0 && viseVersion == null)
             InstalledModsStatus.Text = _installedModsCatalog == null
                 ? $"No mod files found for {runner.Name}. Portwatch could not be reached to identify catalog mods.{folderNote}"
                 : $"No installed mods found for {runner.Name}. Add mods from Mods or Library → Mods → Folders.{folderNote}";
         else
-            InstalledModsStatus.Text = $"{entries.Count - externalCount} installed mod{(entries.Count - externalCount == 1 ? "" : "s")} for {runner.Name}.{externalNote} Changes apply while the game is closed.{folderNote}";
+            InstalledModsStatus.Text = $"{installedCount} installed mod{(installedCount == 1 ? "" : "s")} for {runner.Name}.{externalNote} Changes apply while the game is closed.{folderNote}";
     }
+
+    private Border BuildInstalledViseCard(PortwatchRunner runner, Version version)
+    {
+        var hero = new Grid { Height = 100, Background = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse("#142439")) };
+        using var stream = Avalonia.Platform.AssetLoader.Open(new Uri("avares://AmericasLauncher/assets/mods/vise-banner.jpg"));
+        var image = new Image { Stretch = Avalonia.Media.Stretch.Uniform, Source = new Avalonia.Media.Imaging.Bitmap(stream) };
+        hero.Children.Add(image);
+
+        var body = new StackPanel { Margin = new Avalonia.Thickness(10, 8, 10, 10) };
+        body.Children.Add(new TextBlock { Text = $"{runner.Name}  ·  v{version}", Classes = { "InstalledMeta" } });
+        body.Children.Add(new TextBlock
+        {
+            Text = "VI Script Extender. Check for the newest official release and update this runner with VISE's installer.",
+            Classes = { "InstalledDescription" }, MaxLines = 2, MinHeight = 31, Margin = new Avalonia.Thickness(0, 4, 0, 7)
+        });
+        var footer = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
+        footer.Children.Add(new TextBlock { Text = "Installed", Classes = { "InstalledState" } });
+        var update = new Button
+        {
+            Theme = Dialogs.Theme("SecondaryButton"), Content = "Check / update", FontSize = 11,
+            Height = 32, Padding = new Avalonia.Thickness(6, 0), Tag = runner, IsEnabled = !_viseBusy
+        };
+        ToolTip.SetTip(update, "Use VISE's official installer. It preserves your VISE settings and other mods.");
+        update.Click += InstalledViseUpdate_Click;
+        Grid.SetColumn(update, 1);
+        footer.Children.Add(update);
+        body.Children.Add(footer);
+
+        var cardBody = new StackPanel();
+        cardBody.Children.Add(new Border { Child = hero, CornerRadius = new Avalonia.CornerRadius(9, 9, 0, 0), ClipToBounds = true });
+        cardBody.Children.Add(body);
+        return new Border { Classes = { "InstalledCard" }, Child = cardBody, ClipToBounds = true };
+    }
+
+    private async void InstalledViseUpdate_Click(object? sender, RoutedEventArgs e)
+    {
+        if (sender is not Button { Tag: PortwatchRunner choice } button) return;
+        if (CheckPortwatchRunner(choice.Build) is not { } runner)
+        {
+            InstalledModsStatus.Text = $"Close {choice.Name} and wait for launcher operations to finish before updating VISE.";
+            return;
+        }
+        button.IsEnabled = false;
+        try
+        {
+            InstalledModsStatus.Text = "Checking the latest VISE release…";
+            var release = await ViseBundle.LatestAsync(NvidiaHttp);
+            var current = ViseBundle.InstalledVersion(Path.GetDirectoryName(runner.Exe)!);
+            if (current != null && Version.TryParse(release.Tag.TrimStart('v', 'V'), out var latest) && current >= latest)
+            {
+                InstalledModsStatus.Text = $"VISE v{current} is up to date for {choice.Name}.";
+                return;
+            }
+            if (release.Tag.Equals("v0.9.5", StringComparison.OrdinalIgnoreCase) &&
+                current != null && current < new Version(0, 9, 5) &&
+                await LocBox.Show("VISE 0.9.5 removes the visible Next Page phone tile. Phone pages instead turn with D-pad Down from the bottom row and D-pad Up from the top row. Update anyway?",
+                    "VISE phone paging changed", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+            {
+                InstalledModsStatus.Text = $"VISE v{current} remains installed for {choice.Name}.";
+                return;
+            }
+            InstalledModsStatus.Text = $"Updating VISE to {release.Tag} for {choice.Name}…";
+            var installed = await InstallViseAsync(choice.Name, Path.GetDirectoryName(runner.Exe)!, selectedRelease: release);
+            RefreshInstalledModsCards();
+            InstalledModsStatus.Text = installed
+                ? $"VISE {release.Tag} is installed for {choice.Name}. Restart the game to use it."
+                : "VISE was not updated. Check the launcher log for the installer result.";
+        }
+        catch (Exception ex) when (ex is IOException or HttpRequestException or InvalidDataException or InvalidOperationException)
+        {
+            InstalledModsStatus.Text = "Could not check VISE updates: " + ex.Message;
+            Log("[Installed Mods] VISE update check failed: " + ex);
+        }
+        finally { button.IsEnabled = true; }
+    }
+
+    private static bool IsHomestead(InstalledModEntry entry) => entry.Name.Equals("Homestead", StringComparison.OrdinalIgnoreCase);
 
     private Border BuildInstalledModCard(InstalledModEntry entry)
     {
         var hero = new Grid { Height = 100 };
-        if (entry.Mod is { } mod && (mod.ImageUrl.Length > 0 || mod.AvatarUrl.Length > 0))
+        var customImage = entry.Mod == null ? CustomModImages.Find(entry.ModId) : null;
+        if (customImage != null)
+        {
+            var image = new Image { Stretch = Avalonia.Media.Stretch.UniformToFill };
+            hero.Background = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse("#46203F"));
+            hero.Children.Add(image);
+            _ = LoadLocalModImageAsync(image, customImage);
+        }
+        else if (entry.Mod is { } mod && (mod.ImageUrl.Length > 0 || mod.AvatarUrl.Length > 0))
         {
             var image = new Image { Stretch = Avalonia.Media.Stretch.UniformToFill };
             hero.Children.Add(image);
             _ = LoadPortwatchImageAsync(image, mod.ImageUrl, mod.AvatarUrl);
         }
+        else if (entry.Install?.ImageUrl is { Length: > 0 } installImage)
+        {
+            var image = new Image { Stretch = Avalonia.Media.Stretch.UniformToFill };
+            hero.Background = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse("#46203F"));
+            hero.Children.Add(image);
+            _ = LoadPortwatchImageAsync(image, installImage);
+        }
+        else if (!IsHomestead(entry) && LocalModImages.Find(entry.Name, _installedModsCatalog?.Mods, _installedModsGta6Listing) is { } matchedImage)
+        {
+            // A hand-installed mod whose name matches a catalog entry: show that entry's art.
+            var image = new Image { Stretch = Avalonia.Media.Stretch.UniformToFill };
+            hero.Background = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse("#46203F"));
+            hero.Children.Add(image);
+            _ = LoadPortwatchImageAsync(image, matchedImage);
+        }
         else hero.Background = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse("#46203F"));
         hero.Children.Add(new Border { Background = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse("#990D0814")) });
-        var category = entry.ExternalFolder != null ? "OTHER FOLDER" : entry.Mod == null ? "LOCAL MOD" : PortwatchCatalog.Categories.GetValueOrDefault(entry.Mod.Category, "Other").ToUpperInvariant();
-        var homesteadIcon = entry.Name.Equals("Homestead", StringComparison.OrdinalIgnoreCase);
+        var category = entry.ExternalFolder != null ? "OTHER FOLDER"
+            : entry.Mod == null && entry.ModId.StartsWith("gta6-mods:", StringComparison.Ordinal) ? "GTA6 MODS"
+            : entry.Mod == null ? "LOCAL MOD" : PortwatchCatalog.Categories.GetValueOrDefault(entry.Mod.Category, "Other").ToUpperInvariant();
+        var homesteadIcon = customImage == null && IsHomestead(entry);
         if (homesteadIcon)
         {
             var icon = new Image
@@ -177,6 +288,9 @@ public partial class MainWindow
                     TextWrapping = Avalonia.Media.TextWrapping.Wrap, MaxLines = 2, Margin = new Avalonia.Thickness(10, 3, 10, 0) }
             }
         });
+
+        // Mods without catalog art can be given a picture by the player.
+        if (entry.Mod == null) hero.Children.Add(BuildModImageButton(entry, customImage != null));
 
         var body = new StackPanel { Margin = new Avalonia.Thickness(10, 8, 10, 10) };
         var meta = entry.Mod == null ? $"{entry.Runner.Name}  ·  {entry.Version}" : $"{entry.Mod.Author}  ·  {entry.Version}";
@@ -237,6 +351,75 @@ public partial class MainWindow
         var card = new Border { Classes = { "InstalledCard" }, Child = cardBody, ClipToBounds = true };
         ToolTip.SetTip(toggle, "Switch this mod on or off. The game must be closed.");
         return card;
+    }
+
+    private Button BuildModImageButton(InstalledModEntry entry, bool hasCustom)
+    {
+        var button = new Button
+        {
+            Theme = Dialogs.Theme("SecondaryButton"), Content = "Image…", FontSize = 10, Height = 24, MinWidth = 0,
+            Padding = new Avalonia.Thickness(7, 0), Margin = new Avalonia.Thickness(0, 6, 6, 0), Opacity = 0.85,
+            HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top
+        };
+        ToolTip.SetTip(button, $"Choose the picture shown on {entry.Name}'s card.");
+        var menu = new ContextMenu();
+        var choose = new MenuItem { Header = "Choose image…" };
+        choose.Click += async (_, _) => await ChooseModImageAsync(entry);
+        menu.Items.Add(choose);
+        if (hasCustom)
+        {
+            var reset = new MenuItem { Header = "Use default image" };
+            reset.Click += (_, _) =>
+            {
+                try { CustomModImages.Clear(entry.ModId); }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                {
+                    InstalledModsStatus.Text = "Could not remove the picture: " + ex.Message;
+                    return;
+                }
+                RefreshInstalledModsCards();
+            };
+            menu.Items.Add(reset);
+        }
+        button.ContextMenu = menu;
+        button.Click += (_, _) => menu.Open(button);
+        return button;
+    }
+
+    private async Task ChooseModImageAsync(InstalledModEntry entry)
+    {
+        var picked = await Dialogs.PickFileAsync(this, "Choose a picture for this mod", "Pictures",
+            CustomModImages.Extensions.Select(ext => "*" + ext).ToArray());
+        if (picked == null) return;
+        try
+        {
+            CustomModImages.Set(entry.ModId, picked);
+            RefreshInstalledModsCards();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
+        {
+            await LocBox.Show(Localizer.T("The picture was not saved:") + " " + ex.Message, entry.Name,
+                MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
+
+    /// <summary>Shows a picture file from disk, scaled down while decoding so a huge photo does not hold memory.</summary>
+    private static async Task LoadLocalModImageAsync(Image image, string path)
+    {
+        try
+        {
+            var bitmap = await Task.Run(() =>
+            {
+                using var stream = File.OpenRead(path);
+                return Avalonia.Media.Imaging.Bitmap.DecodeToWidth(stream, 640);
+            });
+            image.Source = bitmap;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or InvalidOperationException
+                                      or NotSupportedException)
+        {
+            /* unreadable picture: the card keeps its plain background */
+        }
     }
 
     internal async void InstalledVodkaLauncher_Click(object? sender, RoutedEventArgs e)

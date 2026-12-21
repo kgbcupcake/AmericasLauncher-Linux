@@ -12,7 +12,8 @@ internal sealed record PortwatchInstalledFile(string Path, string Sha256);
 /// the release tag; Asset the release file it came from (null for installs from before updates, from a file or a build).
 /// </summary>
 internal sealed record PortwatchInstall(string ModId, string ModName, string Build, string RunnerName, string Version,
-    DateTimeOffset Installed, List<PortwatchInstalledFile> Files, List<string> Folders, string? Asset = null, bool Enabled = true);
+    DateTimeOffset Installed, List<PortwatchInstalledFile> Files, List<string> Folders, string? Asset = null, bool Enabled = true,
+    string? ImageUrl = null);
 
 /// <summary>
 /// What the Portwatch browser installed (portwatch-installs.json in the launcher's data folder), so the page can say a mod

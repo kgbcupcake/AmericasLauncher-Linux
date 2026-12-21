@@ -61,7 +61,8 @@ public partial class GtaHubPage : UserControl
         RefreshButton.IsEnabled = false;
         PreviousButton.IsEnabled = false;
         NextButton.IsEnabled = false;
-        StatusText.Text = _shown.Count == 0 ? "Loading GTAHub repositories…" : "Refreshing GTAHub repositories…";
+        StatusText.Text = page != _page ? $"Loading page {page}…"
+            : _shown.Count == 0 ? "Loading GTAHub repositories…" : "Refreshing GTAHub repositories…";
         try
         {
             var mode = (FilterBox.SelectedItem as ComboBoxItem)?.Tag as string ?? "all";
@@ -71,7 +72,11 @@ public partial class GtaHubPage : UserControl
             _page = page;
             _shown = result.Repositories;
             Render(result.HasMore);
-            if (scrollTop) RepositoryScroll.Offset = new Vector(0, 0);
+            if (scrollTop)
+            {
+                RepositoryScroll.Offset = new Vector(0, 0);
+                Dispatcher.UIThread.Post(() => RepositoryScroll.Offset = new Vector(0, 0), DispatcherPriority.Background);
+            }
             UpdatedText.Text = $"Updated {DateTime.Now:t} · refreshes every minute";
             StatusText.Text = _shown.Count == 0 ? "No repositories match this search or filter." : $"Showing {_shown.Count} live repositories";
         }
@@ -79,7 +84,9 @@ public partial class GtaHubPage : UserControl
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or InvalidDataException or System.Text.Json.JsonException)
         {
             if (_active && request == _request)
-                StatusText.Text = _shown.Count == 0
+                StatusText.Text = page != _page
+                    ? $"Could not load page {page}. Press Next to retry."
+                    : _shown.Count == 0
                     ? "GTAHub is unavailable. Check your connection and press Refresh."
                     : "Could not refresh GTAHub. Showing the last loaded results.";
         }
@@ -87,6 +94,9 @@ public partial class GtaHubPage : UserControl
         {
             if (request == _request)
             {
+                // Clear before disposing: a later Cancel() on a disposed source throws
+                // ObjectDisposedException, which silently killed Next/Refresh/search.
+                _request = null;
                 RefreshButton.IsEnabled = true;
                 PreviousButton.IsEnabled = _page > 1;
                 NextButton.IsEnabled = _hasMore;

@@ -16,7 +16,8 @@ public partial class MainWindow
     /// Installs (or updates) VISE beside <paramref name="exeDir"/>, the folder of <paramref name="runnerName"/>'s exe.
     /// Returns true when VISE's installer finished. Its output goes to <paramref name="log"/> (the launcher log when null).
     /// </summary>
-    internal async Task<bool> InstallViseAsync(string runnerName, string exeDir, Action<string>? log = null)
+    internal async Task<bool> InstallViseAsync(string runnerName, string exeDir, Action<string>? log = null,
+        ViseBundle.Release? selectedRelease = null)
     {
         log ??= line => Log("[VISE] " + line);
         if (_viseBusy) { log("VISE is already being installed. Wait until it has finished."); return false; }
@@ -37,7 +38,7 @@ public partial class MainWindow
         var work = Directory.CreateTempSubdirectory("al-vise-").FullName;
         try
         {
-            var release = await ViseBundle.LatestAsync(NvidiaHttp);
+            var release = selectedRelease ?? await ViseBundle.LatestAsync(NvidiaHttp);
             log($"Downloading VISE {release.Tag} (official Windows runner bundle, for Proton)...");
             var bundle = await ViseBundle.DownloadAsync(NvidiaHttp, release, work);
             log("Checked against the SHA-256 GitHub gives for it.");

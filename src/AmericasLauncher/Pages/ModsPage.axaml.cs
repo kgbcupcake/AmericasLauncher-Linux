@@ -2,6 +2,7 @@
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using AmericasLauncher.Controls;
 
 namespace AmericasLauncher.Pages;
 
@@ -12,9 +13,29 @@ namespace AmericasLauncher.Pages;
 /// </summary>
 public partial class ModsPage : UserControl
 {
+    private Gta6ModsBrowser? _gta6ModsBrowser;
     public ModsPage() => InitializeComponent();
 
     private static MainWindow? Host => MainWindow.Current;
+
+    private void PortwatchSource_Click(object? sender, RoutedEventArgs e) => ShowSource(showPortwatch: true);
+    private void Gta6ModsSource_Click(object? sender, RoutedEventArgs e) => ShowSource(showPortwatch: false);
+
+    private void ShowSource(bool showPortwatch)
+    {
+        PortwatchBrowserHost.IsVisible = showPortwatch;
+        Gta6ModsHost.IsVisible = !showPortwatch;
+        PortwatchSourceButton.Classes.Set("Active", showPortwatch);
+        Gta6ModsSourceButton.Classes.Set("Active", !showPortwatch);
+        if (!showPortwatch && _gta6ModsBrowser == null)
+        {
+            _gta6ModsBrowser = new Gta6ModsBrowser(
+                () => Host?.Gta6ModsRunners() ?? [],
+                (mod, build, path) => Host?.InstallGta6ModsFileAsync(mod, build, path) ?? Task.CompletedTask);
+            Gta6ModsHost.Content = _gta6ModsBrowser;
+            _ = _gta6ModsBrowser.InitializeAsync();
+        }
+    }
 
     private void CnfModsOpen_Click(object? sender, RoutedEventArgs e) => Host?.CnfModsOpen_Click(sender!, e);
     private void CnfCommunityModsOpen_Click(object? sender, RoutedEventArgs e) => Host?.CnfCommunityModsOpen_Click(sender!, e);

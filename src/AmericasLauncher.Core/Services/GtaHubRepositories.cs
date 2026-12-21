@@ -39,29 +39,14 @@ internal sealed class GtaHubRepositories
                 Number(item, "stars_count"), Number(item, "forks_count"), updated,
                 uri.GetLeftPart(UriPartial.Path), Flag(item, "mirror")));
         }
-        // Forgejo instances may cap the requested limit or omit X-Total-Count. Probe the next API page
-        // instead of guessing from the number of results on this one.
-        var hasMore = false;
-        if (data.GetArrayLength() > 0)
-        {
-            try
-            {
-                using var nextResponse = await Http.GetAsync(SearchUrl(search, mode, sort, page + 1), cancellationToken);
-                nextResponse.EnsureSuccessStatusCode();
-                using var nextJson = await nextResponse.Content.ReadFromJsonAsync<JsonDocument>(cancellationToken: cancellationToken)
-                    ?? throw new InvalidDataException("GTAHub returned an empty next page.");
-                hasMore = nextJson.RootElement.TryGetProperty("data", out var nextData)
-                    && nextData.ValueKind == JsonValueKind.Array && nextData.GetArrayLength() > 0;
-            }
-            catch (Exception ex) when (!cancellationToken.IsCancellationRequested && ex is HttpRequestException or TaskCanceledException or InvalidDataException or JsonException)
-            {
-                // Keep the current page usable if only the look-ahead request fails.
-                hasMore = response.Headers.TryGetValues("X-Total-Count", out var totals)
-                    && int.TryParse(totals.FirstOrDefault(), out var total)
-                        ? page * PageSize < total
-                        : true;
-            }
-        }
+        // GTAHub's Forgejo API supplies a Link: rel="next" header and X-Total-Count.
+        // Read those from the current response so loading a page needs only one request.
+        var hasMore = response.Headers.TryGetValues("Link", out var links)
+            ? links.Any(link => link.Contains("rel=\"next\"", StringComparison.OrdinalIgnoreCase))
+            : response.Headers.TryGetValues("X-Total-Count", out var totals)
+                && int.TryParse(totals.FirstOrDefault(), out var total)
+                    ? page * PageSize < total
+                    : data.GetArrayLength() == PageSize;
         return new(repositories, hasMore);
     }
 
