@@ -82,7 +82,7 @@ public partial class MainWindow
         return CnfService.PlanGimzzyStart(Read(Path.Combine(folder, "options.ini")) ?? "", extra, Win(folder), Win(gameExe), seriesS,
             CnfResolution, CnfWatchdogOff, coreUltra: CpuIsCoreUltra(),
             hasBindings: File.Exists(Path.Combine(bin, "bindings.ini")), hasMfg: File.Exists(Path.Combine(bin, "mfg", "MFGUnlocker.dll")),
-            performance: _config.VodkaOptions.GetValueOrDefault(CnfOptionsKey));
+            performance: _config.VodkaOptions.GetValueOrDefault(CnfOptionsKey), switches: CnfRunnerSwitches);
     }
 
     /// <summary>An Intel Core Ultra (Arrow Lake / Meteor Lake) CPU, from /proc/cpuinfo on Linux. Never throws.</summary>

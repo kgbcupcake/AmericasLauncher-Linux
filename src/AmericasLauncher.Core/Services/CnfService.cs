@@ -55,7 +55,8 @@ public static partial class CnfService
     /// How MiniXS.exe is started: "play" with the console profile, and the cache and data folders in its own folder.
     /// Its upscaler runtimes are found by itself (get-dlss, get-fsr), so only these two folders are set.
     /// </summary>
-    public static CnfStart PlanMiniXsStart(string folder, string gameExe, bool seriesS, string resolution = "default", bool watchdogOff = false)
+    public static CnfStart PlanMiniXsStart(string folder, string gameExe, bool seriesS, string resolution = "default", bool watchdogOff = false,
+        IReadOnlyDictionary<string, bool>? choices = null, IEnumerable<VodkaOption>? switches = null)
     {
         var home = folder.TrimEnd('\\', '/');
         var environment = new Dictionary<string, string?>
@@ -63,6 +64,7 @@ public static partial class CnfService
             ["LARP_CACHE_DIR"] = home + "\\cache",
             ["LARP_DATA_DIR"] = home + "\\data",
         };
+        ApplyPerformanceOptions(environment, switches ?? [], choices);
         ApplyResolution(environment, resolution);
         ApplyTitleWatchdog(environment, watchdogOff);
         return new CnfStart($"play \"{gameExe}\" --series-{(seriesS ? "s" : "x")}", environment, "", "");
@@ -431,8 +433,11 @@ public static partial class CnfService
     /// arguments of larp.exe. The paths are the ones the runner sees (Windows paths). Throws
     /// <see cref="InvalidDataException"/> for an options.ini the script would refuse too.
     /// </summary>
+    /// <remarks><paramref name="performance"/>: the player's switch choices; <paramref name="switches"/>: the runner's
+    /// switches they are for (Larpcity's when not given). <paramref name="resolution"/>: LARP_RESOLUTION, never on a
+    /// Series X start (Larpcity: the title's 4K backbuffer arena asserts at a custom size there, "int3" at startup).</remarks>
     public static CnfStart PlanStart(string optionsIni, string folder, string gameExe, bool seriesS, bool intro = false, bool watchdogOff = false,
-        IReadOnlyDictionary<string, bool>? performance = null)
+        IReadOnlyDictionary<string, bool>? performance = null, IEnumerable<VodkaOption>? switches = null, string resolution = "default")
     {
         var frameRate = "60";
         var budget = "default";
@@ -464,7 +469,8 @@ public static partial class CnfService
             ["LARP_PROMPTS"] = "auto",
             ["LARP_TRAINER"] = "1",
         };
-        ApplyPerformanceOptions(environment, CommunityPerformanceOptions, performance);
+        ApplyPerformanceOptions(environment, switches ?? CommunityPerformanceOptions, performance);
+        if (seriesS && resolution != "ultrawide") ApplyResolution(environment, resolution);
         ApplyTitleWatchdog(environment, watchdogOff);
         var args = $"run \"{gameExe}\" --execute";
         if (seriesS) args += " --console series-s";
@@ -519,7 +525,7 @@ public static partial class CnfService
     /// </summary>
     public static CnfStart PlanGimzzyStart(string optionsIni, string? extraEnv, string folder, string gameExe, bool seriesS,
         string resolution = "default", bool watchdogOff = false, bool coreUltra = false, bool hasBindings = true, bool hasMfg = false, bool intro = false,
-        IReadOnlyDictionary<string, bool>? performance = null)
+        IReadOnlyDictionary<string, bool>? performance = null, IEnumerable<VodkaOption>? switches = null)
     {
         var opt = new Dictionary<string, string>
         {
@@ -571,7 +577,7 @@ public static partial class CnfService
         environment["LARP_DLSS_PATH"] = bin + "\\dlss";
         environment["LARP_FSR_PATH"] = bin + "\\fsr";
         if (hasMfg) environment["LARP_MFG_UNLOCKER_DLL"] = bin + "\\mfg\\MFGUnlocker.dll";
-        ApplyPerformanceOptions(environment, GimzzyPerformanceOptions, performance);
+        ApplyPerformanceOptions(environment, switches ?? GimzzyPerformanceOptions, performance);
         ApplyResolution(environment, resolution);
         ApplyTitleWatchdog(environment, watchdogOff);
 

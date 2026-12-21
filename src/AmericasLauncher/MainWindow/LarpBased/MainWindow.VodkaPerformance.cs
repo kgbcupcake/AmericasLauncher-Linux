@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-only
+using System.IO;
 using Avalonia;
 using Avalonia.Controls;
 using AmericasLauncher.Services;
@@ -16,15 +17,39 @@ public partial class MainWindow
 {
     private const string CustomProfileId = "custom";
 
-    /// <summary>The shown runner's Performance page, or null when it documents no tuning variables.</summary>
-    private CnfService.RunnerPerformance? CnfPerformance => CnfService.PerformanceFor(CnfActive);
+    /// <summary>The shown runner's Performance page (its switches depend on what its installed exe reads; see CnfService.PerformanceFor).</summary>
+    private CnfService.RunnerPerformance CnfPerformance => CnfService.PerformanceFor(CnfActive, CnfRunnerName, CnfExeReads);
+
+    /// <summary>The checked LARP_* variables the shown runner's exe reads, or null when it is not installed.</summary>
+    private IReadOnlySet<string>? CnfExeReads => CnfService.ExeReads(CnfIsLmb || CnfIsBogdy ? CnfLarpExe : CnfExePath);
+
+    /// <summary>The runner's own larp.exe (LMB and VIctory - Bogdy start it through their own launcher or script).</summary>
+    private string CnfLarpExe
+    {
+        get
+        {
+            var inBin = Path.Combine(CnfFolderPath, "bin", "larp.exe");
+            if (File.Exists(inBin)) return inBin;
+            try
+            {
+                return Directory.Exists(CnfFolderPath)
+                    ? Directory.EnumerateFiles(CnfFolderPath, "larp.exe", SearchOption.AllDirectories).FirstOrDefault() ?? CnfExePath
+                    : CnfExePath;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return CnfExePath; }
+        }
+    }
+
+    /// <summary>Every switch of the shown runner other than VODKA's grid: its options grid and its Performance page, as its start applies them.</summary>
+    private IReadOnlyList<CnfService.VodkaOption> CnfRunnerSwitches =>
+        (CnfIsVodka ? [] : CnfService.GameOptionsFor(CnfExeReads)).Concat(CnfPerformance.Options).ToList();
 
     /// <summary>The key the shown runner's switch choices are kept under (for VODKA and Vodka-RDNA the same as CnfVodkaKey).</summary>
     private string CnfOptionsKey => CnfRunnerKey;
 
     internal void CnfPerformance_Click(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
     {
-        if (CnfPerformance is not { } page) return;
+        var page = CnfPerformance;
         var key = CnfOptionsKey;
         var choices = _config.VodkaOptions.GetValueOrDefault(key);
         var loading = true;
@@ -116,8 +141,12 @@ public partial class MainWindow
         var close = CnfToolActionButton("Back to runner settings");
         close.Click += (_, _) => CnfToolDetailPanel.IsVisible = false;
         body.Add(new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, Children = { close } });
+        if (page.Options.Length == 0)
+            body.Insert(0, CnfToolOptionCard(Txt(CnfExeReads == null
+                ? $"Install {page.Name} first: this page lists the larp switches its exe reads, and that is checked in the installed exe."
+                : $"This build of {page.Name} reads none of the larp switches the launcher knows from Larpcity's and Larp More Better's documentation.", 13, "#E2E8F0")));
         ShowProfile();
         ShowCnfToolPage(page.Name + " performance",
-            $"Tune {page.Name}'s pipelines, memory and processor use with the switches its own documentation describes. Changes apply from the next start; revert to the default if performance becomes unstable.", body);
+            $"Tune {page.Name}'s pipelines, memory and processor use. Only the switches its installed exe reads are shown. Changes apply from the next start; revert to the default if performance becomes unstable.", body);
     }
 }

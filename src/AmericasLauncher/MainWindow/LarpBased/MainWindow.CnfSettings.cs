@@ -133,7 +133,7 @@ public partial class MainWindow
         _cnfAnnotatedRows.Clear();
         var annotated = CnfIni.Rows(text).Where(r => r.Setting != null)
             .GroupBy(r => (r.Section, r.Key)).Select(g => g.Last()).ToList();
-        var ownResolution = CnfIsVodka || CnfIsGimzzy || CnfIsMiniXs;
+        var ownResolution = true;   // every runner's Resolution box is passed at its start
         if (ownResolution) annotated.RemoveAll(r => r.Key == "resolution");
         var fixedRows = CnfPicturePanel.Children.Concat(CnfOtherPanel.Children).ToList();
         foreach (var row in fixedRows) row.IsVisible = annotated.Count == 0 && (!_cnfVodkaRows.Contains(row) || CnfIsVodka);

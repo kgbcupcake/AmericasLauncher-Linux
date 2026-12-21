@@ -46,10 +46,10 @@ public partial class MainWindow
                 $"Exe:      {(File.Exists(CnfExePath) ? "there" : "MISSING")} ({Path.GetFileName(CnfExePath)})",
                 $"Game:     {(string.IsNullOrWhiteSpace(_config.GameFolder) ? "not set" : _config.GameFolder)}",
             };
-            if (CnfIsVodka || CnfIsMiniXs || CnfIsGimzzy) runner.Add($"Picture size: {CnfResolution}");
+            runner.Add($"Picture size: {CnfResolution}");
             if (CnfIsVodka && CnfVodkaChoices is { Count: > 0 } chosen)
                 runner.Add("VODKA options: " + string.Join(", ", chosen.Select(c => $"{c.Key}={(c.Value ? "on" : "off")}")));
-            else if (!CnfIsVodka && CnfPerformance != null && _config.VodkaOptions.GetValueOrDefault(CnfOptionsKey) is { Count: > 0 } tuned)
+            else if (!CnfIsVodka && _config.VodkaOptions.GetValueOrDefault(CnfOptionsKey) is { Count: > 0 } tuned)
                 runner.Add("Performance: " + string.Join(", ", tuned.Select(c => $"{c.Key}={(c.Value ? "on" : "off")}")));
             runner.Add($"Watchdog: {(CnfWatchdogOff ? "off (LARP_TITLE_WATCHDOG=0)" : "on (the runner's default)")}");
             var sections = new List<(string, IReadOnlyList<string>)> { ("Runner", runner) };

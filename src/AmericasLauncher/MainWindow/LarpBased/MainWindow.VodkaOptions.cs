@@ -35,9 +35,15 @@ public partial class MainWindow
     private void ShowVodkaOptions()
     {
         if (CnfVodkaOptionsSection == null) return;
-        CnfVodkaOptionsSection.IsVisible = CnfIsVodka;
+        CnfVodkaOptionsSection.IsVisible = true;
         CnfVodkaOptionsGrid.Children.Clear();
-        if (!CnfIsVodka) return;
+        if (CnfVodkaOptionsSection.Children.OfType<TextBlock>().FirstOrDefault() is { } heading)
+            heading.Text = Localizer.T(CnfIsVodka ? "VODKA options" : CnfPerformance.Name + " options");
+        if (!CnfIsVodka)
+        {
+            ShowRunnerGameOptions();
+            return;
+        }
 
         var choices = CnfVodkaChoices;
         var owned = CnfPresetOwnedKeys;
@@ -62,6 +68,34 @@ public partial class MainWindow
                 SetVodkaOption(key, label, box.IsChecked == true);
                 Avalonia.Threading.Dispatcher.UIThread.Post(ShowVodkaOptions);   // the Preset tags follow the change
             };
+            CnfVodkaOptionsGrid.Children.Add(box);
+        }
+    }
+
+    /// <summary>The options grid of a runner other than VODKA: the shared larp game options its installed exe reads.</summary>
+    private void ShowRunnerGameOptions()
+    {
+        var reads = CnfExeReads;
+        var options = CnfService.GameOptionsFor(reads);
+        if (options.Length == 0)
+        {
+            CnfVodkaOptionsGrid.Children.Add(new TextBlock
+            {
+                Text = Localizer.T(reads == null ? "Install this runner to see the options its exe reads." : "This build reads none of the shared larp options."),
+                FontSize = 12, Foreground = ThemeBrush("TextDimBrush"), TextWrapping = Avalonia.Media.TextWrapping.Wrap,
+            });
+            return;
+        }
+        var choices = _config.VodkaOptions.GetValueOrDefault(CnfOptionsKey);
+        foreach (var option in options)
+        {
+            var box = new CheckBox
+            {
+                Content = Localizer.T(option.Label), IsChecked = CnfService.VodkaOptionOn(option, choices), FontSize = 12.5, Margin = new Thickness(0, 0, 12, 6),
+            };
+            ToolTip.SetTip(box, option.Key);
+            var captured = option;
+            box.IsCheckedChanged += (_, _) => SetVodkaOption(captured.Key, captured.Label, box.IsChecked == true);
             CnfVodkaOptionsGrid.Children.Add(box);
         }
     }

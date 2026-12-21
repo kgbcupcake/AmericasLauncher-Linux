@@ -32,21 +32,24 @@ public partial class MainWindow
 
     internal void CnfPreSettings_Click(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
     {
-        if (!CnfIsVodka || !CnfInstalled || _cnfBusy || _cnfRunning) return;
+        if (!CnfInstalled || _cnfBusy || _cnfRunning) return;
         var runner = CnfActive;
         var name = CnfRunnerName;
-        var status = Txt("Choose your graphics card. The runtime files, VODKA's options and the game settings are set for it.", 13, "#E2E8F0");
+        var vodka = CnfIsVodka;
+        var status = Txt(vodka
+            ? "Choose your graphics card. The runtime files, VODKA's options and the game settings are set for it."
+            : $"Choose your graphics card. {name}'s options and the game settings are set for it; its runtime files come in its own zip (Runtime files shows them).", 13, "#E2E8F0");
         var amd = new Button { Theme = Dialogs.Theme("SecondaryButton"), Padding = new Thickness(14), HorizontalContentAlignment = Avalonia.Layout.HorizontalAlignment.Stretch };
         amd.Content = new StackPanel { Spacing = 5, Children =
         {
             new TextBlock { Text = "AMD GRAPHICS", FontSize = 10, FontWeight = Avalonia.Media.FontWeight.Bold, Foreground = Hex("#FF2C93") },
-            new TextBlock { Text = "Install AMD runtime files and apply the recommended FSR game settings.", FontSize = 12, Foreground = Hex("#E2E8F0"), TextWrapping = Avalonia.Media.TextWrapping.Wrap },
+            new TextBlock { Text = vodka ? "Install AMD runtime files and apply the recommended FSR game settings." : "Apply the recommended FSR game settings and runner options.", FontSize = 12, Foreground = Hex("#E2E8F0"), TextWrapping = Avalonia.Media.TextWrapping.Wrap },
         } };
         var nvidia = new Button { Theme = Dialogs.Theme("SecondaryButton"), Padding = new Thickness(14), HorizontalContentAlignment = Avalonia.Layout.HorizontalAlignment.Stretch };
         nvidia.Content = new StackPanel { Spacing = 5, Children =
         {
             new TextBlock { Text = "NVIDIA GRAPHICS", FontSize = 10, FontWeight = Avalonia.Media.FontWeight.Bold, Foreground = Hex("#FF2C93") },
-            new TextBlock { Text = "Install NVIDIA runtime files and apply the recommended DLSS and Reflex settings.", FontSize = 12, Foreground = Hex("#E2E8F0"), TextWrapping = Avalonia.Media.TextWrapping.Wrap },
+            new TextBlock { Text = vodka ? "Install NVIDIA runtime files and apply the recommended DLSS and Reflex settings." : "Apply the recommended DLSS and Reflex game settings and runner options.", FontSize = 12, Foreground = Hex("#E2E8F0"), TextWrapping = Avalonia.Media.TextWrapping.Wrap },
         } };
         // Vodka-RDNA is VODKA for AMD cards: NVIDIA's files have nothing to do there.
         nvidia.IsVisible = runner != CnfRunner.VodkaRdna;
@@ -74,17 +77,19 @@ public partial class MainWindow
         try
         {
             // 1. Runtime files: only the ones that are not there yet. The list and the hashes are the runner's own script's.
-            var script = Directory.Exists(folder) ? Directory.EnumerateFiles(folder, "get-runtimes.ps1", SearchOption.AllDirectories).FirstOrDefault() : null;
-            if (script == null)
+            // The other runners bring theirs in their zip: nothing to download.
+            var vodka = runner is CnfRunner.Vodka or CnfRunner.VodkaRdna;
+            var script = vodka && Directory.Exists(folder) ? Directory.EnumerateFiles(folder, "get-runtimes.ps1", SearchOption.AllDirectories).FirstOrDefault() : null;
+            if (vodka && script == null)
             {
                 Status("The runtime list (scripts/get-runtimes.ps1) is not in the runner's folder. Install it again from the Install menu, then try again. Nothing was changed.");
                 return;
             }
             var wanted = nvidiaCard ? PreSettingsNvidiaRuntimes : PreSettingsAmdRuntimes;
-            var components = RuntimeManifest.Parse(await File.ReadAllTextAsync(script))
+            var components = script == null ? [] : RuntimeManifest.Parse(await File.ReadAllTextAsync(script))
                 .Where(c => wanted.Contains(c.Key, StringComparer.OrdinalIgnoreCase)).ToList();
             var missing = await Task.Run(() => components.Where(c => RuntimeInstaller.Missing(c, folder).Count > 0).ToList());
-            var shaders = await Task.Run(() => VodkaShaders.Present(folder));
+            var shaders = !vodka || await Task.Run(() => VodkaShaders.Present(folder));
             if (!shaders)
             {
                 Status("Setting up Pre-Settings. Downloading VODKA's replacement shaders...");
@@ -97,7 +102,7 @@ public partial class MainWindow
             }
 
             // 2. VODKA's options on, and Skip intro.
-            Status("Setting up Pre-Settings. Setting VODKA's options...");
+            Status($"Setting up Pre-Settings. Setting {(vodka ? "VODKA" : name)}'s options...");
             ApplyPreSettingsOptions(runner);
 
             // 3. The game's graphics settings: now if settings.ini is there, else as soon as the game makes it.
@@ -106,6 +111,9 @@ public partial class MainWindow
             var existing = Directory.Exists(data)
                 ? Directory.EnumerateFiles(data, "settings.ini", SearchOption.AllDirectories).FirstOrDefault()
                 : null;
+            // VODKA's settings.ini takes every key; another runner's file gets only the keys it already has (the game
+            // writes all it reads on its first run), so nothing it does not know is added.
+            PreSettingsOnlyKnownKeys = !vodka;
             if (existing != null)
             {
                 WritePreSettingsValues(existing, values);
@@ -134,9 +142,18 @@ public partial class MainWindow
         }
     }
 
-    /// <summary>VODKA's options on (rain fix on VODKA only; the weather fix stays off while VarIable Weather Everywhere is there), plus Skip intro.</summary>
+    /// <summary>VODKA's options on (rain fix on VODKA only; the weather fix stays off while VarIable Weather Everywhere is there), plus Skip intro.
+    /// Another runner: its options grid on, but for HDR and the borderless window (the player's own).</summary>
     private void ApplyPreSettingsOptions(CnfRunner runner)
     {
+        if (runner is not (CnfRunner.Vodka or CnfRunner.VodkaRdna))
+        {
+            if (!_config.VodkaOptions.TryGetValue(CnfOptionsKey, out var own)) _config.VodkaOptions[CnfOptionsKey] = own = new Dictionary<string, bool>();
+            foreach (var option in CnfService.GameOptionsFor(CnfExeReads))
+                if (!CnfService.LarpGameOptionsLeftAlone.Contains(option.Key)) own[option.Key] = true;
+            _configService.Save(_config);
+            return;
+        }
         var key = runner == CnfRunner.VodkaRdna ? "vodka-rdna" : "vodka";
         if (!_config.VodkaOptions.TryGetValue(key, out var choices)) _config.VodkaOptions[key] = choices = new Dictionary<string, bool>();
         foreach (var option in CnfService.VodkaOptions)
@@ -170,10 +187,15 @@ public partial class MainWindow
         return values;
     }
 
+    /// <summary>Set for a runner other than VODKA: only the keys its settings.ini already has are written.</summary>
+    private static bool PreSettingsOnlyKnownKeys;
+
     private static void WritePreSettingsValues(string path, Dictionary<string, string> values)
     {
         var text = File.ReadAllText(path);
-        foreach (var (key, value) in values) text = CnfService.SetIniValue(text, CnfPictureSection, key, value);
+        var known = CnfService.ParseIniValues(text);
+        foreach (var (key, value) in values)
+            if (!PreSettingsOnlyKnownKeys || known.ContainsKey(key)) text = CnfService.SetIniValue(text, CnfPictureSection, key, value);
         var temp = path + ".new";
         File.WriteAllText(temp, text);
         File.Move(temp, path, overwrite: true);

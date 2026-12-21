@@ -1198,7 +1198,7 @@ public partial class MainWindow
         var gimzzy = CnfIsGimzzy;
         // Larpcity's launch.ps1 clears every LARP_* variable, so with Performance choices it is started as on Linux, without the script.
         var direct = vodka || miniXs || gimzzy || !OperatingSystem.IsWindows() || saveDataRoot != null
-            || (CnfIsCommunity && _config.VodkaOptions.GetValueOrDefault(CnfOptionsKey) is { Count: > 0 });
+            || ((CnfIsCommunity || CnfIsOriginal) && (_config.VodkaOptions.GetValueOrDefault(CnfOptionsKey) is { Count: > 0 } || CnfResolution != "default"));
         var exeName = vodka ? CnfService.VodkaExe : miniXs ? CnfService.MiniXsExe : "larp.exe";
         var script = seriesS ? "series-s.cmd" : "series-x.cmd";
         var name = direct ? exeName : CnfScriptName(script);
@@ -1272,10 +1272,11 @@ public partial class MainWindow
                 var start = vodka
                     ? CnfService.PlanVodkaStart(Win(folder), Win(gameExe), seriesS, CnfResolution, streamline, watchdogOff: CnfWatchdogOff,
                         options: CnfVodkaChoices, rainFix: !CnfIsVodkaRdna, performance: CnfPerformance?.Options)
-                    : miniXs ? CnfService.PlanMiniXsStart(Win(folder), Win(gameExe), seriesS, CnfResolution, watchdogOff: CnfWatchdogOff)
+                    : miniXs ? CnfService.PlanMiniXsStart(Win(folder), Win(gameExe), seriesS, CnfResolution, watchdogOff: CnfWatchdogOff,
+                        choices: _config.VodkaOptions.GetValueOrDefault(CnfOptionsKey), switches: CnfRunnerSwitches)
                     : gimzzy ? GimzzyStart(folder, gameExe, seriesS)
                     : CnfService.PlanStart(File.Exists(options) ? File.ReadAllText(options) : "", Win(folder), Win(gameExe), seriesS, watchdogOff: CnfWatchdogOff,
-                        performance: CnfIsCommunity ? _config.VodkaOptions.GetValueOrDefault(CnfOptionsKey) : null);
+                        performance: _config.VodkaOptions.GetValueOrDefault(CnfOptionsKey), switches: CnfRunnerSwitches, resolution: CnfResolution);
                 var startEnv = new Dictionary<string, string?>(start.Environment);
                 if (saveDataRoot != null)
                 {
@@ -1299,9 +1300,11 @@ public partial class MainWindow
                 PlayLine($"{runnerName}, game: {Win(gameExe)}, as {(ps5Pro ? "a PS5 Pro" : $"an Xbox Series {(seriesS ? "S" : "X")}")}");
                 if (!vodka && !miniXs) PlayLine($"options.ini: {start.FrameRate} frames a second, stream budget {start.StreamBudget}");
                 PlayLine($"log:  {Win(Path.Combine(logs, "play.log"))}");
+                if (!vodka && !miniXs && !gimzzy && !seriesS && CnfResolution is not ("default" or "ultrawide"))
+                    PlayLine($"picture size {CnfResolution} is left out as a Series X: there a custom size stops the game at startup (Larpcity's note); it is used as a Series S");
                 if (CnfWatchdogOff) PlayLine("watchdog: off (LARP_TITLE_WATCHDOG=0, chosen on the Larp Based page): a long stall no longer closes the game");
                 if (GraphicsMemory.Note(await GraphicsMemory.TotalMibAsync(cts.Token), CnfVodkaIni(folder),
-                        vodka || miniXs || gimzzy ? CnfResolution : null) is { } memoryNote)
+                        CnfResolution) is { } memoryNote)
                     PlayLine(memoryNote);
                 if (vodka && ViseBundle.RepairLoaderFromManifest(folder))
                     PlayLine("VISE's verified xinput1_4.dll was restored from its installer backup; the replaced loader was kept beside it.");

@@ -7,7 +7,10 @@ namespace AmericasLauncher.Services;
 /// offered, each with the value its documentation gives:
 /// Larpcity: docs/environment-variables.md of git.larpcity.xyz/larpcity/larp (each one checked in larp.exe v1.3.1);
 /// Vodka-RDNA: the README of github.com/VGLALALA/vodka-rdna; Gimzzy: launcher/bin/extra-env.defaults.txt of
-/// git.gtahub.st/gimzzy/GimzzyLarp. The original CNF, MiniXS, VIctory - Bogdy and Larp More Better document none.
+/// git.gtahub.st/gimzzy/GimzzyLarp. The original CNF, MiniXS, VIctory - Bogdy and Larp More Better (and Gimzzy, beyond
+/// its own file) get the shared larp switches that Larpcity's and Larp More Better's references describe alike
+/// (<see cref="LarpPerformanceOptions"/>, <see cref="LarpGameOptions"/>), each one only when the installed exe reads it
+/// (<see cref="ExeReads"/>): all of these runners are forks of the same larp, which names its variables the same way.
 /// </summary>
 public static partial class CnfService
 {
@@ -115,15 +118,108 @@ public static partial class CnfService
             new Dictionary<string, bool> { ["LARP_COMPILE_ASYNC"] = false, ["LARP_SLFG_MATRICES"] = false, ["LARP_AUDIO_BUFFER_MS"] = false }),
     ];
 
-    /// <summary>The runner's Performance page, or null when the runner documents no tuning variables.</summary>
-    public static RunnerPerformance? PerformanceFor(CnfRunner runner) => runner switch
+    /// <summary>The shared larp tuning switches (Larpcity's list, the same variables in Larp More Better's reference).</summary>
+    public static VodkaOption[] LarpPerformanceOptions => CommunityPerformanceOptions;
+
+    /// <summary>
+    /// The options grid of a runner other than VODKA (VODKA has its own, <see cref="VodkaOptions"/>): the game options both
+    /// references describe. Allow tearing is on unless turned off, as in VODKA's grid.
+    /// </summary>
+    public static readonly VodkaOption[] LarpGameOptions =
+    [
+        new("Allow tearing", "LARP_NO_TEARING", "", "1", true),
+        new("Weather fix", "LARP_WEATHER_FIX", "1", "", false),
+        new("Fix road loading", "LARP_DSTORAGE_WORKERS", "6", "", false),
+        new("Skip intro movie", "LARP_SKIP_INTRO", "1", "", false),
+        new("HDR (Windows HDR on)", "LARP_HDR", "1", "", false),
+        new("Borderless window", "LARP_DISPLAY_MODE", "borderless", "", false),
+    ];
+
+    /// <summary>The game options Pre-settings leaves to the player (as VSync and Ultrawide on VODKA).</summary>
+    public static readonly string[] LarpGameOptionsLeftAlone = ["LARP_HDR", "LARP_DISPLAY_MODE"];
+
+    /// <summary>Every variable whose presence the exe is checked for.</summary>
+    public static IEnumerable<string> CheckedVariables =>
+        LarpPerformanceOptions.Concat(LarpGameOptions).Concat(GimzzyPerformanceOptions).Select(o => o.Key).Distinct();
+
+    /// <summary>
+    /// The runner's Performance page. VODKA, Vodka-RDNA and Larpcity have their own documented lists; Gimzzy its
+    /// extra-env switches plus the shared ones its exe reads; the others the shared ones their exe reads
+    /// (<paramref name="exeReads"/>, null when the exe is not there: then the page has no switches yet).
+    /// </summary>
+    public static RunnerPerformance PerformanceFor(CnfRunner runner, string name = "", IReadOnlySet<string>? exeReads = null)
     {
-        CnfRunner.Vodka => new("VODKA", VodkaPerformanceOptions, VodkaProfiles),
-        CnfRunner.VodkaRdna => new("Vodka-RDNA", VodkaRdnaPerformanceOptions, VodkaRdnaProfiles),
-        CnfRunner.Community => new("Larpcity", CommunityPerformanceOptions, CommunityProfiles),
-        CnfRunner.Gimzzy => new("Gimzzy", GimzzyPerformanceOptions, GimzzyProfiles),
-        _ => null,
-    };
+        switch (runner)
+        {
+            case CnfRunner.Vodka: return new("VODKA", VodkaPerformanceOptions, VodkaProfiles);
+            case CnfRunner.VodkaRdna: return new("Vodka-RDNA", VodkaRdnaPerformanceOptions, VodkaRdnaProfiles);
+            case CnfRunner.Community: return new("Larpcity", CommunityPerformanceOptions, CommunityProfiles);
+        }
+        var shared = LarpPerformanceOptions.Where(o => exeReads?.Contains(o.Key) == true);
+        if (runner == CnfRunner.Gimzzy)
+        {
+            var own = GimzzyPerformanceOptions.Concat(shared.Where(o => GimzzyPerformanceOptions.All(g => g.Key != o.Key))).ToArray();
+            return new("Gimzzy", own, GimzzyProfiles.Concat(SharedProfiles(own, "")).ToArray());
+        }
+        var options = shared.ToArray();
+        var title = name.Length > 0 ? name : runner.ToString();
+        return new(title, options, SharedProfiles(options, title).ToArray());
+    }
+
+    /// <summary>Larpcity's profiles for a runner with the shared switches: those whose every switch the runner has.
+    /// <paramref name="title"/>: the name of the runner's own default ("" leaves the default out).</summary>
+    private static IEnumerable<VodkaProfile> SharedProfiles(VodkaOption[] options, string title)
+    {
+        if (title.Length > 0) yield return new("default", title + " default", $"Leaves all of these to {title}.", new Dictionary<string, bool>());
+        foreach (var p in CommunityProfiles.Skip(1))
+            if (p.Choices.Keys.All(k => options.Any(o => o.Key == k))) yield return p;
+    }
+
+    /// <summary>The options grid of a runner other than VODKA and Vodka-RDNA: the shared game options its exe reads.</summary>
+    public static VodkaOption[] GameOptionsFor(IReadOnlySet<string>? exeReads) =>
+        LarpGameOptions.Where(o => exeReads?.Contains(o.Key) == true).ToArray();
+
+    private static readonly Dictionary<string, (long Length, DateTime Written, IReadOnlySet<string> Reads)> ExeReadsCache = new();
+
+    /// <summary>
+    /// The variables of <see cref="CheckedVariables"/> whose names are in the exe: the larp forks are Rust programs, whose
+    /// names lie in the file as UTF-8, often run together ("LARP_ALIASLARP_..."), so a name counts where it is followed by
+    /// something that cannot continue it, or by the next "LARP_". Null when the file is not there. Kept per file and date.
+    /// </summary>
+    public static IReadOnlySet<string>? ExeReads(string exePath)
+    {
+        try
+        {
+            var info = new FileInfo(exePath);
+            if (!info.Exists) return null;
+            lock (ExeReadsCache)
+                if (ExeReadsCache.TryGetValue(info.FullName, out var hit) && hit.Length == info.Length && hit.Written == info.LastWriteTimeUtc)
+                    return hit.Reads;
+            var bytes = File.ReadAllBytes(info.FullName);
+            var reads = new HashSet<string>(CheckedVariables.Where(k => Names(bytes, k)));
+            lock (ExeReadsCache) ExeReadsCache[info.FullName] = (info.Length, info.LastWriteTimeUtc, reads);
+            return reads;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return null; }
+    }
+
+    /// <summary>Whether <paramref name="bytes"/> hold the variable name <paramref name="key"/> as a whole name.</summary>
+    public static bool Names(ReadOnlySpan<byte> bytes, string key)
+    {
+        var name = System.Text.Encoding.ASCII.GetBytes(key);
+        var next = "LARP_"u8;
+        for (var at = bytes.IndexOf(name); at >= 0;)
+        {
+            var end = at + name.Length;
+            if (end >= bytes.Length) return true;
+            var c = bytes[end];
+            if (!(c is >= (byte)'A' and <= (byte)'Z' or >= (byte)'0' and <= (byte)'9' or (byte)'_') || bytes[end..].StartsWith(next)) return true;
+            var rest = bytes[end..].IndexOf(name);
+            if (rest < 0) return false;
+            at = end + rest;
+        }
+        return false;
+    }
 
     /// <summary>The profile whose choices are exactly the player's for the page's switches, or null for a custom mix.</summary>
     public static VodkaProfile? MatchingProfile(RunnerPerformance page, IReadOnlyDictionary<string, bool>? choices) =>
@@ -139,6 +235,37 @@ public static partial class CnfService
         foreach (var (key, also) in option.Also)
             if (on) environment[key] = also;
             else environment.Remove(key);
+    }
+
+    /// <summary>
+    /// The player's choices as env.ini lines (Larp More Better: its launchers clear inherited LARP_* variables, but its
+    /// env.ini wins last, where an empty value hands the variable back to the game). Only chosen switches are named.
+    /// </summary>
+    public static List<(string Name, string Value)> EnvIniValues(IEnumerable<VodkaOption> switches, IReadOnlyDictionary<string, bool>? choices, string resolution)
+    {
+        var lines = new List<(string, string)>();
+        foreach (var option in switches)
+        {
+            if (choices == null || !choices.TryGetValue(option.Key, out var on)) continue;
+            lines.Add((option.Key, on ? option.OnValue : option.OffValue));
+            if (option.Also != null)
+                foreach (var (key, value) in option.Also) lines.Add((key, on ? value : ""));
+        }
+        if (resolution is { Length: > 0 } and not "default" and not "ultrawide") lines.Add(("LARP_RESOLUTION", resolution));
+        return lines;
+    }
+
+    /// <summary>The comment on the env.ini lines the launcher writes, so it changes only its own lines.</summary>
+    public const string EnvIniMark = "# Americas Launcher";
+
+    /// <summary>env.ini with the launcher's earlier lines taken out and <paramref name="values"/> added at the end (the
+    /// later line wins); every other line stays as it is.</summary>
+    public static string WithEnvIniValues(string text, IEnumerable<(string Name, string Value)> values)
+    {
+        var lines = text.Replace("\r\n", "\n").Split('\n').Where(l => !l.TrimEnd().EndsWith(EnvIniMark, StringComparison.Ordinal)).ToList();
+        while (lines.Count > 0 && lines[^1].Trim().Length == 0) lines.RemoveAt(lines.Count - 1);
+        foreach (var (name, value) in values) lines.Add($"{name} = {value} {EnvIniMark}");
+        return lines.Count == 0 ? "" : string.Join("\n", lines) + "\n";
     }
 
     /// <summary>Put the player's choices for a runner's Performance switches into its start. A switch never chosen is left alone.</summary>

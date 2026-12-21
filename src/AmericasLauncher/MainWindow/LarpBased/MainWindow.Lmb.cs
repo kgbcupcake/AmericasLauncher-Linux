@@ -79,6 +79,19 @@ public partial class MainWindow
                 if (!await linux.InstallD3dCompilerAsync(CnfLog, cts.Token))
                     CnfLog("Larp More Better starts anyway, but the screen may stay black.");
             }
+            // Its options grid, Performance switches and Resolution: its launchers clear inherited LARP_* variables, but
+            // env.ini in its folder wins last (its docs/environment-variables.md), so they are written there.
+            var envValues = CnfService.EnvIniValues(CnfRunnerSwitches, _config.VodkaOptions.GetValueOrDefault(CnfOptionsKey), CnfResolution);
+            var envIni = Path.Combine(folder, "env.ini");
+            var envText = File.Exists(envIni) ? await File.ReadAllTextAsync(envIni, cts.Token) : "";
+            var envNew = CnfService.WithEnvIniValues(envText, envValues);
+            if (envNew != envText && !(envText.Length == 0 && envValues.Count == 0))
+            {
+                await File.WriteAllTextAsync(envIni, envNew, cts.Token);
+                CnfLog(envValues.Count > 0
+                    ? "env.ini: " + string.Join(", ", envValues.Select(v => $"{v.Name}={(v.Value.Length > 0 ? v.Value : "(the game's own)")}"))
+                    : "env.ini: the launcher's earlier lines are taken out.");
+            }
             int code;
             if (hasLauncher)
             {

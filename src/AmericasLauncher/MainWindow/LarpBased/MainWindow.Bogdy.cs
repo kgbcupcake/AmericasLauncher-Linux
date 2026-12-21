@@ -143,6 +143,12 @@ public partial class MainWindow
             File.WriteAllText(Path.Combine(BogdyPackage.Root, BogdyPackage.GameFolderFile), _config.GameFolder);
             var psi = BogdyPackage.PlayStartInfo(_config.GameFolder, seriesS);
             var environment = BogdyPackage.PlayEnvironment();
+            // Its options grid, Performance switches and Resolution, as for the other larp runners.
+            var tuned = new Dictionary<string, string?>();
+            CnfService.ApplyPerformanceOptions(tuned, CnfRunnerSwitches, _config.VodkaOptions.GetValueOrDefault(CnfOptionsKey));
+            CnfService.ApplyResolution(tuned, CnfResolution);
+            foreach (var (key, value) in tuned) environment[key] = value;
+            if (tuned.Count > 0) CnfLog("Runner settings: " + string.Join(", ", tuned.Select(t => $"{t.Key}={t.Value}")));
             if (SaveProfilePaths.SelectedDataRoot(_config, "cnf-victory-bogdy") is { } saveDataRoot)
             {
                 Directory.CreateDirectory(saveDataRoot);

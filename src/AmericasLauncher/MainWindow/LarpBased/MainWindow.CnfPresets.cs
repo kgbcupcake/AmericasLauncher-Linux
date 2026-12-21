@@ -23,7 +23,7 @@ public partial class MainWindow
     private long? _presetCardMib;
     private bool _presetCardMibRead;
 
-    private bool CnfPresetHasResolution => CnfIsVodka || CnfIsMiniXs || CnfIsGimzzy;
+    private bool CnfPresetHasResolution => true;   // every runner has the Resolution box now
 
     /// <summary>VODKA itself (not Vodka-RDNA) has the Performance window whose switches a preset sets too.</summary>
     private bool CnfPresetPerformance => CnfIsVodka && !CnfIsVodkaRdna;
@@ -63,8 +63,7 @@ public partial class MainWindow
     private void ShowCnfPresets()
     {
         if (CnfView?.CnfPresetPanel is not { } panel) return;
-        panel.IsVisible = CnfInstalled;
-        if (!panel.IsVisible) return;
+        panel.IsVisible = true;   // as on VODKA's page, for every runner and before it is installed too
         if (!_presetCardMibRead)
         {
             _presetCardMibRead = true;

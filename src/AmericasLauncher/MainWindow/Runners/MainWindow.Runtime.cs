@@ -28,7 +28,7 @@ public partial class MainWindow
     private bool _quickPlayLoading;
 
     /// <summary>The key the active runner's picture size is kept under in the config.</summary>
-    private string CnfResolutionKey => CnfIsGimzzy ? "gimzzy" : CnfIsVodkaRdna ? "vodka-rdna" : CnfIsVodka ? "vodka" : "minixs";
+    private string CnfResolutionKey => CnfRunnerKey;
 
     private string CnfResolution => _config.Resolution.GetValueOrDefault(CnfResolutionKey, "default");
 
@@ -79,20 +79,31 @@ public partial class MainWindow
             CnfWatchdogOffBox.IsVisible = !CnfIsBogdy;   // VIctory - Bogdy is started by its own linux/play.sh
         }
         if (CnfExtrasPanel == null) return;
-        CnfExtrasPanel.IsVisible = CnfIsVodka || CnfIsMiniXs || CnfIsGimzzy;
-        // Runner setup shows for every runner with a card in it: Runtime files (VODKA, MiniXS), Pre-settings (VODKA) and
-        // Performance (each runner whose documentation describes tuning variables: CnfService.PerformanceFor).
-        var performance = CnfPerformance;
-        CnfRunnerToolsPanel.IsVisible = CnfIsVodka || CnfIsMiniXs || performance != null;
-        CnfRuntimeButton.IsVisible = CnfIsVodka || CnfIsMiniXs;   // Gimzzy and Larpcity bring their DLSS and FSR files in their zip
-        CnfPerformanceButton.IsVisible = performance != null;
-        if (performance != null) ToolTip.SetTip(CnfPerformanceButton, $"Tune {performance.Name}'s pipeline, memory and processor options.");
-        CnfPreSettingsButton.IsVisible = CnfIsVodka;
+        // Every runner's page has the same sections as VODKA's: Resolution and the options grid, and Runner setup with
+        // Runtime files (installers for VODKA and MiniXS, a check of the files in the runner's folder for the others),
+        // Pre-settings and Performance.
+        CnfExtrasPanel.IsVisible = true;
+        CnfRunnerToolsPanel.IsVisible = true;
+        CnfRuntimeButton.IsVisible = true;
+        CnfPerformanceButton.IsVisible = true;
+        CnfPreSettingsButton.IsVisible = true;
+        ToolTip.SetTip(CnfPerformanceButton, $"Tune {CnfPerformance.Name}'s pipeline, memory and processor options.");
         ShowVodkaOptions();
         ShowCnfPresets();
         if (!CnfExtrasPanel.IsVisible) return;
-        if (CnfResolutionBox.Items.Count == 0)
-            foreach (var (tag, label) in RunnerResolutions) CnfResolutionBox.Items.Add(new ComboBoxItem { Tag = tag, Content = label });
+        // Ultrawide (native) is VODKA's VI-Ultrawide (LARP_ULTRAWIDE); the other runners take the sizes only.
+        var wantUltrawide = CnfIsVodka;
+        if (CnfResolutionBox.Items.Count == 0 || CnfResolutionBox.Items.OfType<ComboBoxItem>().Any(i => (string?)i.Tag == "ultrawide") != wantUltrawide)
+        {
+            _resolutionLoading = true;
+            try
+            {
+                CnfResolutionBox.Items.Clear();
+                foreach (var (tag, label) in RunnerResolutions.Where(r => wantUltrawide || r.Tag != "ultrawide"))
+                    CnfResolutionBox.Items.Add(new ComboBoxItem { Tag = tag, Content = label });
+            }
+            finally { _resolutionLoading = false; }
+        }
         _resolutionLoading = true;
         try
         {
@@ -132,6 +143,7 @@ public partial class MainWindow
         if (!CnfInstalled || _cnfBusy || _cnfRunning) return;
         if (CnfIsMiniXs) await MiniXsRuntimeAsync();
         else if (CnfIsVodka) await VodkaRuntimeAsync();
+        else ShowRuntimeFilesCheck();
     }
 
     /// <summary>The black-screen check of <see cref="CnfService.UpscalerProblem"/> for the folder's own settings.ini; null when fine or not there yet.</summary>
