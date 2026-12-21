@@ -86,6 +86,10 @@ public partial class MainWindow
             _ => true
         };
         var filtered = searchMatches.Where(e => MatchesFilter(e, _launchCatalogFilter)).ToList();
+        // NVIDIA and AMD put the runners recommended for that card first, in upstream's order (v3.5.3 Home).
+        if (RecommendedFor(_launchCatalogFilter) is { } recommended)
+            filtered = filtered.OrderBy(e => Array.FindIndex(recommended, id => id.Equals(e.Build.Id, StringComparison.OrdinalIgnoreCase)) is var i and >= 0 ? i : int.MaxValue)
+                .ThenBy(e => e.Build.Rank).ToList();
 
         RunnerCatalogFilters.Children.Clear();
         foreach (var (filter, label) in new[] { ("all", "All"), ("supported", "Supported"), ("installed", "Installed"), ("nvidia", "NVIDIA"), ("amd", "AMD") })
@@ -102,6 +106,17 @@ public partial class MainWindow
         else if (!_launchCatalogLoading && string.IsNullOrEmpty(RunnerCatalogStatus.Text))
             RunnerCatalogStatus.Text = "Refresh to load PortWatch's current leaderboard.";
     }
+
+    /// <summary>Upstream v3.5.3's recommended runners: NVIDIA Larp More Better, Vodka, Larpcity; AMD VIctory - Bogdy, Vodka-RDNA, Larp-AMD, Larpcity.</summary>
+    private static readonly string[] RecommendedNvidia = ["larp-more-better", "vodka", "larpcity"];
+    private static readonly string[] RecommendedAmd = ["victory-bogdy", "vodka-rdna", "larp-amd", "larpcity"];
+
+    private static string[]? RecommendedFor(string filter) => filter switch { "nvidia" => RecommendedNvidia, "amd" => RecommendedAmd, _ => null };
+
+    /// <summary>"RECOMMENDED FOR NVIDIA · " when the NVIDIA or AMD filter is on and the runner is one it recommends.</summary>
+    private string RecommendedPrefix(PortwatchLeaderboardBuild build) =>
+        RecommendedFor(_launchCatalogFilter) is { } ids && ids.Contains(build.Id, StringComparer.OrdinalIgnoreCase)
+            ? $"RECOMMENDED FOR {_launchCatalogFilter.ToUpperInvariant()}  ·  " : "";
 
     private static readonly string[] DefaultPortwatchLaunchIds =
     ["pengvin", "vodka", "victory-bogdy", "larp-more-better", "vodka-rdna", "darlinglucia", "larp-amd", "victoryx", "cnf", "kelvaroq"];
@@ -407,7 +422,7 @@ public partial class MainWindow
         var body = new StackPanel { Margin = new Thickness(12, 10, 12, 11), Spacing = 5 };
         body.Children.Add(new TextBlock
         {
-            Text = IsLaunchCatalogRunning(entry) ? "RUNNING" : entry.Supported ? "SUPPORTED BY THIS LAUNCHER" : build.Status.ToUpperInvariant(),
+            Text = IsLaunchCatalogRunning(entry) ? "RUNNING" : RecommendedPrefix(build) + (entry.Supported ? "SUPPORTED BY THIS LAUNCHER" : build.Status.ToUpperInvariant()),
             FontSize = 9.5, FontWeight = FontWeight.Bold,
             Foreground = entry.Supported ? new SolidColorBrush(Color.Parse("#8BE0BC")) : new SolidColorBrush(Color.Parse("#C6B4CD"))
         });
