@@ -142,6 +142,7 @@ public partial class MainWindow
         // Tell the player what changed before the game starts; Cancel keeps the game from starting.
         if (_autoLaunch == null && !await ConfirmBeforeLaunchAsync()) return;
         if (_launchCts != null) return;
+        ApplyReShade();
 
         var cts = new CancellationTokenSource();
         _launchCts = cts;

@@ -449,4 +449,5 @@ public partial class MainWindow
     private ToggleButton ReviewBeforeBuildToggle => SettingsView?.ReviewBeforeBuildToggle!;
     private ToggleButton ShowPreLaunchTipsToggle => SettingsView?.ShowPreLaunchTipsToggle!;
     private ToggleButton DiscordRpcToggle => SettingsView?.DiscordRpcToggle!;
+    private ToggleButton ReShadeToggle => SettingsView?.ReShadeToggle!;
 }

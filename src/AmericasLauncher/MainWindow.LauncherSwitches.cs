@@ -18,6 +18,31 @@ public partial class MainWindow
         DiscordRpcToggle.IsChecked = _config.DiscordRpcEnabled;
         DiscordRpcToggle.Content = _config.DiscordRpcEnabled ? "Discord RPC: ON" : "Discord RPC: OFF";
         DiscordRpcService.SetEnabled(_config.DiscordRpcEnabled);
+        ReShadeToggle.IsChecked = _config.ReShadeEnabled;
+        ReShadeToggle.Content = _config.ReShadeEnabled ? "ReShade: ON" : "ReShade: OFF";
+        ApplyReShade();
+    }
+
+    internal void ReShade_Changed(object? sender, RoutedEventArgs e)
+    {
+        var enabled = ReShadeToggle.IsChecked == true;
+        ReShadeToggle.Content = enabled ? "ReShade: ON" : "ReShade: OFF";
+        if (_config.ReShadeEnabled == enabled) return;   // set at startup
+        _config.ReShadeEnabled = enabled;
+        _configService.Save(_config);
+        ApplyReShade();
+    }
+
+    /// <summary>Renames ReShade's DLL next to the game (and Darner) to match the ReShade switch. Also run before a launch,
+    /// so a ReShade copied in while the switch is off stays off.</summary>
+    private void ApplyReShade()
+    {
+        var folders = new List<string>();
+        if (!string.IsNullOrWhiteSpace(_config.GameFolder)) folders.Add(_config.GameFolder);
+        if (!string.IsNullOrWhiteSpace(_config.GameExe) && Path.GetDirectoryName(_config.GameExe) is { Length: > 0 } exeDir) folders.Add(exeDir);
+        if (!string.IsNullOrWhiteSpace(_config.NvidiaFolder)) folders.Add(_config.NvidiaFolder);
+        foreach (var line in ReShadeService.Apply(folders, _config.ReShadeEnabled))
+            Log(line);
     }
 
     internal void ShowPreLaunchTips_Changed(object? sender, RoutedEventArgs e)

@@ -128,6 +128,15 @@
                         <ToggleButton x:Name="DiscordRpcToggle" Grid.Column="1" Classes="settings-switch" Theme="{x:Null}" IsChecked="True" VerticalAlignment="Center"
                                       AutomationProperties.Name="Discord activity" Checked="DiscordRpc_Changed" Unchecked="DiscordRpc_Changed"/>
                     </Grid>
+                    <Border Height="1" Background="{StaticResource BorderBrush}" Margin="0,4"/>
+                    <Grid ColumnDefinitions="*,Auto" Margin="0,5">
+                        <StackPanel Grid.Column="0" Margin="0,0,16,0">
+                            <TextBlock Text="ReShade" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource TextBrightBrush}"/>
+                            <TextBlock Text="Load ReShade from the game folder. Turn it off before playing online." FontSize="11.5" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                        </StackPanel>
+                        <ToggleButton x:Name="ReShadeToggle" Grid.Column="1" Classes="settings-switch" Theme="{x:Null}" IsChecked="True" VerticalAlignment="Center"
+                                      AutomationProperties.Name="ReShade" Checked="ReShade_Changed" Unchecked="ReShade_Changed"/>
+                    </Grid>
                 </StackPanel>
             </Border>
 

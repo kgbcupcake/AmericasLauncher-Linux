@@ -139,6 +139,8 @@ public sealed class AppConfig
     public bool DiscordRpcShowBuild { get; set; } = true;
     /// <summary>Shows the "Before you launch" tips before the game starts. Turned off from the dialog or in Settings.</summary>
     public bool ShowPreLaunchTips { get; set; } = true;
+    /// <summary>Off: ReShade's DLL next to the game is renamed so the game starts without it (Services/ReShadeService.cs).</summary>
+    public bool ReShadeEnabled { get; set; } = true;
     public bool SteamShowGameName { get; set; }
     public string SteamGameName { get; set; } = "Grand Theft Auto 6";
     /// <summary>The truekeys release tag the launcher installed (empty when unknown or not installed).</summary>
