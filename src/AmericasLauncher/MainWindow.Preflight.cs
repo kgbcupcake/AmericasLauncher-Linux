@@ -255,6 +255,11 @@ public partial class MainWindow
             NvidiaFramegen_Click(this, new RoutedEventArgs());
             return;
         }
+        if (LarpLaunchRunner(id) is { } larp)
+        {
+            await AutoLaunchLarpAsync(id, larp);
+            return;
+        }
         var profile = id.Length == 0 ? Selected : _launchProfiles.FirstOrDefault(p => string.Equals(p.Id, id, StringComparison.OrdinalIgnoreCase));
         LaunchNavButton.IsChecked = true;
         if (profile == null)
@@ -266,6 +271,55 @@ public partial class MainWindow
         RunnerBox.SelectedItem = profile;
         await LaunchGameAsync();
         if (_launchCts == null) _autoLaunch = null;   // it did not start (the log says why): the launcher stays open
+    }
+
+    /// <summary>The larp-based runners --launch can start (upstream v3.4.9 "--play lmb"), by the ids of their pages.</summary>
+    private static CnfRunner? LarpLaunchRunner(string id) => id switch
+    {
+        "lmb" or "larp-more-better" => CnfRunner.Lmb, "vodka" => CnfRunner.Vodka, "vodka-rdna" => CnfRunner.VodkaRdna,
+        "larpcity" or "community" => CnfRunner.Community, "gimzzy" => CnfRunner.Gimzzy, "victory-bogdy" or "bogdy" => CnfRunner.Bogdy,
+        "minixs" => CnfRunner.MiniXs, "cnf" or "original" => CnfRunner.Original, _ => null,
+    };
+
+    /// <summary>"--console s|x|ps5p|lowspec|hepc" after --launch; Series S when it is not given.</summary>
+    internal static string ConsoleArgument(string[] args)
+    {
+        var i = Array.IndexOf(args, "--console");
+        return i >= 0 && i + 1 < args.Length ? args[i + 1].Trim().ToLowerInvariant() : "s";
+    }
+
+    /// <summary>
+    /// --launch for a larp-based runner: its page opens and it starts with the console of --console (Larp More Better
+    /// 0.8+ also takes lowspec and hepc). The launcher is minimized while it runs and comes back when it ends.
+    /// </summary>
+    private async Task AutoLaunchLarpAsync(string id, CnfRunner runner)
+    {
+        CnfNavButton.IsChecked = true;
+        CnfSelectRunner(runner);
+        if (!CnfInstalled)
+        {
+            _autoLaunch = null;
+            CnfLog($"--launch {id}: {CnfRunnerName} is not installed yet. Click Install.");
+            return;
+        }
+        var console = ConsoleArgument(Environment.GetCommandLineArgs());
+        Dispatcher.UIThread.Post(() => WindowState = WindowState.Minimized);
+        try
+        {
+            await (console switch
+            {
+                "x" => CnfRunAsync(seriesS: false),
+                "ps5p" or "pro" => CnfRunAsync(seriesS: false, ps5Pro: true),
+                "lowspec" or "low" when runner == CnfRunner.Lmb => CnfRunAsync(seriesS: true, lmbProfile: "Low-Spec 8GB"),
+                "hepc" when runner == CnfRunner.Lmb => CnfRunAsync(seriesS: false, lmbProfile: "High-End PC"),
+                _ => CnfRunAsync(seriesS: true),
+            });
+        }
+        finally
+        {
+            _autoLaunch = null;
+            ShowWindowAgain();
+        }
     }
 
     /// <summary>--launch: the game is running, the launcher steps out of the way.</summary>
