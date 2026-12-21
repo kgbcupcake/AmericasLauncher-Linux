@@ -64,9 +64,10 @@ Americas Launcher sets up, builds, and starts Xbox Series X|S (GDK) compatibilit
 **🧭 The pages**
 
 [Home](#home-1) · [Launch](#launch-1)<br>
-[Save and Backups](#save-and-backups)<br>
+[Larp Based](#larp-based) · [Darner and FoxHound](#darner-and-foxhound)<br>
+[Profiles, Save, and Backups](#profiles-save-and-backups)<br>
 [Mods, Installed, and Folders](#mods-installed-and-folders)<br>
-[Port Status](#port-status)<br>
+[GTAHub](#gtahub) · [Port Status](#port-status)<br>
 [Runners](#runners) · [Settings](#settings)
 
 </td>
@@ -99,15 +100,16 @@ Americas Launcher sets up, builds, and starts Xbox Series X|S (GDK) compatibilit
 
 - **Native Linux app:** a desktop interface for managing supported launchers, community runners, game settings, and mods.
 - **AppImage and install script:** download one portable file or add the launcher to your application menu with the installer.
-- **Launch page:** open the SixM, AmericasM, and VODKA launchers, or browse community runner cards from PortWatch.
+- **Launch page:** open the SixM, AmericasM, VI:MP, and VODKA launchers, or browse community runner cards from PortWatch.
+- **Larp Based runners:** install, configure, and play VODKA, Vodka-RDNA, Larpcity, Larp More Better, Gimzzy, MiniXS, VIctory - Bogdy, and the original CNF from one page, with Quality, Balanced, and Performance presets.
 - **Runner catalog:** search and filter by support status and GPU, manage which cards are shown, and inspect each runner's repository and community results.
 - **Home dashboard:** review recent sessions, launcher health checks, monthly playtime, and updates that need action.
-- **Mods catalog:** browse Portwatch mods, search by name or creator, filter by category and runner, and review compatibility reports.
-- **Save and mod tools:** open save folders, manage backups, view installed mods, and work with runner mod folders.
+- **Mods catalog:** browse Portwatch mods, search by name or creator, filter by category and runner, review compatibility reports, and update installed mods.
+- **Save and mod tools:** keep a separate save profile per runner, open save folders, manage backups, view installed mods, and work with runner mod folders.
 - **Proton support:** choose and manage Proton versions, prepare DXC, and start Windows runners through umu-launcher.
 - **Runner checks and reports:** review setup checks and save a report with system information and recent logs for issue reports.
-- **Optional game tools:** use MangoHud, GameMode, and gamescope when installed.
-- **Port Status:** follow progress and milestones reported by Portwatch VI.
+- **Optional game tools:** use GameMode, gamescope, lsfg-vk frame generation, and ReShade.
+- **GTAHub and Port Status:** search the community's repositories, and follow progress and milestones reported by Portwatch VI.
 
 ## Screenshots
 
@@ -172,13 +174,15 @@ Runner builds use Git, Rust, Clang, LLD, and umu-launcher. The launcher adds Rus
 | Clang and LLD | `sudo dnf install clang lld` | `sudo apt install clang lld` | `sudo pacman -S clang lld` |
 | umu-launcher | `sudo dnf install umu-launcher` | [umu-launcher](https://github.com/Open-Wine-Components/umu-launcher) | `sudo pacman -S umu-launcher` |
 
-MangoHud, GameMode, and gamescope are optional. Building Rust-only mods also needs Rust's Windows GNU target and MinGW-w64. Homestead's WebView2 setup needs `cabextract` or 7-Zip. The launcher reports optional tools when a feature needs them.
+GameMode, gamescope, and lsfg-vk are optional. Building Rust-only mods also needs Rust's Windows GNU target and MinGW-w64. Installing VISE for VISE mods needs `python3`. Larp More Better builds started through `bin/launch.ps1` need PowerShell 7 (`pwsh`). Homestead's and SixM's WebView2 setup needs `cabextract` or 7-Zip. The launcher reports optional tools when a feature needs them.
 
 ## First start
 
+On the very first start, a short welcome setup walks you through these steps.
+
 1. Open **Settings > Linux**. Select a Proton version (or keep **Newest GE-Proton**), then press **Download DXC** if DXC is not installed. Accept Microsoft's license for the Windows build components when prompted.
 2. Set the game folder and executable in **Settings > Game**, or use **Find game**. Select the folder containing the unpacked game files, not a Wine prefix created by Lutris, Bottles, or Steam.
-3. Open **Launch**. Choose a launcher tile or a community runner card, then follow the available setup, install, update, or play actions.
+3. Open **Launch**. Choose a launcher tile, one of your runners, or a community runner card, then follow the available setup, install, update, or play actions.
 
 The first game start can take several minutes while shaders are prepared. Later starts reuse the shader cache.
 
@@ -186,10 +190,12 @@ The first game start can take several minutes while shaders are prepared. Later 
 
 1. **Set up your game.** Open **Settings > Game** and select the game folder and executable, or use **Find game**.
 2. **Prepare Proton.** Open **Settings > Linux**, choose a Proton version, and install DXC if the launcher check asks for it.
-3. **Choose a runner or launcher.** On **Launch**, launcher tiles open SixM, AmericasM, or VODKA. The community catalog below lists runners from PortWatch. Search or filter the list, and use **Manage runners** to choose which cards to show.
-4. **Install and play.** Runner cards offer actions according to the runner: view its repository, install or update it, or play it. Follow progress in the runner console.
-5. **Browse mods.** Open **Library > Mods**, select a mod, choose a runner, and review the compatibility reports before installing.
+3. **Choose a runner or launcher.** On **Launch**, launcher tiles open SixM, AmericasM, VI:MP, or VODKA. **Your runners** lists the runners you have, and the community catalog below lists runners from PortWatch. Search or filter the list, and use **Manage runners** to choose which cards to show.
+4. **Install and play.** Runner cards offer actions according to the runner: view its repository, install or update it, or play it. Larp-based runners open their own page under **Launch > Larp Based**. Follow progress in the runner console.
+5. **Browse mods.** Open **Mods**, select a mod, choose a runner, and review the compatibility reports before installing.
 6. **Review sessions and health.** Home shows recent play activity and setup health; use the full checks when an item needs attention.
+
+To start a runner straight from a desktop shortcut or a Steam entry, pass `--launch <runner>` (for example `--launch vodka`, `--launch lmb`, or `--launch darner`). Larp-based runners also take `--console s|x|ps5p|lowspec|hepc`, and `--profile <name>` starts a saved play profile. The launcher steps aside while the game runs.
 
 ## Reference
 
@@ -204,19 +210,43 @@ Home is a dashboard for the launcher and your recent play activity:
 
 ### Launch
 
-The top tiles open SixM, AmericasM, and VODKA; each has setup options. Below them, the community runner catalog has filters for support and GPU, search, and **Manage runners** and **Refresh** controls. Cards show PortWatch rankings, compatibility reports, tester counts, and FPS when available. Depending on the runner, a card can open its repository, install or update it, or play it. The **Runner console** at the bottom shows runner output.
+The top tiles open SixM, AmericasM, VI:MP, and VODKA; each has a gear with setup options. SixM and AmericasM install their setup programs (checked against published SHA-256 sums) into the runners' Wine prefix, and VI:MP's gear installs, updates, and removes it per runner. **Your runners** shows the runners you already have. Below them, the community runner catalog has filters for support and GPU, search, and **Manage runners** and **Refresh** controls. Cards show PortWatch rankings, compatibility reports, tester counts, and FPS when available. Depending on the runner, a card can open its repository, install or update it, or play it. **Other runners** lists the remaining runners the launcher can install, build, and start. The **Runner console** at the bottom shows runner output.
 
-### Save and Backups
+Only one game runs at a time: while it runs, Play is locked and a **Now Playing** bar shows the runner.
 
-**Save** opens detected game save folders. **Backups** provides controls for managing save backups. The folders and actions depend on the selected runner and detected game data.
+### Larp Based
+
+**Launch > Larp Based** holds the runners built on larp: VODKA, Vodka-RDNA, Larpcity (Community), Larp More Better, Gimzzy, MiniXS, VIctory - Bogdy, VIctory Suspect, and the original CNF. The list is on the left; favourite stars move runners to the top. The selected runner shows:
+
+- **Install**, update, uninstall, and **Open folder** beside its GitHub link.
+- **Presets:** **Quality**, **Balanced**, and **Performance** cards set several start settings in one click. Change one and the runner becomes **Custom**; **Back to default** resets them.
+- **Quick Play** with the console (Series S, Series X, and for Larp More Better also PS5 Pro, Low-Spec 8GB, and High-End PC), DLC switches, and runner setup.
+- **Runtime files** and **Pre-Settings** for the Direct3D, DLSS, FSR, and other files a runner needs, plus VODKA's options and **Performance** window.
+- **Game settings** from the runner's own `settings.ini`, and launch options from `options.ini` where the runner has one.
+
+### Darner and FoxHound
+
+**Darner** and **FoxHound** are standalone runners that do not use larp. Each page installs the newest or an older release, checks for updates, and starts the game. Darner has its own resolution, upscaler, frame generation, and keybind settings and can manage several builds. FoxHound has its own settings window; press F1 in the game for its settings menu.
+
+### Profiles, Save, and Backups
+
+**Profiles** (Library) gives each runner separate save and settings folders, for example for a second playthrough or another player. Pick a runner, then choose which profile its next Play and Quick Play use. **Default** keeps the runner's own folder.
+
+**Save** opens detected game save folders, exports and imports saves, and installs save cards to one or more runners after backing up the current saves. **Backups** finds and backs up saves for your runners, with automatic backups and history. The folders and actions depend on the selected runner and detected game data.
 
 ### Mods, Installed, and Folders
 
 **Mods** is the Portwatch catalog. Search by mod or creator, sort results, filter by category, choose a runner, or turn on **Only reported working**. Selecting a mod shows its creator, description, compatibility reports, and available actions. You can open the Portwatch or creator page, install a supported mod, and add or remove favourites.
 
-**Installed** shows mods detected in runner folders and installs tracked by the launcher. **Folders** shows each runner's mod directory and provides actions to install a local mod or build supported source projects. The Mods page also has **Run a Windows program** for setup tools that need the launcher's Wine prefix.
+Mods installed from a Portwatch release show **Update** when a newer release is out; **Update all** updates every one and keeps your changed settings. A mod that needs VISE asks to install VISE on that runner first.
+
+**Installed** shows mods detected in runner folders and installs tracked by the launcher, with switches to turn a mod off and on, **Remove**, **Check for updates**, and **Update all**. **Folders** shows each runner's mod directory and provides actions to install a local mod or build supported source projects. The Mods page also has **Run a Windows program** for setup tools that need the launcher's Wine prefix; its output goes to `logs/mod-<name>.log`.
 
 The installer previews files before writing them and avoids replacing existing files. Follow each mod creator's instructions and only install mods you trust.
+
+### GTAHub
+
+GTAHub (More) searches the GTAHub community's repositories. Sort by stars, name, or recent updates, filter originals, forks, and mirrors, and open a repository in your browser.
 
 ### Port Status
 
@@ -224,11 +254,11 @@ Port Status shows runner progress, milestones, and recent changes from [Portwatc
 
 ### Runners
 
-The Runners page lists runners known to the launcher and links to their project pages. The Launch catalog is refreshed from PortWatch, so available runner cards and compatibility information can change. Runner projects are maintained independently; review their requirements before installing or running them.
+The Runners page groups the runners known to the launcher and links to their project pages. Remove built-in runners you do not use, restore them later, and **Add runner** to add a repository of your own. The Launch catalog is refreshed from PortWatch, so available runner cards and compatibility information can change. Runner projects are maintained independently; review their requirements before installing or running them.
 
 ### Settings
 
-Settings includes launcher updates, game folder and executable, Proton management, DXC, custom runners, recommended settings and launch options, storage, and cache. Linux options include MangoHud, GameMode, gamescope, Intel graphics settings, and notifications. NVIDIA and Performance controls are optional. Settings has three custom runner slots for compatible repositories.
+Settings includes launcher updates, Discord activity, ReShade, game folder and executable, Proton management, DXC, custom runners, recommended settings and launch options, storage, and cache. **ReShade** installs a ReShade you downloaded next to the game and turns it on and off; turn it off before playing online. Linux options include GameMode, gamescope, lsfg-vk frame generation, Wine's Wayland driver, Intel graphics settings, and notifications. NVIDIA and Performance controls are optional. Settings also has three custom runner slots for compatible repositories.
 
 ## Troubleshooting
 
@@ -246,7 +276,10 @@ Settings includes launcher updates, game folder and executable, Proton managemen
 | Installed app | `~/.local/opt/americas-launcher/` |
 | Settings, runners, and logs | `~/.local/share/AmericasLauncher/` |
 | Game log | `~/.local/share/AmericasLauncher/logs/game.log` |
-| Wine prefix | `~/.local/share/AmericasLauncher/prefix/` |
+| Mod tool logs | `~/.local/share/AmericasLauncher/logs/mod-<name>.log` |
+| Wine prefix | `~/.local/share/AmericasLauncher/prefix/` (can be changed in Settings) |
+
+For a portable install from the `.tar.gz`, put an empty `portable.txt` next to the launcher's executable: its data then goes to a `LauncherData` folder beside it. This does not apply to the AppImage.
 
 ## Will it work on my PC?
 
