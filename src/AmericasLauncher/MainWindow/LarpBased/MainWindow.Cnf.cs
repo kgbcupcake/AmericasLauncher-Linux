@@ -1196,7 +1196,9 @@ public partial class MainWindow
         var vodka = CnfIsVodka;
         var miniXs = CnfIsMiniXs;
         var gimzzy = CnfIsGimzzy;
-        var direct = vodka || miniXs || gimzzy || !OperatingSystem.IsWindows() || saveDataRoot != null;
+        // Larpcity's launch.ps1 clears every LARP_* variable, so with Performance choices it is started as on Linux, without the script.
+        var direct = vodka || miniXs || gimzzy || !OperatingSystem.IsWindows() || saveDataRoot != null
+            || (CnfIsCommunity && _config.VodkaOptions.GetValueOrDefault(CnfOptionsKey) is { Count: > 0 });
         var exeName = vodka ? CnfService.VodkaExe : miniXs ? CnfService.MiniXsExe : "larp.exe";
         var script = seriesS ? "series-s.cmd" : "series-x.cmd";
         var name = direct ? exeName : CnfScriptName(script);
@@ -1269,10 +1271,11 @@ public partial class MainWindow
                     CnfLog("DLSS frame generation is off in settings.ini: VODKA starts without Streamline and the MFG Unlocker (under Wine their frame pacer fails at every frame). DLSS upscaling still works; turn frame generation on in Game settings and start again to use it.");
                 var start = vodka
                     ? CnfService.PlanVodkaStart(Win(folder), Win(gameExe), seriesS, CnfResolution, streamline, watchdogOff: CnfWatchdogOff,
-                        options: CnfVodkaChoices, rainFix: !CnfIsVodkaRdna)
+                        options: CnfVodkaChoices, rainFix: !CnfIsVodkaRdna, performance: CnfPerformance?.Options)
                     : miniXs ? CnfService.PlanMiniXsStart(Win(folder), Win(gameExe), seriesS, CnfResolution, watchdogOff: CnfWatchdogOff)
                     : gimzzy ? GimzzyStart(folder, gameExe, seriesS)
-                    : CnfService.PlanStart(File.Exists(options) ? File.ReadAllText(options) : "", Win(folder), Win(gameExe), seriesS, watchdogOff: CnfWatchdogOff);
+                    : CnfService.PlanStart(File.Exists(options) ? File.ReadAllText(options) : "", Win(folder), Win(gameExe), seriesS, watchdogOff: CnfWatchdogOff,
+                        performance: CnfIsCommunity ? _config.VodkaOptions.GetValueOrDefault(CnfOptionsKey) : null);
                 var startEnv = new Dictionary<string, string?>(start.Environment);
                 if (saveDataRoot != null)
                 {

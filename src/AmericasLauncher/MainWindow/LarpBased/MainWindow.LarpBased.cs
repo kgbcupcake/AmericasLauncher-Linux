@@ -81,7 +81,8 @@ public partial class MainWindow
         var extra = Read(Path.Combine(bin, "extra-env.txt")) ?? Read(Path.Combine(bin, "extra-env.defaults.txt"));
         return CnfService.PlanGimzzyStart(Read(Path.Combine(folder, "options.ini")) ?? "", extra, Win(folder), Win(gameExe), seriesS,
             CnfResolution, CnfWatchdogOff, coreUltra: CpuIsCoreUltra(),
-            hasBindings: File.Exists(Path.Combine(bin, "bindings.ini")), hasMfg: File.Exists(Path.Combine(bin, "mfg", "MFGUnlocker.dll")));
+            hasBindings: File.Exists(Path.Combine(bin, "bindings.ini")), hasMfg: File.Exists(Path.Combine(bin, "mfg", "MFGUnlocker.dll")),
+            performance: _config.VodkaOptions.GetValueOrDefault(CnfOptionsKey));
     }
 
     /// <summary>An Intel Core Ultra (Arrow Lake / Meteor Lake) CPU, from /proc/cpuinfo on Linux. Never throws.</summary>

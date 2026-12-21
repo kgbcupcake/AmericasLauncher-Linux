@@ -80,9 +80,13 @@ public partial class MainWindow
         }
         if (CnfExtrasPanel == null) return;
         CnfExtrasPanel.IsVisible = CnfIsVodka || CnfIsMiniXs || CnfIsGimzzy;
-        CnfRunnerToolsPanel.IsVisible = CnfIsVodka || CnfIsMiniXs;
-        CnfRuntimeButton.IsVisible = CnfIsVodka || CnfIsMiniXs;   // Gimzzy brings its DLSS and FSR files in its zip
-        CnfPerformanceButton.IsVisible = CnfIsVodka && !CnfIsVodkaRdna;   // the options are for NVIDIA cards
+        // Runner setup shows for every runner with a card in it: Runtime files (VODKA, MiniXS), Pre-settings (VODKA) and
+        // Performance (each runner whose documentation describes tuning variables: CnfService.PerformanceFor).
+        var performance = CnfPerformance;
+        CnfRunnerToolsPanel.IsVisible = CnfIsVodka || CnfIsMiniXs || performance != null;
+        CnfRuntimeButton.IsVisible = CnfIsVodka || CnfIsMiniXs;   // Gimzzy and Larpcity bring their DLSS and FSR files in their zip
+        CnfPerformanceButton.IsVisible = performance != null;
+        if (performance != null) ToolTip.SetTip(CnfPerformanceButton, $"Tune {performance.Name}'s pipeline, memory and processor options.");
         CnfPreSettingsButton.IsVisible = CnfIsVodka;
         ShowVodkaOptions();
         ShowCnfPresets();

@@ -431,7 +431,8 @@ public static partial class CnfService
     /// arguments of larp.exe. The paths are the ones the runner sees (Windows paths). Throws
     /// <see cref="InvalidDataException"/> for an options.ini the script would refuse too.
     /// </summary>
-    public static CnfStart PlanStart(string optionsIni, string folder, string gameExe, bool seriesS, bool intro = false, bool watchdogOff = false)
+    public static CnfStart PlanStart(string optionsIni, string folder, string gameExe, bool seriesS, bool intro = false, bool watchdogOff = false,
+        IReadOnlyDictionary<string, bool>? performance = null)
     {
         var frameRate = "60";
         var budget = "default";
@@ -463,6 +464,7 @@ public static partial class CnfService
             ["LARP_PROMPTS"] = "auto",
             ["LARP_TRAINER"] = "1",
         };
+        ApplyPerformanceOptions(environment, CommunityPerformanceOptions, performance);
         ApplyTitleWatchdog(environment, watchdogOff);
         var args = $"run \"{gameExe}\" --execute";
         if (seriesS) args += " --console series-s";
@@ -483,7 +485,7 @@ public static partial class CnfService
     /// vodka.exe does not find the one beside it either.
     /// </summary>
     public static CnfStart PlanVodkaStart(string folder, string gameExe, bool seriesS, string resolution = "default", bool streamline = true, bool watchdogOff = false,
-        IReadOnlyDictionary<string, bool>? options = null, bool rainFix = true)
+        IReadOnlyDictionary<string, bool>? options = null, bool rainFix = true, IEnumerable<VodkaOption>? performance = null)
     {
         var home = folder.TrimEnd('\\', '/');
         var environment = new Dictionary<string, string?>
@@ -496,7 +498,7 @@ public static partial class CnfService
             ["LARP_XESS_PATH"] = home + "\\xess",   // where Runtime puts Intel XeSS (get-runtimes.ps1's folder)
         };
         if (streamline) environment["LARP_MFG_UNLOCKER"] = home + "\\mfg\\MFGUnlocker.dll";
-        var skipIntro = ApplyVodkaOptions(environment, options, rainFix);
+        var skipIntro = ApplyVodkaOptions(environment, options, rainFix, performance);
         ApplyVodkaDefaults(environment);
         ApplyResolution(environment, resolution);
         ApplyTitleWatchdog(environment, watchdogOff);
@@ -516,7 +518,8 @@ public static partial class CnfService
     /// when options.ini leaves them at default (the script's fix for seconds-long freezes).
     /// </summary>
     public static CnfStart PlanGimzzyStart(string optionsIni, string? extraEnv, string folder, string gameExe, bool seriesS,
-        string resolution = "default", bool watchdogOff = false, bool coreUltra = false, bool hasBindings = true, bool hasMfg = false, bool intro = false)
+        string resolution = "default", bool watchdogOff = false, bool coreUltra = false, bool hasBindings = true, bool hasMfg = false, bool intro = false,
+        IReadOnlyDictionary<string, bool>? performance = null)
     {
         var opt = new Dictionary<string, string>
         {
@@ -568,6 +571,7 @@ public static partial class CnfService
         environment["LARP_DLSS_PATH"] = bin + "\\dlss";
         environment["LARP_FSR_PATH"] = bin + "\\fsr";
         if (hasMfg) environment["LARP_MFG_UNLOCKER_DLL"] = bin + "\\mfg\\MFGUnlocker.dll";
+        ApplyPerformanceOptions(environment, GimzzyPerformanceOptions, performance);
         ApplyResolution(environment, resolution);
         ApplyTitleWatchdog(environment, watchdogOff);
 
@@ -584,7 +588,9 @@ public static partial class CnfService
 
     /// <summary>One of VODKA's game options (upstream's Game Settings checkboxes): the variable, what it is set to when
     /// on and when off ("" = left out), and what VODKA does when it is not set.</summary>
-    public sealed record VodkaOption(string Label, string Key, string OnValue, string OffValue, bool DefaultOn, string Group = "");
+    /// <summary>Also: variables set along with this one when it is on and left out with it when off (Gimzzy's compile switches go together).</summary>
+    public sealed record VodkaOption(string Label, string Key, string OnValue, string OffValue, bool DefaultOn, string Group = "",
+        IReadOnlyDictionary<string, string>? Also = null);
 
     public const string VodkaSkipIntroKey = "skipIntro";
     public const string VodkaSkipIntroArg = "-skipToIIS";
@@ -685,17 +691,16 @@ public static partial class CnfService
             if (!environment.ContainsKey(key) && Environment.GetEnvironmentVariable(key) == null) environment[key] = value;
     }
 
-    /// <summary>Apply the player's choices and return whether the intro should be skipped.</summary>
-    public static bool ApplyVodkaOptions(IDictionary<string, string?> environment, IReadOnlyDictionary<string, bool>? choices, bool rainFix = true)
+    /// <summary>Apply the player's choices and return whether the intro should be skipped. <paramref name="performance"/>:
+    /// the runner's Performance switches (VODKA's when not given; Vodka-RDNA has its own).</summary>
+    public static bool ApplyVodkaOptions(IDictionary<string, string?> environment, IReadOnlyDictionary<string, bool>? choices, bool rainFix = true,
+        IEnumerable<VodkaOption>? performance = null)
     {
         if (choices != null)
-            foreach (var option in VodkaOptions.Concat(VodkaPerformanceOptions))
+            foreach (var option in VodkaOptions.Concat(performance ?? VodkaPerformanceOptions))
             {
                 if (option.Key == VodkaRainFixKey && !rainFix) continue;
-                if (!choices.TryGetValue(option.Key, out var on)) continue;
-                var value = on ? option.OnValue : option.OffValue;
-                if (value.Length > 0) environment[option.Key] = value;
-                else environment.Remove(option.Key);
+                if (choices.TryGetValue(option.Key, out var on)) ApplyOption(environment, option, on);
             }
         return choices != null && choices.TryGetValue(VodkaSkipIntroKey, out var skip) && skip;
     }

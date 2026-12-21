@@ -68,8 +68,8 @@ public partial class MainWindow
 
     private void SetVodkaOption(string key, string label, bool on)
     {
-        if (!_config.VodkaOptions.TryGetValue(CnfVodkaKey, out var choices))
-            _config.VodkaOptions[CnfVodkaKey] = choices = new Dictionary<string, bool>();
+        if (!_config.VodkaOptions.TryGetValue(CnfOptionsKey, out var choices))
+            _config.VodkaOptions[CnfOptionsKey] = choices = new Dictionary<string, bool>();
         if (choices.TryGetValue(key, out var was) && was == on) return;
         choices[key] = on;
         _configService.Save(_config);
