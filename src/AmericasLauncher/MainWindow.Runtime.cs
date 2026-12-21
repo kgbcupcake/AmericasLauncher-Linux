@@ -171,10 +171,10 @@ public partial class MainWindow
         UpdateCnfState();
         var present = new Dictionary<string, bool>();
         var shadersThere = false;
-        string? nvidiaCard = null;
+        List<string>? nvidiaCards = null;
         try
         {
-            nvidiaCard = CnfIsVodkaRdna ? null : await DlssNeuralRendering.NvidiaCardNameAsync();
+            nvidiaCards = CnfIsVodkaRdna ? null : await DlssNeuralRendering.NvidiaCardNamesAsync();
             await Task.Run(() =>
             {
                 foreach (var c in components) present[c.Key] = RuntimeInstaller.Missing(c, folder).Count == 0;
@@ -197,9 +197,9 @@ public partial class MainWindow
             IsChecked = !shadersThere, Margin = new Thickness(0, 0, 0, 8), FontSize = 13, Foreground = Hex("#E2E8F0"),
         };
         // DLSS 5 Neural Rendering (NVIDIA only, not in VODKA's list): its own pinned archive, one build per card generation.
-        var blackwell = DlssNeuralRendering.IsBlackwell(nvidiaCard);
-        var nrThere = File.Exists(Path.Combine(folder, DlssNeuralRendering.RelativePath(blackwell)));
-        var nrBox = nvidiaCard == null ? null : new CheckBox
+        var nrBuilds = DlssNeuralRendering.BuildsFor(nvidiaCards ?? []);
+        var nrThere = DlssNeuralRendering.Installed(folder, nrBuilds);
+        var nrBox = nvidiaCards is not { Count: > 0 } ? null : new CheckBox
         {
             Content = Localizer.T("NVIDIA DLSS 5 Neural Rendering 310.9.16 (experimental, about 745 MB)") + (nrThere ? "  (installed)" : "") + "  (optional)",
             IsChecked = false, Margin = new Thickness(0, 0, 0, 8), FontSize = 13, Foreground = Hex("#E2E8F0"),
@@ -223,7 +223,7 @@ public partial class MainWindow
                 {
                     _cnfNote = "Downloading DLSS 5 Neural Rendering (about 745 MB)...";
                     UpdateCnfState();
-                    await DlssNeuralRendering.InstallAsync(NvidiaHttp, folder, blackwell, CnfLog);
+                    await DlssNeuralRendering.InstallAsync(NvidiaHttp, folder, nrBuilds, CnfLog);
                 }
                 if (shaderBox.IsChecked == true)
                 {

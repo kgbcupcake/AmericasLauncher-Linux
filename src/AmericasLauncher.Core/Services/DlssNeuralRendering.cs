@@ -10,7 +10,7 @@ namespace AmericasLauncher.Services;
 
 /// <summary>
 /// DLSS 5 Neural Rendering (experimental, off by default in VODKA). The same pins as VODKA's own launcher
-/// (launcher/src-tauri/src/runtimes.rs) and upstream's launcher: one 745 MB archive, one DLL taken out of it.
+/// (launcher/src-tauri/src/runtimes.rs) and upstream's launcher: one 745 MB archive, one DLL taken out of it (two on a PC with an RTX 50 and an older RTX).
 ///  - RTX 50 (Blackwell): the NVIDIA-signed nvngx_dlssnr.dll, in dlss\.
 ///  - RTX 20/30/40: the unsigned openNR build, in dlss-nr-compat\. It must never be on NGX's search path (dlss\).
 /// VODKA's get-runtimes.ps1 does not list it, so it is downloaded here on its own.
@@ -30,45 +30,66 @@ public static class DlssNeuralRendering
     private const string CompatMember = "nvngx_dlssnr.dll";
     private const string CompatSha256 = "CDFA6C1EC784867182164C7836F324F087B5C9F374D0C9FE46F54999FEABF3ED";
 
-    // RTX 50 series, including RTX PRO Blackwell. "RTX 5000 Ada" is an older card with the same model number.
-    private static readonly Regex BlackwellName = new(@"\bRTX (PRO )?50\d{2}\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
-
-    /// <summary>Whether the card is an RTX 50 (Blackwell), which gets the signed build.</summary>
-    public static bool IsBlackwell(string? gpuName) =>
-        !string.IsNullOrWhiteSpace(gpuName) && BlackwellName.IsMatch(gpuName) &&
-        !gpuName.Contains("Ada", StringComparison.OrdinalIgnoreCase);
-
-    /// <summary>The file a card needs, relative to vodka.exe's folder.</summary>
-    public static string RelativePath(bool blackwell) => Path.Combine(blackwell ? SignedFolder : CompatFolder, Dll);
-
-    /// <summary>The first NVIDIA card's name from nvidia-smi, or null (no NVIDIA card, no driver tool, or Windows).</summary>
-    public static async Task<string?> NvidiaCardNameAsync(CancellationToken ct = default)
+    /// <summary>One build of the DLL: the folder beside vodka.exe it goes in, its member in the archive and its SHA-256.</summary>
+    public sealed record Build(string Folder, string Member, string Sha256)
     {
-        if (OperatingSystem.IsWindows() || LinuxPlatform.FindTool("nvidia-smi") is not { } smi) return null;
+        public string RelativePath => Path.Combine(Folder, Dll);
+        public bool Signed => Folder == SignedFolder;
+    }
+
+    private static readonly Build SignedBuild = new(SignedFolder, SignedMember, SignedSha256);
+    private static readonly Build CompatBuild = new(CompatFolder, CompatMember, CompatSha256);
+
+    // A workstation's model number alone is ambiguous (RTX 5000 Ada against RTX PRO 5000 Blackwell). Upstream PR #1091.
+    private const RegexOptions Options = RegexOptions.IgnoreCase | RegexOptions.CultureInvariant;
+    private static readonly Regex BlackwellName = new(@"\bRTX\s+(?:50[1-9]\d(?:\s?Ti|D)?|PRO\s+(?:5000|\d{3,4}\s+Blackwell))\b", Options);
+    private static readonly Regex OlderRtxName = new(@"\bRTX\s+(?:[234]0[1-9]\d(?:\s?Ti|D)?|A\d{3,4}|\d{4}(?:\s+SFF)?\s+Ada)\b", Options);
+
+    /// <summary>
+    /// The builds a PC needs for all its NVIDIA cards (upstream v3.5.0, mixed RTX systems): the runner picks the card at
+    /// the start, so a PC with an RTX 50 and an older RTX gets both. With no RTX 50 found, the openNR build, as before.
+    /// </summary>
+    public static Build[] BuildsFor(IEnumerable<string> names)
+    {
+        bool signed = false, compat = false;
+        foreach (var name in names)
+        {
+            if (BlackwellName.IsMatch(name)) signed = true;
+            else if (OlderRtxName.IsMatch(name)) compat = true;
+        }
+        if (!signed) return [CompatBuild];
+        return compat ? [SignedBuild, CompatBuild] : [SignedBuild];
+    }
+
+    public static bool Installed(string dir, IEnumerable<Build> builds) => builds.All(b => File.Exists(Path.Combine(dir, b.RelativePath)));
+
+    /// <summary>The names of all NVIDIA cards from nvidia-smi; empty when there is none, no driver tool, or on Windows.</summary>
+    public static async Task<List<string>> NvidiaCardNamesAsync(CancellationToken ct = default)
+    {
+        if (OperatingSystem.IsWindows() || LinuxPlatform.FindTool("nvidia-smi") is not { } smi) return [];
         try
         {
             using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
             cts.CancelAfter(TimeSpan.FromSeconds(5));
             var output = await ProcessRunner.RunAndCaptureAsync(smi, "--query-gpu=name --format=csv,noheader", null, cts.Token);
-            var name = output.Split('\n').Select(l => l.Trim()).FirstOrDefault(l => l.Length > 0);
-            return name;
+            return output.Split('\n').Select(l => l.Trim()).Where(l => l.Length > 0).ToList();
         }
         catch (Exception e) when (e is IOException or OperationCanceledException or System.ComponentModel.Win32Exception)
         {
-            return null;
+            return [];
         }
     }
 
     /// <summary>
-    /// Downloads the pinned archive, takes the one DLL the card needs out of it and puts it into
-    /// <paramref name="outputDir"/>. Nothing is replaced unless the DLL matches its pinned SHA-256.
+    /// Downloads the pinned archive once and takes each build the PC needs out of it into <paramref name="outputDir"/>.
+    /// Every DLL is checked against its pinned SHA-256 before it replaces anything.
     /// </summary>
-    public static async Task InstallAsync(HttpClient http, string outputDir, bool blackwell, Action<string> log, CancellationToken ct = default)
+    public static async Task InstallAsync(HttpClient http, string outputDir, IReadOnlyList<Build> builds, Action<string> log, CancellationToken ct = default)
     {
-        var (folder, member, sha) = blackwell ? (SignedFolder, SignedMember, SignedSha256) : (CompatFolder, CompatMember, CompatSha256);
-        log(blackwell
-            ? $"DLSS 5 Neural Rendering: RTX 50 card, using the NVIDIA-signed build in {folder}."
-            : $"DLSS 5 Neural Rendering: using the unsigned openNR build in {folder} (RTX 20/30/40).");
+        foreach (var build in builds)
+            log(build.Signed
+                ? $"DLSS 5 Neural Rendering: RTX 50 card, using the NVIDIA-signed build in {build.Folder}."
+                : $"DLSS 5 Neural Rendering: using the unsigned openNR build in {build.Folder} (RTX 20/30/40).");
         log("Downloading the archive (about 745 MB) from github.com/ShyVortex/dlss-unlocked...");
 
         var temp = Directory.CreateTempSubdirectory("al-dlss-nr-").FullName;
@@ -84,10 +105,11 @@ public static class DlssNeuralRendering
             }
             if (!string.Equals(await Sha256Async(archive, ct), ArchiveSha256, StringComparison.OrdinalIgnoreCase))
                 throw new InvalidDataException("The DLSS 5 archive does not match its pinned SHA-256. Nothing was installed.");
-
-            var installed = Path.Combine(outputDir, folder, Dll);
-            await ExtractMemberAsync(archive, member, sha, installed, ct);
-            log($"{Path.Combine(folder, Dll)} is installed.");
+            foreach (var build in builds)
+            {
+                await ExtractMemberAsync(archive, build.Member, build.Sha256, Path.Combine(outputDir, build.RelativePath), ct);
+                log($"{build.RelativePath} is installed.");
+            }
         }
         finally
         {
