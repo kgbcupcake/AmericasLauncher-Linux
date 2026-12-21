@@ -186,8 +186,8 @@ public sealed class LauncherUpdateService
     }
 
     /// <summary>
-    /// The same check without the API: the tag comes from where the release page redirects to, and the zip is the
-    /// one release.yml uploads (AmericasLauncher-&lt;tag&gt;-win-x64.zip). A HEAD request tells whether it is there
+    /// The same check without the API: the tag comes from where the release page redirects to, and the download is the
+    /// one release.yml uploads for this system (see AssetName). A HEAD request tells whether it is there
     /// yet and its size, which the download is checked against. The API's SHA-256 digest is not available here.
     /// </summary>
     private static async Task<LauncherUpdateResult> CheckViaReleasePageAsync(CancellationToken ct)
@@ -210,7 +210,7 @@ public sealed class LauncherUpdateService
         if (tag.Length == 0) return NoRelease();
 
         var escapedTag = Uri.EscapeDataString(tag);
-        var zipUrl = $"https://github.com/{Repository}/releases/download/{escapedTag}/AmericasLauncher-{escapedTag}-win-x64.zip";
+        var zipUrl = $"https://github.com/{Repository}/releases/download/{escapedTag}/{AssetName(escapedTag, OperatingSystem.IsWindows(), AppImagePath != null)}";
         string? downloadUrl = null;
         long size = 0;
         using (var req = HeadRequest(zipUrl, "*/*"))
@@ -226,6 +226,15 @@ public sealed class LauncherUpdateService
 
         return Compare(tag, page.GetLeftPart(UriPartial.Path), downloadUrl, null, size, null);
     }
+
+    /// <summary>
+    /// The file name release.yml gives this system's download, the same one <see cref="FindAsset"/> picks from the
+    /// API: the AppImage, the linux-x64 .tar.gz, or (Windows) the win-x64 zip.
+    /// </summary>
+    internal static string AssetName(string tag, bool windows, bool appImage) =>
+        appImage ? $"AmericasLauncher-{tag}-x86_64.AppImage"
+        : windows ? $"AmericasLauncher-{tag}-win-x64.zip"
+        : $"AmericasLauncher-{tag}-linux-x64.tar.gz";
 
     /// <summary>
     /// A HEAD request to github.com. It sets its own Accept header: the client's default (the API's JSON type)
