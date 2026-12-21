@@ -475,6 +475,28 @@
         </Style>
     </ControlTheme>
 
+    <!-- Save artwork card: the Save page Auto Save list and the Profiles starting-save picker. -->
+    <DataTemplate x:Key="SaveCardTemplate">
+        <Border Width="220" Height="158" Background="{StaticResource InputBrush}" BorderBrush="{StaticResource CardBorderBrush}"
+                BorderThickness="1" CornerRadius="12" Margin="0,0,9,9" ClipToBounds="True">
+            <Grid>
+                <Image Source="{Binding Artwork}" Stretch="UniformToFill"/>
+                <Border VerticalAlignment="Bottom" Height="76">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                            <GradientStop Color="#00000000" Offset="0"/>
+                            <GradientStop Color="#E6101822" Offset="1"/>
+                        </LinearGradientBrush>
+                    </Border.Background>
+                </Border>
+                <StackPanel VerticalAlignment="Bottom" Margin="10,8,10,9" Spacing="2">
+                    <TextBlock Text="{Binding Name}" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextBrightBrush}" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Text="{Binding InstalledOn}" FontSize="9.5" Foreground="{StaticResource OnlineBrush}" TextTrimming="CharacterEllipsis"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+    </DataTemplate>
+
     <!-- Save artwork cards: keep selection visible with a fine rounded outline, never a filled square. -->
     <ControlTheme x:Key="SaveCardItemStyle" TargetType="ListBoxItem">
         <Setter Property="Padding" Value="0"/>

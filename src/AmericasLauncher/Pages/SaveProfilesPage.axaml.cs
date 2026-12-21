@@ -13,5 +13,7 @@ public partial class SaveProfilesPage : UserControl
     private void New_Click(object? sender, RoutedEventArgs e) => Host?.SaveProfileNew_Click();
     private void Rename_Click(object? sender, RoutedEventArgs e) => Host?.SaveProfileRename_Click();
     private void Remove_Click(object? sender, RoutedEventArgs e) => Host?.SaveProfileRemove_Click();
+    private void ChooseSave_Click(object? sender, RoutedEventArgs e) => Host?.SaveProfileChooseSave_Click();
+    private void LocalSaves_Click(object? sender, RoutedEventArgs e) => Host?.SaveProfileLocalSaves_Click();
     private void Open_Click(object? sender, RoutedEventArgs e) => Host?.SaveProfileOpen_Click();
 }

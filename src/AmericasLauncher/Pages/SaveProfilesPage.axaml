@@ -59,6 +59,29 @@
                         </Border>
                         <Button x:Name="OpenDataButton" Content="Open data folder" Theme="{StaticResource SecondaryButton}"
                                 HorizontalAlignment="Left" Click="Open_Click"/>
+                        <Border Background="{StaticResource InputBrush}" BorderBrush="{StaticResource CardBorderBrush}"
+                                BorderThickness="1" CornerRadius="10" Padding="12">
+                            <StackPanel Spacing="7">
+                                <TextBlock Text="SAVES IN THIS PROFILE" FontSize="10.5" FontWeight="Bold" Foreground="{StaticResource TextDimBrush}"/>
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock x:Name="ProfileSaveTitleText" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center"
+                                               Foreground="{StaticResource TextBrightBrush}" TextWrapping="Wrap"/>
+                                    <TextBlock x:Name="ProfileSaveProgressText" Grid.Column="1" FontSize="15" FontWeight="Bold" Margin="10,0,0,0"
+                                               VerticalAlignment="Center" Foreground="#7BE0D4"/>
+                                </Grid>
+                                <ContentControl x:Name="ProfileSaveProgressHost"/>
+                                <TextBlock x:Name="ProfileSaveDetailText" FontSize="11.5" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap"/>
+                                <TextBlock x:Name="StartingSaveText" FontSize="11.5" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap"/>
+                                <TextBlock Text="Install a save copies one from Save &gt; Auto Save; Local saves copies the saves you are already playing in another profile or runner. Only this profile changes. The profile's current saves are kept once as saves.old (Re-Save on the Save page brings them back)."
+                                           FontSize="11.5" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap"/>
+                                <WrapPanel Margin="0,4,0,0">
+                                    <Button x:Name="ChooseSaveButton" Content="Install a save..." Theme="{StaticResource PatriotBlueButton}"
+                                            Margin="0,0,10,0" Click="ChooseSave_Click"/>
+                                    <Button x:Name="LocalSavesButton" Content="Local saves..." Theme="{StaticResource SecondaryButton}"
+                                            Click="LocalSaves_Click"/>
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
                         <TextBlock Text="Renaming a named profile keeps its saves and backup history. Default always uses the runner's existing folder. Some runner options are shared across profiles."
                                    FontSize="12" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap"/>
                     </StackPanel>

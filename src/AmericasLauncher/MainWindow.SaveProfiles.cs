@@ -84,6 +84,257 @@ public partial class MainWindow
         SaveProfilesView.RenameButton.IsEnabled = profile != null;
         SaveProfilesView.RemoveButton.IsEnabled = profile != null;
         SaveProfilesView.OpenDataButton.IsEnabled = data != null;
+        ShowStartingSave(runner);
+    }
+
+    private int _profileSaveScan;
+
+    /// <summary>Reads the saves already in the selected profile (title, progress, slots, like Backups) and which Auto Save it started from.</summary>
+    private async void ShowStartingSave(string? runner)
+    {
+        var view = SaveProfilesView;
+        var label = runner == null ? null : AutoSaveLabelForRunner(runner);
+        var started = label != null && _config.AutoSaveInstalled.TryGetValue(AutoSaveInstalledKey(label), out var n) ? n : null;
+        view.StartingSaveText.Text = started == null ? "" : "Started from: " + started;
+        view.StartingSaveText.IsVisible = started != null;
+        view.ChooseSaveButton.IsEnabled = label != null && !_autoSaveBusy;
+        view.LocalSavesButton.IsEnabled = label != null && !_autoSaveBusy;
+
+        var scan = ++_profileSaveScan;
+        var saves = label == null ? null : AutoSaveSavesFolder(label);
+        view.ProfileSaveProgressHost.Content = null;
+        view.ProfileSaveProgressText.Text = "";
+        if (saves == null || !Directory.Exists(saves))
+        {
+            view.ProfileSaveTitleText.Text = label == null ? "Not available for this runner" : "No saves yet";
+            view.ProfileSaveDetailText.Text = label == null ? "" : "Play once with this profile, or install a save below.";
+            return;
+        }
+        view.ProfileSaveTitleText.Text = "Reading saves...";
+        view.ProfileSaveDetailText.Text = "";
+        SaveScanner.SaveSummary? summary = null;
+        string? error = null;
+        try { summary = await Task.Run(() => SaveScanner.Scan(saves)); }
+        catch (Exception ex) { error = ex.Message; }
+        if (scan != _profileSaveScan) return;   // another runner or profile was picked meanwhile
+        ToolTip.SetTip(view.ProfileSaveTitleText, saves);
+        if (summary is not { HasSaves: true })
+        {
+            view.ProfileSaveTitleText.Text = error != null ? "Could not read the saves" : "No save slots yet";
+            view.ProfileSaveDetailText.Text = error ?? "Play once with this profile, or install a save below.";
+            return;
+        }
+        view.ProfileSaveTitleText.Text = string.IsNullOrEmpty(summary.Title) ? "untitled" : summary.Title;
+        view.ProfileSaveProgressText.Text = SaveScanner.FormatProgress(summary.Progress);
+        view.ProfileSaveProgressHost.Content = SbProgressBar(summary.Progress, 4, new Thickness(0));
+        view.ProfileSaveDetailText.Text = summary.Slots.Count + " save slot" + (summary.Slots.Count == 1 ? "" : "s")
+            + (summary.SavedAtUtc is { } at ? " · last saved " + at.ToLocalTime().ToString("g") : "");
+    }
+
+    /// <summary>Profiles > Starting save: pick a save from the Auto Save list and install it into this runner's selected profile.</summary>
+    internal async void SaveProfileChooseSave_Click()
+    {
+        if (CurrentSaveProfileRunner is not { } runner || AutoSaveLabelForRunner(runner) is not { } label) return;
+        if (GameRunningHere || _cnfRunning || !await CanModifyAutoSavesAsync("Starting save")) return;
+        var profileName = SaveProfilesView.SelectedSaveProfileNameText.Text ?? "this profile";
+
+        if (!_autoSaveLoaded)
+        {
+            _autoSaveLoaded = true;
+            await RefreshAutoSaveListAsync();
+        }
+        var saves = AutoSaveCardItems();
+        if (saves.Count == 0)
+        {
+            await LocBox.Show("No saves are available. Check the connection, or import a save on the Save page.", "Starting save", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+        _config.AutoSaveInstalled.TryGetValue(AutoSaveInstalledKey(label), out var current);
+        var list = new ListBox
+        {
+            ItemsSource = saves, Height = 430, Background = Avalonia.Media.Brushes.Transparent, BorderThickness = new Thickness(0),
+            SelectionMode = SelectionMode.Single,
+            ItemsPanel = new Avalonia.Controls.Templates.FuncTemplate<Panel?>(() => new WrapPanel()),
+            ItemTemplate = (Avalonia.Controls.Templates.IDataTemplate)this.FindResource("SaveCardTemplate")!,
+            ItemContainerTheme = (Avalonia.Styling.ControlTheme)this.FindResource("SaveCardItemStyle")!
+        };
+        list.SelectedItem = saves.FirstOrDefault(s => s.Name == current);
+        var ok = Dialogs.NewButton("Install", primary: true);
+        ok.IsDefault = true;
+        ok.Margin = new Thickness(0, 0, 8, 0);
+        ok.IsEnabled = list.SelectedItem != null;
+        list.SelectionChanged += (_, _) => ok.IsEnabled = list.SelectedItem != null;
+        var cancel = Dialogs.NewButton("Cancel", primary: false);
+        cancel.IsCancel = true;
+        var win = Dialogs.NewWindow("Starting save", 760, 600);
+        var picked = false;
+        ok.Click += (_, _) => { if (list.SelectedItem != null) { picked = true; win.Close(); } };
+        cancel.Click += (_, _) => win.Close();
+        list.DoubleTapped += (_, _) => { if (list.SelectedItem != null) { picked = true; win.Close(); } };
+        var title = new TextBlock
+        {
+            Text = "Install a save into \"" + profileName + "\" (" + AutoSaveDisplayLabel(label) + "):",
+            FontSize = 14, Margin = new Thickness(0, 0, 0, 12), TextWrapping = Avalonia.Media.TextWrapping.Wrap
+        };
+        win.Content = Dialogs.Layout([title, list], ok, cancel);
+        await Dialogs.ShowAsync(win, this);
+        if (!picked || list.SelectedItem is not AutoSaveItem save) return;
+
+        if (await EnsureProfileSavesFolderAsync(runner, label, null) == null) return;
+        AutoSaveLog($"Starting save \"{save.Name}\" for {runner} / {profileName} ({save.Url})");
+        await InstallAutoSaveAsync(save.Name, save.Url, [label]);
+        ShowSaveProfilePath();
+    }
+
+    /// <summary>The selected profile's saves folder. A new profile has no data\TITLE_ID\saves until its first Play, so it is made
+    /// with the runner's own TITLE_ID (or <paramref name="titleHint"/>'s when the runner has never been started).</summary>
+    private async Task<string?> EnsureProfileSavesFolderAsync(string runner, string label, string? titleHint)
+    {
+        if (AutoSaveSavesFolder(label) is { } existing) return existing;
+        string? dataRoot;
+        try { dataRoot = SaveProfilePaths.SelectedDataRoot(_config, runner); }
+        catch (Exception ex) when (ex is InvalidDataException or IOException)
+        {
+            await LocBox.Show(ex.Message, "Profiles", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return null;
+        }
+        var titleSaves = FindSavesFolderIn(AutoSaveDefaultData(label)) ?? titleHint;
+        if (dataRoot == null || titleSaves == null)
+        {
+            await LocBox.Show("Start " + AutoSaveDisplayLabel(label) + " once first, so the game creates its save folder (data\\<TITLE_ID>\\saves). Then try again.",
+                "Profiles", MessageBoxButton.OK, MessageBoxImage.Information);
+            return null;
+        }
+        var saves = Path.Combine(dataRoot, Path.GetFileName(Path.GetDirectoryName(titleSaves)!), "saves");
+        try { Directory.CreateDirectory(saves); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            await LocBox.Show("Could not create the profile's save folder: " + ex.Message, "Profiles", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return null;
+        }
+        AutoSaveLog($"Profiles: made {saves} for {runner}");
+        return saves;
+    }
+
+    /// <summary>Every saves folder on this PC with save slots: each runner's Default and named profiles.</summary>
+    private List<(string Runner, string Profile, string Saves)> LocalSaveFolders()
+    {
+        var result = new List<(string, string, string)>();
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var label in AutoSaveAllLabels.Concat(_launchProfiles.Select(p => "Launch:" + p.Id)))
+        {
+            var runner = AutoSaveRunnerId(label);
+            void Add(string profile, string? saves)
+            {
+                if (saves != null && Directory.Exists(saves) && seen.Add(Path.GetFullPath(saves)))
+                    result.Add((AutoSaveDisplayLabel(label), profile, saves));
+            }
+            Add("Default", FindSavesFolderIn(AutoSaveDefaultData(label)));
+            if (runner.Length == 0) continue;
+            foreach (var p in _config.SaveProfiles.Where(p => string.Equals(p.RunnerId, runner, StringComparison.OrdinalIgnoreCase)))
+            {
+                try { Add(p.Name, FindSavesFolderIn(SaveProfilePaths.DataRoot(p))); }
+                catch (Exception ex) when (ex is InvalidDataException or IOException) { }
+            }
+        }
+        return result;
+    }
+
+    /// <summary>Profiles > Local saves: copy the saves already being played in another profile or runner into this profile.</summary>
+    internal async void SaveProfileLocalSaves_Click()
+    {
+        if (CurrentSaveProfileRunner is not { } runner || AutoSaveLabelForRunner(runner) is not { } label) return;
+        if (GameRunningHere || _cnfRunning || !await CanModifyAutoSavesAsync("Local saves")) return;
+        var profileName = SaveProfilesView.SelectedSaveProfileNameText.Text ?? "this profile";
+        var current = AutoSaveSavesFolder(label) is { } c ? Path.GetFullPath(c) : null;
+
+        var folders = LocalSaveFolders().Where(f => Path.GetFullPath(f.Saves) != current).ToList();
+        var scanned = await Task.Run(() => folders.Select(f =>
+        {
+            try { return (f.Runner, f.Profile, f.Saves, Summary: (SaveScanner.SaveSummary?)SaveScanner.Scan(f.Saves)); }
+            catch { return (f.Runner, f.Profile, f.Saves, Summary: (SaveScanner.SaveSummary?)null); }
+        }).Where(f => f.Summary is { HasSaves: true }).OrderByDescending(f => f.Summary!.SavedAtUtc).ToList());
+        if (scanned.Count == 0)
+        {
+            await LocBox.Show("No other profile or runner on this PC has save slots yet.", "Local saves", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+        var artwork = SaveCardArtwork.Value;
+        var cards = scanned.Select((f, i) => new AutoSaveItem(
+            (string.IsNullOrEmpty(f.Summary!.Title) ? "untitled" : f.Summary.Title) + " · " + SaveScanner.FormatProgress(f.Summary.Progress),
+            f.Saves,
+            "   " + f.Runner + " · " + f.Profile + " · " + f.Summary.Slots.Count + " slot" + (f.Summary.Slots.Count == 1 ? "" : "s"),
+            artwork[i % artwork.Length])).ToList();
+
+        var list = new ListBox
+        {
+            ItemsSource = cards, Height = 430, Background = Avalonia.Media.Brushes.Transparent, BorderThickness = new Thickness(0),
+            SelectionMode = SelectionMode.Single,
+            ItemsPanel = new Avalonia.Controls.Templates.FuncTemplate<Panel?>(() => new WrapPanel()),
+            ItemTemplate = (Avalonia.Controls.Templates.IDataTemplate)this.FindResource("SaveCardTemplate")!,
+            ItemContainerTheme = (Avalonia.Styling.ControlTheme)this.FindResource("SaveCardItemStyle")!
+        };
+        var ok = Dialogs.NewButton("Copy into profile", primary: true);
+        ok.IsDefault = true;
+        ok.IsEnabled = false;
+        ok.Margin = new Thickness(0, 0, 8, 0);
+        list.SelectionChanged += (_, _) => ok.IsEnabled = list.SelectedItem != null;
+        var cancel = Dialogs.NewButton("Cancel", primary: false);
+        cancel.IsCancel = true;
+        var win = Dialogs.NewWindow("Local saves", 760, 600);
+        var picked = false;
+        ok.Click += (_, _) => { if (list.SelectedItem != null) { picked = true; win.Close(); } };
+        cancel.Click += (_, _) => win.Close();
+        list.DoubleTapped += (_, _) => { if (list.SelectedItem != null) { picked = true; win.Close(); } };
+        var title = new TextBlock
+        {
+            Text = "Copy saves on this PC into \"" + profileName + "\" (" + AutoSaveDisplayLabel(label) + "). The source is not changed.",
+            FontSize = 14, Margin = new Thickness(0, 0, 0, 12), TextWrapping = Avalonia.Media.TextWrapping.Wrap
+        };
+        win.Content = Dialogs.Layout([title, list], ok, cancel);
+        await Dialogs.ShowAsync(win, this);
+        if (!picked || list.SelectedItem is not AutoSaveItem card) return;
+        var source = scanned[cards.IndexOf(card)];
+
+        if (!await CanModifyAutoSavesAsync("Local saves")) return;
+        var target = await EnsureProfileSavesFolderAsync(runner, label, source.Saves);
+        if (target == null) return;
+        if (Path.GetFullPath(target) == Path.GetFullPath(source.Saves)) return;
+        var from = source.Runner + " · " + source.Profile;
+        AutoSaveLog($"Local saves: copy {source.Saves} into {target} ({runner} / {profileName})");
+        _autoSaveBusy = true;
+        UpdateAutoSaveButtons();
+        ShowStartingSave(runner);
+        try
+        {
+            await Task.Run(() =>
+            {
+                var backup = AutoSaveBackupPath(target);
+                if (!Directory.Exists(backup) && Directory.EnumerateFileSystemEntries(target).Any())
+                    SaveZip.CopyBackup(target, backup);
+                var staging = target + ".copy";
+                if (Directory.Exists(staging)) Directory.Delete(staging, true);
+                SaveZip.CopyBackup(source.Saves, staging);
+                Directory.Delete(target, true);
+                Directory.Move(staging, target);
+            });
+            _config.AutoSaveInstalled[AutoSaveInstalledKey(label)] = "copy of " + from + " (" + source.Summary!.Title + ")";
+            _configService.Save(_config);
+            await LocBox.Show("Copied the saves from " + from + " into \"" + profileName + "\".\n\nStart the game with this profile and load the save from the game's menu.",
+                "Local saves", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            AutoSaveLog("  local copy failed: " + ex);
+            await LocBox.Show("Could not copy the saves: " + ex.Message, "Local saves", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+        finally
+        {
+            _autoSaveBusy = false;
+            UpdateAutoSaveButtons();
+            RebuildAutoSaveList();
+            ShowSaveProfilePath();
+        }
     }
 
     internal void SaveProfileChanged()

@@ -38,15 +38,23 @@ public partial class MainWindow
     private string AutoSaveDisplayLabel(string label) => label.StartsWith("Launch:", StringComparison.Ordinal)
         ? (_launchProfiles.FirstOrDefault(p => p.Id == label[7..])?.Name ?? label[7..]) + " (Launch)" : label;
 
+    /// <summary>The save-profile runner id behind an Auto Save label ("" for the shared Victory-based folder).</summary>
+    private static string AutoSaveRunnerId(string label) => label switch
+    {
+        AutoSaveDarner => "darner", AutoSaveCnf => "cnf-original", AutoSaveCommunity => "cnf-community",
+        AutoSaveVodka => "cnf-vodka", AutoSaveVodkaRdna => "cnf-vodka-rdna", AutoSaveMiniXs => "cnf-minixs",
+        AutoSaveGimzzy => "cnf-gimzzy", AutoSaveBogdy => "cnf-victory-bogdy", AutoSaveLmb => "cnf-lmb",
+        var launch when launch.StartsWith("Launch:", StringComparison.Ordinal) => launch[7..], _ => ""
+    };
+
+    /// <summary>The Auto Save label for a save-profile runner id (the reverse of <see cref="AutoSaveRunnerId"/>).</summary>
+    private string? AutoSaveLabelForRunner(string runnerId) =>
+        AutoSaveAllLabels.FirstOrDefault(l => AutoSaveRunnerId(l) == runnerId)
+        ?? (_launchProfiles.Any(p => p.Id == runnerId) ? "Launch:" + runnerId : null);
+
     private string AutoSaveInstalledKey(string label)
     {
-        var runner = label switch
-        {
-            AutoSaveDarner => "darner", AutoSaveCnf => "cnf-original", AutoSaveCommunity => "cnf-community",
-            AutoSaveVodka => "cnf-vodka", AutoSaveVodkaRdna => "cnf-vodka-rdna", AutoSaveMiniXs => "cnf-minixs",
-            AutoSaveGimzzy => "cnf-gimzzy", AutoSaveBogdy => "cnf-victory-bogdy", AutoSaveLmb => "cnf-lmb",
-            var launch when launch.StartsWith("Launch:", StringComparison.Ordinal) => launch[7..], _ => ""
-        };
+        var runner = AutoSaveRunnerId(label);
         return runner.Length > 0 && _config.SelectedSaveProfiles.TryGetValue(runner, out var id)
             ? label + "/" + id : label;
     }
@@ -80,20 +88,26 @@ public partial class MainWindow
     private static string AutoSaveListCachePath => Path.Combine(Paths.Root, "auto-save-list.json");
 
     /// <summary>The saves folder of a runner (its newest data\TITLE_ID\saves), or null when the game has not made one yet.</summary>
-    private string? AutoSaveSavesFolder(string label) => label switch
+    private string? AutoSaveSavesFolder(string label)
     {
-        AutoSaveDarner => SaveProfileSaves("darner", Environment.GetEnvironmentVariable("VICTORY_DATA_DIR") ?? Path.Combine(VictoryHome(), "data")),
-        AutoSaveCnf => SaveProfileSaves("cnf-original", Path.Combine(CnfOriginalFolder, "data")),
-        AutoSaveCommunity => SaveProfileSaves("cnf-community", Path.Combine(CnfCommunityFolder, "data")),
-        AutoSaveVodka => SaveProfileSaves("cnf-vodka", Path.Combine(CnfVodkaFolder, "data")),
-        AutoSaveVodkaRdna => SaveProfileSaves("cnf-vodka-rdna", Path.Combine(CnfVodkaRdnaFolder, "data")),
-        AutoSaveGimzzy => SaveProfileSaves("cnf-gimzzy", Path.Combine(CnfGimzzyFolder, "data")),
-        AutoSaveBogdy => SaveProfileSaves("cnf-victory-bogdy", Path.Combine(BogdyPackage.Root, "data")),
-        AutoSaveMiniXs => SaveProfileSaves("cnf-minixs", Path.Combine(CnfMiniXsFolder, "data")),
-        AutoSaveLmb => SaveProfileSaves("cnf-lmb", Path.Combine(CnfLmbFolder, "data")),
-        var launch when launch.StartsWith("Launch:", StringComparison.Ordinal) =>
-            SaveProfileSaves(launch[7..], Path.Combine(VictoryBasedHome(), "data")),
-        _ => FindSavesFolderIn(Path.Combine(VictoryBasedHome(), "data"))
+        var runner = AutoSaveRunnerId(label);
+        var data = AutoSaveDefaultData(label);
+        return runner.Length > 0 ? SaveProfileSaves(runner, data) : FindSavesFolderIn(data);
+    }
+
+    /// <summary>The runner's own data folder, used when its Default profile is selected.</summary>
+    private string AutoSaveDefaultData(string label) => label switch
+    {
+        AutoSaveDarner => Environment.GetEnvironmentVariable("VICTORY_DATA_DIR") ?? Path.Combine(VictoryHome(), "data"),
+        AutoSaveCnf => Path.Combine(CnfOriginalFolder, "data"),
+        AutoSaveCommunity => Path.Combine(CnfCommunityFolder, "data"),
+        AutoSaveVodka => Path.Combine(CnfVodkaFolder, "data"),
+        AutoSaveVodkaRdna => Path.Combine(CnfVodkaRdnaFolder, "data"),
+        AutoSaveGimzzy => Path.Combine(CnfGimzzyFolder, "data"),
+        AutoSaveBogdy => Path.Combine(BogdyPackage.Root, "data"),
+        AutoSaveMiniXs => Path.Combine(CnfMiniXsFolder, "data"),
+        AutoSaveLmb => Path.Combine(CnfLmbFolder, "data"),
+        _ => Path.Combine(VictoryBasedHome(), "data")
     };
 
     private static string AutoSaveBackupPath(string saves) =>
@@ -176,16 +190,22 @@ public partial class MainWindow
     {
         if (AutoSaveListBox == null) return;
         UpdateAutoSaveButtons();
-        var installed = _config.AutoSaveInstalled;
         var selected = (AutoSaveListBox.SelectedItem as AutoSaveItem)?.Url;
+        var items = AutoSaveCardItems();
+        AutoSaveListBox.ItemsSource = items;
+        AutoSaveListBox.SelectedItem = items.FirstOrDefault(i => i.Url == selected);
+    }
+
+    /// <summary>The save cards (GitHub list plus local saves), each with the runners it is installed in.</summary>
+    private List<AutoSaveItem> AutoSaveCardItems()
+    {
+        var installed = _config.AutoSaveInstalled;
         var artwork = SaveCardArtwork.Value;
-        var items = _autoSaveSaves.Concat(LocalSaveItems()).OrderBy(s => s.Name, StringComparer.OrdinalIgnoreCase).Select((save, index) =>
+        return _autoSaveSaves.Concat(LocalSaveItems()).OrderBy(s => s.Name, StringComparer.OrdinalIgnoreCase).Select((save, index) =>
         {
             var runners = AutoSaveLabels.Where(l => installed.TryGetValue(AutoSaveInstalledKey(l), out var n) && n == save.Name).ToList();
             return new AutoSaveItem(save.Name, save.Url, runners.Count == 0 ? "" : "   Installed: " + string.Join(", ", runners.Select(AutoSaveDisplayLabel)), artwork[index % artwork.Length]);
         }).ToList();
-        AutoSaveListBox.ItemsSource = items;
-        AutoSaveListBox.SelectedItem = items.FirstOrDefault(i => i.Url == selected);
     }
 
     /// <summary>Saves folders are not changed while a game runs (it writes them) or another Auto Save is under way.</summary>
@@ -272,8 +292,15 @@ public partial class MainWindow
             if (targets.Count == 0) return;
         }
 
-        // 3) Download the zip (or take the local one) and put its saves folder in place of the current one.
-        if (!await CanModifyAutoSavesAsync("Auto Save")) return;
+        await InstallAutoSaveAsync(save.Name, save.Url, targets);
+    }
+
+    /// <summary>Downloads (or copies) a save zip and puts its saves folder in place of each target runner's current one,
+    /// keeping the first saves folder as saves.old. Returns the runners it was installed into.</summary>
+    private async Task<List<string>> InstallAutoSaveAsync(string saveName, string saveUrl, List<string> targets)
+    {
+        // Download the zip (or take the local one) and put its saves folder in place of the current one.
+        if (!await CanModifyAutoSavesAsync("Auto Save")) return [];
         _autoSaveBusy = true;
         UpdateAutoSaveButtons();
         var zipPath = Path.Combine(Path.GetTempPath(), "AmericasLauncher-save-" + Guid.NewGuid().ToString("N") + ".zip");
@@ -292,14 +319,14 @@ public partial class MainWindow
                     AutoSaveLog($"  backup made: {backup}");
                 }
             }
-            AutoSaveInfoText.Text = "Installing " + save.Name + "...";
-            if (save.Url.StartsWith(LocalSaveUrlPrefix, StringComparison.OrdinalIgnoreCase))
+            AutoSaveInfoText.Text = "Installing " + saveName + "...";
+            if (saveUrl.StartsWith(LocalSaveUrlPrefix, StringComparison.OrdinalIgnoreCase))
             {
-                File.Copy(LocalSavePath(save.Url), zipPath, true);
+                File.Copy(LocalSavePath(saveUrl), zipPath, true);
             }
             else
             {
-                using var resp = await NvidiaHttp.GetAsync(save.Url, System.Net.Http.HttpCompletionOption.ResponseHeadersRead);
+                using var resp = await NvidiaHttp.GetAsync(saveUrl, System.Net.Http.HttpCompletionOption.ResponseHeadersRead);
                 resp.EnsureSuccessStatusCode();
                 await using var file = File.Create(zipPath);
                 await resp.Content.CopyToAsync(file);
@@ -309,7 +336,7 @@ public partial class MainWindow
             {
                 AutoSaveInfoText.Text = "Install cancelled.";
                 await LocBox.Show("Install cancelled: a game was started while the save was downloading.", "Auto Save", MessageBoxButton.OK, MessageBoxImage.Information);
-                return;
+                return done;
             }
             var disappeared = new List<string>();
             foreach (var label in targets)
@@ -321,7 +348,7 @@ public partial class MainWindow
                     continue;
                 }
                 await Task.Run(() => SaveZip.ReplaceSavesFolder(zipPath, saves));
-                _config.AutoSaveInstalled[AutoSaveInstalledKey(label)] = save.Name;
+                _config.AutoSaveInstalled[AutoSaveInstalledKey(label)] = saveName;
                 done.Add(label);
                 AutoSaveLog($"  installed into {saves}: {Directory.EnumerateFiles(saves, "*", SearchOption.AllDirectories).Count()} files");
             }
@@ -330,18 +357,18 @@ public partial class MainWindow
             if (done.Count == 0)
             {
                 AutoSaveInfoText.Text = "No saves were installed.";
-                return;
+                return done;
             }
-            if (!save.Url.StartsWith(LocalSaveUrlPrefix, StringComparison.OrdinalIgnoreCase))
+            if (!saveUrl.StartsWith(LocalSaveUrlPrefix, StringComparison.OrdinalIgnoreCase))
             {
-                var cachedName = "GitHub." + string.Concat(save.Name.Select(c => char.IsLetterOrDigit(c) || c is '.' or '-' or '_' ? c : '_'));
+                var cachedName = "GitHub." + string.Concat(saveName.Select(c => char.IsLetterOrDigit(c) || c is '.' or '-' or '_' ? c : '_'));
                 var cachedPath = SaveZip.FreeExportPath(LocalSavesRoot, cachedName);
                 Directory.CreateDirectory(LocalSavesRoot);
                 File.Copy(zipPath, cachedPath);
             }
-            AutoSaveInfoText.Text = "Installed " + save.Name + " into " + string.Join(", ", done) + ".";
+            AutoSaveInfoText.Text = "Installed " + saveName + " into " + string.Join(", ", done.Select(AutoSaveDisplayLabel)) + ".";
             _configService.Save(_config);
-            await LocBox.Show("Installed \"" + save.Name + "\" into " + string.Join(", ", done) + ".\n\nStart the game with that runner and load the save from the game's menu.",
+            await LocBox.Show("Installed \"" + saveName + "\" into " + string.Join(", ", done.Select(AutoSaveDisplayLabel)) + ".\n\nStart the game with that runner and load the save from the game's menu.",
                 "Auto Save", MessageBoxButton.OK, MessageBoxImage.Information);
         }
         catch (Exception ex)
@@ -359,7 +386,9 @@ public partial class MainWindow
             RefreshSavePage();
             RefreshVictorySavePage();
             RefreshCnfPaths();
+            if (SaveProfilesView != null && CurrentSaveProfileRunner != null) ShowSaveProfilePath();
         }
+        return done;
     }
 
     /// <summary>Asks which runners to pick from <paramref name="labels"/>: one button per runner, plus All when there are several.</summary>
