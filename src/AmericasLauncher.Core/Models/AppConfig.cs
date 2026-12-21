@@ -108,6 +108,8 @@ public sealed class AppConfig
     public List<string> PortwatchLaunchRunnerIds { get; set; } = new();
     /// <summary>Whether PortWatchLaunchRunnerIds is an intentional selection (including an empty one).</summary>
     public bool PortwatchLaunchCatalogCustomized { get; set; }
+    /// <summary>Launch cards whose repository the player changed: PortWatch build id → repository (owner/name or https URL).</summary>
+    public Dictionary<string, string> PortwatchLaunchRepoOverrides { get; set; } = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>Home > Quick Play: the runner of the finished setup ("" = no setup).</summary>
     public string OneClickRunnerId { get; set; } = "";

@@ -232,6 +232,7 @@ public partial class MainWindow
     {
         var hero = new Grid { Height = 100 };
         var customImage = entry.Mod == null ? CustomModImages.Find(entry.ModId) : null;
+        var known = entry.Mod == null && entry.Install == null ? LocalModImages.Known(entry.Name) : null;
         if (customImage != null)
         {
             var image = new Image { Stretch = Avalonia.Media.Stretch.UniformToFill };
@@ -252,6 +253,20 @@ public partial class MainWindow
             hero.Children.Add(image);
             _ = LoadPortwatchImageAsync(image, installImage);
         }
+        else if (known?.ViseBanner == true)
+        {
+            // VISE's own bundled plugins: the VISE banner, like the VISE card.
+            hero.Background = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse("#142439"));
+            using var stream = Avalonia.Platform.AssetLoader.Open(new Uri("avares://AmericasLauncher/assets/mods/vise-banner.jpg"));
+            hero.Children.Add(new Image { Stretch = Avalonia.Media.Stretch.Uniform, Source = new Avalonia.Media.Imaging.Bitmap(stream) });
+        }
+        else if (known?.Gta6Slug is { } slug && LocalModImages.Gta6Image(slug, _installedModsGta6Listing) is { } listedImage)
+        {
+            var image = new Image { Stretch = Avalonia.Media.Stretch.UniformToFill };
+            hero.Background = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse("#46203F"));
+            hero.Children.Add(image);
+            _ = LoadPortwatchImageAsync(image, listedImage);
+        }
         else if (!IsHomestead(entry) && LocalModImages.Find(entry.Name, _installedModsCatalog?.Mods, _installedModsGta6Listing) is { } matchedImage)
         {
             // A hand-installed mod whose name matches a catalog entry: show that entry's art.
@@ -260,11 +275,23 @@ public partial class MainWindow
             hero.Children.Add(image);
             _ = LoadPortwatchImageAsync(image, matchedImage);
         }
-        else hero.Background = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse("#46203F"));
+        else
+        {
+            hero.Background = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse("#46203F"));
+            // No picture anywhere: a large icon for what the mod is (phone app, script or plugin) instead of a blank card.
+            if (entry.Mod == null && !IsHomestead(entry))
+                hero.Children.Add(new TextBlock
+                {
+                    Text = known?.Glyph ?? LocalModImages.FallbackGlyph(entry.Files),
+                    FontFamily = new Avalonia.Media.FontFamily(Program.IconFont), FontSize = 72, Opacity = 0.35,
+                    Foreground = Avalonia.Media.Brushes.LightPink,
+                    HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center
+                });
+        }
         hero.Children.Add(new Border { Background = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse("#990D0814")) });
         var category = entry.ExternalFolder != null ? "OTHER FOLDER"
             : entry.Mod == null && entry.ModId.StartsWith("gta6-mods:", StringComparison.Ordinal) ? "GTA6 MODS"
-            : entry.Mod == null ? "LOCAL MOD" : PortwatchCatalog.Categories.GetValueOrDefault(entry.Mod.Category, "Other").ToUpperInvariant();
+            : entry.Mod == null ? known?.Label ?? "LOCAL MOD" : PortwatchCatalog.Categories.GetValueOrDefault(entry.Mod.Category, "Other").ToUpperInvariant();
         var homesteadIcon = customImage == null && IsHomestead(entry);
         if (homesteadIcon)
         {
@@ -324,7 +351,12 @@ public partial class MainWindow
         remove.Click += homestead ? InstalledHomesteadSetup_Click : InstalledModRemove_Click;
         var footer = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto,Auto") };
         footer.Children.Add(state);
-        if (viceLiving)
+        if (BuildInstalledUpdateButton(entry) is { } updateOne)
+        {
+            Grid.SetColumn(updateOne, 1);
+            footer.Children.Add(updateOne);
+        }
+        else if (viceLiving)
         {
             var update = new Button
             {
@@ -351,6 +383,70 @@ public partial class MainWindow
         var card = new Border { Classes = { "InstalledCard" }, Child = cardBody, ClipToBounds = true };
         ToolTip.SetTip(toggle, "Switch this mod on or off. The game must be closed.");
         return card;
+    }
+
+    /// <summary>
+    /// An Update button for a card whose mod has a newer release (found by Check for updates), so one mod can be updated
+    /// without Update all. Null when the mod is current or was not checked yet.
+    /// </summary>
+    private Button? BuildInstalledUpdateButton(InstalledModEntry entry)
+    {
+        if (entry.ExternalFolder != null) return null;
+        string? tip = null;
+        Func<Task>? update = null;
+        if (entry.Install != null && _portwatchBrowser?.UpdateTag(entry.ModId, entry.Runner.Build) is { } tag)
+        {
+            tip = string.Format(Localizer.T("Update {0} from {1} to {2} for {3}."), entry.Name, entry.Install.Version, tag, entry.Runner.Name);
+            var browser = _portwatchBrowser;
+            update = () => browser.UpdateOneAsync(entry.ModId, entry.Runner.Build);
+        }
+        else if (!_modUpdatesBusy && ModsBehind().FirstOrDefault(b =>
+                     b.Mod.Name.Equals(entry.Mod?.Name ?? entry.Name, StringComparison.OrdinalIgnoreCase)) is { Mod: { } builtIn } behind)
+        {
+            tip = string.Format(Localizer.T("Update {0} from {1} to {2} for the runners it is installed for."),
+                builtIn.Name, string.Join(", ", behind.From), behind.Latest);
+            update = () => UpdateBuiltInModAsync(builtIn, behind.From, behind.Latest);
+        }
+        if (update == null) return null;
+
+        var button = new Button
+        {
+            Theme = Dialogs.Theme("PatriotBlueButton"), Content = "Update", FontSize = 11, Height = 32, MinWidth = 0,
+            Padding = new Avalonia.Thickness(8, 0), Margin = new Avalonia.Thickness(0, 0, 6, 0)
+        };
+        ToolTip.SetTip(button, tip);
+        button.Click += async (_, _) =>
+        {
+            button.IsEnabled = false;
+            try { await update(); }
+            finally { RefreshInstalledModsCards(); }
+        };
+        return button;
+    }
+
+    /// <summary>Runs one built-in mod's own update (like Update all, for that mod only).</summary>
+    private async Task UpdateBuiltInModAsync(ModUpdater mod, List<string> from, string latest)
+    {
+        if (_modUpdatesBusy) return;
+        if (await LocBox.Show(string.Format(Localizer.T("Update {0} from {1} to {2} for the runners it is installed for?"), mod.Name, string.Join(", ", from), latest)
+                              + "\n\n" + Localizer.T("Close the game first."),
+                "Mod updates", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+        _modUpdatesBusy = true;
+        ApplyModUpdateMarks();
+        try
+        {
+            ModsUpdateText.Text = string.Format(Localizer.T("Updating {0} to {1}..."), mod.Name, latest);
+            Log($"[Mods] Updating {mod.Name} to {latest}.");
+            await mod.Update();
+        }
+        finally
+        {
+            _modUpdatesBusy = false;
+            foreach (var refresh in _modRefreshers) refresh();
+            RefreshWsPanel();
+            RefreshAchievementsPanel();
+            ApplyModUpdateMarks();
+        }
     }
 
     private Button BuildModImageButton(InstalledModEntry entry, bool hasCustom)

@@ -978,6 +978,27 @@ internal sealed class PortwatchBrowser : UserControl
         if (due.Count == 0) return;
         var question = string.Format(T("Update {0} mods? Each new release is downloaded and checked against its SHA-256, then replaces the installed files. Settings you changed are kept."), due.Count)
             + "\n\n" + string.Join("\n", due.Select(i => $"{i.ModName}  {i.Version} → {_latest[i.ModId][0].Tag}  ·  {i.RunnerName}"));
+        await UpdateInstallsAsync(due, question);
+    }
+
+    /// <summary>The newer release tag for one runner's install of a mod, once updates were checked; null when it is current.</summary>
+    internal string? UpdateTag(string modId, string build) =>
+        _installs.FirstOrDefault(i => i.ModId.Equals(modId, StringComparison.OrdinalIgnoreCase) && i.Build == build) is { } install
+        && HasUpdate(install) ? _latest[install.ModId][0].Tag : null;
+
+    /// <summary>Updates just one runner's install of a mod (an installed mod card's Update), after its own confirmation.</summary>
+    internal async Task UpdateOneAsync(string modId, string build)
+    {
+        if (_operation != null || _catalog == null) return;
+        var install = _installs.FirstOrDefault(i => i.ModId.Equals(modId, StringComparison.OrdinalIgnoreCase) && i.Build == build);
+        if (install == null || !HasUpdate(install)) return;
+        var question = string.Format(T("Update {0} from {1} to {2} for {3}? The new release is downloaded and checked against its SHA-256, then replaces the installed files. Settings you changed are kept."),
+            install.ModName, install.Version, _latest[install.ModId][0].Tag, install.RunnerName);
+        await UpdateInstallsAsync([install], question);
+    }
+
+    private async Task UpdateInstallsAsync(List<PortwatchInstall> due, string question)
+    {
         if (await LocBox.Show(TopLevel.GetTopLevel(this) as Window, question, "Portwatch Mods", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
         var results = new List<string>();
         await RunAsync("Updating…", async token =>

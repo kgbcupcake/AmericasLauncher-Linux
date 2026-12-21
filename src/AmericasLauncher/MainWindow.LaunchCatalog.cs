@@ -325,6 +325,9 @@ public partial class MainWindow
 
     private LaunchCatalogEntry BuildLaunchCatalogEntry(PortwatchLeaderboardBuild build)
     {
+        // A repository the player set with Update repository wins over PortWatch's.
+        if (LaunchRepoOverride(build.Id) is { } custom)
+            build = build with { Repo = custom };
         // PortWatch can omit the repository even when its stable build id is known. Keep this main-page
         // repository action useful after VIctory - Bogdy moved from GTAHub to its official Gitea.
         if (string.Equals(build.Id, "victory-bogdy", StringComparison.OrdinalIgnoreCase)
@@ -439,12 +442,12 @@ public partial class MainWindow
             stats.Children.Add(new TextBlock { Text = $"◷ {fps:0.#} FPS", FontSize = 10.5, Foreground = new SolidColorBrush(Color.Parse("#C8C1D0")) });
         body.Children.Add(stats);
 
-        var buttons = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
+        var buttons = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), RowDefinitions = new RowDefinitions("Auto,Auto") };
         var sourceButton = new Button
         {
-            Content = BuildLaunchRepoUrl(build.Repo) == null ? "Repository unavailable" : "View repository ↗",
+            Content = LaunchCardRepoUrl(build) == null ? "Repository unavailable" : "View repository ↗",
             Theme = Dialogs.Theme("SecondaryButton"), Padding = new Thickness(9, 5), Tag = entry,
-            IsEnabled = BuildLaunchRepoUrl(build.Repo) != null
+            IsEnabled = LaunchCardRepoUrl(build) != null
         };
         sourceButton.Click += PortwatchLaunchRepository_Click;
         buttons.Children.Add(sourceButton);
@@ -461,6 +464,19 @@ public partial class MainWindow
             Grid.SetColumn(primary, 1);
             buttons.Children.Add(primary);
         }
+        var updateRepo = new Button
+        {
+            Content = "Update repository", Theme = Dialogs.Theme("SecondaryButton"), Padding = new Thickness(9, 4),
+            Tag = entry, Margin = new Thickness(0, 6, 0, 0), HorizontalAlignment = HorizontalAlignment.Stretch,
+            HorizontalContentAlignment = HorizontalAlignment.Center, FontSize = 11.5
+        };
+        ToolTip.SetTip(updateRepo, LaunchRepoOverride(build.Id) != null
+            ? "This card uses a repository you set. Change it or go back to PortWatch's."
+            : "Point this card at a different repository");
+        updateRepo.Click += (_, _) => UpdateLaunchRepository(entry);
+        Grid.SetRow(updateRepo, 1);
+        Grid.SetColumnSpan(updateRepo, 2);
+        buttons.Children.Add(updateRepo);
         body.Children.Add(buttons);
         card.Children.Add(body);
         var cardBorder = new Border
@@ -501,6 +517,7 @@ public partial class MainWindow
             else if (entry.Profile is { } profile)
                 Add("Uninstall runner", () => DeleteRunner_Click(new Button { Tag = profile }, new RoutedEventArgs()));
         }
+        Add("Update repository…", () => UpdateLaunchRepository(entry));
         Add("Remove from Launch page", () => RemovePortwatchLaunchRunner(entry.Build.Id));
         return menu;
     }
@@ -514,6 +531,85 @@ public partial class MainWindow
         }
         else if (entry.Profile is { } profile)
             OpenRunnerSettings_Click(new Button { Tag = profile }, new RoutedEventArgs());
+    }
+
+    private string? LaunchRepoOverride(string buildId) =>
+        _config.PortwatchLaunchRepoOverrides.TryGetValue(buildId.ToLowerInvariant(), out var repo) && !string.IsNullOrWhiteSpace(repo) ? repo : null;
+
+    /// <summary>Update repository: sets (or clears) the repository a Launch card links to and matches runners by.</summary>
+    private async void UpdateLaunchRepository(LaunchCatalogEntry entry)
+    {
+        var id = entry.Build.Id;
+        var portwatchRepo = _launchCatalog.FirstOrDefault(b => b.Id.Equals(id, StringComparison.OrdinalIgnoreCase))?.Repo;
+        var custom = LaunchRepoOverride(id);
+        var box = new TextBox
+        {
+            Text = custom ?? entry.Build.Repo ?? "", Watermark = "owner/name or https://github.com/owner/name",
+            MaxLength = 300, Height = 38, Margin = new Thickness(0, 10, 0, 6)
+        };
+        var error = new TextBlock { FontSize = 12, Foreground = Dialogs.Hex("#F87171"), TextWrapping = TextWrapping.Wrap, IsVisible = false };
+        var body = new List<Control>
+        {
+            new TextBlock { Text = $"Update repository · {entry.Build.Name}", FontSize = 20, FontWeight = FontWeight.Bold },
+            new TextBlock
+            {
+                Text = "The repository this card links to and matches your runners by. " +
+                       "GitHub, Codeberg, Codefloe, GTAHub, LarpCity, VIctory - Bogdy and Radicle (rad:…@iris.radicle.network) repositories are accepted.",
+                FontSize = 12.5, Foreground = Dialogs.Hex("#94A3B8"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 0)
+            },
+            box,
+            error,
+            new TextBlock
+            {
+                Text = "PortWatch lists: " + (string.IsNullOrWhiteSpace(portwatchRepo) ? "no repository" : portwatchRepo),
+                FontSize = 11.5, Foreground = Dialogs.Hex("#94A3B8"), TextWrapping = TextWrapping.Wrap
+            }
+        };
+        var save = Dialogs.NewButton("Save", true);
+        var reset = Dialogs.NewButton("Use PortWatch's", false);
+        reset.Margin = new Thickness(0, 0, 8, 0);
+        reset.IsEnabled = custom != null;
+        var cancel = Dialogs.NewButton("Cancel", false);
+        cancel.Margin = new Thickness(0, 0, 8, 0);
+        var dialog = Dialogs.NewWindow("Update repository", 560, 0);
+        dialog.SizeToContent = SizeToContent.Height;
+        dialog.Content = Dialogs.Layout(body, reset, cancel, save);
+
+        string? result = null; // null = cancelled, "" = back to PortWatch's, otherwise the new repository
+        void Save()
+        {
+            var value = (box.Text ?? "").Trim();
+            if (UserLaunchRepoUrl(value) is not { } url)
+            {
+                error.Text = "That isn't a link this launcher can open. Use owner/name, a website like git.example.com/owner/name, or an https:// link.";
+                error.IsVisible = true;
+                return;
+            }
+            // owner/name and Radicle ids stay as typed; any other address is kept as its full https link.
+            result = BuildLaunchRepoUrl(value) != null ? value : url;
+            dialog.Close();
+        }
+        save.Click += (_, _) => Save();
+        reset.Click += (_, _) => { result = ""; dialog.Close(); };
+        cancel.Click += (_, _) => dialog.Close();
+        box.KeyDown += (_, e) => { if (e.Key == Key.Enter) { e.Handled = true; Save(); } };
+        dialog.Opened += (_, _) => { box.Focus(); box.SelectAll(); };
+        await Dialogs.ShowAsync(dialog, this);
+        if (result == null) return;
+
+        var key = id.ToLowerInvariant();
+        if (result.Length == 0 || NormalizeRepo(result) == NormalizeRepo(portwatchRepo))
+        {
+            _config.PortwatchLaunchRepoOverrides.Remove(key);
+            Log($"[Launch] {entry.Build.Name}: back to PortWatch's repository.");
+        }
+        else
+        {
+            _config.PortwatchLaunchRepoOverrides[key] = result;
+            Log($"[Launch] {entry.Build.Name}: repository set to {result}.");
+        }
+        _configService.Save(_config);
+        RenderPortwatchRunnerCards();
     }
 
     private void RemovePortwatchLaunchRunner(string id)
@@ -573,8 +669,28 @@ public partial class MainWindow
 
     private void PortwatchLaunchRepository_Click(object? sender, RoutedEventArgs e)
     {
-        if (sender is Button { Tag: LaunchCatalogEntry { Build: { Repo: { } repo } } })
-            if (BuildLaunchRepoUrl(repo) is { } url) Platforms.Current.OpenUrl(url);
+        if (sender is Button { Tag: LaunchCatalogEntry { Build: var build } } && LaunchCardRepoUrl(build) is { } url)
+            Platforms.Current.OpenUrl(url);
+    }
+
+    /// <summary>The page View repository opens: a repository the player set may be on any https website
+    /// (some runners host their own); PortWatch's own entries stay limited to the known code hosts.</summary>
+    private string? LaunchCardRepoUrl(PortwatchLeaderboardBuild build) =>
+        LaunchRepoOverride(build.Id) != null ? UserLaunchRepoUrl(build.Repo) : BuildLaunchRepoUrl(build.Repo);
+
+    /// <summary>A repository typed by the player: anything BuildLaunchRepoUrl knows, or any https website
+    /// ("git.example.com/owner/name" gets https:// added). Plain http, logins in the link and local addresses are refused.</summary>
+    private static string? UserLaunchRepoUrl(string? repo)
+    {
+        if (BuildLaunchRepoUrl(repo) is { } known) return known;
+        if (string.IsNullOrWhiteSpace(repo)) return null;
+        var value = repo.Trim();
+        if (!value.Contains("://", StringComparison.Ordinal)) value = "https://" + value;
+        if (!Uri.TryCreate(value, UriKind.Absolute, out var uri) || uri.Scheme != Uri.UriSchemeHttps
+            || uri.UserInfo.Length > 0 || uri.HostNameType != UriHostNameType.Dns || !uri.Host.Contains('.')
+            || uri.Host.EndsWith(".local", StringComparison.OrdinalIgnoreCase) || uri.Host.EndsWith(".localhost", StringComparison.OrdinalIgnoreCase))
+            return null;
+        return uri.GetLeftPart(UriPartial.Path).TrimEnd('/');
     }
 
     private static string? BuildLaunchRepoUrl(string? repo)
@@ -602,7 +718,10 @@ public partial class MainWindow
         if (string.IsNullOrWhiteSpace(build.Repo)) return "Creator not listed";
         var value = build.Repo.Trim().TrimEnd('/');
         if (Uri.TryCreate(value, UriKind.Absolute, out var uri) && uri.Scheme is "https" or "http")
+        {
             value = uri.AbsolutePath.Trim('/');
+            if (value.Length == 0) return "From " + uri.Host; // a runner's own website
+        }
         var parts = value.Split('/', StringSplitOptions.RemoveEmptyEntries);
         var owner = parts.Length >= 3 && parts[0].Contains('.') ? parts[1] : parts.FirstOrDefault();
         return string.IsNullOrWhiteSpace(owner) ? "Creator not listed" : "By " + owner;
