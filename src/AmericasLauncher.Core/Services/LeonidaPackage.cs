@@ -276,7 +276,7 @@ public static class LeonidaPackage
 
     /// <summary>VISE's loader is beside the runner's exe (with vise_core.dll, which it starts).</summary>
     public static bool HasViseLoader(string exeDir) =>
-        File.Exists(Path.Combine(exeDir, "xinput1_4.dll")) && File.Exists(Path.Combine(exeDir, "vise_core.dll"));
+        File.Exists(Path.Combine(exeDir, "vise_core.dll")) && ViseBundle.IsViseLoader(Path.Combine(exeDir, "xinput1_4.dll"));
 
     private static string HashOf(string file)
     {

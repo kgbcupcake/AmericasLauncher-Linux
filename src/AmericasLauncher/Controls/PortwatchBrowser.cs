@@ -871,7 +871,9 @@ internal sealed class PortwatchBrowser : UserControl
            && !install.Version.StartsWith(T("built from"), StringComparison.Ordinal);
 
     private bool HasUpdate(PortwatchInstall install) => FromRelease(install)
-        && _latest.TryGetValue(install.ModId, out var files) && files.Count > 0 && files[0].Tag != install.Version;
+        && _latest.TryGetValue(install.ModId, out var files) && files.Count > 0
+        && (files[0].Tag != install.Version || install.ModId.Equals("vice-living", StringComparison.OrdinalIgnoreCase)
+            && !ViceLivingSetup.IsPackage(install.Asset));
 
     /// <summary>
     /// The new release's file for this install: the one with the same name as before (once the version is taken out of
@@ -940,6 +942,11 @@ internal sealed class PortwatchBrowser : UserControl
     private async Task UpdateAsync(PortwatchInstall install)
     {
         if (_operation != null || _catalog?.Mods.FirstOrDefault(m => m.Id == install.ModId) is not { } mod) return;
+        if (ViceLivingSetup.IsMod(mod))
+        {
+            await UpdateInstallsAsync([install], $"Install the complete Vice Living {_latest[install.ModId][0].Tag} release for {install.RunnerName}? This updates its mod files, phone apps and phone-kit fixes.");
+            return;
+        }
         await RunAsync("Downloading the update…", async token =>
         {
             var runner = _current(install.Build) ?? throw new IOException("The runner is running or the launcher is busy. Close it and try again.");
@@ -968,6 +975,31 @@ internal sealed class PortwatchBrowser : UserControl
         using var file = await _client.DownloadAsync(asset, progress, token);
         var replacing = install.Files.GroupBy(f => f.Path, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First().Sha256, StringComparer.OrdinalIgnoreCase);
         return await PrepareAsync(file, asset.Name, runner, install.Build, token, replacing);
+    }
+
+    private async Task InstallViceLivingAsync(PortwatchMod mod, PortwatchAsset asset, PortwatchRunner runner,
+        PortwatchInstall? previous, CancellationToken token)
+    {
+        if (!ViceLivingSetup.IsMod(mod) || !ViceLivingSetup.IsPackage(asset.Name)
+            || !asset.Repo.Equals(mod.Repo, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidDataException("Choose ViceLiving.zip for Vice Living.");
+        _progress.IsIndeterminate = false;
+        _progress.Value = 0;
+        _busyLabel.Text = T("Downloading and checking files…") + "  " + asset.Name;
+        using var file = await _client.DownloadAsync(asset,
+            new Progress<long>(bytes => { if (_operation?.Token == token) _progress.Value = (double)bytes / asset.Size; }), token);
+        if (_current(runner.Build) == null) throw new IOException("Close the game and try again.");
+        _busyLabel.Text = "Installing Vice Living and its phone apps…";
+        var installed = await ViceLivingSetup.InstallAsync(file, runner,
+            line => Dispatcher.UIThread.Post(() => _busyLabel.Text = line), token);
+        if (installed.Files.Count == 0) throw new InvalidDataException("Vice Living's installer produced no files.");
+        bool enabled = previous?.Enabled ?? true;
+        if (!enabled)
+            PortwatchModSwitches.SetEnabled(installed.Files.Select(f => f.Path), runner, enabled: false);
+        if (previous != null)
+            await Task.Run(() => PortwatchInstalls.RemoveLeftovers(previous, installed.Files.Select(f => f.Path)));
+        PortwatchInstalls.Add(new(mod.Id, mod.Name, runner.Build, runner.Name, asset.Tag, DateTimeOffset.Now,
+            installed.Files, installed.Folders, asset.Name, enabled));
     }
 
     /// <summary>Updates every install with a newer release, one after another, after one confirmation. A failure skips that mod.</summary>
@@ -1016,6 +1048,13 @@ internal sealed class PortwatchBrowser : UserControl
                         var runner = _current(install.Build) ?? throw new IOException(T("The runner is running or the launcher is busy."));
                         var asset = UpdateFile(_latest[install.ModId], install.Asset, install.Version)
                             ?? throw new InvalidDataException(T("several release files: update it on its own page"));
+                        if (ViceLivingSetup.IsMod(mod))
+                        {
+                            await InstallViceLivingAsync(mod, asset, runner, install, token);
+                            results.Add("✓ " + name + "  " + asset.Tag + "  (phone apps and phone-kit updated)\nRestart " + runner.Name
+                                + ". On the phone home screen, press D-pad Down from the bottom row to turn to the next page.");
+                            continue;
+                        }
                         using var package = await DownloadUpdateAsync(install, mod, asset, runner, token);
                         var folders = await Task.Run(() => package.Install(() => Dispatcher.UIThread.Invoke(() => _current(install.Build)), token), token);
                         var leftovers = await Task.Run(() => PortwatchInstalls.RemoveLeftovers(install, package.Files.Select(f => f.Path)));
@@ -1108,6 +1147,24 @@ internal sealed class PortwatchBrowser : UserControl
                 asset = choices[0];
             }
             if (asset.Repo != mod.Repo) throw new InvalidDataException("The selection changed. Try again.");
+            if (ViceLivingSetup.IsMod(mod))
+            {
+                if (await LocBox.Show(TopLevel.GetTopLevel(this) as Window,
+                        $"Install Vice Living {asset.Tag} for {runner.Name}? The launcher will run the creator's installer for the mod, seven phone apps and phone-kit fixes.",
+                        "Vice Living", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+                InstallingChanged?.Invoke(true);
+                try
+                {
+                    await InstallViceLivingAsync(mod, asset, runner,
+                        _installs.FirstOrDefault(i => i.ModId == mod.Id && i.Build == build), token);
+                    _installs = PortwatchInstalls.Load();
+                    RescanRunners();
+                    Filter();
+                    Notify($"Vice Living {asset.Tag} installed for {runner.Name}, including its phone apps and phone-kit fixes. Restart {runner.Name}; on the phone home screen, press D-pad Down from the bottom row to turn to the next page.");
+                }
+                finally { InstallingChanged?.Invoke(false); }
+                return;
+            }
             _progress.IsIndeterminate = false;
             _progress.Value = 0;
             _busyLabel.Text = T("Downloading and checking files…") + "  " + asset.Name;

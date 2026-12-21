@@ -153,6 +153,7 @@ public partial class MainWindow
 
     private Border BuildInstalledViseCard(PortwatchRunner runner, Version version)
     {
+        var loaderReady = LeonidaPackage.HasViseLoader(Path.GetDirectoryName(runner.Exe)!);
         var hero = new Grid { Height = 100, Background = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse("#142439")) };
         using var stream = Avalonia.Platform.AssetLoader.Open(new Uri("avares://AmericasLauncher/assets/mods/vise-banner.jpg"));
         var image = new Image { Stretch = Avalonia.Media.Stretch.Uniform, Source = new Avalonia.Media.Imaging.Bitmap(stream) };
@@ -162,14 +163,16 @@ public partial class MainWindow
         body.Children.Add(new TextBlock { Text = $"{runner.Name}  ·  v{version}", Classes = { "InstalledMeta" } });
         body.Children.Add(new TextBlock
         {
-            Text = "VI Script Extender. Check for the newest official release and update this runner with VISE's installer.",
+            Text = loaderReady
+                ? "VI Script Extender. Check for the newest official release and update this runner with VISE's installer."
+                : "VISE's loader was replaced. Repair it before playing so phone apps and pages load.",
             Classes = { "InstalledDescription" }, MaxLines = 2, MinHeight = 31, Margin = new Avalonia.Thickness(0, 4, 0, 7)
         });
         var footer = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
-        footer.Children.Add(new TextBlock { Text = "Installed", Classes = { "InstalledState" } });
+        footer.Children.Add(new TextBlock { Text = loaderReady ? "Installed" : "Loader needs repair", Classes = { "InstalledState" } });
         var update = new Button
         {
-            Theme = Dialogs.Theme("SecondaryButton"), Content = "Check / update", FontSize = 11,
+            Theme = Dialogs.Theme("SecondaryButton"), Content = loaderReady ? "Check / update" : "Repair / update", FontSize = 11,
             Height = 32, Padding = new Avalonia.Thickness(6, 0), Tag = runner, IsEnabled = !_viseBusy
         };
         ToolTip.SetTip(update, "Use VISE's official installer. It preserves your VISE settings and other mods.");
@@ -198,7 +201,8 @@ public partial class MainWindow
             InstalledModsStatus.Text = "Checking the latest VISE release…";
             var release = await ViseBundle.LatestAsync(NvidiaHttp);
             var current = ViseBundle.InstalledVersion(Path.GetDirectoryName(runner.Exe)!);
-            if (current != null && Version.TryParse(release.Tag.TrimStart('v', 'V'), out var latest) && current >= latest)
+            if (current != null && LeonidaPackage.HasViseLoader(Path.GetDirectoryName(runner.Exe)!)
+                && Version.TryParse(release.Tag.TrimStart('v', 'V'), out var latest) && current >= latest)
             {
                 InstalledModsStatus.Text = $"VISE v{current} is up to date for {choice.Name}.";
                 return;

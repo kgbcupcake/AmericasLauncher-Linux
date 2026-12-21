@@ -22,6 +22,54 @@ public static partial class ViseBundle
     public const string PageUrl = "https://github.com/letilav0/VISE";
     private const string LatestApi = "https://api.github.com/repos/letilav0/VISE/releases/latest";
 
+    /// <summary>Restores VISE's verified proxy when another mod installer replaced xinput1_4.dll.</summary>
+    public static bool RepairLoaderFromManifest(string runnerDir)
+    {
+        if (!File.Exists(Path.Combine(runnerDir, "vise_core.dll"))) return false;
+        var loader = Path.Combine(runnerDir, "xinput1_4.dll");
+        if (IsViseLoader(loader)) return false;
+
+        var manifest = Path.Combine(runnerDir, ".vise-manage-manifest.json");
+        if (!File.Exists(manifest))
+            throw new IOException("VISE's loader was replaced and its install manifest is missing. Update VISE from Installed Mods before playing.");
+        using var json = JsonDocument.Parse(File.ReadAllText(manifest));
+        var expected = json.RootElement.GetProperty("files").EnumerateArray()
+            .Where(file => file.GetProperty("path").GetString() == "xinput1_4.dll")
+            .Select(file => file.GetProperty("sha256").GetString()).FirstOrDefault();
+        if (expected is not { Length: 64 } || !expected.All(Uri.IsHexDigit))
+            throw new IOException("VISE's install manifest has no valid loader hash. Update VISE from Installed Mods before playing.");
+
+        var backup = Directory.EnumerateFiles(runnerDir, "xinput1_4.dll.backup-*")
+            .FirstOrDefault(path => HashMatches(path, expected));
+        if (backup == null)
+            throw new IOException("VISE's loader was replaced and no verified backup remains. Update VISE from Installed Mods before playing.");
+
+        if (File.Exists(loader))
+            File.Copy(loader, loader + ".pre-vise-repair-" + Guid.NewGuid().ToString("N"), overwrite: false);
+        var pending = loader + ".vise-repair-" + Guid.NewGuid().ToString("N");
+        try
+        {
+            File.Copy(backup, pending);
+            if (!HashMatches(pending, expected)) throw new IOException("VISE's loader backup changed during repair.");
+            File.Move(pending, loader, overwrite: true);
+        }
+        finally { if (File.Exists(pending)) File.Delete(pending); }
+        return true;
+    }
+
+    public static bool IsViseLoader(string path)
+    {
+        if (!File.Exists(path)) return false;
+        var marker = "vise_xinput_proxy_marker"u8;
+        return File.ReadAllBytes(path).AsSpan().IndexOf(marker) >= 0;
+    }
+
+    private static bool HashMatches(string path, string expected)
+    {
+        using var file = File.OpenRead(path);
+        return Convert.ToHexString(SHA256.HashData(file)).Equals(expected, StringComparison.OrdinalIgnoreCase);
+    }
+
     [GeneratedRegex(@"^VISE-Runner-Bundle-[\d.]+-windows-x64\.zip$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex BundleName();
 

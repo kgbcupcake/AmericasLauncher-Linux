@@ -115,7 +115,9 @@ internal sealed class PortwatchPackage : IDisposable
     internal IReadOnlyList<PortwatchInstalledFile> Files => _parts.Select(p => new PortwatchInstalledFile(p.Target, p.Sha256)).Concat(_kept).ToList();
     internal bool UsesModsFolder => _runner.Mods != null &&
         Paths.Any(path => path.StartsWith(_runner.Mods + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase));
-    private const long ExpandedLimit = 192L * 1024 * 1024;
+    // Photo-heavy packages can exceed 200 MB even before extraction. This remains a hard
+    // uncompressed-size limit, alongside the per-archive file-count and path checks below.
+    private const long ExpandedLimit = 512L * 1024 * 1024;
     private const int MaxFiles = 8192;
     private static readonly StringComparer IgnoreCase = StringComparer.OrdinalIgnoreCase;
     private static readonly Regex Device = new(@"^(?:con|prn|aux|nul|conin\$|conout\$|com[0-9¹²³]|lpt[0-9¹²³])(?:\.|$)",

@@ -1300,6 +1300,8 @@ public partial class MainWindow
                 if (GraphicsMemory.Note(await GraphicsMemory.TotalMibAsync(cts.Token), CnfVodkaIni(folder),
                         vodka || miniXs || gimzzy ? CnfResolution : null) is { } memoryNote)
                     PlayLine(memoryNote);
+                if (vodka && ViseBundle.RepairLoaderFromManifest(folder))
+                    PlayLine("VISE's verified xinput1_4.dll was restored from its installer backup; the replaced loader was kept beside it.");
                 var psi = Platforms.Current.ExeStartInfo(exe, start.Arguments, folder, game: true);
                 var startedUtc = DateTime.UtcNow;
                 gameStartedUtc = startedUtc;
