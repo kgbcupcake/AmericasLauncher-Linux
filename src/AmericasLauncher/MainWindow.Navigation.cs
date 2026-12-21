@@ -22,17 +22,19 @@ public partial class MainWindow
 {
     private async void Nav_Checked(object? sender, RoutedEventArgs e)
     {
-        if (LaunchView == null || PortStatusView == null || RunnersView == null || SettingsView == null || NvidiaView == null || FoxHoundView == null || CnfView == null || VodkaView == null || HomeView == null || SaveBackupView == null || SaveView == null || ModsView == null || InstalledModsView == null || FoldersView == null) return;
+        if (LaunchView == null || GtaHubView == null || PortStatusView == null || RunnersView == null || SettingsView == null || NvidiaView == null || FoxHoundView == null || CnfView == null || VodkaView == null || HomeView == null || SaveBackupView == null || SaveView == null || ModsView == null || InstalledModsView == null || FoldersView == null) return;
         // Avalonia raises Checked before it unchecks the group's other buttons (WPF does it the other way
         // round), so the page that was open would stay visible: uncheck the others first.
         if (sender is RadioButton clicked)
             foreach (var other in new[] { HomeNavButton, LaunchNavButton, NvidiaNavButton, FoxHoundNavButton, CnfNavButton, VodkaNavButton, SaveNavButton,
-                         ModsNavButton, InstalledModsNavButton, FoldersNavButton, SaveBackupNavButton, PortStatusNavButton, RunnersNavButton, SettingsNavButton })
+                         ModsNavButton, InstalledModsNavButton, FoldersNavButton, SaveBackupNavButton, GtaHubNavButton, PortStatusNavButton, RunnersNavButton, SettingsNavButton })
                 if (other != clicked) other.IsChecked = false;
         if (sender is RadioButton opened) UnfoldNavSectionOf(opened);   // a page opened from elsewhere shows where it is
         FlushLaunchOptionsSave();   // an edit made just before leaving Settings is saved
         RefreshUpdateBadges();      // a runner installed or updated on the page that was open
         HomeView.IsVisible = HomeNavButton.IsChecked == true;
+        GtaHubView.IsVisible = GtaHubNavButton.IsChecked == true;
+        if (GtaHubView.IsVisible) GtaHubView.Activate(); else GtaHubView.Deactivate();
         if (HomeNavButton.IsChecked == true) { UpdateOneClickState(); UpdateHomePlayTime(); _ = RefreshHomeChecksAsync(); }
         SaveView.IsVisible = SaveNavButton.IsChecked == true;
         if (SaveNavButton.IsChecked == true) { RefreshSavePage(); RefreshVictorySavePage(); RefreshAutoSavePage(); }

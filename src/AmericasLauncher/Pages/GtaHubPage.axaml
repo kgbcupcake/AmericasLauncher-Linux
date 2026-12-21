@@ -1,0 +1,49 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="AmericasLauncher.Pages.GtaHubPage">
+    <Grid RowDefinitions="Auto,Auto,Auto,*,Auto" Margin="0,0,12,14">
+        <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,17">
+            <StackPanel Spacing="3">
+                <TextBlock Text="GTAHUB" FontSize="26" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}"/>
+                <TextBlock Text="Explore repositories from the GTAHub community." FontSize="12.5"
+                           Foreground="{StaticResource TextDimBrush}"/>
+            </StackPanel>
+            <Button x:Name="RefreshButton" Grid.Column="1" Theme="{StaticResource SecondaryButton}"
+                    Content="Refresh" Padding="14,7" VerticalAlignment="Center" Click="Refresh_Click"/>
+        </Grid>
+        <Grid Grid.Row="1" ColumnDefinitions="*,Auto,Auto" Margin="0,0,0,10">
+            <TextBox x:Name="SearchBox" Watermark="Search repos..." Height="38" MaxLength="120" TextChanged="Search_Changed"/>
+            <ComboBox x:Name="FilterBox" Grid.Column="1" Width="135" Height="38" Margin="8,0,0,0"
+                      SelectedIndex="0" SelectionChanged="Filter_Changed">
+                <ComboBoxItem Content="All repos" Tag="all"/>
+                <ComboBoxItem Content="Originals" Tag="source"/>
+                <ComboBoxItem Content="Mirrors" Tag="mirror"/>
+                <ComboBoxItem Content="Forks" Tag="fork"/>
+            </ComboBox>
+            <ComboBox x:Name="SortBox" Grid.Column="2" Width="155" Height="38" Margin="8,0,0,0"
+                      SelectedIndex="0" SelectionChanged="Filter_Changed">
+                <ComboBoxItem Content="Most stars" Tag="stars"/>
+                <ComboBoxItem Content="Recently updated" Tag="updated"/>
+                <ComboBoxItem Content="Name" Tag="alpha"/>
+            </ComboBox>
+        </Grid>
+        <Grid Grid.Row="2" ColumnDefinitions="*,Auto" Margin="0,0,0,9">
+            <TextBlock x:Name="StatusText" Text="Open GTAHub to load repositories." FontSize="11.5"
+                       Foreground="{StaticResource TextDimBrush}" VerticalAlignment="Center"/>
+            <TextBlock x:Name="UpdatedText" Grid.Column="1" FontSize="11.5"
+                       Foreground="{StaticResource TextDimBrush}" VerticalAlignment="Center"/>
+        </Grid>
+        <ScrollViewer x:Name="RepositoryScroll" Grid.Row="3" VerticalScrollBarVisibility="Auto">
+            <Grid x:Name="RepositoryGrid" ColumnDefinitions="*,*" RowDefinitions="Auto"/>
+        </ScrollViewer>
+        <Grid Grid.Row="4" ColumnDefinitions="*,Auto,Auto,Auto" Margin="0,12,0,0">
+            <TextBlock x:Name="PageText" Foreground="{StaticResource TextDimBrush}" FontSize="12" VerticalAlignment="Center"/>
+            <Button x:Name="PreviousButton" Grid.Column="1" Theme="{StaticResource SecondaryButton}"
+                    Content="Previous" Padding="13,6" Margin="0,0,8,0" Click="Previous_Click"/>
+            <Button x:Name="NextButton" Grid.Column="2" Theme="{StaticResource SecondaryButton}"
+                    Content="Next" Padding="13,6" Click="Next_Click"/>
+            <Button Grid.Column="3" Theme="{StaticResource SecondaryButton}" Content="Open GTAHub ↗"
+                    Padding="13,6" Margin="12,0,0,0" Click="OpenSite_Click"/>
+        </Grid>
+    </Grid>
+</UserControl>

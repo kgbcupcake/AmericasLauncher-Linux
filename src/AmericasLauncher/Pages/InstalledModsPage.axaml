@@ -10,6 +10,9 @@
                                FontSize="12.5" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" Margin="0,3,0,0"/>
                 </StackPanel>
                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <Button x:Name="InstalledVodkaLauncherButton" Theme="{StaticResource SecondaryButton}" Content="Open VODKA Launcher"
+                            IsVisible="False" ToolTip.Tip="Open VODKA's own launcher to check its setup and update its runtimes."
+                            Click="InstalledVodkaLauncher_Click"/>
                     <ComboBox x:Name="InstalledRunnerBox" MinWidth="210" Height="36" Theme="{StaticResource ModernComboBox}"
                               SelectionChanged="Runner_SelectionChanged"/>
                     <Button Theme="{StaticResource SecondaryButton}" Content="Refresh" Padding="12,6" Click="RefreshInstalledMods_Click"/>

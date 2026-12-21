@@ -77,6 +77,7 @@ public partial class MainWindow
     {
         if (InstalledModsCards == null || InstalledModsStatus == null) return;
         InstalledModsCards.Children.Clear();
+        InstalledVodkaLauncherButton.IsVisible = (InstalledModsRunnerBox.SelectedItem as InstalledRunnerChoice)?.Runner.Build == "vodka";
         if ((InstalledModsRunnerBox.SelectedItem as InstalledRunnerChoice)?.Runner is not { } runner)
         {
             InstalledModsStatus.Text = "Choose a runner to see its installed mods.";
@@ -153,9 +154,20 @@ public partial class MainWindow
         else hero.Background = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse("#46203F"));
         hero.Children.Add(new Border { Background = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse("#990D0814")) });
         var category = entry.ExternalFolder != null ? "OTHER FOLDER" : entry.Mod == null ? "LOCAL MOD" : PortwatchCatalog.Categories.GetValueOrDefault(entry.Mod.Category, "Other").ToUpperInvariant();
+        var homesteadIcon = entry.Name.Equals("Homestead", StringComparison.OrdinalIgnoreCase);
+        if (homesteadIcon)
+        {
+            var icon = new Image
+            {
+                Height = 55, Width = 170, Stretch = Avalonia.Media.Stretch.Uniform,
+                HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Top
+            };
+            hero.Children.Add(icon);
+            _ = LoadPortwatchImageAsync(icon, HomesteadPackage.IconUrl);
+        }
         hero.Children.Add(new StackPanel
         {
-            HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
+            HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = homesteadIcon ? VerticalAlignment.Bottom : VerticalAlignment.Center,
             Children =
             {
                 new TextBlock { Text = category, FontSize = 9.5, FontWeight = Avalonia.Media.FontWeight.Bold,
@@ -186,22 +198,36 @@ public partial class MainWindow
             MinWidth = 68, Padding = new Avalonia.Thickness(11, 5), Tag = entry
         };
         toggle.Click += InstalledModToggle_Click;
+        bool homestead = entry.ExternalFolder == null && entry.Name.Equals("Homestead", StringComparison.OrdinalIgnoreCase);
+        bool viceLiving = entry.ExternalFolder == null && entry.Mod?.Name.Equals("Vice Living", StringComparison.OrdinalIgnoreCase) == true;
         var remove = new Button
         {
-            Theme = Dialogs.Theme("SecondaryButton"), Content = "Remove", FontSize = 11,
-            Width = 66, Height = 32, Padding = new Avalonia.Thickness(0),
+            Theme = Dialogs.Theme("SecondaryButton"), Content = homestead ? "Open setup" : "Remove", FontSize = 11,
+            MinWidth = homestead ? 86 : 66, Height = 32, Padding = new Avalonia.Thickness(6, 0),
             Margin = new Avalonia.Thickness(6, 0, 0, 0), Tag = entry
         };
-        ToolTip.SetTip(remove, $"Remove {entry.Name}");
-        remove.Click += InstalledModRemove_Click;
-        var footer = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto") };
+        ToolTip.SetTip(remove, homestead ? "Open Homestead's setup to install, update or remove it." : $"Remove {entry.Name}");
+        remove.Click += homestead ? InstalledHomesteadSetup_Click : InstalledModRemove_Click;
+        var footer = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto,Auto") };
         footer.Children.Add(state);
-        if (entry.ExternalFolder == null)
+        if (viceLiving)
         {
-            Grid.SetColumn(toggle, 1);
+            var update = new Button
+            {
+                Theme = Dialogs.Theme("SecondaryButton"), Content = "Install / update", FontSize = 11,
+                Height = 32, Padding = new Avalonia.Thickness(6, 0), Tag = entry
+            };
+            ToolTip.SetTip(update, "Open Vice Living in Mods and choose the release file for this runner.");
+            update.Click += InstalledViceLiving_Click;
+            Grid.SetColumn(update, 1);
+            footer.Children.Add(update);
+        }
+        if (entry.ExternalFolder == null && !homestead)
+        {
+            Grid.SetColumn(toggle, 2);
             footer.Children.Add(toggle);
         }
-        Grid.SetColumn(remove, 2);
+        Grid.SetColumn(remove, 3);
         footer.Children.Add(remove);
         body.Children.Add(footer);
 
@@ -211,6 +237,25 @@ public partial class MainWindow
         var card = new Border { Classes = { "InstalledCard" }, Child = cardBody, ClipToBounds = true };
         ToolTip.SetTip(toggle, "Switch this mod on or off. The game must be closed.");
         return card;
+    }
+
+    internal async void InstalledVodkaLauncher_Click(object? sender, RoutedEventArgs e)
+    {
+        if ((InstalledModsRunnerBox.SelectedItem as InstalledRunnerChoice)?.Runner.Build == "vodka")
+            await OpenVodkaLauncherAsync();
+    }
+
+    private async void InstalledHomesteadSetup_Click(object? sender, RoutedEventArgs e)
+    {
+        await HomesteadInstallAsync();
+        RefreshInstalledModsCards();
+    }
+
+    private void InstalledViceLiving_Click(object? sender, RoutedEventArgs e)
+    {
+        if (sender is not Button { Tag: InstalledModEntry { Mod: { } mod } entry }) return;
+        ModsNavButton.IsChecked = true;
+        _portwatchBrowser?.ShowMod(mod.Id, entry.Runner.Build);
     }
 
     private async void InstalledModToggle_Click(object? sender, RoutedEventArgs e)

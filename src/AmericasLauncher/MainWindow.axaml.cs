@@ -140,7 +140,7 @@ public partial class MainWindow : Window
             {
                 "launch" => LaunchNavButton, "settings" => SettingsNavButton, "port" => PortStatusNavButton,
                 "runners" => RunnersNavButton, "darner" => NvidiaNavButton, "checks" => LaunchNavButton, "report" => NvidiaNavButton, "compare" => NvidiaNavButton,
-                "home" => HomeNavButton, "foxhound" => FoxHoundNavButton, "cnf" => CnfNavButton, "save" => SaveNavButton, "mods" => ModsNavButton, "installed" => InstalledModsNavButton, "folders" => FoldersNavButton,
+                "home" => HomeNavButton, "foxhound" => FoxHoundNavButton, "cnf" => CnfNavButton, "save" => SaveNavButton, "mods" => ModsNavButton, "installed" => InstalledModsNavButton, "folders" => FoldersNavButton, "gtahub" => GtaHubNavButton,
                 "suspect" => CnfNavButton, _ => null
             };
             if (nav != null) nav.IsChecked = true;
@@ -249,7 +249,7 @@ public partial class MainWindow : Window
             NvQueueTick();
         };
         _logTimer.Start();
-        Closed += (_, _) => { _logTimer!.Stop(); DiscordRpcService.Shutdown(); };
+        Closed += (_, _) => { _logTimer!.Stop(); GtaHubView.Deactivate(); DiscordRpcService.Shutdown(); };
     }
 
     private void FlushLog(ConcurrentQueue<string> queue, AnsiLogBox log)

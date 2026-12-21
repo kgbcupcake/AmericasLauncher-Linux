@@ -326,6 +326,7 @@ public partial class MainWindow
     private Button ModsCheckUpdatesButton => InstalledModsView?.ModsCheckUpdatesButton!;
     private Button ModsUpdateAllButton => InstalledModsView?.ModsUpdateAllButton!;
     private ComboBox InstalledModsRunnerBox => InstalledModsView?.InstalledRunnerBox!;
+    private Button InstalledVodkaLauncherButton => InstalledModsView?.InstalledVodkaLauncherButton!;
     private WrapPanel InstalledModsCards => InstalledModsView?.InstalledModsCards!;
     private TextBlock InstalledModsStatus => InstalledModsView?.InstalledModsStatus!;
     private TextBox CnfModsPathBox => FoldersView?.CnfModsPathBox!;

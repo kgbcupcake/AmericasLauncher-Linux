@@ -354,6 +354,12 @@
                                 </Grid>
                             </Button>
                             <StackPanel x:Name="NavMoreItems">
+                            <RadioButton x:Name="GtaHubNavButton" GroupName="Nav" Theme="{StaticResource NavRadioStyle}" Checked="Nav_Checked">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Classes="Glyph" Text="&#xF1D8;" VerticalAlignment="Center"/>
+                                    <TextBlock Text="GTAHub" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </RadioButton>
                             <RadioButton x:Name="PortStatusNavButton" GroupName="Nav" Theme="{StaticResource NavRadioStyle}" Checked="Nav_Checked">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Classes="Glyph" Text="&#xF519;" VerticalAlignment="Center"/>
@@ -450,6 +456,7 @@
                     <pages:SaveBackupPage x:Name="SaveBackupView" IsVisible="False"/>
                     <pages:LaunchPage x:Name="LaunchView" IsVisible="False"/>
                     <pages:HomePage x:Name="HomeView" IsVisible="True"/>
+                    <pages:GtaHubPage x:Name="GtaHubView" IsVisible="False"/>
                     <!-- NVIDIA - Victory Based (a sub-page of Launch; darner.exe runs here and logs to its own log) -->
                     <pages:DarnerPage x:Name="NvidiaView" IsVisible="False"/>
                     <!-- The top 10 of "The race" on portwatch-vi.xyz -->

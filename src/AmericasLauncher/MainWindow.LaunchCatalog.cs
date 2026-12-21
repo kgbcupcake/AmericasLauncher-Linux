@@ -147,54 +147,142 @@ public partial class MainWindow
         }
 
         var selected = new HashSet<string>(CurrentPortwatchLaunchIds(), StringComparer.OrdinalIgnoreCase);
-        var filter = new TextBox { Watermark = "Search PortWatch runners", Margin = new Thickness(0, 0, 0, 8) };
-        var list = new StackPanel { Spacing = 3 };
-        var count = new TextBlock { Foreground = new SolidColorBrush(Color.Parse("#B7AFC1")), Margin = new Thickness(0, 0, 0, 8) };
+        var knownIds = _launchCatalog.Select(b => b.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var filter = new TextBox { Watermark = "Search runners or repositories", Height = 38, MaxLength = 120 };
+        var tabs = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 7 };
+        var cards = new WrapPanel { ItemWidth = 300 };
+        var count = new TextBlock { FontSize = 12, Foreground = Dialogs.Hex("#94A3B8"), VerticalAlignment = VerticalAlignment.Center };
+        var visibleCount = new TextBlock { FontSize = 11.5, Foreground = Dialogs.Hex("#94A3B8"), VerticalAlignment = VerticalAlignment.Center };
+        var activeFilter = "all";
+
+        void UpdateCount() => count.Text = $"{selected.Count(knownIds.Contains)} of {_launchCatalog.Count} runners on Launch";
         void RenderChoices()
         {
-            list.Children.Clear();
-            var query = filter.Text?.Trim() ?? "";
-            var availableIds = _launchCatalog.Select(b => b.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
-            foreach (var id in selected.Where(id => !availableIds.Contains(id)).ToList())
+            tabs.Children.Clear();
+            foreach (var (key, label, total) in new[]
             {
-                list.Children.Add(new TextBlock { Text = $"Unavailable · {id} (will be removed when saved)", Padding = new Thickness(8, 5), Foreground = new SolidColorBrush(Color.Parse("#C49AA4")) });
+                ("all", "All", _launchCatalog.Count),
+                ("selected", "On Launch", _launchCatalog.Count(b => selected.Contains(b.Id))),
+                ("supported", "Supported", _launchCatalog.Count(b => BuildLaunchCatalogEntry(b).Supported))
+            })
+            {
+                var tab = new Button
+                {
+                    Content = $"{label} · {total}", Tag = key,
+                    Theme = Dialogs.Theme(activeFilter == key ? "PatriotBlueButton" : "SecondaryButton"),
+                    Padding = new Thickness(13, 6)
+                };
+                tab.Click += (_, _) => { activeFilter = key; RenderChoices(); };
+                tabs.Children.Add(tab);
             }
-            var matches = _launchCatalog.Where(b => query.Length == 0 || b.Name.Contains(query, StringComparison.OrdinalIgnoreCase)
-                || (b.Repo?.Contains(query, StringComparison.OrdinalIgnoreCase) ?? false)).ToList();
+
+            cards.Children.Clear();
+            var query = filter.Text?.Trim() ?? "";
+            var matches = _launchCatalog.Where(b =>
+                (query.Length == 0 || b.Name.Contains(query, StringComparison.OrdinalIgnoreCase)
+                    || (b.Repo?.Contains(query, StringComparison.OrdinalIgnoreCase) ?? false))
+                && (activeFilter == "all" || activeFilter == "selected" && selected.Contains(b.Id)
+                    || activeFilter == "supported" && BuildLaunchCatalogEntry(b).Supported)).ToList();
             foreach (var build in matches)
             {
+                var cover = new Grid { Height = 112, Background = PortwatchLarpBasedArt(build) ?? Dialogs.Hex("#45203F"), ClipToBounds = true };
+                if (!string.IsNullOrWhiteSpace(build.IconUrl))
+                {
+                    var image = new Image { Stretch = Stretch.Uniform, Margin = new Thickness(40, 12) };
+                    cover.Children.Add(image);
+                    _ = LoadPortwatchImageAsync(image, build.IconUrl);
+                }
+                cover.Children.Add(new Border { Background = Dialogs.Hex("#970C0814") });
+                cover.Children.Add(new TextBlock
+                {
+                    Text = $"#{build.Rank} PORTWATCH", FontSize = 10, FontWeight = FontWeight.Bold,
+                    Foreground = Brushes.White, Margin = new Thickness(12), VerticalAlignment = VerticalAlignment.Top
+                });
+                cover.Children.Add(new TextBlock
+                {
+                    Text = $"{build.Score:0.#}%", FontSize = 11, FontWeight = FontWeight.Bold,
+                    Foreground = Dialogs.Hex("#8BE0BC"), Margin = new Thickness(12),
+                    HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top
+                });
+                cover.Children.Add(new TextBlock
+                {
+                    Text = build.Name, FontSize = 19, FontWeight = FontWeight.Bold, Foreground = Brushes.White,
+                    TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(12, 0, 12, 10),
+                    VerticalAlignment = VerticalAlignment.Bottom
+                });
+                var body = new StackPanel { Margin = new Thickness(12, 10, 12, 12), Spacing = 6 };
+                var entry = BuildLaunchCatalogEntry(build);
+                body.Children.Add(new TextBlock
+                {
+                    Text = entry.Supported ? "SUPPORTED BY THIS LAUNCHER" : build.Status.ToUpperInvariant(),
+                    FontSize = 10, FontWeight = FontWeight.Bold,
+                    Foreground = Dialogs.Hex(entry.Supported ? "#8BE0BC" : "#C6B4CD")
+                });
+                body.Children.Add(new TextBlock
+                {
+                    Text = $"{LaunchCreator(build)}  ·  {build.Testers} testers{(string.IsNullOrWhiteSpace(build.Repo) ? "  ·  no repository" : "")}", FontSize = 11,
+                    Foreground = Dialogs.Hex("#AFA3BB"), TextTrimming = TextTrimming.CharacterEllipsis
+                });
+                ToolTip.SetTip(body.Children[^1], build.Repo ?? "No repository available");
                 var check = new CheckBox
                 {
-                    Content = $"{build.Name}  ·  {build.Score:0.#}%  ·  {build.Testers} testers{(string.IsNullOrWhiteSpace(build.Repo) ? "  ·  no repository" : "")}",
-                    IsChecked = selected.Contains(build.Id), Tag = build.Id, Padding = new Thickness(8, 5)
+                    Content = "Show on Launch", IsChecked = selected.Contains(build.Id),
+                    HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 4, 0, 0)
                 };
                 check.IsCheckedChanged += (_, _) =>
                 {
                     if (check.IsChecked == true) selected.Add(build.Id); else selected.Remove(build.Id);
-                    count.Text = $"{selected.Count} runners selected";
+                    UpdateCount();
+                    if (activeFilter == "selected" && check.IsChecked != true) RenderChoices();
+                    else if (tabs.Children.OfType<Button>().FirstOrDefault(tab => Equals(tab.Tag, "selected")) is { } selectedTab)
+                        selectedTab.Content = $"On Launch · {_launchCatalog.Count(b => selected.Contains(b.Id))}";
                 };
-                list.Children.Add(check);
+                body.Children.Add(check);
+                var contents = new StackPanel();
+                contents.Children.Add(cover);
+                contents.Children.Add(body);
+                cards.Children.Add(new Border
+                {
+                    Width = 286, Margin = new Thickness(0, 0, 12, 12), Background = Dialogs.Hex("#E0212838"),
+                    BorderBrush = Dialogs.Hex("#2E3A52"), BorderThickness = new Thickness(1),
+                    CornerRadius = new CornerRadius(12), ClipToBounds = true, Child = contents
+                });
             }
-            count.Text = $"{selected.Count} runners selected · {matches.Count} available";
+            visibleCount.Text = $"Showing {matches.Count} runners";
+            if (matches.Count == 0)
+                cards.Children.Add(new TextBlock { Text = "No runners match this search or filter.", Foreground = Dialogs.Hex("#94A3B8"), Margin = new Thickness(8, 18) });
+            UpdateCount();
         }
         filter.TextChanged += (_, _) => RenderChoices();
-        RenderChoices();
 
         var save = new Button { Content = "Save selection", Theme = Dialogs.Theme("PatriotBlueButton"), Padding = new Thickness(14, 7) };
-        var cancel = new Button { Content = "Cancel", Theme = Dialogs.Theme("SecondaryButton"), Padding = new Thickness(14, 7), Margin = new Thickness(8, 0, 0, 0) };
-        var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
-        buttons.Children.Add(cancel); buttons.Children.Add(save);
-        var content = new DockPanel { Margin = new Thickness(18) };
-        DockPanel.SetDock(buttons, Dock.Bottom); content.Children.Add(buttons);
-        DockPanel.SetDock(count, Dock.Bottom); content.Children.Add(count);
-        DockPanel.SetDock(filter, Dock.Top); content.Children.Add(filter);
-        content.Children.Add(new ScrollViewer { Content = list, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
-        var dialog = new Window
-        {
-            Title = "Manage Launch runners", Width = 700, Height = 650, MinWidth = 480, MinHeight = 420,
-            WindowStartupLocation = WindowStartupLocation.CenterOwner,
-            Background = new SolidColorBrush(Color.Parse("#17121D")), Content = content
-        };
+        var cancel = new Button { Content = "Cancel", Theme = Dialogs.Theme("SecondaryButton"), Padding = new Thickness(14, 7) };
+        var header = new StackPanel { Spacing = 3 };
+        header.Children.Add(new TextBlock { Text = "Manage Launch runners", FontSize = 24, FontWeight = FontWeight.Bold, Foreground = Dialogs.Hex("#F8FAFC") });
+        header.Children.Add(new TextBlock { Text = "Choose which PortWatch runners appear on the Launch page.", FontSize = 12.5, Foreground = Dialogs.Hex("#94A3B8") });
+        var searchRow = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Margin = new Thickness(0, 0, 0, 4) };
+        searchRow.Children.Add(filter);
+        Grid.SetColumn(visibleCount, 1);
+        visibleCount.Margin = new Thickness(14, 0, 0, 0);
+        searchRow.Children.Add(visibleCount);
+        var toolbar = new StackPanel { Spacing = 12 };
+        toolbar.Children.Add(header);
+        toolbar.Children.Add(tabs);
+        toolbar.Children.Add(searchRow);
+        var footer = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto"), Margin = new Thickness(0, 12, 0, 0) };
+        footer.Children.Add(count);
+        Grid.SetColumn(cancel, 1); cancel.Margin = new Thickness(0, 0, 8, 0); footer.Children.Add(cancel);
+        Grid.SetColumn(save, 2); footer.Children.Add(save);
+        var content = new Grid { RowDefinitions = new RowDefinitions("Auto,*,Auto"), Margin = new Thickness(20) };
+        content.Children.Add(toolbar);
+        var scroll = new ScrollViewer { Content = cards, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
+        Grid.SetRow(scroll, 1); content.Children.Add(scroll);
+        Grid.SetRow(footer, 2); content.Children.Add(footer);
+        var dialog = Dialogs.NewWindow("Manage Launch runners", 1000, 740);
+        dialog.MinWidth = 650;
+        dialog.MinHeight = 480;
+        dialog.Content = content;
+        RenderChoices();
         cancel.Click += (_, _) => dialog.Close(false);
         save.Click += (_, _) => dialog.Close(true);
         if (await dialog.ShowDialog<bool>(this))

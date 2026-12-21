@@ -70,7 +70,8 @@ public partial class MainWindow
             string host = parsed.Host.ToLowerInvariant();
             if (host is "raw.githubusercontent.com" or "avatars.githubusercontent.com" or "codeberg.org" or "codefloe.com" ||
                 host == "github.com" && parsed.AbsolutePath.StartsWith("/user-attachments/assets/", StringComparison.Ordinal) ||
-                host.EndsWith(".githubusercontent.com", StringComparison.Ordinal))
+                host.EndsWith(".githubusercontent.com", StringComparison.Ordinal) ||
+                host == "git.gtahub.st" && parsed.AbsolutePath == "/seven/homestead/raw/branch/main/assets/homestead-light.png")
             {
                 uri = parsed;
                 return true;

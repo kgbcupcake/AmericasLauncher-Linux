@@ -18,7 +18,12 @@ internal static class HomesteadPackage
     public const string Site = "https://git.gtahub.st";
     public const string Repo = "seven/homestead";
     public const string PageUrl = Site + "/" + Repo;
+    // Loaded from the creator's repository at runtime; the artwork is not bundled with this launcher.
+    public const string IconUrl = PageUrl + "/raw/branch/main/assets/homestead-light.png";
     public const string ReleasesApi = Site + "/api/v1/repos/" + Repo + "/releases?limit=10";
+    public const string InstallerRepo = "seven/homestead-installer";
+    public const string InstallerPageUrl = Site + "/" + InstallerRepo;
+    public const string InstallerReleasesApi = Site + "/api/v1/repos/" + InstallerRepo + "/releases?limit=10";
     public const string SetupExe = "Homestead.exe";
     /// <summary>What Homestead's setup put in a runner's mods folder to start it with the game, up to RC16.</summary>
     public const string StartDll = "HomesteadStart.dll";
@@ -105,6 +110,32 @@ internal static class HomesteadPackage
         return null;
     }
 
+    /// <summary>The creator's current standalone installer, published separately from the mod ZIP.</summary>
+    public static Release? NewestInstaller(JsonElement releases)
+    {
+        if (releases.ValueKind != JsonValueKind.Array) return null;
+        foreach (var r in releases.EnumerateArray())
+        {
+            if (r.ValueKind != JsonValueKind.Object || r.TryGetProperty("draft", out var d) && d.ValueKind == JsonValueKind.True) continue;
+            var tag = Text(r, "tag_name");
+            if (!tag.StartsWith("app-v", StringComparison.Ordinal) || tag.Length < 6 || !char.IsDigit(tag[5]) ||
+                tag.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0) continue;
+            if (!r.TryGetProperty("assets", out var assets) || assets.ValueKind != JsonValueKind.Array) continue;
+            var setup = assets.EnumerateArray().Where(a => Text(a, "name").Equals(SetupExe, StringComparison.OrdinalIgnoreCase)).ToList();
+            var sums = assets.EnumerateArray().FirstOrDefault(a => Text(a, "name").Equals("SHA256SUMS.txt", StringComparison.OrdinalIgnoreCase));
+            if (setup.Count != 1 || sums.ValueKind != JsonValueKind.Object) continue;
+            var url = Text(setup[0], "browser_download_url");
+            var sumsUrl = Text(sums, "browser_download_url");
+            if (!url.StartsWith(InstallerPageUrl + "/releases/download/" + tag + "/", StringComparison.Ordinal) ||
+                !sumsUrl.StartsWith(InstallerPageUrl + "/releases/download/" + tag + "/", StringComparison.Ordinal)) continue;
+            var size = setup[0].TryGetProperty("size", out var s) && s.TryGetInt64(out var n) ? n : 0;
+            if (size <= 0) continue;
+            var pre = r.TryGetProperty("prerelease", out var p) && p.ValueKind == JsonValueKind.True;
+            return new Release(tag, SetupExe, url, size, sumsUrl, pre);
+        }
+        return null;
+    }
+
     private static string Text(JsonElement e, string key) =>
         e.ValueKind == JsonValueKind.Object && e.TryGetProperty(key, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() ?? "" : "";
 
@@ -144,7 +175,8 @@ internal static class HomesteadPackage
         try
         {
             var zip = Path.Combine(work, release.ZipName);
-            log($"Downloading {release.ZipName} ({release.Size / (1024 * 1024)} MB) from {PageUrl}...");
+            var sourcePage = release.IsSetup && release.Tag.StartsWith("app-v", StringComparison.Ordinal) ? InstallerPageUrl : PageUrl;
+            log($"Downloading {release.ZipName} ({release.Size / (1024 * 1024)} MB) from {sourcePage}...");
             await ReleaseDownload.DownloadAsync(http, release.ZipUrl, zip,
                 (done, total) => progress?.Invoke(total is > 0 ? $"{done * 100 / total}%" : $"{done / 1048576} MB"), ct);
             var expected = BogdyPackage.SumFor(await http.GetStringAsync(release.SumsUrl, ct), release.ZipName);

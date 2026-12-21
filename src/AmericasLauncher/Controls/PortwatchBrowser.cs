@@ -50,6 +50,19 @@ internal sealed class PortwatchBrowser : UserControl
     private const string InstalledKey = "installed";
 
     private bool IsFavourite(PortwatchMod mod) => _favourites.Contains(mod.Id, StringComparer.OrdinalIgnoreCase);
+    private (string ModId, string Build)? _pendingMod;
+
+    internal void ShowMod(string modId, string build)
+    {
+        if (_catalog == null) { _pendingMod = (modId, build); return; }
+        if (_catalog.Mods.FirstOrDefault(m => m.Id == modId) is not { } mod) return;
+        _category.SelectedIndex = 0;
+        _compatible.IsChecked = false;
+        _runner.SelectedItem = _runner.Items.OfType<Choice>().FirstOrDefault(c => c.Key == build);
+        _search.Text = mod.Name;
+        Filter();
+        ScrollToPageStart();
+    }
     private readonly Func<string, PortwatchRunner?> _current;
     private readonly PortwatchClient _client;
     private PortwatchCatalog? _catalog;
@@ -543,6 +556,11 @@ internal sealed class PortwatchBrowser : UserControl
         _catalog = fresh;
         RescanRunners();
         Filter(refreshing);
+        if (_pendingMod is { } pending)
+        {
+            _pendingMod = null;
+            ShowMod(pending.ModId, pending.Build);
+        }
         Notify(fresh.SnapshotOnly ? "Live reports are unavailable. Showing Portwatch’s published catalog." : "");
     }
 
@@ -838,6 +856,10 @@ internal sealed class PortwatchBrowser : UserControl
     internal static PortwatchAsset? UpdateFile(IReadOnlyList<PortwatchAsset> files, string? previous, string oldTag)
     {
         if (files.Count == 1) return files[0];
+        // Vice Living publishes the installable mod package beside its other release files. Older
+        // launcher records may not have an asset name, but this unversioned package is unambiguous.
+        if (previous == null && files.Count(f => f.Name.Equals("ViceLiving.zip", StringComparison.OrdinalIgnoreCase)) == 1)
+            return files.First(f => f.Name.Equals("ViceLiving.zip", StringComparison.OrdinalIgnoreCase));
         if (previous == null) return null;
         if (files.FirstOrDefault(f => f.Name.Equals(previous, StringComparison.OrdinalIgnoreCase)) is { } same) return same;
         static string Plain(string name, string tag) => System.Text.RegularExpressions.Regex.Replace(

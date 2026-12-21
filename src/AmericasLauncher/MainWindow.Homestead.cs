@@ -42,7 +42,7 @@ public partial class MainWindow
         _homestead = BuildModCard(HomesteadTitle,
             "Buy, furnish and sell 13 homes in single-player free roam (by svnvs). Install downloads the newest release from the creator's page, checks its SHA-256 and opens Homestead's own setup, where you pick the runner and your saves. " +
             "Update does the same with a newer release; Delete opens the setup to remove it (Installation > Uninstall Homestead). On Linux the setup runs in the runners' Wine prefix and needs Microsoft WebView2 there, which Install offers to add.",
-            HomesteadPackage.PageUrl, HomesteadInstallAsync, HomesteadInstallAsync, HomesteadOpenSetupAsync,
+            HomesteadPackage.InstallerPageUrl, HomesteadInstallAsync, HomesteadInstallAsync, HomesteadOpenSetupAsync,
             "Release candidate: back up your saves first. Tested by its creator with Vodka 0.7.6/0.7.7, Vodka RDNA 1.4.1 and VIctory Bogdy 2.5.0; in Vodka, turn on Native mods.");
         _modRefreshers.Add(RefreshHomestead);
         RefreshHomestead();
@@ -111,12 +111,12 @@ public partial class MainWindow
         string? setup = null;
         try
         {
-            var release = HomesteadPackage.Newest(await GetJsonAsync(HomesteadPackage.ReleasesApi))
-                          ?? throw new InvalidDataException(Localizer.T("No Homestead release with a Windows zip and SHA256SUMS.txt was found."));
+            var release = HomesteadPackage.NewestInstaller(await GetJsonAsync(HomesteadPackage.InstallerReleasesApi))
+                          ?? throw new InvalidDataException("No Homestead installer release with Homestead.exe and SHA256SUMS.txt was found.");
             _homesteadLatest = release.Tag;
             if (!string.Equals(HomesteadPackage.DownloadedTag, release.Tag, StringComparison.OrdinalIgnoreCase) || HomesteadPackage.DownloadedSetup == null)
             {
-                var ask = string.Format(Localizer.T("Download Homestead {0} ({1} MB) from {2}?"), release.Tag, release.Size / (1024 * 1024), HomesteadPackage.PageUrl)
+                var ask = string.Format(Localizer.T("Download Homestead {0} ({1} MB) from {2}?"), release.Tag, release.Size / (1024 * 1024), HomesteadPackage.InstallerPageUrl)
                     + (release.Prerelease ? "\n\n" + Localizer.T("This is a release candidate. Back up your saves before you play with it.") : "")
                     + "\n\n" + Localizer.T("The launcher checks it against the release's SHA-256 and then opens Homestead's own setup, where you pick the runner and your saves.");
                 if (await LocBox.Show(ask, HomesteadTitle, MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
