@@ -330,7 +330,6 @@ public partial class MainWindow
             NvBeginPreload(build);
             output = line => { NvidiaLog(line); NvNotePreload(line); };
         }
-        ClearFrameLogs();
         var started = DateTime.UtcNow;
         int? exitCode = null;
         var stopped = false;

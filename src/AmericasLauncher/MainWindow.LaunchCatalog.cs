@@ -60,6 +60,7 @@ public partial class MainWindow
         {
             _launchCatalogLoading = false;
             RenderPortwatchRunnerCards();
+            RenderYourRunnerCards();
         }
     }
 

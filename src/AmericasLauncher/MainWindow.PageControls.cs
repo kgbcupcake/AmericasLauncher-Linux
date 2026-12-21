@@ -21,10 +21,6 @@ public partial class MainWindow
     // ---- SaveBackupPage (SaveBackupView)
     private StackPanel SaveBackupPanel => SaveBackupView?.SaveBackupPanel!;
 
-    // ---- SessionsPage (SessionsView)
-    private TextBlock SessionsSummaryText => SessionsView?.SessionsSummaryText!;
-    private StackPanel SessionsPanel => SessionsView?.SessionsPanel!;
-    private TextBlock SessionsNoteText => SessionsView?.SessionsNoteText!;
 
     // ---- LaunchPage (LaunchView)
     private ListBox RunnerBox => LaunchView?.RunnerBox!;
@@ -90,9 +86,7 @@ public partial class MainWindow
     private Border NvBuildsSection => NvidiaView?.NvBuildsSection!;
     private ComboBox NvBuildBox => NvidiaView?.NvBuildBox!;
     private Button NvBuildManageButton => NvidiaView?.NvBuildManageButton!;
-    private Button NvCompareButton => NvidiaView?.NvCompareButton!;
     private StackPanel NvBuildsPanel => NvidiaView?.NvBuildsPanel!;
-    private StackPanel NvComparePanel => NvidiaView?.NvComparePanel!;
     private Expander NvSettingsExpander => NvidiaView?.NvSettingsExpander!;
     private TextBlock NvSettingsLockText => NvidiaView?.NvSettingsLockText!;
     private StackPanel NvSettingsBody => NvidiaView?.NvSettingsBody!;
@@ -372,7 +366,6 @@ public partial class MainWindow
     private TextBlock DxcStatusText => SettingsView?.DxcStatusText!;
     private CheckBox XwinLicenseToggle => SettingsView?.XwinLicenseToggle!;
     private TextBlock LinuxToolsText => SettingsView?.LinuxToolsText!;
-    private CheckBox MangoHudToggle => SettingsView?.MangoHudToggle!;
     private CheckBox GameModeToggle => SettingsView?.GameModeToggle!;
     private CheckBox GamescopeToggle => SettingsView?.GamescopeToggle!;
     private TextBox GamescopeArgsBox => SettingsView?.GamescopeArgsBox!;

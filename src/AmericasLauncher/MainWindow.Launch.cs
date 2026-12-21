@@ -148,7 +148,6 @@ public partial class MainWindow
         _launchProfile = profile;
         DiscordRpcService.SetBuild(DiscordBuildName(profile));
         SetLaunchUi(true);
-        ClearFrameLogs();
         var started = DateTime.UtcNow;
 
         try

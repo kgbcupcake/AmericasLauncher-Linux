@@ -46,7 +46,54 @@ Americas Launcher sets up, builds, and starts Xbox Series X|S (GDK) compatibilit
 
 ## Contents
 
-[Features](#features) · [Screenshots](#screenshots) · [Install](#install) · [What you need](#what-you-need) · [First start](#first-start) · [How to use](#how-to-use) · [Reference](#reference) · [Will it work on my PC?](#will-it-work-on-my-pc) · [Troubleshooting](#troubleshooting) · [Building](#building-from-source) · [License](#license)
+<table width="100%" border="1" cellpadding="12" cellspacing="0">
+<tr>
+<td valign="top" width="50%">
+
+**🚀 Get started**
+
+[Features](#features)<br>
+[Screenshots](#screenshots)<br>
+[Install](#install)<br>
+[What you need](#what-you-need)<br>
+[First start](#first-start)
+
+</td>
+<td valign="top" width="50%">
+
+**🧭 The pages**
+
+[Home](#home-1) · [Launch](#launch-1)<br>
+[Save and Backups](#save-and-backups)<br>
+[Mods, Installed, and Folders](#mods-installed-and-folders)<br>
+[Port Status](#port-status)<br>
+[Runners](#runners) · [Settings](#settings)
+
+</td>
+</tr>
+<tr>
+<td valign="top" width="50%">
+
+**📖 Reference**
+
+[How to use](#how-to-use)<br>
+[Will it work on my PC?](#will-it-work-on-my-pc)<br>
+[Troubleshooting](#troubleshooting)<br>
+[Where things are stored](#where-things-are-stored)<br>
+[Building from source](#building-from-source)
+
+</td>
+<td valign="top" width="50%">
+
+**💜 Project**
+
+[License](#license)<br>
+[Disclaimer](#disclaimer)<br>
+[Report a bug](https://github.com/kgbcupcake/AmericasLauncher-Linux/issues/new/choose)
+
+</td>
+</tr>
+</table>
 
 ## Features
 

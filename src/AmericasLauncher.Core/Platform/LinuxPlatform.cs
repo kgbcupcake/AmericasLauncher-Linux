@@ -508,9 +508,6 @@ public sealed class LinuxPlatform : IPlatform
     /// <summary>
     /// The words that go in front of "umu-run" for the tools turned on in Settings > Linux, in the order they wrap
     /// each other: <c>gamescope ARGS -- [GameMode] umu-run …</c> (GameMode: see <see cref="GameModeWords"/>). A tool that is not installed is left out.
-    /// MangoHud is turned on the way each case needs: inside gamescope with gamescope's own <c>--mangoapp</c>
-    /// (the overlay is drawn by gamescope, not into the game), else with MANGOHUD=1, which loads its Vulkan layer
-    /// in the game (the runners draw through vkd3d-proton, that is, Vulkan).
     /// </summary>
     internal static List<string> GameWrappers(AppConfig config, Func<string, string?> findTool, IDictionary<string, string?> environment,
         string? performanceCores = null, string? losslessDll = null)
@@ -522,23 +519,13 @@ public sealed class LinuxPlatform : IPlatform
             insideGamescope = true;
             words.Add(gamescope);
             words.AddRange(CommandLine.SplitWords(config.GamescopeArgs ?? "").Where(w => w != "--"));
-            if (config.UseMangoHud && findTool("mangoapp") != null) words.Add("--mangoapp");
             words.Add("--");
-        }
-        else if (config.UseMangoHud && findTool("mangohud") != null)
-        {
-            environment["MANGOHUD"] = "1";
         }
         // "Performance cores only" (Settings > Performance): the game, not gamescope, is kept on the fast cores of a
         // processor that has slow ones too. What it starts keeps to them.
         if (config.UsePerformanceCores && performanceCores != null && findTool("taskset") is { } taskset)
             words.AddRange([taskset, "-c", performanceCores]);
         if (config.UseGameMode && findTool("gamemoded") is { } gamemoded) words.AddRange(GameModeWords(gamemoded));
-        // With MangoHud (its layer in the game, or gamescope's mangoapp) the frame rate is also written down, for
-        // the session's numbers: see FrameLog.
-        if (config.UseMangoHud && (environment.ContainsKey("MANGOHUD") || words.Contains("--mangoapp")) &&
-            FrameLog.MangoHudConfig(FrameLog.Dir, Environment.GetEnvironmentVariable("MANGOHUD_CONFIG")) is { } logging)
-            environment["MANGOHUD_CONFIG"] = logging;
         // The switches that are on in Settings > NVIDIA and > Performance. The user's own values win.
         foreach (var (name, value) in NvidiaGraphics.GameEnvironment(config, insideGamescope, losslessDll))
             if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable(name))) environment[name] = value;
@@ -558,12 +545,11 @@ public sealed class LinuxPlatform : IPlatform
     internal static string[] GameModeWords(string gamemoded) =>
         ["/bin/sh", "-c", $"'{gamemoded.Replace("'", "'\\''")}' -r$$ >/dev/null 2>&1; exec \"$@\"", "sh"];
 
-    /// <summary>What the turned-on tools add to a start, for the log ("MangoHud, GameMode"), or "".</summary>
+    /// <summary>What the turned-on tools add to a start, for the log, or "".</summary>
     public string GameToolsText()
     {
         var on = new List<string>();
         if (Config.UseGamescope) on.Add(FindTool("gamescope") != null ? $"gamescope {Config.GamescopeArgs}".Trim() : "gamescope (not installed, left out)");
-        if (Config.UseMangoHud) on.Add(FindTool("mangohud") != null ? "MangoHud" : "MangoHud (not installed, left out)");
         if (Config.UseGameMode) on.Add(FindTool("gamemoded") != null ? "GameMode" : "GameMode (not installed, left out)");
         if (Config.UseIntelPreset) on.Add("Intel preset");
         var switches = StartSwitches.From(Config);

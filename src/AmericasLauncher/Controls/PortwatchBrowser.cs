@@ -74,6 +74,11 @@ internal sealed class PortwatchBrowser : UserControl
     private readonly ComboBox _runner = new() { Height = 36, Width = 230, IsEnabled = false };
     private readonly CheckBox _compatible = new() { Content = "Only reported working", IsEnabled = false, Margin = new Thickness(16, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
     private readonly ItemsControl _results = new();
+    private readonly ScrollViewer _resultsScroll = new()
+    {
+        VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto,
+        HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled
+    };
     private Row? _selectedRow;
     private const int ModsPerPage = 16;
     private int _pageIndex;
@@ -382,7 +387,8 @@ internal sealed class PortwatchBrowser : UserControl
 
         var body = new Grid { ColumnDefinitions = new ColumnDefinitions("1.55*,14,0.85*") };
         var list = new Grid { RowDefinitions = new RowDefinitions("*,Auto") };
-        list.Children.Add(_results);
+        _resultsScroll.Content = _results;
+        list.Children.Add(_resultsScroll);
         list.Children.Add(_empty);
         var pager = new WrapPanel { Margin = new Thickness(8, 10, 0, 8) };
         pager.Children.Add(_previousPage);
@@ -615,7 +621,8 @@ internal sealed class PortwatchBrowser : UserControl
 
     private void ScrollToPageStart()
     {
-        if (_results.Items.Count > 0) _results.BringIntoView();
+        // The page replaces the card controls, so reset the pane after the new page has been laid out.
+        Dispatcher.UIThread.Post(() => _resultsScroll.ScrollToHome(), DispatcherPriority.Loaded);
     }
 
     private void BuildCategoryTabs()
@@ -957,7 +964,8 @@ internal sealed class PortwatchBrowser : UserControl
                         }
                         PortwatchInstalls.Add(new(mod.Id, mod.Name, install.Build, install.RunnerName, asset.Tag, DateTimeOffset.Now, package.Files.ToList(),
                             folders.Concat(install.Folders).Distinct(StringComparer.OrdinalIgnoreCase).ToList(), asset.Name, enabled));
-                        results.Add("✓ " + name + "  " + asset.Tag + (leftovers.Count > 0 ? "  (" + string.Format(T("{0} old files left in place"), leftovers.Count) + ")" : ""));
+                        results.Add("✓ " + name + "  " + asset.Tag + (leftovers.Count > 0 ? "  (" + string.Format(T("{0} old files left in place"), leftovers.Count) + ")" : "")
+                            + (package.NeedsCreatorFollowup ? "\n! " + PortwatchPackage.CreatorFollowupText : ""));
                     }
                     catch (OperationCanceledException) { throw; }
                     catch (Exception e) { results.Add("✗ " + name + ": " + T(e.Message.Split('\n')[0])); }
@@ -1204,7 +1212,8 @@ internal sealed class PortwatchBrowser : UserControl
         _filesNote.Text = T(ready.IsUpdate
             ? "The installed version’s files are replaced, and those the new version no longer has are removed. Settings you changed are kept."
             : "Existing files will not be replaced.")
-            + (ready.Kept.Count > 0 ? "\n" + T("Kept as you changed them:") + "\n" + string.Join("\n", ready.Kept) : "");
+            + (ready.Kept.Count > 0 ? "\n" + T("Kept as you changed them:") + "\n" + string.Join("\n", ready.Kept) : "")
+            + (ready.NeedsCreatorFollowup ? "\n" + PortwatchPackage.CreatorFollowupText : "");
         _install.Content = T(ready.IsUpdate ? "Update" : "Install");
         _installPaths.Children.Clear();
         foreach (var path in ReviewLines(ready.Paths.ToList()))
@@ -1257,7 +1266,8 @@ internal sealed class PortwatchBrowser : UserControl
                     _installs = PortwatchInstalls.Load();
                     RescanRunners();
                 }
-                Notify(warning ?? T(old != null ? "Updated" : "Installed") + "  ·  " + _previewMod?.Name + "  " + (old != null ? _previewVersion + "  " : "") + "→  " + runner.Name);
+                var result = warning ?? T(old != null ? "Updated" : "Installed") + "  ·  " + _previewMod?.Name + "  " + (old != null ? _previewVersion + "  " : "") + "→  " + runner.Name;
+                Notify(result + (package.NeedsCreatorFollowup ? "\n" + PortwatchPackage.CreatorFollowupText : ""));
             }
             finally
             {

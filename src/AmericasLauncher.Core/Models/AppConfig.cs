@@ -85,6 +85,9 @@ public sealed class AppConfig
     /// <summary>Custom Runner id -> the name the user gave it (Launch page, pencil on the card).</summary>
     public Dictionary<string, string> CustomRunnerNames { get; set; } = new();
 
+    /// <summary>Custom repositories added on the Runners page, beyond the three legacy settings slots.</summary>
+    public List<RunnerProfile> CustomRunners { get; set; } = new();
+
     /// <summary>The Custom Runner slot ids ("custom", "custom2", "custom3") that are in use, in the order they were added.
     /// A slot with a GitHub URL counts as added too; the others are hidden until Runners > Add custom runner.</summary>
     public List<string> AddedCustomRunners { get; set; } = new();
@@ -92,7 +95,7 @@ public sealed class AppConfig
     /// <summary>Built-in runners removed on the Runners page: left out of the Launch list until restored. Files stay on disk.</summary>
     public List<string> HiddenRunnerIds { get; set; } = new();
 
-    /// <summary>Sidebar sections the player folded ("play", "multiplayer", "library", "more"). All are open by default.</summary>
+    /// <summary>Sidebar sections the player folded ("play", "library", "mods", "more"). All are open by default.</summary>
     public List<string> FoldedNavSections { get; set; } = new();
 
     /// <summary>Runner ids starred on the Launch page. Starred runners are listed first.</summary>

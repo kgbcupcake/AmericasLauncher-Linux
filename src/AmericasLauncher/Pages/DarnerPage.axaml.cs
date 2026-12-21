@@ -21,7 +21,6 @@ public partial class DarnerPage : UserControl
     private void NvBuildBox_SelectionChanged(object? sender, SelectionChangedEventArgs e) => Host?.NvBuildBox_SelectionChanged(sender!, e);
     private void NvBuildManage_Click(object? sender, RoutedEventArgs e) => Host?.NvBuildManage_Click(sender!, e);
     private void NvBuildRollback_Click(object? sender, RoutedEventArgs e) => Host?.NvBuildRollback_Click(sender!, e);
-    private void NvCompare_Click(object? sender, RoutedEventArgs e) => Host?.NvCompare_Click(sender!, e);
     private void NvConsole_Changed(object? sender, RoutedEventArgs e) => Host?.NvConsole_Changed(sender!, e);
     private void NvDlss_Changed(object? sender, RoutedEventArgs e) => Host?.NvDlss_Changed(sender!, e);
     private void NvKeybinds_Click(object? sender, RoutedEventArgs e) => Host?.NvKeybinds_Click(sender!, e);

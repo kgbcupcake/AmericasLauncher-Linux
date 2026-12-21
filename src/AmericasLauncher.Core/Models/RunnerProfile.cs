@@ -112,7 +112,7 @@ public sealed class RunnerProfile : INotifyPropertyChanged
         }
     }
 
-    /// <summary>The three Custom Runner slots: their names can be changed on the Launch page.</summary>
+    /// <summary>A user-added runner, including the three legacy settings slots.</summary>
     [JsonIgnore]
     public bool IsCustom => Id.StartsWith("custom", StringComparison.OrdinalIgnoreCase);
     /// <summary>Starred on the Launch page (from AppConfig.FavoriteRunnerIds; set when the list is built).</summary>
@@ -168,6 +168,9 @@ public sealed class RunnerProfile : INotifyPropertyChanged
     }
 
     [JsonIgnore] public bool HasGitUrl => !string.IsNullOrWhiteSpace(GitUrl);
+
+    /// <summary>Optional image URL for the Runners and Launch cards.</summary>
+    [JsonPropertyName("iconUrl")] public string IconUrl { get; set; } = "";
 
     /// <summary>The repository without scheme and ".git" ("github.com/owner/name"), shown on the Runners page.</summary>
     [JsonIgnore]

@@ -311,6 +311,16 @@
                                     <TextBlock Text="Backups" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </RadioButton>
+                            </StackPanel>
+
+                            <!-- MODS: separate from Library, with its own fold state -->
+                            <Button Classes="NavSectionHeader" Tag="mods" Click="NavSection_Click">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Classes="NavSection" Text="MODS"/>
+                                    <TextBlock x:Name="NavModsChevron" Grid.Column="1" Classes="Glyph NavChevron" Text="&#xF078;"/>
+                                </Grid>
+                            </Button>
+                            <StackPanel x:Name="NavModsItems">
                             <RadioButton x:Name="ModsNavButton" GroupName="Nav" Theme="{StaticResource NavRadioStyle}" Checked="Nav_Checked">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Classes="Glyph" Text="&#xF12E;" VerticalAlignment="Center"/>
@@ -437,7 +447,6 @@
 
                 <!-- ═════════════ PAGES ═════════════ -->
                 <Grid Grid.Column="1" Margin="28,22" RowDefinitions="*,Auto">
-                    <pages:SessionsPage x:Name="SessionsView" IsVisible="False"/>
                     <pages:SaveBackupPage x:Name="SaveBackupView" IsVisible="False"/>
                     <pages:LaunchPage x:Name="LaunchView" IsVisible="False"/>
                     <pages:HomePage x:Name="HomeView" IsVisible="True"/>

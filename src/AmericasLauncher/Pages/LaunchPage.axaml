@@ -74,6 +74,11 @@
                     </Grid>
                 </WrapPanel>
 
+                <StackPanel x:Name="YourRunnersSection" IsVisible="False" Spacing="8" Margin="0,0,0,4">
+                    <TextBlock Text="Your runners" FontSize="18" FontWeight="SemiBold" Foreground="{StaticResource TextBrightBrush}"/>
+                    <WrapPanel x:Name="YourRunnerCards"/>
+                </StackPanel>
+
                 <TextBlock Text="Community runners" FontSize="18" FontWeight="SemiBold" Foreground="{StaticResource TextBrightBrush}"/>
                 <StackPanel x:Name="RunnerCatalogFilters" Orientation="Horizontal" Spacing="7"/>
 

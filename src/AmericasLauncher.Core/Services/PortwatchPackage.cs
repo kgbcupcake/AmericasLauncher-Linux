@@ -107,6 +107,9 @@ internal sealed class PortwatchPackage : IDisposable
     internal IReadOnlyList<string> Kept => _kept.Select(k => k.Path).ToList();
     /// <summary>Whether this package replaces the files of an installed version.</summary>
     internal bool IsUpdate => _replacing.Count > 0;
+    /// <summary>Extra setup in a creator's archive that a plain mod-file update cannot apply.</summary>
+    internal bool NeedsCreatorFollowup { get; private set; }
+    internal const string CreatorFollowupText = "This updates Vice Living's mod files. To refresh its phone apps and Leonida Account link, download ViceLiving.zip from the creator's release page and run Install.cmd for this runner.";
     internal IEnumerable<string> Paths => _parts.Select(p => p.Target);
     /// <summary>Every file an install writes, with the SHA-256 of what is written, for <see cref="PortwatchInstalls"/>.</summary>
     internal IReadOnlyList<PortwatchInstalledFile> Files => _parts.Select(p => new PortwatchInstalledFile(p.Target, p.Sha256)).Concat(_kept).ToList();
@@ -136,7 +139,8 @@ internal sealed class PortwatchPackage : IDisposable
             if (Path.GetExtension(assetName).Equals(".zip", StringComparison.OrdinalIgnoreCase))
             {
                 using var zip = new ZipArchive(file, ZipArchiveMode.Read, leaveOpen: true);
-                var entries = SelectFiles(zip);
+                var entries = SelectFiles(zip, assetName, out var needsCreatorFollowup);
+                package.NeedsCreatorFollowup = needsCreatorFollowup;
                 var buffer = new byte[81920];
                 // A data file or folder at the top (NativeQuit.asi + NativeQuit.ini, WheelBridge.asi + WheelBridge/,
                 // companion-pets.dll + companion-pets/) has no install folder of its own: it goes beside the top-level
@@ -278,8 +282,10 @@ internal sealed class PortwatchPackage : IDisposable
         return name is "cargo.toml" or "cmakelists.txt" or "package.json" or "meson.build" || name.EndsWith(".sln") || name.EndsWith(".csproj") || name.EndsWith(".vcxproj");
     });
 
-    private static List<(ZipArchiveEntry Entry, string Relative)> SelectFiles(ZipArchive zip)
+    private static List<(ZipArchiveEntry Entry, string Relative)> SelectFiles(ZipArchive zip, string assetName,
+        out bool needsCreatorFollowup)
     {
+        needsCreatorFollowup = false;
         if (IsSourceArchive(zip)) throw new InvalidDataException(SourceArchive);
         var setup = zip.Entries.Select(e => e.FullName.Replace('\\', '/')).Where(n => n.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
             .OrderBy(n => n.Count(c => c == '/')).FirstOrDefault();
@@ -323,11 +329,23 @@ internal sealed class PortwatchPackage : IDisposable
             payload = true;
         }
 
+        // Vice Living's optional Leonida Account bridge is a source fragment consumed by Install.cmd;
+        // it is not a VISE script to put in scripts/. Match the official release's layout so an
+        // unrelated archive with a link/ folder still fails closed. Phone apps are also generated
+        // by that installer from its templates, not copied as raw files by this package installer.
+        bool viceLivingSetup = assetName.Equals("ViceLiving.zip", StringComparison.OrdinalIgnoreCase)
+            && files.Any(f => f.Path.Equals(prefix + "mods/ViceLiving.asi", StringComparison.OrdinalIgnoreCase))
+            && files.Any(f => f.Path.Equals(prefix + "plugins/ViceLivingLink.asi", StringComparison.OrdinalIgnoreCase))
+            && files.Any(f => f.Path.Equals(prefix + "phone-apps/install.py", StringComparison.OrdinalIgnoreCase))
+            && files.Any(f => f.Path.Equals(prefix + "link/leonida_account_link.luau", StringComparison.OrdinalIgnoreCase));
+        needsCreatorFollowup = viceLivingSetup;
+
         var result = new List<(ZipArchiveEntry, string)>();
         foreach (var (entry, path) in files)
         {
             if (payload && !path.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)) continue;   // the pack's installer, docs, source
             var relative = path[prefix.Length..];
+            if (viceLivingSetup && relative.Equals("link/leonida_account_link.luau", StringComparison.OrdinalIgnoreCase)) continue;
             var first = relative.Split('/')[0].ToLowerInvariant();
             // The creator's own installer (tools\install.ps1, and the ViseLoader.dll it copies when it must) and source.
             if (relative.Contains('/') && first is "source" or "src" or "licenses" or "third_party" or "third-party" or "docs" or "tools") continue;

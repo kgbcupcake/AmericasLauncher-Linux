@@ -128,7 +128,8 @@ public partial class MainWindow
     {
         "custom2" => _config.CustomRunner2GitUrl,
         "custom3" => _config.CustomRunner3GitUrl,
-        _ => _config.CustomRunnerGitUrl
+        "custom" => _config.CustomRunnerGitUrl,
+        _ => _config.CustomRunners.FirstOrDefault(p => p.Id.Equals(id, StringComparison.OrdinalIgnoreCase))?.GitUrl ?? ""
     };
 
     private void SetCustomUrl(string id, string url)
@@ -137,7 +138,11 @@ public partial class MainWindow
         {
             case "custom2": _config.CustomRunner2GitUrl = url; break;
             case "custom3": _config.CustomRunner3GitUrl = url; break;
-            default: _config.CustomRunnerGitUrl = url; break;
+            case "custom": _config.CustomRunnerGitUrl = url; break;
+            default:
+                if (_config.CustomRunners.FirstOrDefault(p => p.Id.Equals(id, StringComparison.OrdinalIgnoreCase)) is { } profile)
+                    profile.GitUrl = url;
+                break;
         }
     }
 
@@ -145,7 +150,8 @@ public partial class MainWindow
     {
         "custom2" => (CustomRunner2UrlBox, CustomRunner2UrlStatusText),
         "custom3" => (CustomRunner3UrlBox, CustomRunner3UrlStatusText),
-        _ => (CustomRunnerUrlBox, CustomRunnerUrlStatusText)
+        "custom" => (CustomRunnerUrlBox, CustomRunnerUrlStatusText),
+        _ => (null, null)
     };
 
     internal void CustomRunnerUrlSave_Click(object? sender, RoutedEventArgs e) =>

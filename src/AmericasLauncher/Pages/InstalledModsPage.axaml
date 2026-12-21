@@ -6,7 +6,7 @@
             <Grid ColumnDefinitions="*,Auto" Margin="0,0,12,4">
                 <StackPanel VerticalAlignment="Center">
                     <TextBlock Text="INSTALLED MODS" FontSize="25" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}"/>
-                    <TextBlock Text="Switch mods on or off for one runner. The runner must be closed while changing a mod."
+                    <TextBlock Text="Switch or remove mods for one runner. The runner must be closed while changing a mod."
                                FontSize="12.5" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" Margin="0,3,0,0"/>
                 </StackPanel>
                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">

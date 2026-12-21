@@ -328,9 +328,6 @@
                         <TextBlock x:Name="LinuxToolsText" FontSize="12" Foreground="{StaticResource TextDimBrush}" Margin="0,12,0,0" TextWrapping="Wrap"/>
 
                         <TextBlock Text="START THE GAME WITH" Theme="{StaticResource FieldLabel}" Margin="0,18,0,6"/>
-                        <CheckBox x:Name="MangoHudToggle" IsCheckedChanged="GameTool_Changed">
-                            <TextBlock TextWrapping="Wrap" FontSize="12.5" Foreground="{StaticResource TextBrush}" Text="MangoHud: an overlay with the frame rate, frame times and the load of the processor and graphics card."/>
-                        </CheckBox>
                         <CheckBox x:Name="GameModeToggle" Margin="0,6,0,0" IsCheckedChanged="GameTool_Changed">
                             <TextBlock TextWrapping="Wrap" FontSize="12.5" Foreground="{StaticResource TextBrush}" Text="GameMode: asks the system for its performance settings while the game runs."/>
                         </CheckBox>

@@ -69,10 +69,7 @@ public partial class MainWindow
                 "stopped" => "Stopped",
                 _ => "Ended normally"
             };
-            var fps = lastSession.AverageFps is { } average
-                ? $"Average {SessionStore.FpsText(average)} FPS"
-                : "FPS not recorded";
-            HomeView.LastSessionDetailsText.Text = $"{Localizer.T(SessionStore.PlayedText(TimeSpan.FromSeconds(lastSession.Seconds)))}  ·  {ended}  ·  {fps}";
+            HomeView.LastSessionDetailsText.Text = $"{Localizer.T(SessionStore.PlayedText(TimeSpan.FromSeconds(lastSession.Seconds)))}  ·  {ended}";
         }
 
         var chart = HomeView.MonthlyActivityChart;

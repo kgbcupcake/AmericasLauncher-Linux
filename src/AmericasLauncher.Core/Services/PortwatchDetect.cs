@@ -5,6 +5,7 @@ namespace AmericasLauncher.Services;
 
 /// <summary>A Portwatch mod found in a runner by its files, however it was installed.</summary>
 internal sealed record PortwatchFound(string ModId, string Build, string RunnerName, List<string> Files);
+internal sealed record LocalModFound(string Name, List<string> Files);
 
 /// <summary>
 /// Finds the Portwatch mods present in each runner by looking at the files where mods load from: the runner's mods
@@ -28,17 +29,23 @@ internal static class PortwatchDetect
             (bin == null ? null : Path.Combine(bin, "scripts"), [".luau"]),
         };
         foreach (var (dir, ext) in places)
+            foreach (var file in CandidateFiles(dir, ext)) yield return file;
+    }
+
+    internal static IEnumerable<string> ModsFolderCandidates(string? folder) =>
+        CandidateFiles(folder, [".dll", ".asi"]);
+
+    private static IEnumerable<string> CandidateFiles(string? dir, string[] ext)
+    {
+        if (dir == null || !Directory.Exists(dir)) yield break;
+        string[] files;
+        try { files = Directory.GetFiles(dir); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { yield break; }
+        foreach (var file in files)
         {
-            if (dir == null || !Directory.Exists(dir)) continue;
-            string[] files;
-            try { files = Directory.GetFiles(dir); }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { continue; }
-            foreach (var file in files)
-            {
-                var activePath = file.EndsWith(PortwatchModSwitches.DisabledSuffix, StringComparison.OrdinalIgnoreCase)
-                    ? file[..^PortwatchModSwitches.DisabledSuffix.Length] : file;
-                if (ext.Contains(Path.GetExtension(activePath).ToLowerInvariant())) yield return file;
-            }
+            var activePath = file.EndsWith(PortwatchModSwitches.DisabledSuffix, StringComparison.OrdinalIgnoreCase)
+                ? file[..^PortwatchModSwitches.DisabledSuffix.Length] : file;
+            if (ext.Contains(Path.GetExtension(activePath).ToLowerInvariant())) yield return file;
         }
     }
 
@@ -71,6 +78,33 @@ internal static class PortwatchDetect
                 else entry.Files.Add(file);
             }
         return found;
+    }
+
+    /// <summary>Loadable files that neither an install record nor the catalog has claimed.</summary>
+    internal static List<LocalModFound> FindUnlisted(PortwatchRunner runner, ISet<string> claimed)
+        => FindUnlistedFiles(Candidates(runner), claimed);
+
+    internal static List<LocalModFound> FindUnlistedInModsFolder(string folder, ISet<string> claimed)
+        => FindUnlistedFiles(ModsFolderCandidates(folder), claimed);
+
+    private static List<LocalModFound> FindUnlistedFiles(IEnumerable<string> files, ISet<string> claimed)
+    {
+        var found = new Dictionary<string, LocalModFound>(StringComparer.OrdinalIgnoreCase);
+        foreach (var file in files)
+        {
+            var activePath = file.EndsWith(PortwatchModSwitches.DisabledSuffix, StringComparison.OrdinalIgnoreCase)
+                ? file[..^PortwatchModSwitches.DisabledSuffix.Length] : file;
+            if (claimed.Contains(file) || claimed.Contains(activePath) ||
+                claimed.Contains(PortwatchModSwitches.DisabledPath(activePath))) continue;
+
+            var name = Path.GetFileNameWithoutExtension(activePath);
+            // These are shared loader entry points, not independently switchable mods.
+            if (name.Equals("ViceHook", StringComparison.OrdinalIgnoreCase) ||
+                name.Equals("vise-luau", StringComparison.OrdinalIgnoreCase)) continue;
+            if (!found.TryGetValue(name, out var mod)) found[name] = mod = new(name, []);
+            mod.Files.Add(file);
+        }
+        return found.Values.ToList();
     }
 
     private static IEnumerable<string> KnownNames(string? builtIn) => builtIn switch

@@ -56,6 +56,8 @@ public partial class MainWindow
     }
     private bool _autoSaveLoaded;
     private List<(string Name, string Url)> _autoSaveSaves = new();
+    private sealed record CachedAutoSave(string Name, string Url);
+    private static string AutoSaveListCachePath => Path.Combine(Paths.Root, "auto-save-list.json");
 
     /// <summary>The saves folder of a runner (its newest data\TITLE_ID\saves), or null when the game has not made one yet.</summary>
     private string? AutoSaveSavesFolder(string label) => label switch
@@ -124,10 +126,22 @@ public partial class MainWindow
                 list.Add((Path.GetFileNameWithoutExtension(file), SaveZip.DownloadUrl(file, url)));
             }
             _autoSaveSaves = list.OrderBy(s => s.Name, StringComparer.OrdinalIgnoreCase).ToList();
+            Directory.CreateDirectory(Paths.Root);
+            await File.WriteAllTextAsync(AutoSaveListCachePath, System.Text.Json.JsonSerializer.Serialize(
+                _autoSaveSaves.Select(s => new CachedAutoSave(s.Name, s.Url))));
             AutoSaveInfoText.Text = _autoSaveSaves.Count == 0 ? "No saves in the list yet." : "";
         }
         catch (Exception ex)
         {
+            if (_autoSaveSaves.Count == 0)
+            {
+                try
+                {
+                    var cached = System.Text.Json.JsonSerializer.Deserialize<List<CachedAutoSave>>(await File.ReadAllTextAsync(AutoSaveListCachePath));
+                    if (cached != null) _autoSaveSaves = cached.Select(s => (s.Name, s.Url)).ToList();
+                }
+                catch (Exception cacheEx) when (cacheEx is IOException or UnauthorizedAccessException or System.Text.Json.JsonException) { }
+            }
             // Keep the saves that were already loaded: a failed request must not look like "no saves".
             AutoSaveInfoText.Text = "Could not load the saves list: " + ex.Message
                 + (_autoSaveSaves.Count > 0 ? " The last loaded list is still shown." : "");
@@ -294,6 +308,13 @@ public partial class MainWindow
             {
                 AutoSaveInfoText.Text = "No saves were installed.";
                 return;
+            }
+            if (!save.Url.StartsWith(LocalSaveUrlPrefix, StringComparison.OrdinalIgnoreCase))
+            {
+                var cachedName = "GitHub." + string.Concat(save.Name.Select(c => char.IsLetterOrDigit(c) || c is '.' or '-' or '_' ? c : '_'));
+                var cachedPath = SaveZip.FreeExportPath(LocalSavesRoot, cachedName);
+                Directory.CreateDirectory(LocalSavesRoot);
+                File.Copy(zipPath, cachedPath);
             }
             AutoSaveInfoText.Text = "Installed " + save.Name + " into " + string.Join(", ", done) + ".";
             _configService.Save(_config);

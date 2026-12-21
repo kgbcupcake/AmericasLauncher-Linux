@@ -83,6 +83,11 @@ public partial class MainWindow : Window
         Platforms.Configure(() => _config);   // Linux reads Proton, prefix and DXC from the settings
         LocalizerScreen.Attach();
         _profiles = ConfigService.LoadProfiles();
+        _config.CustomRunners ??= new();
+        foreach (var custom in _config.CustomRunners.Where(p => p != null && p.Id.StartsWith("custom-", StringComparison.OrdinalIgnoreCase) &&
+                     Guid.TryParseExact(p.Id[7..], "N", out _) && !string.IsNullOrWhiteSpace(p.GitUrl) &&
+                     !_profiles.Any(b => b.Id.Equals(p.Id, StringComparison.OrdinalIgnoreCase))))
+            _profiles.Add(custom);
         foreach (var id in CustomIds)
         {
             var customProfile = _profiles.FirstOrDefault(p => string.Equals(p.Id, id, StringComparison.OrdinalIgnoreCase));
@@ -97,10 +102,10 @@ public partial class MainWindow : Window
 
         // Darner has its own page (Launch > Darner), not a card.
         ApplyCustomRunnerNames();
-        _launchProfiles = new List<RunnerProfile>();
-        RefreshRunnerLists();   // the Launch list and the Runners page, without removed runners
         RunnerService.CustomRunnersRoot = _config.CustomRunnersDir;
         RunnerService.CustomCacheRoot = _config.CustomCacheDir;
+        _launchProfiles = new List<RunnerProfile>();
+        RefreshRunnerLists();   // the Launch list and the Runners page, without removed runners
 
         RunnerBox.SelectedItem = _launchProfiles.FirstOrDefault(p => p.Id == _config.SelectedRunnerId) ?? _launchProfiles.FirstOrDefault();
         GameFolderBox.Text = Win(_config.GameFolder);
@@ -141,7 +146,6 @@ public partial class MainWindow : Window
             if (nav != null) nav.IsChecked = true;
             if (page == "suspect") Dispatcher.UIThread.Post(() => CnfCardSuspect_Click(null, new RoutedEventArgs()), DispatcherPriority.Background);
             if (page == "checks") Dispatcher.UIThread.Post(() => Checks_Click(LaunchChecksButton, new RoutedEventArgs()), DispatcherPriority.Background);
-            if (page == "compare") Dispatcher.UIThread.Post(() => NvCompare_Click(NvCompareButton, new RoutedEventArgs()), DispatcherPriority.Background);
             if (page == "report") Dispatcher.UIThread.Post(() => Report_Click(NvReportButton, new RoutedEventArgs()), DispatcherPriority.Background);
             // --launch: once the window is up and its first checks are under way.
             Dispatcher.UIThread.Post(async () => await StartAutoLaunchAsync(), DispatcherPriority.Background);

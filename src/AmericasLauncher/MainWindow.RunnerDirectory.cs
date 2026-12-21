@@ -1,22 +1,27 @@
 // SPDX-License-Identifier: GPL-2.0-only
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Interactivity;
+using Avalonia.Layout;
+using Avalonia.Media;
+using Avalonia.Media.Imaging;
+using System.IO;
 using AmericasLauncher.Models;
 using AmericasLauncher.Services;
 
 namespace AmericasLauncher;
 
 /// <summary>
-/// Runners page: removing runners that no longer work, restoring them, and adding a Custom Runner.
-/// A removed built-in runner is only left out of the lists (its files stay on disk); a removed Custom Runner frees its slot.
+/// Runners page: adding repository runners, removing runners, and restoring built-in ones.
+/// Removing a runner leaves its downloaded files on disk.
 /// </summary>
 public partial class MainWindow
 {
     private bool IsRunnerHidden(RunnerProfile p) =>
         p.IsCustom ? !IsCustomSlotUsed(p.Id) : _config.HiddenRunnerIds.Contains(p.Id, StringComparer.OrdinalIgnoreCase);
 
-    /// <summary>A Custom Runner slot is shown once it was added or got a GitHub URL (in Settings, say).</summary>
+    /// <summary>A custom runner is shown once it was added or got a repository URL.</summary>
     private bool IsCustomSlotUsed(string id) =>
         _config.AddedCustomRunners.Contains(id, StringComparer.OrdinalIgnoreCase) || !string.IsNullOrWhiteSpace(CustomUrl(id));
 
@@ -32,19 +37,154 @@ public partial class MainWindow
         RunnerBox.ItemsSource = _launchProfiles;
         RunnerBox.SelectedItem = _launchProfiles.FirstOrDefault(p => p.Id == selectedId) ?? _launchProfiles.FirstOrDefault();
         RenderPortwatchRunnerCards();
+        RenderYourRunnerCards();
 
         var nvidiaShown = visible.Any(IsNvidiaProfile);
         NvidiaNavButton.IsVisible = nvidiaShown;
         if (!nvidiaShown && NvidiaNavButton.IsChecked == true) RunnersNavButton.IsChecked = true;   // its page was open
 
+        RenderRunnersDirectory();
+    }
+
+    internal void RunnersSearchChanged() => RenderRunnersDirectory();
+
+    internal void OpenLaunchFromRunners() => LaunchNavButton.IsChecked = true;
+
+    private void RenderRunnersDirectory()
+    {
         if (RunnersView is not { } page) return;
-        page.RunnersBuiltInList.ItemsSource = visible.Where(p => !p.IsCustom).ToList();   // the Darner one too
+        var query = (page.RunnersSearchBox.Text ?? "").Trim();
+        bool Matches(RunnerProfile p) => query.Length == 0 || p.Name.Contains(query, StringComparison.OrdinalIgnoreCase)
+            || p.RepoLabel.Contains(query, StringComparison.OrdinalIgnoreCase);
+        var visible = _profiles.Where(p => !IsRunnerHidden(p) && Matches(p)).ToList();
+        var builtIn = visible.Where(p => !p.IsCustom).ToList();
+        page.RunnersBuiltInList.ItemsSource = builtIn;
+        page.BuiltInRunnersEmptyText.IsVisible = builtIn.Count == 0;
+        page.BuiltInRunnersEmptyText.Text = query.Length > 0 ? "No built-in runners match this search." :
+            "No built-in runners are active. Restore one below or add your own repository.";
         page.RunnersCustomList.ItemsSource = visible.Where(p => p.IsCustom).ToList();
-        var removed = _profiles.Where(p => !p.IsCustom && IsRunnerHidden(p)).ToList();
+        var removed = _profiles.Where(p => !p.IsCustom && IsRunnerHidden(p) && Matches(p)).ToList();
         page.RunnersRemovedList.ItemsSource = removed;
         page.RunnersRemovedSection.IsVisible = removed.Count > 0;
-        page.AddCustomRunnerButton.IsVisible = CustomIds.Any(id => !IsCustomSlotUsed(id));
+        page.AddCustomRunnerButton.IsVisible = true;
         page.CustomRunnersEmptyText.IsVisible = !visible.Any(p => p.IsCustom);
+        page.CustomRunnersEmptyText.Text = query.Length > 0 ? "No custom runners match this search." :
+            "No custom runners yet. Add a repository above to make it available in the launcher.";
+        page.RunnersCountsText.Text = $"{visible.Count} runners shown";
+    }
+
+    private readonly Dictionary<string, Bitmap?> _runnerIconCache = new(StringComparer.Ordinal);
+
+    internal async Task LoadRunnerIconAsync(Image image, RunnerProfile profile)
+    {
+        var candidates = new List<string>();
+        if (!string.IsNullOrWhiteSpace(profile.IconUrl)) candidates.Add(profile.IconUrl);
+        var repo = profile.GitUrl.TrimEnd('/');
+        if (repo.EndsWith(".git", StringComparison.OrdinalIgnoreCase)) repo = repo[..^4];
+        var catalogIcon = _launchCatalog.FirstOrDefault(b =>
+            string.Equals(BuildLaunchRepoUrl(b.Repo)?.TrimEnd('/'), repo, StringComparison.OrdinalIgnoreCase))?.IconUrl ?? "";
+        if (catalogIcon.Length > 0)
+            candidates.Add(catalogIcon);
+        var cacheKey = $"{profile.Id}|{profile.IconUrl}|{profile.GitUrl}|{catalogIcon}";
+        if (_runnerIconCache.TryGetValue(cacheKey, out var cached))
+        {
+            if (cached != null) image.Source = cached;
+            return;
+        }
+        if (Uri.TryCreate(profile.GitUrl, UriKind.Absolute, out var uri) && uri.Host.Equals("github.com", StringComparison.OrdinalIgnoreCase))
+        {
+            var parts = uri.AbsolutePath.Trim('/').Split('/');
+            if (parts.Length >= 2)
+            {
+                var owner = Uri.EscapeDataString(parts[0]);
+                var project = Uri.EscapeDataString(parts[1].EndsWith(".git", StringComparison.OrdinalIgnoreCase) ? parts[1][..^4] : parts[1]);
+                foreach (var branch in new[] { "main", "master" })
+                    foreach (var file in new[] { "icon.png", "assets/icon.png", "logo.png", "assets/logo.png" })
+                        candidates.Add($"https://raw.githubusercontent.com/{owner}/{project}/{branch}/{file}");
+            }
+        }
+        var fallback = image.Source;
+        await LoadPortwatchImageAsync(image, candidates.ToArray());
+        _runnerIconCache[cacheKey] = ReferenceEquals(image.Source, fallback) ? null : image.Source as Bitmap;
+    }
+
+    private void RenderYourRunnerCards()
+    {
+        if (LaunchView?.YourRunnerCards is not { } panel) return;
+        panel.Children.Clear();
+        var custom = _launchProfiles.Where(p => p.IsCustom).ToList();
+        LaunchView.YourRunnersSection.IsVisible = custom.Count > 0;
+        foreach (var profile in custom)
+        {
+            var cover = new Grid { Height = 110, ClipToBounds = true, Background = ThemeBrush("AccentSubtleBrush") };
+            var image = new Image
+            {
+                Source = Pages.RunnersPage.FallbackFor(profile.Id), Stretch = Stretch.UniformToFill, Opacity = 0.7
+            };
+            cover.Children.Add(image);
+            _ = SetRunnerCardIconAsync(image, profile);
+            cover.Children.Add(new Border { Background = Dialogs.Hex("#7608121C") });
+            cover.Children.Add(new TextBlock
+            {
+                Text = profile.Name, FontSize = 18, FontWeight = FontWeight.Bold,
+                Foreground = ThemeBrush("TextBrightBrush"), TextTrimming = TextTrimming.CharacterEllipsis,
+                VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(12, 0, 12, 12)
+            });
+            var body = new StackPanel { Margin = new Thickness(12, 10, 12, 12), Spacing = 7 };
+            body.Children.Add(new TextBlock
+            {
+                Text = profile.StatusLabel.ToUpperInvariant(), FontSize = 10, FontWeight = FontWeight.SemiBold,
+                Foreground = ThemeBrush("AccentBrush")
+            });
+            body.Children.Add(new TextBlock
+            {
+                Text = profile.RepoLabel, FontSize = 11, Foreground = ThemeBrush("TextDimBrush"),
+                TextTrimming = TextTrimming.CharacterEllipsis
+            });
+            var buttons = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto") };
+            var repo = new Button
+            {
+                Content = "Repository ↗", Tag = profile, Theme = Dialogs.Theme("SecondaryButton"),
+                Padding = new Thickness(8, 5), IsEnabled = profile.HasGitUrl
+            };
+            repo.Click += OpenRunnerGithub_Click;
+            var manage = new Button
+            {
+                Content = "Edit", Theme = Dialogs.Theme("SecondaryButton"),
+                Padding = new Thickness(8, 5), Margin = new Thickness(6, 0, 0, 0)
+            };
+            manage.Click += (_, _) => { RunnersNavButton.IsChecked = true; EditRunner_Click(new Button { Tag = profile }, new RoutedEventArgs()); };
+            var installed = RunnerInstalled(profile);
+            var primary = new Button
+            {
+                Content = installed ? "Play" : "Install", Theme = Dialogs.Theme(installed ? "PlayButton" : "PatriotBlueButton"),
+                Padding = new Thickness(9, 5), Margin = new Thickness(6, 0, 0, 0)
+            };
+            primary.Click += (_, _) =>
+            {
+                RunnerBox.SelectedItem = profile;
+                if (RunnerInstalled(profile)) Launch_Click(null, new RoutedEventArgs());
+                else Install_Click(null, new RoutedEventArgs());
+            };
+            Grid.SetColumn(manage, 1); Grid.SetColumn(primary, 2);
+            buttons.Children.Add(repo); buttons.Children.Add(manage); buttons.Children.Add(primary);
+            body.Children.Add(buttons);
+            var content = new StackPanel();
+            content.Children.Add(cover); content.Children.Add(body);
+            panel.Children.Add(new Border
+            {
+                Width = 286, Margin = new Thickness(0, 0, 12, 12),
+                Background = ThemeBrush("CardBrush"), BorderBrush = ThemeBrush("CardBorderBrush"),
+                BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(12),
+                ClipToBounds = true, Child = content
+            });
+        }
+    }
+
+    private async Task SetRunnerCardIconAsync(Image image, RunnerProfile profile)
+    {
+        try { await LoadRunnerIconAsync(image, profile); }
+        catch (OperationCanceledException) { /* keep the bundled fallback */ }
     }
 
     internal async void RemoveRunner_Click(object? sender, RoutedEventArgs e)
@@ -54,16 +194,26 @@ public partial class MainWindow
 
         if (profile.IsCustom)
         {
-            var question = string.Format(Localizer.T("Remove the Custom Runner \"{0}\"? Its GitHub URL and name are cleared and the slot is free again. Files it downloaded or built stay on disk."), profile.Name);
+            var question = profile.Id.StartsWith("custom-", StringComparison.OrdinalIgnoreCase)
+                ? $"Remove \"{profile.Name}\" from the launcher? Its downloaded and built files stay on disk."
+                : string.Format(Localizer.T("Remove the Custom Runner \"{0}\"? Its GitHub URL and name are cleared and the slot is free again. Files it downloaded or built stay on disk."), profile.Name);
             if (await LocBox.Show(question, "Runners", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
             _config.AddedCustomRunners.RemoveAll(id => string.Equals(id, profile.Id, StringComparison.OrdinalIgnoreCase));
             _config.CustomRunnerNames.Remove(profile.Id);
-            SetCustomUrl(profile.Id, "");
-            profile.GitUrl = "";
-            profile.Name = DefaultCustomName(profile.Id);
-            var (box, status) = CustomUi(profile.Id);
-            if (box != null) box.Text = "";
-            if (status != null) status.Text = "";
+            if (profile.Id.StartsWith("custom-", StringComparison.OrdinalIgnoreCase))
+            {
+                _config.CustomRunners.RemoveAll(p => p.Id.Equals(profile.Id, StringComparison.OrdinalIgnoreCase));
+                _profiles.Remove(profile);
+            }
+            else
+            {
+                SetCustomUrl(profile.Id, "");
+                profile.GitUrl = "";
+                profile.Name = DefaultCustomName(profile.Id);
+                var (box, status) = CustomUi(profile.Id);
+                if (box != null) box.Text = "";
+                if (status != null) status.Text = "";
+            }
         }
         else
         {
@@ -89,24 +239,44 @@ public partial class MainWindow
 
     internal async void AddCustomRunner_Click(object? sender, RoutedEventArgs e)
     {
-        var id = CustomIds.FirstOrDefault(c => !IsCustomSlotUsed(c));
-        if (id == null)
+        var template = _profiles.FirstOrDefault(p => p.Id == "custom");
+        if (template == null) return;
+        var answer = await AskCustomRunner(null, template);
+        if (answer is not { } details) return;
+        var profile = new RunnerProfile
         {
-            await LocBox.Show("All three Custom Runner slots are in use. Remove one first.", "Runners", MessageBoxButton.OK, MessageBoxImage.Information);
+            Id = "custom-" + Guid.NewGuid().ToString("N"),
+            Name = details.Name, GitUrl = details.Url, IconUrl = details.IconUrl,
+            Dependencies = template.Dependencies.ToList(), BuildCommands = details.BuildCommands,
+            Exe = details.Exe, LaunchArgs = details.LaunchArgs, Notes = "Custom GitHub repository"
+        };
+        _config.CustomRunners.Add(profile);
+        _profiles.Add(profile);
+        _configService.Save(_config);
+        RefreshRunnerLists();
+        UpdateOneClickState();
+    }
+
+    internal async void EditRunner_Click(object? sender, RoutedEventArgs e)
+    {
+        e.Handled = true;
+        if (sender is not Button { Tag: RunnerProfile profile }) return;
+        if (!profile.Id.StartsWith("custom-", StringComparison.OrdinalIgnoreCase))
+        {
+            OpenRunnerSettings_Click(new Button { Tag = profile }, new RoutedEventArgs());
             return;
         }
-        var profile = _profiles.FirstOrDefault(p => string.Equals(p.Id, id, StringComparison.OrdinalIgnoreCase));
-        if (profile == null) return;
-
-        var answer = await AskCustomRunner(DefaultCustomName(id));
-        if (answer is not var (name, url)) return;
-
-        _config.AddedCustomRunners.Add(id);
-        _config.CustomRunnerNames[id] = name;
-        profile.Name = name;
-        var (box, _) = CustomUi(id);
-        if (box != null) box.Text = url;
-        SaveCustomUrl(id);   // saves the config, sets the profile's URL and refreshes the lists
+        var answer = await AskCustomRunner(profile, profile);
+        if (answer is not { } details) return;
+        profile.Name = details.Name;
+        _config.CustomRunnerNames[profile.Id] = details.Name;
+        profile.GitUrl = details.Url;
+        profile.IconUrl = details.IconUrl;
+        profile.BuildCommands = details.BuildCommands;
+        profile.Exe = details.Exe;
+        profile.LaunchArgs = details.LaunchArgs;
+        _configService.Save(_config);
+        RefreshRunnerLists();
         UpdateOneClickState();
     }
 
@@ -117,40 +287,78 @@ public partial class MainWindow
         _ => "Custom Runner 1"
     };
 
-    /// <summary>Name and GitHub URL of a new Custom Runner. Null when cancelled.</summary>
-    private async Task<(string Name, string Url)?> AskCustomRunner(string initialName)
+    private sealed record CustomRunnerDetails(string Name, string Url, string IconUrl, List<string> BuildCommands, string Exe, string LaunchArgs);
+
+    private async Task<CustomRunnerDetails?> AskCustomRunner(RunnerProfile? existing, RunnerProfile template)
     {
-        TextBox NewBox(string text, string watermark, int max) => new()
+        TextBox Box(string value, string watermark, int max) => new()
         {
-            Text = text, Watermark = watermark, MaxLength = max, Background = Hex("#131823"), Foreground = Hex("#F8FAFC"),
-            CaretBrush = Hex("#F8FAFC"), BorderBrush = Hex("#2E3A52"), Padding = new Thickness(10, 8, 10, 8), FontSize = 13,
-            Margin = new Thickness(0, 0, 0, 12)
+            Text = value, Watermark = watermark, MaxLength = max, Background = Hex("#131823"), Foreground = Hex("#F8FAFC"),
+            CaretBrush = Hex("#F8FAFC"), BorderBrush = Hex("#2E3A52"), Padding = new Thickness(10, 8), FontSize = 13,
+            Margin = new Thickness(0, 0, 0, 10)
         };
-        var nameBox = NewBox(initialName, "Name", 40);
-        var urlBox = NewBox("", "https://github.com/owner/repository", 300);
+        var nameBox = Box(existing?.Name ?? "", "Runner name", 60);
+        var urlBox = Box(existing?.GitUrl ?? "", "https://github.com/owner/repository", 400);
+        var iconBox = Box(existing?.IconUrl ?? "", "Optional direct image URL", 500);
+        var commandsBox = Box(string.Join(Environment.NewLine, existing?.BuildCommands ?? template.BuildCommands), "One build command per line", 4000);
+        commandsBox.AcceptsReturn = true;
+        commandsBox.Height = 86;
+        var exeBox = Box(existing?.Exe ?? template.Exe, "Relative path to built executable", 300);
+        var argsBox = Box(existing?.LaunchArgs ?? template.LaunchArgs, "Arguments; {gameExe} is replaced", 500);
         var error = Txt("", 12, "#F87171");
         error.IsVisible = false;
-
-        (string, string)? result = null;
-        var win = NewDialog("Add custom runner", 480, 300);
-        var ok = new Button { Content = "Add", Theme = Dialogs.Theme("PatriotBlueButton"), Padding = new Thickness(22, 8, 22, 8), IsDefault = true, Margin = new Thickness(0, 0, 8, 0) };
-        var cancel = new Button { Content = "Cancel", Theme = Dialogs.Theme("SecondaryButton"), Padding = new Thickness(18, 8, 18, 8), IsCancel = true };
-        ok.Click += (_, _) =>
+        var advanced = new StackPanel();
+        advanced.Children.Add(Txt("Build commands (one per line)")); advanced.Children.Add(commandsBox);
+        advanced.Children.Add(Txt("Executable path inside repository")); advanced.Children.Add(exeBox);
+        advanced.Children.Add(Txt("Launch arguments")); advanced.Children.Add(argsBox);
+        var details = new Avalonia.Controls.Expander
+        {
+            Header = "Build and launch setup", IsExpanded = existing != null,
+            Content = advanced, Margin = new Thickness(0, 5, 0, 10)
+        };
+        var body = new StackPanel();
+        body.Children.Add(Txt("Add a repository to the launcher. Compatible Rust runners can use the default setup; open Build and launch setup for others."));
+        body.Children.Add(Txt("Name")); body.Children.Add(nameBox);
+        body.Children.Add(Txt("Repository URL")); body.Children.Add(urlBox);
+        body.Children.Add(Txt("Icon URL (optional; a repository icon is tried automatically)")); body.Children.Add(iconBox);
+        body.Children.Add(details); body.Children.Add(error);
+        CustomRunnerDetails? result = null;
+        var win = NewDialog(existing == null ? "Add runner" : "Edit runner", 560, 570);
+        var save = new Button { Content = existing == null ? "Add runner" : "Save changes", Theme = Dialogs.Theme("PatriotBlueButton"), Padding = new Thickness(18, 8), IsDefault = true };
+        var cancel = new Button { Content = "Cancel", Theme = Dialogs.Theme("SecondaryButton"), Padding = new Thickness(18, 8), IsCancel = true, Margin = new Thickness(8, 0, 0, 0) };
+        save.Click += (_, _) =>
         {
             var name = (nameBox.Text ?? "").Trim();
-            var url = (urlBox.Text ?? "").Trim();
-            if (name.Length == 0 || !Uri.TryCreate(url, UriKind.Absolute, out var uri) || (uri.Scheme != Uri.UriSchemeHttps && uri.Scheme != Uri.UriSchemeHttp))
+            var url = (urlBox.Text ?? "").Trim().TrimEnd('/');
+            var icon = (iconBox.Text ?? "").Trim();
+            var exe = (exeBox.Text ?? "").Trim();
+            if (name.Length == 0 || !Uri.TryCreate(url, UriKind.Absolute, out var repository) ||
+                repository.Scheme != Uri.UriSchemeHttps || repository.UserInfo.Length > 0 ||
+                (icon.Length > 0 && !PortwatchImageUri(icon, out _)) ||
+                exe.Length == 0 || Path.IsPathRooted(exe) || exe.Replace('\\', '/').Split('/').Contains(".."))
             {
-                error.Text = Localizer.T("Enter a name and the repository's web address (https://...).");
+                error.Text = "Enter a name, an HTTPS repository URL, and a relative executable path. Icon URLs must be direct images on supported hosts.";
                 error.IsVisible = true;
                 return;
             }
-            result = (name, url);
+            if (_profiles.Any(p => p != existing && p.IsCustom && string.Equals(p.GitUrl.TrimEnd('/'), url, StringComparison.OrdinalIgnoreCase)))
+            {
+                error.Text = "This repository is already added.";
+                error.IsVisible = true;
+                return;
+            }
+            var commands = (commandsBox.Text ?? "").Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
+            result = new CustomRunnerDetails(name, url, icon, commands, exe, (argsBox.Text ?? "").Trim());
             win.Close();
         };
         cancel.Click += (_, _) => win.Close();
-        win.Content = DialogLayout(new Control[] { Txt("Name"), nameBox, Txt("GitHub URL"), urlBox, error }, ok, cancel);
-        win.Opened += (_, _) => { urlBox.Focus(); };
+        var layout = new Grid { RowDefinitions = new RowDefinitions("*,Auto"), Margin = new Thickness(20) };
+        layout.Children.Add(new ScrollViewer { Content = body, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
+        var actions = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 12, 0, 0) };
+        actions.Children.Add(save); actions.Children.Add(cancel);
+        Grid.SetRow(actions, 1); layout.Children.Add(actions);
+        win.Content = layout;
+        win.Opened += (_, _) => nameBox.Focus();
         await Dialogs.ShowAsync(win, this);
         return result;
     }

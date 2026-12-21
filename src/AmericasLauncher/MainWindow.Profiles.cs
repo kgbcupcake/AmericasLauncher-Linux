@@ -91,7 +91,6 @@ public partial class MainWindow
     private void FillProfile(PlayProfile profile, string runnerId)
     {
         profile.RunnerId = runnerId;
-        profile.UseMangoHud = _config.UseMangoHud;
         profile.UseGameMode = _config.UseGameMode;
         profile.UseGamescope = _config.UseGamescope;
         profile.GamescopeArgs = _config.GamescopeArgs;
@@ -243,7 +242,6 @@ public partial class MainWindow
         // Settings could not be written) leaves them as they were.
         void ApplyTools()
         {
-            _config.UseMangoHud = profile.UseMangoHud;
             _config.UseGameMode = profile.UseGameMode;
             _config.UseGamescope = profile.UseGamescope;
             _config.GamescopeArgs = profile.GamescopeArgs;

@@ -5,7 +5,7 @@ using Avalonia.Interactivity;
 namespace AmericasLauncher;
 
 /// <summary>
-/// The sidebar's sections (Play, Library, More) fold: clicking a heading hides or shows the pages under it,
+/// The sidebar's sections (Play, Library, Mods, More) fold: clicking a heading hides or shows the pages under it,
 /// and the chevron beside it turns. Which ones are folded is kept in the config (FoldedNavSections), so the sidebar opens
 /// the way it was left. A page opened from elsewhere (a link on another page, AMERICAS_PAGE) unfolds its section.
 /// </summary>
@@ -15,6 +15,7 @@ public partial class MainWindow
     [
         ("play", NavPlayItems, NavPlayChevron),
         ("library", NavLibraryItems, NavLibraryChevron),
+        ("mods", NavModsItems, NavModsChevron),
         ("more", NavMoreItems, NavMoreChevron),
     ];
 

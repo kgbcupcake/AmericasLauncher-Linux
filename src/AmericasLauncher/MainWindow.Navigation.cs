@@ -22,7 +22,7 @@ public partial class MainWindow
 {
     private async void Nav_Checked(object? sender, RoutedEventArgs e)
     {
-        if (LaunchView == null || PortStatusView == null || RunnersView == null || SettingsView == null || NvidiaView == null || FoxHoundView == null || CnfView == null || VodkaView == null || HomeView == null || SessionsView == null || SaveBackupView == null || SaveView == null || ModsView == null || InstalledModsView == null || FoldersView == null) return;
+        if (LaunchView == null || PortStatusView == null || RunnersView == null || SettingsView == null || NvidiaView == null || FoxHoundView == null || CnfView == null || VodkaView == null || HomeView == null || SaveBackupView == null || SaveView == null || ModsView == null || InstalledModsView == null || FoldersView == null) return;
         // Avalonia raises Checked before it unchecks the group's other buttons (WPF does it the other way
         // round), so the page that was open would stay visible: uncheck the others first.
         if (sender is RadioButton clicked)
@@ -72,7 +72,6 @@ public partial class MainWindow
         }
         SaveBackupView.IsVisible = SaveBackupNavButton.IsChecked == true;
         if (SaveBackupNavButton.IsChecked == true) _ = RefreshSaveBackupPageAsync();
-        SessionsView.IsVisible = false;
         PortStatusView.IsVisible = PortStatusNavButton.IsChecked == true;
         RunnersView.IsVisible = RunnersNavButton.IsChecked == true;
         SettingsView.IsVisible = SettingsNavButton.IsChecked == true;

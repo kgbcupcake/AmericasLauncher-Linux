@@ -128,11 +128,8 @@
                                       SelectionChanged="NvBuildBox_SelectionChanged"/>
                             <Button x:Name="NvBuildManageButton" Theme="{StaticResource SecondaryButton}" Content="Manage builds" Margin="0,0,10,6"
                                     ToolTip.Tip="Shows every build with its notes, to rename or delete one." Click="NvBuildManage_Click"/>
-                            <Button x:Name="NvCompareButton" Theme="{StaticResource SecondaryButton}" Content="Compare builds" Margin="0,0,0,6"
-                                    ToolTip.Tip="How each build ran: its sessions, the time played and, with MangoHud, the frame rate." Click="NvCompare_Click"/>
                         </WrapPanel>
                         <StackPanel x:Name="NvBuildsPanel" IsVisible="False" Margin="0,10,0,0"/>
-                        <StackPanel x:Name="NvComparePanel" IsVisible="False" Margin="0,12,0,0"/>
                     </StackPanel>
                 </Border>
 
