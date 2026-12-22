@@ -5,7 +5,7 @@ using System.Text.Json;
 namespace AmericasLauncher.Services;
 
 /// <summary>
-/// AmericasM (github.com/Vonsek/AmericasM, americasm.tech; listed on Portwatch as "americasm"): an open-source multiplayer
+/// AmericasM (git.gtahub.st/Vonsek/AmericasM, before that github.com/Vonsek/AmericasM, which GitHub now blocks; americasm.tech; listed on Portwatch as "americasm"): an open-source multiplayer
 /// mod with its own Windows setup and launcher. The setup asks for the game and the runner, puts americasm.asi into the
 /// runner and installs itself as %LOCALAPPDATA%\AmericasM\AmericasM.app\AmericasM.exe (the Quick Play server browser),
 /// which keeps itself up to date. This launcher never ships it: at the player's request it downloads AmericasM-Setup.exe
@@ -15,7 +15,7 @@ namespace AmericasLauncher.Services;
 /// </summary>
 internal static class AmericasMPackage
 {
-    public static readonly RepoAddress DefaultRepo = RepoAddress.GitHub("Vonsek", "AmericasM");
+    public static readonly RepoAddress DefaultRepo = new("git.gtahub.st", "Vonsek", "AmericasM");
     /// <summary>The repository AmericasM comes from: <see cref="DefaultRepo"/>, or the one the player set (Edit repository): GitHub or a Forgejo server.</summary>
     public static RepoAddress Repo { get; set; } = DefaultRepo;
     public static string PageUrl => Repo.PageUrl;

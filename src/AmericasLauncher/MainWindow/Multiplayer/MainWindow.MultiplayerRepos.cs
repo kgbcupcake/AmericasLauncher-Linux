@@ -26,7 +26,8 @@ public partial class MainWindow
     private static void ShowRepoLink(TextBlock? link, RepoAddress repo, RepoAddress defaultRepo)
     {
         if (link == null) return;
-        link.Text = repo == defaultRepo ? "GitHub ↗" : (repo.IsGitHub ? "GitHub: " : "") + repo + " ↗";
+        // The default shows only its site (GitHub, git.gtahub.st); a repository the player set shows in full.
+        link.Text = repo == defaultRepo ? (repo.IsGitHub ? "GitHub" : repo.Host) + " ↗" : (repo.IsGitHub ? "GitHub: " : "") + repo + " ↗";
         ToolTip.SetTip(link, repo.PageUrl);
     }
 

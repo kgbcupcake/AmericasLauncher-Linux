@@ -12,7 +12,7 @@ using AmericasLauncher.Services;
 namespace AmericasLauncher;
 
 /// <summary>
-/// The AmericasM page (Multiplayer): AmericasM (github.com/Vonsek/AmericasM) is an open-source multiplayer mod with its
+/// The AmericasM page (Multiplayer): AmericasM (git.gtahub.st/Vonsek/AmericasM) is an open-source multiplayer mod with its
 /// own setup and launcher. Install downloads the project's AmericasM-Setup.exe from its newest stable GitHub release
 /// (never a copy of the launcher's own), checks its signature or the release's SHA256SUMS.txt and opens it: the player picks the
 /// game and runner there, and it puts its plugin into the runner. Open AmericasM starts the installed AmericasM.exe
