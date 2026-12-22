@@ -110,9 +110,49 @@ internal sealed class PortwatchPackage : IDisposable
     /// <summary>Extra setup in a creator's archive that a plain mod-file update cannot apply.</summary>
     internal bool NeedsCreatorFollowup { get; private set; }
     internal const string CreatorFollowupText = "This updates Vice Living's mod files. To refresh its phone apps and Leonida Account link, download ViceLiving.zip from the creator's release page and run Install.cmd for this runner.";
+    /// <summary>
+    /// The creator's readme or install script asks for VISE's overlay (ViceDealerships: "enable_overlay = true") and this
+    /// runner's vise.ini switches it off: the install switches it on, as the creator's script does.
+    /// </summary>
+    internal bool EnablesViseOverlay { get; private set; }
+    internal const string ViseOverlayText = "This mod draws on VISE's overlay, which is switched off in this runner's vise.ini. The install switches it on (enable_overlay = true).";
+    /// <summary>The install could not switch VISE's overlay on: the player sets enable_overlay = true themselves.</summary>
+    internal bool OverlayNotEnabled { get; private set; }
+    internal const string ViseOverlayFailedText = "The mod is installed, but vise.ini could not be changed. Set enable_overlay = true in this runner's vise.ini so the mod can draw.";
+    /// <summary>What to tell the player about VISE's overlay after the install, or "".</summary>
+    internal string OverlayResult => !EnablesViseOverlay ? "" : OverlayNotEnabled ? ViseOverlayFailedText : "VISE's overlay was switched on in vise.ini (enable_overlay = true).";
+    private static readonly Regex OverlayOn = new(@"enable_overlay\s*=\s*true", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
+    private static readonly Regex OverlayOff = new(@"^(\s*enable_overlay\s*=\s*)(?:false|0|off|no)(\s*(?:[;#].*)?)$",
+        RegexOptions.CultureInvariant | RegexOptions.IgnoreCase | RegexOptions.Multiline);
+
+    /// <summary>Whether <paramref name="ini"/> switches VISE's overlay off (it is on unless the file says otherwise).</summary>
+    internal static bool OverlayIsOff(string ini) => File.Exists(ini) && OverlayOff.IsMatch(File.ReadAllText(ini));
+
+    /// <summary>Switches VISE's overlay on in <paramref name="ini"/>, keeping everything else in the file as it is.</summary>
+    internal static void EnableOverlay(string ini)
+    {
+        CheckLinks(ini);
+        var text = File.ReadAllText(ini);
+        var changed = OverlayOff.Replace(text, m => m.Groups[1].Value + "true" + m.Groups[2].Value);
+        if (changed == text) return;
+        var temp = ini + "." + Path.GetRandomFileName() + ".tmp";
+        File.WriteAllText(temp, changed, new UTF8Encoding(false));
+        File.Move(temp, ini, overwrite: true);
+    }
+
+    /// <summary>A readme or install script of the creator (README.txt, INSTALL.bat) that asks for VISE's overlay.</summary>
+    private static bool AsksForOverlay(ZipArchive zip) => zip.Entries.Any(e =>
+    {
+        var name = e.FullName.Replace('\\', '/');
+        var ext = Path.GetExtension(name).ToLowerInvariant();
+        if (e.Length is 0 or > 256 * 1024 || !(ext is ".txt" or ".md" or ".bat" or ".cmd" or ".ps1" || IsNote(name))) return false;
+        using var reader = new StreamReader(e.Open(), Encoding.UTF8, detectEncodingFromByteOrderMarks: true);
+        return OverlayOn.IsMatch(reader.ReadToEnd());
+    });
     internal IEnumerable<string> Paths => _parts.Select(p => p.Target);
     /// <summary>Every file an install writes, with the SHA-256 of what is written, for <see cref="PortwatchInstalls"/>.</summary>
     internal IReadOnlyList<PortwatchInstalledFile> Files => _parts.Select(p => new PortwatchInstalledFile(p.Target, p.Sha256)).Concat(_kept).ToList();
+    private string ViseIni => Path.Combine(Path.GetDirectoryName(_runner.Exe)!, "vise.ini");
     internal bool UsesModsFolder => _runner.Mods != null &&
         Paths.Any(path => path.StartsWith(_runner.Mods + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase));
     // Photo-heavy packages can exceed 200 MB even before extraction. This remains a hard
@@ -143,6 +183,7 @@ internal sealed class PortwatchPackage : IDisposable
                 using var zip = new ZipArchive(file, ZipArchiveMode.Read, leaveOpen: true);
                 var entries = SelectFiles(zip, assetName, out var needsCreatorFollowup);
                 package.NeedsCreatorFollowup = needsCreatorFollowup;
+                package.EnablesViseOverlay = AsksForOverlay(zip) && OverlayIsOff(package.ViseIni);
                 var buffer = new byte[81920];
                 // A data file or folder at the top (NativeQuit.asi + NativeQuit.ini, WheelBridge.asi + WheelBridge/,
                 // companion-pets.dll + companion-pets/) has no install folder of its own: it goes beside the top-level
@@ -171,7 +212,10 @@ internal sealed class PortwatchPackage : IDisposable
             var lone = roots.FirstOrDefault(area => !placed.Any(p =>
                 Area(p.Relative) == area && IsCode(p.Relative) && p.Relative.Count(c => c == '/') <= 1)
                 // A shared loader the runner already has (Riptide's mods/ViceHook.dll) still counts as the area's entry point.
-                && !package._presentAreas.Contains(area));
+                && !package._presentAreas.Contains(area)
+                // Only the settings of a plugin elsewhere in the package (ViceDealerships: plugins/ViceDealerships.asi
+                // reads mods/ViceDealerships_stands.ini).
+                && !placed.Where(p => Area(p.Relative) == area).All(p => IsSettingsOf(p.Relative, placed.Select(q => q.Relative))));
             if (lone != null) throw PortwatchRunner.Manual(placed.First(p => Area(p.Relative) == lone).Relative);
             token.ThrowIfCancellationRequested();
             return package;
@@ -204,7 +248,21 @@ internal sealed class PortwatchPackage : IDisposable
         return slash < 0 ? "" : path[..slash].ToLowerInvariant();
     }
 
-    private static bool IsCode(string path) => Path.GetExtension(path).ToLowerInvariant() is ".dll" or ".asi" or ".luau";
+    /// <summary>
+    /// A data file directly in an install folder (mods/ViceDealerships_stands.ini) named after a plugin or script of the
+    /// package in another install folder (plugins/ViceDealerships.asi): that plugin's own settings, read from there.
+    /// </summary>
+    internal static bool IsSettingsOf(string relative, IEnumerable<string> paths)
+    {
+        if (relative.Count(c => c == '/') != 1 || !IsArea(Area(relative)) || !IsData(relative)) return false;
+        var name = Path.GetFileName(relative);
+        return paths.Any(p => IsCode(p) && p.Count(c => c == '/') == 1 && IsArea(Area(p)) && Area(p) != Area(relative)
+            && Path.GetFileNameWithoutExtension(p) is { Length: >= 3 } stem
+            && name.StartsWith(stem, StringComparison.OrdinalIgnoreCase)
+            && name.Length > stem.Length && name[stem.Length] is '_' or '-' or '.');
+    }
+
+    private static bool IsCode(string path) =>Path.GetExtension(path).ToLowerInvariant() is ".dll" or ".asi" or ".luau";
 
     private static bool IsArea(string area) => area is "mods" or "plugins" or "scripts";
 
@@ -622,6 +680,12 @@ internal sealed class PortwatchPackage : IDisposable
             {
                 try { File.Delete(old); }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { /* a leftover .old file */ }
+            }
+            if (EnablesViseOverlay)
+            {
+                // The mod is installed either way; only the setting may need the player's hand.
+                try { EnableOverlay(ViseIni); }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { OverlayNotEnabled = true; }
             }
             return created.ToList();
         }

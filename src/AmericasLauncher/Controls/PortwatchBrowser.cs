@@ -1071,7 +1071,8 @@ internal sealed class PortwatchBrowser : UserControl
                         PortwatchInstalls.Add(new(mod.Id, mod.Name, install.Build, install.RunnerName, asset.Tag, DateTimeOffset.Now, package.Files.ToList(),
                             folders.Concat(install.Folders).Distinct(StringComparer.OrdinalIgnoreCase).ToList(), asset.Name, enabled));
                         results.Add("✓ " + name + "  " + asset.Tag + (leftovers.Count > 0 ? "  (" + string.Format(T("{0} old files left in place"), leftovers.Count) + ")" : "")
-                            + (package.NeedsCreatorFollowup ? "\n! " + PortwatchPackage.CreatorFollowupText : ""));
+                            + (package.NeedsCreatorFollowup ? "\n! " + PortwatchPackage.CreatorFollowupText : "")
+                            + (package.OverlayResult != "" ? "\n! " + T(package.OverlayResult) : ""));
                     }
                     catch (OperationCanceledException) { throw; }
                     catch (Exception e) { results.Add("✗ " + name + ": " + T(e.Message.Split('\n')[0])); }
@@ -1337,7 +1338,8 @@ internal sealed class PortwatchBrowser : UserControl
             ? "The installed version’s files are replaced, and those the new version no longer has are removed. Settings you changed are kept."
             : "Existing files will not be replaced.")
             + (ready.Kept.Count > 0 ? "\n" + T("Kept as you changed them:") + "\n" + string.Join("\n", ready.Kept) : "")
-            + (ready.NeedsCreatorFollowup ? "\n" + PortwatchPackage.CreatorFollowupText : "");
+            + (ready.NeedsCreatorFollowup ? "\n" + PortwatchPackage.CreatorFollowupText : "")
+            + (ready.EnablesViseOverlay ? "\n" + T(PortwatchPackage.ViseOverlayText) : "");
         _install.Content = T(ready.IsUpdate ? "Update" : "Install");
         _installPaths.Children.Clear();
         foreach (var path in ReviewLines(ready.Paths.ToList()))
@@ -1391,7 +1393,8 @@ internal sealed class PortwatchBrowser : UserControl
                     RescanRunners();
                 }
                 var result = warning ?? T(old != null ? "Updated" : "Installed") + "  ·  " + _previewMod?.Name + "  " + (old != null ? _previewVersion + "  " : "") + "→  " + runner.Name;
-                Notify(result + (package.NeedsCreatorFollowup ? "\n" + PortwatchPackage.CreatorFollowupText : ""));
+                Notify(result + (package.NeedsCreatorFollowup ? "\n" + PortwatchPackage.CreatorFollowupText : "")
+                    + (package.OverlayResult != "" ? "\n" + T(package.OverlayResult) : ""));
             }
             finally
             {

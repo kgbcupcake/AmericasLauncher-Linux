@@ -152,11 +152,42 @@ public partial class MainWindow
 
     internal async void LocalModInstall_Click(object? sender, RoutedEventArgs e)
     {
-        if ((sender as Control)?.Tag is not string build || _localModBusy.Contains(build)) return;
+        if ((sender as Control)?.Tag is string build)
+        {
+            await InstallLocalModFileAsync(build, sender as Button);
+            return;
+        }
+        // The Mods page's button belongs to no runner: the player picks one of the installed runners.
+        if (sender is not Button button) return;
+        var runners = PortwatchRunners();
+        if (runners.Count == 0)
+        {
+            await LocBox.Show(Localizer.T("No runner that takes mods is installed. Install a runner first."), Localizer.T("Install mod from file"),
+                MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+        var menu = new MenuFlyout { Placement = PlacementMode.BottomEdgeAlignedRight };
+        menu.Items.Add(new MenuItem { Header = Localizer.T("Install into which runner?"), IsEnabled = false });
+        foreach (var runner in runners)
+        {
+            var item = new MenuItem { Header = RunnerTitle(runner.Build), IsEnabled = !_localModBusy.Contains(runner.Build) };
+            var target = runner.Build;
+            item.Click += async (_, _) => await InstallLocalModFileAsync(target, null);
+            menu.Items.Add(item);
+        }
+        menu.ShowAt(button);
+    }
+
+    /// <summary>Asks for a mod file (.zip, .dll, .asi or .luau) and installs it into <paramref name="build"/>'s runner.</summary>
+    private async Task InstallLocalModFileAsync(string build, Button? button)
+    {
+        if (_localModBusy.Contains(build)) return;
         if (await LocalRunnerAsync(build) == null) return;
-        var path = await Dialogs.PickFileAsync(this, "Choose a mod file", "Mods (zip, dll, asi, luau)", ["*.zip", "*.dll", "*.asi", "*.luau"]);
+        var path = await Dialogs.PickFileAsync(this, string.Format(Localizer.T("Choose a mod file for {0}"), RunnerTitle(build)),
+            "Mods (zip, dll, asi, luau)", ["*.zip", "*.dll", "*.asi", "*.luau"],
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads"));
         if (string.IsNullOrEmpty(path)) return;
-        await RunLocalModAsync(build, sender as Button, null, async runner =>
+        await RunLocalModAsync(build, button, null, async runner =>
         {
             var name = Path.GetFileName(path);
             if (Path.GetExtension(name).ToLowerInvariant() is not (".zip" or ".dll" or ".asi" or ".luau"))
@@ -295,6 +326,7 @@ public partial class MainWindow
             var files = package.Paths.ToList();
             var ask = string.Format(Localizer.T("Install {0} into {1}? These files are added:"), name, title) + "\n\n"
                 + string.Join("\n", files.Take(20)) + (files.Count > 20 ? "\n…" : "") + "\n\n" + note
+                + (package.EnablesViseOverlay ? Localizer.T(PortwatchPackage.ViseOverlayText) + "\n\n" : "")
                 + Localizer.T("Only install mods from creators you trust. Mods can run code when you start the runner.");
             if (await LocBox.Show(ask, title, MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
 
@@ -309,8 +341,9 @@ public partial class MainWindow
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { /* installed; only the record is missing */ }
             CnfLog($"{title} local mod installed: {string.Join(", ", files)}");
-            await LocBox.Show(string.Format(Localizer.T("Installed into {0}:"), title) + "\n" + string.Join("\n", files.Take(12)) + (files.Count > 12 ? "\n…" : ""),
-                title, MessageBoxButton.OK, MessageBoxImage.Information);
+            await LocBox.Show(string.Format(Localizer.T("Installed into {0}:"), title) + "\n" + string.Join("\n", files.Take(12)) + (files.Count > 12 ? "\n…" : "")
+                + (ready.OverlayResult != "" ? "\n\n" + Localizer.T(ready.OverlayResult) : ""),
+                title, MessageBoxButton.OK, ready.OverlayNotEnabled ? MessageBoxImage.Warning : MessageBoxImage.Information);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or TimeoutException
                                       or InvalidOperationException or System.ComponentModel.Win32Exception)

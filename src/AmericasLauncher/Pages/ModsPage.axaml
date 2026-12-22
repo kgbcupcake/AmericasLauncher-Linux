@@ -11,6 +11,9 @@
                            FontSize="12" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" Margin="0,2,0,0"/>
             </StackPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Spacing="8">
+                <Button Theme="{StaticResource PatriotBlueButton}" Content="Install mod from file…" VerticalAlignment="Center"
+                        ToolTip.Tip="Installs a mod file you already have (.zip, .dll, .asi or .luau) into one of your runners. The files are shown first; nothing is replaced."
+                        Click="LocalModInstall_Click"/>
                 <Button Theme="{StaticResource SecondaryButton}" Content="Run a Windows program" VerticalAlignment="Center"
                         ToolTip.Tip="Runs a mod's setup or tool (.exe) in the launcher's Wine prefix, where it can see your runners." Click="RunWindowsProgram_Click"/>
 
