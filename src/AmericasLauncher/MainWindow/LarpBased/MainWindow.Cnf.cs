@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
+using Avalonia.Threading;
 using AmericasLauncher.Controls;
 using AmericasLauncher.Platform;
 using AmericasLauncher.Services;
@@ -157,9 +158,20 @@ public partial class MainWindow
     /// <summary>Installed: the runner is in its folder (also when it was put there by hand), or the launcher installed it.</summary>
     private bool CnfInstalled => _cnfCustom is { } customPage ? RunnerInstalled(customPage) : File.Exists(CnfExePath) || (!string.IsNullOrEmpty(CnfActiveTag) && Directory.Exists(CnfFolderPath));
 
+    /// <summary>
+    /// A line for the Larp Based log, from any thread: a build or a game writes its output from a background thread.
+    /// Whether the Launch page is shown (where the line is mirrored) is read on the window's thread, as Avalonia
+    /// allows; reading it from another thread ended the launcher ("Call from invalid thread").
+    /// </summary>
     private void CnfLog(string msg)
     {
         _cnfLogQueue.Enqueue(msg);
+        if (Dispatcher.UIThread.CheckAccess()) MirrorCnfLog(msg);
+        else Dispatcher.UIThread.Post(() => MirrorCnfLog(msg));
+    }
+
+    private void MirrorCnfLog(string msg)
+    {
         if (LaunchNavButton?.IsChecked == true)
             _logQueue.Enqueue("[Larp Based] " + msg);
     }
@@ -1335,6 +1347,13 @@ public partial class MainWindow
                     lock (playLog) playLog.WriteLine(line);
                 }
                 var exe = forkExe ?? CnfExePath;
+                // Frame times for the session (FrameLog): written by the runner itself when it knows LARP_FRAME_LOG
+                // (VODKA Linux). Never set for one that does not: there it would change its shader cache's key.
+                if (_config.RecordFrames && FrameLog.RunnerWrites(exe) && FrameLog.NewFile() is { } frameFile)
+                {
+                    startEnv[FrameLog.Variable] = Win(frameFile);
+                    PlayLine("frame log: " + Win(frameFile));
+                }
                 PlayLine($"> {Win(exe)} {start.Arguments}");
                 PlayLine($"{runnerName}, game: {Win(gameExe)}, as {(ps5Pro ? "a PS5 Pro" : $"an Xbox Series {(seriesS ? "S" : "X")}")}");
                 if (!vodka && !miniXs) PlayLine($"options.ini: {start.FrameRate} frames a second, stream budget {start.StreamBudget}");

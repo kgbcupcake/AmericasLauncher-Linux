@@ -33,7 +33,9 @@ public partial class MainWindow
 
     private static System.Net.Http.HttpClient CreateNvidiaHttp()
     {
-        var client = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromMinutes(15) };
+        // The rate-limit handler answers api.github.com release requests from github.com's pages once the 60/hour
+        // limit is used up; every installer that shares this client (Leonida, Homestead, 6M...) reads releases here.
+        var client = new System.Net.Http.HttpClient(new GitHubRateLimitHandler()) { Timeout = TimeSpan.FromMinutes(15) };
         client.DefaultRequestHeaders.UserAgent.ParseAdd("AmericasLauncher");
         return client;
     }

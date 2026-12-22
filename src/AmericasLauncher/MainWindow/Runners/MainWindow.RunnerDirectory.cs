@@ -2,6 +2,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
@@ -136,11 +137,25 @@ public partial class MainWindow
                 Text = profile.StatusLabel.ToUpperInvariant(), FontSize = 10, FontWeight = FontWeight.SemiBold,
                 Foreground = ThemeBrush("AccentBrush")
             });
-            body.Children.Add(new TextBlock
+            // The repository is the link itself (no separate button that the card's width cut off).
+            var repoLink = new TextBlock
             {
-                Text = profile.RepoLabel, FontSize = 11, Foreground = ThemeBrush("TextDimBrush"),
-                TextTrimming = TextTrimming.CharacterEllipsis
-            });
+                Text = profile.RepoLabel + (profile.HasGitUrl ? "  ↗" : ""), FontSize = 11,
+                Foreground = ThemeBrush(profile.HasGitUrl ? "AccentBrush" : "TextDimBrush"), TextTrimming = TextTrimming.CharacterEllipsis
+            };
+            if (profile.HasGitUrl)
+            {
+                repoLink.Cursor = new Cursor(StandardCursorType.Hand);
+                ToolTip.SetTip(repoLink, "Open the repository");
+                repoLink.PointerPressed += (_, _) => OpenRunnerGithub_Click(new Button { Tag = profile }, new RoutedEventArgs());
+            }
+            body.Children.Add(repoLink);
+            if (!string.IsNullOrWhiteSpace(profile.Branch))
+                body.Children.Add(new TextBlock
+                {
+                    Text = "Branch: " + profile.Branch, FontSize = 11, Foreground = ThemeBrush("TextDimBrush"),
+                    TextTrimming = TextTrimming.CharacterEllipsis
+                });
             // A fork of VODKA (or Vodka-RDNA) says so, and has that runner's settings page a click away.
             var baseRunner = RunnerBase.RunnerOf(profile);
             if (baseRunner is { } shownBase)
@@ -149,17 +164,11 @@ public partial class MainWindow
                     Text = $"Based on {RunnerBase.NameOf(shownBase)} · uses its saves and mods", FontSize = 11,
                     Foreground = ThemeBrush("TextDimBrush"), TextTrimming = TextTrimming.CharacterEllipsis
                 });
-            var buttons = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto,Auto") };
-            var repo = new Button
-            {
-                Content = "Repository ↗", Tag = profile, Theme = Dialogs.Theme("SecondaryButton"),
-                Padding = new Thickness(8, 5), IsEnabled = profile.HasGitUrl
-            };
-            repo.Click += OpenRunnerGithub_Click;
+            // Edit, Settings (a based-on runner), then Update (when its repository has news) and Play on the right.
+            var buttons = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,Auto,*,Auto,Auto") };
             var manage = new Button
             {
-                Content = "Edit", Theme = Dialogs.Theme("SecondaryButton"),
-                Padding = new Thickness(8, 5), Margin = new Thickness(6, 0, 0, 0)
+                Content = "Edit", Theme = Dialogs.Theme("SecondaryButton"), Padding = new Thickness(8, 5)
             };
             manage.Click += (_, _) => { RunnersNavButton.IsChecked = true; EditRunner_Click(new Button { Tag = profile }, new RoutedEventArgs()); };
             var installed = RunnerInstalled(profile);
@@ -174,8 +183,24 @@ public partial class MainWindow
                 if (RunnerInstalled(profile)) Launch_Click(null, new RoutedEventArgs());
                 else Install_Click(null, new RoutedEventArgs());
             };
-            Grid.SetColumn(manage, 1); Grid.SetColumn(primary, 3);
-            buttons.Children.Add(repo); buttons.Children.Add(manage); buttons.Children.Add(primary);
+            Grid.SetColumn(manage, 0); Grid.SetColumn(primary, 4);
+            buttons.Children.Add(manage); buttons.Children.Add(primary);
+            if (installed && profile.HealthState == RunnerHealthState.UpdateAvailable)
+            {
+                var update = new Button
+                {
+                    Content = "Update", Theme = Dialogs.Theme("PatriotBlueButton"),
+                    Padding = new Thickness(8, 5), Margin = new Thickness(6, 0, 0, 0)
+                };
+                ToolTip.SetTip(update, $"Downloads {profile.Name}'s new commits and builds it again.");
+                update.Click += (_, _) =>
+                {
+                    RunnerBox.SelectedItem = profile;
+                    Install_Click(null, new RoutedEventArgs());
+                };
+                Grid.SetColumn(update, 3);
+                buttons.Children.Add(update);
+            }
             if (baseRunner != null)
             {
                 var settings = new Button
@@ -185,7 +210,7 @@ public partial class MainWindow
                 };
                 ToolTip.SetTip(settings, $"{profile.Name}'s own page: Play, game options, performance, presets and resolution.");
                 settings.Click += (_, _) => CnfSelectCustom(profile);
-                Grid.SetColumn(settings, 2);
+                Grid.SetColumn(settings, 1);
                 buttons.Children.Add(settings);
             }
             body.Children.Add(buttons);
@@ -271,7 +296,8 @@ public partial class MainWindow
             Id = "custom-" + Guid.NewGuid().ToString("N"),
             Name = details.Name, GitUrl = details.Url, IconUrl = details.IconUrl,
             Dependencies = template.Dependencies.ToList(), BuildCommands = details.BuildCommands,
-            Exe = details.Exe, LaunchArgs = details.LaunchArgs, BasedOn = details.BasedOn, Notes = "Custom GitHub repository"
+            Exe = details.Exe, LaunchArgs = details.LaunchArgs, BasedOn = details.BasedOn, Branch = details.Branch,
+            Notes = "Custom GitHub repository"
         };
         _config.CustomRunners.Add(profile);
         _profiles.Add(profile);
@@ -299,6 +325,7 @@ public partial class MainWindow
         profile.Exe = details.Exe;
         profile.LaunchArgs = details.LaunchArgs;
         profile.BasedOn = details.BasedOn;
+        profile.Branch = details.Branch;
         _configService.Save(_config);
         RefreshRunnerLists();
         UpdateOneClickState();
@@ -311,7 +338,7 @@ public partial class MainWindow
         _ => "Custom Runner 1"
     };
 
-    private sealed record CustomRunnerDetails(string Name, string Url, string IconUrl, List<string> BuildCommands, string Exe, string LaunchArgs, string BasedOn);
+    private sealed record CustomRunnerDetails(string Name, string Url, string IconUrl, List<string> BuildCommands, string Exe, string LaunchArgs, string BasedOn, string? Branch);
 
     private async Task<CustomRunnerDetails?> AskCustomRunner(RunnerProfile? existing, RunnerProfile template)
     {
@@ -323,6 +350,7 @@ public partial class MainWindow
         };
         var nameBox = Box(existing?.Name ?? "", "Runner name", 60);
         var urlBox = Box(existing?.GitUrl ?? "", "https://github.com/owner/repository", 400);
+        var branchBox = Box(existing?.Branch ?? "", "Optional: a branch, such as test/v0.9.0-rc.4 (empty: the default branch)", 200);
         var iconBox = Box(existing?.IconUrl ?? "", "Optional direct image URL", 500);
         var commandsBox = Box(string.Join(Environment.NewLine, existing?.BuildCommands ?? template.BuildCommands), "One build command per line", 4000);
         commandsBox.AcceptsReturn = true;
@@ -355,11 +383,12 @@ public partial class MainWindow
         body.Children.Add(Txt("Add a repository to the launcher. Compatible Rust runners can use the default setup; open Build and launch setup for others."));
         body.Children.Add(Txt("Name")); body.Children.Add(nameBox);
         body.Children.Add(Txt("Repository URL")); body.Children.Add(urlBox);
+        body.Children.Add(Txt("Branch (optional)")); body.Children.Add(branchBox);
         body.Children.Add(Txt("Icon URL (optional; a repository icon is tried automatically)")); body.Children.Add(iconBox);
         body.Children.Add(Txt("Based on")); body.Children.Add(baseBox); body.Children.Add(baseNote);
         body.Children.Add(details); body.Children.Add(error);
         CustomRunnerDetails? result = null;
-        var win = NewDialog(existing == null ? "Add runner" : "Edit runner", 560, 650);
+        var win = NewDialog(existing == null ? "Add runner" : "Edit runner", 560, 720);
         var save = new Button { Content = existing == null ? "Add runner" : "Save changes", Theme = Dialogs.Theme("PatriotBlueButton"), Padding = new Thickness(18, 8), IsDefault = true };
         var cancel = new Button { Content = "Cancel", Theme = Dialogs.Theme("SecondaryButton"), Padding = new Thickness(18, 8), IsCancel = true, Margin = new Thickness(8, 0, 0, 0) };
         save.Click += (_, _) =>
@@ -377,15 +406,24 @@ public partial class MainWindow
                 error.IsVisible = true;
                 return;
             }
-            if (_profiles.Any(p => p != existing && p.IsCustom && string.Equals(p.GitUrl.TrimEnd('/'), url, StringComparison.OrdinalIgnoreCase)))
+            var branch = (branchBox.Text ?? "").Trim();
+            if (branch.Length > 0 && !GitBranch.IsValidName(branch))
             {
-                error.Text = "This repository is already added.";
+                error.Text = "That isn't a branch name: use letters, digits and . _ - / only, not starting with - or /.";
+                error.IsVisible = true;
+                return;
+            }
+            // The same repository can be added again for another branch (a test build beside the stable one).
+            if (_profiles.Any(p => p != existing && p.IsCustom && string.Equals(p.GitUrl.TrimEnd('/'), url, StringComparison.OrdinalIgnoreCase)
+                    && string.Equals(p.Branch ?? "", branch, StringComparison.Ordinal)))
+            {
+                error.Text = branch.Length > 0 ? "This repository is already added with this branch." : "This repository is already added.";
                 error.IsVisible = true;
                 return;
             }
             var commands = (commandsBox.Text ?? "").Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
             var based = RunnerBase.Choices[Math.Clamp(baseBox.SelectedIndex, 0, RunnerBase.Choices.Length - 1)].Key;
-            result = new CustomRunnerDetails(name, url, icon, commands, exe, (argsBox.Text ?? "").Trim(), based);
+            result = new CustomRunnerDetails(name, url, icon, commands, exe, (argsBox.Text ?? "").Trim(), based, branch.Length > 0 ? branch : null);
             win.Close();
         };
         cancel.Click += (_, _) => win.Close();

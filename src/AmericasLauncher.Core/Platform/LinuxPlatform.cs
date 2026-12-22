@@ -21,6 +21,9 @@ public sealed class LinuxPlatform : IPlatform
 
     private AppConfig Config => _config();
 
+    /// <summary>GameMode is turned on in Settings > Linux (the start checks look at whether it can do its work).</summary>
+    public bool UsesGameMode => Config.UseGameMode;
+
     private static string Home => Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
 
     private static string CargoBin =>
@@ -544,16 +547,24 @@ public sealed class LinuxPlatform : IPlatform
     /// </summary>
     internal static List<(string Name, string Value)> MangoHudEnvironment(AppConfig config, Func<string, string?> findTool, string logDir, string? ownConfig)
     {
+        // Off: MANGOHUD=1 reaches every Vulkan program in Proton's container, Proton's own Python start script too.
+        // That script opens and closes Vulkan before it starts the game, and MangoHud 0.8.2 crashes as it is unloaded
+        // there (free(): invalid pointer in its NVIDIA stats thread), so the game never started. Its blacklist and
+        // gpu_stats=0 do not prevent it. Frames are recorded only once a source that is safe under Proton is found.
+        if (!MangoHudSafeUnderProton) return [];
         if (!config.RecordFrames || findTool("mangohud") == null) return [];
         return FrameLog.MangoHudConfig(logDir, ownConfig, overlay: false) is { } mangoConfig
             ? [("MANGOHUD", "1"), ("MANGOHUD_CONFIG", mangoConfig)]
             : [];   // a folder whose path MangoHud cannot take: no log, and nothing to show
     }
 
+    /// <summary>Whether MangoHud's layer may be loaded into a Proton start (see <see cref="MangoHudEnvironment"/>).</summary>
+    internal const bool MangoHudSafeUnderProton = false;
+
     /// <summary>The frame logs' folder, made before a game start that MangoHud logs.</summary>
     private void PrepareFrameLog()
     {
-        if (!Config.RecordFrames) return;
+        if (!Config.RecordFrames || !MangoHudSafeUnderProton) return;
         try { Directory.CreateDirectory(FrameLog.Dir); }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { /* the run is not measured */ }
     }
@@ -577,7 +588,7 @@ public sealed class LinuxPlatform : IPlatform
         var on = new List<string>();
         if (Config.UseGamescope) on.Add(FindTool("gamescope") != null ? $"gamescope {Config.GamescopeArgs}".Trim() : "gamescope (not installed, left out)");
         if (Config.UseGameMode) on.Add(FindTool("gamemoded") != null ? "GameMode" : "GameMode (not installed, left out)");
-        if (Config.RecordFrames && FindTool("mangohud") != null) on.Add("frame-time log (MangoHud, hidden)");
+        if (MangoHudSafeUnderProton && Config.RecordFrames && FindTool("mangohud") != null) on.Add("frame-time log (MangoHud, hidden)");
         if (Config.UseIntelPreset) on.Add("Intel preset");
         var switches = StartSwitches.From(Config);
         // Said only when they do something on this PC.

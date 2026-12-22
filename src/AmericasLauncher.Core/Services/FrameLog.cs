@@ -22,8 +22,8 @@ public sealed record FrameStats(double AverageFps, double Low1Fps, int Samples, 
 }
 
 /// <summary>
-/// The frame rate of a session, from the log MangoHud writes while the game runs. On Linux the launcher loads MangoHud
-/// into every game start as a hidden logger (no overlay) and asks it for a line per frame
+/// The frame rate of a session, from a log of every frame in MangoHud's CSV format. VODKA Linux writes it itself when
+/// <see cref="Variable"/> names a file (loading MangoHud into a Proton start crashed Proton's start script). It is kept
 /// in <see cref="Dir"/>; the file is written as the game runs, so a game that crashed still leaves what it had. After a
 /// run the file is read and deleted.
 /// </summary>
@@ -96,6 +96,55 @@ public static class FrameLog
                 .Where(f => !f.Name.EndsWith("_summary.csv", StringComparison.OrdinalIgnoreCase) && f.LastWriteTimeUtc >= sinceUtc)
                 .OrderByDescending(f => f.Length).FirstOrDefault();
             return file == null ? null : Parse(File.ReadLines(file.FullName));
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return null; }
+    }
+
+    /// <summary>The runner's own frame log (VODKA Linux): the file it writes every frame's time to, in MangoHud's format.</summary>
+    public const string Variable = "LARP_FRAME_LOG";
+
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<(string, long, DateTime), bool> Writers = new();
+
+    /// <summary>
+    /// Whether <paramref name="exe"/> writes a frame log when <see cref="Variable"/> is set: its file names the variable.
+    /// Checked once per build of the exe (its size and time).
+    /// </summary>
+    public static bool RunnerWrites(string exe)
+    {
+        try
+        {
+            var info = new FileInfo(exe);
+            if (!info.Exists) return false;
+            return Writers.GetOrAdd((info.FullName, info.Length, info.LastWriteTimeUtc), _ => FileNames(info.FullName, Variable));
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return false; }
+    }
+
+    /// <summary>Whether the file holds <paramref name="text"/> (ASCII), read in blocks.</summary>
+    internal static bool FileNames(string path, string text)
+    {
+        var needle = System.Text.Encoding.ASCII.GetBytes(text);
+        using var stream = File.OpenRead(path);
+        var buffer = new byte[1 << 20];
+        var kept = 0;   // the end of the last block, so a name across two blocks is found
+        int read;
+        while ((read = stream.Read(buffer, kept, buffer.Length - kept)) > 0)
+        {
+            var span = buffer.AsSpan(0, kept + read);
+            if (span.IndexOf(needle) >= 0) return true;
+            kept = Math.Min(needle.Length - 1, span.Length);
+            span[^kept..].CopyTo(buffer);
+        }
+        return false;
+    }
+
+    /// <summary>A new frame log file in <see cref="Dir"/> for a run, or null when the folder cannot be made.</summary>
+    public static string? NewFile()
+    {
+        try
+        {
+            Directory.CreateDirectory(Dir);
+            return Path.Combine(Dir, $"vodka_{DateTime.Now:yyyy-MM-dd_HH-mm-ss}.csv");
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return null; }
     }

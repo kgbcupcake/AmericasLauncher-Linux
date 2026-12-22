@@ -52,6 +52,7 @@ public partial class MainWindow
             button.Content = text;
             button.Foreground = Dialogs.Hex(color);
         }
+        UpdateHomePlayTime();   // Home's "Launcher health" shows these checks: never an older run of them
         return checks;
     }
 
@@ -172,6 +173,15 @@ public partial class MainWindow
                     log(await Task.Run(NvidiaAppProfile.Apply)
                         ? "[ok] NVIDIA's settings file has the profile for Wine's helper programs. It applies from the next start."
                         : "[!!] NVIDIA's settings file could not be read as JSON, so it was left alone.");
+                    break;
+                case LinuxPreflight.FixGameMode:
+                    if (await LocBox.Show(
+                            $"Let GameMode switch the CPU to its performance governor while you play?\n\nThis adds a polkit rule for your user ({GameModeAccess.RuleFile}) that lets GameMode's helpers run without a password. Your system asks for your password once to write it. It works at once, without logging out.",
+                            "Checks", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) break;
+                    log(await GameModeAccess.InstallRuleAsync(log)
+                        ? "[ok] GameMode may now switch the CPU to performance. It applies from the next start of the game."
+                        : "[!!] GameMode is still not allowed to switch the CPU governor (see above).");
+                    await RefreshChecksAsync();
                     break;
                 case LinuxPreflight.FixStopRunners:
                     await Task.Run(() => linux.AfterStop(log));

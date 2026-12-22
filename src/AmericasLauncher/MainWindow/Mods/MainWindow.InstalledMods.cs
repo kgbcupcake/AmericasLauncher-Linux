@@ -96,8 +96,9 @@ public partial class MainWindow
         {
             var mod = _installedModsCatalog?.Mods.FirstOrDefault(m => m.Id.Equals(install.ModId, StringComparison.OrdinalIgnoreCase));
             entries.Add(new(mod, install.ModId, install.ModName,
-                mod?.Description ?? (install.ModId.StartsWith("gta6-mods:", StringComparison.Ordinal)
-                    ? "Installed from GTA6 Mods." : "Installed from a local file or source build."), install.Version, runner,
+                mod?.Description ?? (install.ModId.StartsWith("gta6-mods:", StringComparison.Ordinal) ? "Installed from GTA6 Mods."
+                    : IsPortwatchInstall(install.ModId) ? "Installed from PortWatch. Its description and picture show when portwatch-vi.xyz can be reached."
+                    : "Installed from a local file or source build."), install.Version, runner,
                 install.Files.Select(f => f.Path).ToList(), install));
             installedKeys.Add(install.ModId);
             foreach (var file in install.Files) claimed.Add(file.Path);
@@ -230,6 +231,13 @@ public partial class MainWindow
         finally { button.IsEnabled = true; }
     }
 
+    /// <summary>
+    /// A mod the launcher installed from PortWatch: its record has the catalog's id, where a local file's is "local:…" and
+    /// GTA6 Mods' "gta6-mods:…". Without the catalog (the site unreachable) such a mod was called a local mod.
+    /// </summary>
+    internal static bool IsPortwatchInstall(string modId) =>
+        modId.Length > 0 && !modId.Contains(':', StringComparison.Ordinal);
+
     private static bool IsHomestead(InstalledModEntry entry) => entry.Name.Equals("Homestead", StringComparison.OrdinalIgnoreCase);
 
     private Border BuildInstalledModCard(InstalledModEntry entry)
@@ -295,6 +303,7 @@ public partial class MainWindow
         hero.Children.Add(new Border { Background = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse("#990D0814")) });
         var category = entry.ExternalFolder != null ? "OTHER FOLDER"
             : entry.Mod == null && entry.ModId.StartsWith("gta6-mods:", StringComparison.Ordinal) ? "GTA6 MODS"
+            : entry.Mod == null && entry.Install != null && IsPortwatchInstall(entry.ModId) ? "PORTWATCH"
             : entry.Mod == null ? known?.Label ?? "LOCAL MOD" : PortwatchCatalog.Categories.GetValueOrDefault(entry.Mod.Category, "Other").ToUpperInvariant();
         var homesteadIcon = customImage == null && IsHomestead(entry);
         if (homesteadIcon)
@@ -372,7 +381,8 @@ public partial class MainWindow
             Grid.SetColumn(update, 1);
             footer.Children.Add(update);
         }
-        if (entry.ExternalFolder == null && !homestead)
+        // Homestead too: its loader file is renamed off like any mod's, and its setup stays a click away beside it.
+        if (entry.ExternalFolder == null)
         {
             Grid.SetColumn(toggle, 2);
             footer.Children.Add(toggle);

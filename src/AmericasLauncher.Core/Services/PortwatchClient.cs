@@ -47,14 +47,49 @@ internal sealed class PortwatchClient
         // One retry: a single dropped connection or slow response should not leave the Mods page without a catalog.
         for (int attempt = 0; ; attempt++)
         {
-            try { return await JsonAsync(url, token).ConfigureAwait(false); }
+            try
+            {
+                var feed = await JsonAsync(url, token).ConfigureAwait(false);
+                SaveFeed(url, feed);
+                return feed;
+            }
             catch (Exception ex) when (!token.IsCancellationRequested &&
                 ex is HttpRequestException or IOException or InvalidDataException or JsonException or OperationCanceledException)
             {
                 if (attempt == 0) { await Task.Delay(1000, token).ConfigureAwait(false); continue; }
-                return default; // Either feed can stand on its own during an outage.
+                // The last copy that came in: with the site down or blocked (a DNS filter answered with the router's
+                // address), every installed mod was shown as a "local mod" without its name, category or picture.
+                return LoadFeed(url); // Either feed can stand on its own during an outage.
             }
         }
+    }
+
+    /// <summary>Where the last copy of a catalog feed is kept ("mods.json", "mods" for the live feed).</summary>
+    internal static string FeedFile(string url) =>
+        Path.Combine(Paths.Root, "portwatch-cache", Path.GetFileNameWithoutExtension(new Uri(url).AbsolutePath) + ".json");
+
+    private static void SaveFeed(string url, JsonElement feed)
+    {
+        try
+        {
+            var file = FeedFile(url);
+            Directory.CreateDirectory(Path.GetDirectoryName(file)!);
+            File.WriteAllText(file + ".part", feed.GetRawText());
+            File.Move(file + ".part", file, overwrite: true);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { /* only a copy for the next outage */ }
+    }
+
+    internal static JsonElement LoadFeed(string url)
+    {
+        try
+        {
+            var file = FeedFile(url);
+            if (!File.Exists(file)) return default;
+            using var doc = JsonDocument.Parse(File.ReadAllText(file));
+            return doc.RootElement.Clone();
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException) { return default; }
     }
 
     private async Task<JsonElement> JsonAsync(string url, CancellationToken token)

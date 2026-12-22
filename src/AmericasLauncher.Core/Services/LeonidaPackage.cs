@@ -125,6 +125,13 @@ public static class LeonidaPackage
     /// </remarks>
     public static void Install(string package, string runner, string runnerDir, string tag, Action<string> log)
     {
+        // Leonida Exchange is made for the VISE its release bundles (1.3.1: VISE 0.9.7). Upstream's installer keeps a VISE
+        // only when it is at least that new; on an older one the new plugin refused to load ("[LX] Cannot load scripts or
+        // required GameUI v1 phone, picture and save API"). VISE is updated by VISE's own installer, so this one stops.
+        if (TooOldVise(ViseBundle.InstalledVersion(runnerDir), ViseBundle.InstalledVersion(Path.Combine(package, "runtime"))) is { } tooOld)
+            throw new InvalidOperationException(
+                $"Leonida Exchange {tag} is made for VISE {tooOld.Needed}, and VISE {tooOld.Installed} is installed in {runnerDir}. " +
+                "Update VISE on the Mods page first, then install Leonida Exchange again. Nothing was changed.");
         var pluginOnly = ViseBundle.InstalledVersion(runnerDir) is { } vise && vise > new Version(0, 6, 0);
         if (pluginOnly) log($"VISE {ViseBundle.InstalledVersion(runnerDir)} is in {runnerDir}: only Leonida Exchange's own files are installed.");
         var plan = Plan(package, runnerDir, pluginOnly);
@@ -190,6 +197,13 @@ public static class LeonidaPackage
     /// The files Install.ps1 writes, by their path in the runner folder, with their source in the package. The runtime
     /// files are checked against SHA256SUMS.txt, and the same refusals apply as in the script.
     /// </summary>
+    /// <summary>
+    /// The installed VISE and the one the package was made for, when the installed one is a newer series than 0.6 (so only
+    /// the plugin would go in) but older than the package's; null when there is nothing to stop for.
+    /// </summary>
+    internal static (Version Installed, Version Needed)? TooOldVise(Version? installed, Version? bundled) =>
+        installed is { } vise && vise > new Version(0, 6, 0) && bundled is { } need && vise < need ? (vise, need) : null;
+
     internal static Dictionary<string, string> Plan(string package, string runnerDir, bool pluginOnly = false)
     {
         var runtime = Path.Combine(package, "runtime");

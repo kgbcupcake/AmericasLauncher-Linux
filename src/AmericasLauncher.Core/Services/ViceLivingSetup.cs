@@ -20,10 +20,9 @@ internal static class ViceLivingSetup
         if (!File.Exists(runner.Exe) || !Path.IsPathFullyQualified(runner.Exe))
             throw new IOException("The selected runner is no longer installed.");
         var root = Path.GetDirectoryName(runner.Exe)!;
-        if (!Directory.Exists(Path.Combine(root, "scripts", "phone_kit"))
-            || !File.Exists(Path.Combine(root, "scripts", "phone_kit_runtime.luau"))
-            || !File.Exists(Path.Combine(root, "scripts", "phone_kit", "sdk", "phone-kit.js")))
-            throw new InvalidDataException("Install VISE and phone-kit for this runner before installing Vice Living's phone apps.");
+        // Since v1.16 the phone apps are Vice Living's own, run by VISE: phone-kit is no longer needed.
+        if (!File.Exists(Path.Combine(root, "vise_core.dll")))
+            throw new InvalidDataException("Install VISE for this runner before installing Vice Living's phone apps.");
         var work = Directory.CreateTempSubdirectory("al-vice-living-").FullName;
         try
         {
@@ -37,10 +36,10 @@ internal static class ViceLivingSetup
             }, _ => { }, token, new Dictionary<string, string?> { ["VL_NO_PAUSE"] = "1" }, closeInput: true);
             if (code != 0)
                 throw new IOException("Vice Living's installer stopped (exit " + code + "): " + string.Join(" ", output.TakeLast(3)));
-            foreach (var app in new[] { "realestate", "cars", "furniture", "biz", "rearrange", "boutique", "pets" })
-                if (!File.Exists(Path.Combine(root, "scripts", "phone_kit", "apps", "living-" + app, "app.json")))
-                    throw new IOException("Vice Living's installer did not create all seven phone apps."
-                        + (output.Count == 0 ? " PowerShell printed nothing, so the installer did not run." : " " + string.Join(" ", output.TakeLast(3))));
+            if (!File.Exists(Path.Combine(root, "scripts", "vice_living_phone.luau"))
+                || !File.Exists(Path.Combine(root, "plugins", "ViceLivingLink.asi")))
+                throw new IOException("Vice Living's installer did not install its phone apps."
+                    + (output.Count == 0 ? " PowerShell printed nothing, so the installer did not run." : " " + string.Join(" ", output.TakeLast(3))));
             return await Task.Run(() => InstalledFiles(source, root, token), token);
         }
         finally
@@ -66,7 +65,7 @@ internal static class ViceLivingSetup
             if (parts.Any(p => p.Length == 0 || p is "." or ".." || p.Contains(':')) ||
                 !(name == "install.ps1" || name.StartsWith("mods/", StringComparison.Ordinal)
                     || name.StartsWith("plugins/", StringComparison.Ordinal)
-                    || name.StartsWith("phone-apps/", StringComparison.Ordinal)
+                    || name.StartsWith("scripts/", StringComparison.Ordinal)
                     || name.StartsWith("link/", StringComparison.Ordinal))) continue;
             int type = (entry.ExternalAttributes >> 16) & 0xf000;
             if ((entry.ExternalAttributes & (int)FileAttributes.ReparsePoint) != 0 || type is not (0 or 0x8000))
@@ -80,7 +79,7 @@ internal static class ViceLivingSetup
             names.Add(name);
         }
         if (!names.Contains("install.ps1") || !names.Contains("mods/ViceLiving.asi")
-            || !names.Contains("phone-apps/template/index.html") || !names.Contains("plugins/ViceLivingLink.asi"))
+            || !names.Contains("scripts/vice_living_phone.luau") || !names.Contains("plugins/ViceLivingLink.asi"))
             throw new InvalidDataException("Vice Living's release is missing its installer or phone apps.");
         return names;
     }
@@ -114,19 +113,8 @@ internal static class ViceLivingSetup
         {
             if (name == "mods/ViceLiving.asi" || name.StartsWith("mods/ViceLiving/", StringComparison.Ordinal))
                 paths.Add(Path.Combine(root, into, name[5..]));
-            else if (name == "plugins/ViceLivingLink.asi")
+            else if (name is "plugins/ViceLivingLink.asi" or "scripts/vice_living_phone.luau")
                 paths.Add(Path.Combine(root, name));
-        }
-        foreach (var (app, source) in new[] { ("realestate", "homes"), ("cars", "cars"),
-                     ("furniture", "furniture"), ("biz", "biz"), ("rearrange", "none"),
-                     ("boutique", "clothes"), ("pets", "pets") })
-        {
-            var folder = Path.Combine(root, "scripts", "phone_kit", "apps", "living-" + app);
-            foreach (var file in new[] { "index.html", "app.js", "app.css", "icon.png", "app.json" })
-                paths.Add(Path.Combine(folder, file));
-            var prefix = "mods/ViceLiving/phone/" + source + "/";
-            foreach (var name in names.Where(n => n.StartsWith(prefix, StringComparison.Ordinal) && n.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase)))
-                paths.Add(Path.Combine(folder, "photos", Path.GetFileName(name)));
         }
         var files = new List<PortwatchInstalledFile>();
         foreach (var path in paths)

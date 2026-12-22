@@ -445,7 +445,7 @@ public sealed class RunnerService
 
             var lines = new List<string>();
             var code = await ProcessRunner.RunAsync(
-                "git", $"ls-remote \"{p.GitUrl}\" HEAD", null,
+                "git", $"ls-remote \"{p.GitUrl}\" {RemoteRef(p)}", null,
                 s => { lock (lines) lines.Add(s); }, cts.Token);
             if (code != 0) return UpdateStatus.Unknown;
 
@@ -482,7 +482,7 @@ public sealed class RunnerService
             if (local == "") return "";
             var lines = new List<string>();
             var code = await ProcessRunner.RunAsync(
-                "git", $"ls-remote \"{p.GitUrl}\" HEAD", null,
+                "git", $"ls-remote \"{p.GitUrl}\" {RemoteRef(p)}", null,
                 s => { lock (lines) lines.Add(s); }, cts.Token);
             if (code != 0) return "";
             string remote;
@@ -510,7 +510,7 @@ public sealed class RunnerService
 
             var lines = new List<string>();
             var code = await ProcessRunner.RunAsync(
-                "git", $"ls-remote \"{p.GitUrl}\" HEAD", null,
+                "git", $"ls-remote \"{p.GitUrl}\" {RemoteRef(p)}", null,
                 s => { lock (lines) lines.Add(s); }, cts.Token);
 
             if (code != 0)
@@ -680,6 +680,13 @@ public sealed class RunnerService
         || line.Contains("does not appear to be a git repository", StringComparison.OrdinalIgnoreCase);
 
     public static bool HasSource(RunnerProfile p) => Directory.Exists(Path.Combine(SourceDir(p), ".git"));
+
+    /// <summary>The branch a custom runner is built from, or null for the repository's default branch (or a name git would misread).</summary>
+    internal static string? BranchOf(RunnerProfile p) =>
+        p.IsCustom && !string.IsNullOrWhiteSpace(p.Branch) && GitBranch.IsValidName(p.Branch.Trim()) ? p.Branch.Trim() : null;
+
+    /// <summary>What <c>git ls-remote</c> asks for to see a runner's newest commit: its branch, or the default branch (HEAD).</summary>
+    internal static string RemoteRef(RunnerProfile p) => BranchOf(p) is { } branch ? $"refs/heads/{branch}" : "HEAD";
 
     // Removing a custom slot deliberately keeps its checkout. Never assume it belongs to the
     // next repository assigned to that slot. Ask Git locally and keep remote URLs out of logs.
@@ -875,9 +882,25 @@ public sealed class RunnerService
                 log("[!!] git fetch failed.");
                 return false;
             }
-            // Determine the upstream tracking branch (e.g. origin/main or origin/master)
-            var trackResult = await ProcessRunner.RunAndCaptureAsync("git", "rev-parse --abbrev-ref --symbolic-full-name @{u}", dir, ct);
-            var upstream = string.IsNullOrWhiteSpace(trackResult) ? "origin/HEAD" : trackResult.Trim();
+            string upstream;
+            if (BranchOf(p) is { } branch)
+            {
+                // The source was downloaded with its default branch only (clone --depth 1), so a branch chosen later is
+                // fetched by name: its newest commit, into origin/<branch>, which the source then moves to.
+                log($"=== Branch {branch} ===");
+                if (await ProcessRunner.RunAsync("git", $"fetch --depth 1 origin \"+refs/heads/{branch}:refs/remotes/origin/{branch}\"", dir, log, ct) != 0)
+                {
+                    log($"[!!] The branch {branch} could not be downloaded. Check its name under Edit runner.");
+                    return false;
+                }
+                upstream = $"origin/{branch}";
+            }
+            else
+            {
+                // Determine the upstream tracking branch (e.g. origin/main or origin/master)
+                var trackResult = await ProcessRunner.RunAndCaptureAsync("git", "rev-parse --abbrev-ref --symbolic-full-name @{u}", dir, ct);
+                upstream = string.IsNullOrWhiteSpace(trackResult) ? "origin/HEAD" : trackResult.Trim();
+            }
             if (!await SwitchSourceRevisionAsync(dir, upstream, log, ct)) return false;
         }
         else

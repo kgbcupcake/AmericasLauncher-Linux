@@ -23,6 +23,7 @@ public static class LinuxPreflight
     public const string FixStopRunners = "stop-runners";
     public const string FixShaderCache = "shader-cache";
     public const string FixHelperProfile = "helper-profile";
+    public const string FixGameMode = "gamemode";
 
     public static async Task<List<PreflightCheck>> RunAsync(LinuxPlatform linux, IReadOnlyCollection<string> runnerExeNames, CancellationToken ct = default)
     {
@@ -66,6 +67,9 @@ public static class LinuxPreflight
         }
 
         checks.Add(Disk(FreeBytes(LinuxPlatform.NvidiaShaderCacheDir), "the shader cache"));
+
+        if (linux.UsesGameMode && LinuxPlatform.FindTool("gamemoded") != null)
+            checks.Add(GameMode(await GameModeAccess.AllowedAsync(ct)));
 
         var open = OpenRunners(runnerExeNames);
         checks.Add(open.Count == 0
@@ -197,6 +201,19 @@ public static class LinuxPreflight
                 FixShaderCache, "Empty it")
             : new("shadercache", title, CheckState.Ok, $"{gb} GB of compiled shaders (the limit is 4 GB).");
     }
+
+    /// <summary>
+    /// GameMode switches the CPU to its performance governor through a helper polkit has to allow (see
+    /// <see cref="GameModeAccess"/>). <paramref name="allowed"/>: polkit's answer for this process (null: not asked).
+    /// </summary>
+    internal static PreflightCheck GameMode(bool? allowed) => allowed switch
+    {
+        true => new("gamemode", "GameMode CPU governor", CheckState.Ok, "GameMode can switch the CPU to its performance governor while you play."),
+        false => new("gamemode", "GameMode CPU governor", CheckState.Warning,
+            "GameMode is on, but it is not allowed to switch the CPU to its performance governor, so the game runs on powersave. A polkit rule for your user allows it at once, without a new login (it asks for your password).",
+            FixGameMode, "Allow GameMode"),
+        _ => new("gamemode", "GameMode CPU governor", CheckState.Ok, "GameMode is on (pkcheck was not found to check what it may do)."),
+    };
 
     /// <summary>See <see cref="NvidiaAppProfile"/>. <paramref name="covered"/>: its State().</summary>
     internal static PreflightCheck HelperProfile(bool? covered)
