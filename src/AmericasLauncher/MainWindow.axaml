@@ -431,6 +431,26 @@
                                     </Style>
                                 </Button.Styles>
                             </Button>
+                            <!-- Community chat on Fluxer: same handler, the Tag is the invite. -->
+                            <Button x:Name="FluxerButton" Click="Coffee_Click" Tag="https://fluxer.gg/zsrELk1n"
+                                    HorizontalAlignment="Stretch" Cursor="Hand" ToolTip.Tip="https://fluxer.gg/zsrELk1n">
+                                <Button.Template>
+                                    <ControlTemplate>
+                                        <Border Name="Bd" Background="#148c9eff" BorderBrush="#558c9eff" BorderThickness="1" CornerRadius="6" Padding="12,8">
+                                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                                <TextBlock Text="&#xF086;" FontSize="13" Foreground="#8c9eff" VerticalAlignment="Center"/>
+                                                <TextBlock Text="Join us on Fluxer" FontSize="12.5" FontWeight="SemiBold" Foreground="#8c9eff" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </ControlTemplate>
+                                </Button.Template>
+                                <Button.Styles>
+                                    <Style Selector="Button:pointerover /template/ Border#Bd">
+                                        <Setter Property="Background" Value="#338c9eff"/>
+                                        <Setter Property="BorderBrush" Value="#8c9eff"/>
+                                    </Style>
+                                </Button.Styles>
+                            </Button>
                             <Border Height="1" Background="{StaticResource BorderBrush}" Margin="0,2,0,2"/>
                             <Grid ColumnDefinitions="*,Auto">
                                 <!-- Its address is this build's own repository: set in MainWindow.Updates.cs -->
