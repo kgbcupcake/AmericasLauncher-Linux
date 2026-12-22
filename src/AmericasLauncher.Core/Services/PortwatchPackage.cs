@@ -22,6 +22,15 @@ internal sealed record PortwatchRunner(string Build, string Name, string Exe, st
         string area = slash < 0 ? "" : relative[..slash].ToLowerInvariant();
         string name = relative[(slash + 1)..];
         string ext = Path.GetExtension(name).ToLowerInvariant();
+        // A companion program (and its runtime) goes in its own folder beside the runner's exe, never among the game's
+        // files: the launcher starts it with the game (CompanionPrograms). Its DLLs are its own, not proxies.
+        if (PortwatchPackage.IsCompanionPath(relative))
+        {
+            string own = Path.GetFullPath(Path.Combine(bin, relative[..slash]));
+            string file = Path.GetFullPath(Path.Combine(own, name));
+            if (!file.StartsWith(own + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)) throw Manual(relative);
+            return file;
+        }
         // Proxy DLLs belong beside the executable and often replace a loader. Never infer a mods layout for them.
         if (Path.GetFileName(name).ToLowerInvariant() is "hid.dll" or "dinput8.dll" or "dxgi.dll" or "d3d12.dll"
             or "d3d11.dll" or "winmm.dll" or "version.dll" or "xinput1_3.dll" or "xinput1_4.dll" or "dsound.dll"
@@ -178,9 +187,12 @@ internal sealed class PortwatchPackage : IDisposable
         {
             token.ThrowIfCancellationRequested();
             CheckLinks(runner.Exe);
-            if (Path.GetExtension(assetName).Equals(".zip", StringComparison.OrdinalIgnoreCase))
+            bool tarball = IsTarball(assetName);
+            if (tarball || Path.GetExtension(assetName).Equals(".zip", StringComparison.OrdinalIgnoreCase))
             {
-                using var zip = new ZipArchive(file, ZipArchiveMode.Read, leaveOpen: true);
+                // A Linux build's .tar.gz is read as a zip, so it goes through every check below the same way.
+                using var converted = tarball ? TarballAsZip(file, token) : null;
+                using var zip = new ZipArchive(converted ?? file, ZipArchiveMode.Read, leaveOpen: true);
                 var entries = SelectFiles(zip, assetName, out var needsCreatorFollowup);
                 package.NeedsCreatorFollowup = needsCreatorFollowup;
                 package.EnablesViseOverlay = AsksForOverlay(zip) && OverlayIsOff(package.ViseIni);
@@ -188,7 +200,7 @@ internal sealed class PortwatchPackage : IDisposable
                 // A data file or folder at the top (NativeQuit.asi + NativeQuit.ini, WheelBridge.asi + WheelBridge/,
                 // companion-pets.dll + companion-pets/) has no install folder of its own: it goes beside the top-level
                 // plugin or script it belongs to, so those are placed first.
-                bool Loose(string r) => !IsCode(r) && (!r.Contains('/') || !IsArea(Area(r)));
+                bool Loose(string r) => !IsCompanionPath(r) && !IsCode(r) && (!r.Contains('/') || !IsArea(Area(r)));
                 foreach (var (entry, relative) in entries.Where(e => !Loose(e.Relative)).Concat(entries.Where(e => Loose(e.Relative))))
                 {
                     token.ThrowIfCancellationRequested();
@@ -209,7 +221,7 @@ internal sealed class PortwatchPackage : IDisposable
                 throw package._present > 0 ? new IOException("Every file of this mod is already in the runner.") : PortwatchRunner.Manual();
             var placed = package._parts.Where(p => p.Beside == null).ToList();
             var roots = placed.Select(p => Area(p.Relative)).Distinct().ToArray();
-            var lone = roots.FirstOrDefault(area => !placed.Any(p =>
+            var lone = roots.FirstOrDefault(area => !area.StartsWith(CompanionPrefix, StringComparison.Ordinal) && !placed.Any(p =>
                 Area(p.Relative) == area && IsCode(p.Relative) && p.Relative.Count(c => c == '/') <= 1)
                 // A shared loader the runner already has (Riptide's mods/ViceHook.dll) still counts as the area's entry point.
                 && !package._presentAreas.Contains(area)
@@ -265,6 +277,111 @@ internal sealed class PortwatchPackage : IDisposable
     private static bool IsCode(string path) =>Path.GetExtension(path).ToLowerInvariant() is ".dll" or ".asi" or ".luau";
 
     private static bool IsArea(string area) => area is "mods" or "plugins" or "scripts";
+
+    // ---- Companion programs -----------------------------------------------------------------------------------------
+
+    /// <summary>The start of the folder name (beside the runner's exe) that holds a mod's companion program.</summary>
+    internal const string CompanionPrefix = "companion-";
+
+    internal static bool IsTarball(string name) => name.EndsWith(".tar.gz", StringComparison.OrdinalIgnoreCase)
+        || name.EndsWith(".tgz", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>A path of the package that goes to the companion program's folder (companion-gta6_rpc/…).</summary>
+    internal static bool IsCompanionPath(string relative) => relative.Contains('/') && Area(relative).StartsWith(CompanionPrefix, StringComparison.Ordinal);
+
+    internal static string CompanionFolder(string entry) =>
+        CompanionPrefix + Regex.Replace(Path.GetFileNameWithoutExtension(entry).ToLowerInvariant(), "[^a-z0-9_.-]", "-");
+
+    private static readonly Regex SetupName = new(@"(?:^|[-_. ])(setup|install|installer|uninstall|unins\d*|update|updater|patcher)(?:[-_. ]|$)",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
+    /// <summary>
+    /// The program a mod runs beside the game, at the top of its package next to its in-game parts: GTA VI Rich Presence's
+    /// gta6_rpc.exe (with its Python runtime in _internal/) beside scripts/discord_rpc.luau, or gta6_rpc.py in its Linux
+    /// build. Null when there is none, or several (the launcher would not know which to start). A setup program is not one.
+    /// </summary>
+    internal static string? CompanionEntry(IReadOnlyList<string> paths)
+    {
+        // Alone, a program is a tool of its own or the creator's installer, not part of a mod.
+        if (!paths.Any(p => IsCode(p) && Area(p) is "mods" or "plugins" or "scripts" or "bin" or "larp")) return null;
+        var programs = paths.Where(p => !p.Contains('/') && !SetupName.IsMatch(Path.GetFileNameWithoutExtension(p))
+            && Path.GetExtension(p).ToLowerInvariant() switch
+            {
+                ".exe" => true,
+                // A Python bridge runs on Linux with the system's python3; on Windows its .exe build is the one.
+                ".py" => !OperatingSystem.IsWindows(),
+                _ => false
+            }).ToList();
+        return programs.Count == 1 ? programs[0] : null;
+    }
+
+    /// <summary>The companion program itself, its PyInstaller runtime (_internal/), or a data file at the top that it reads.</summary>
+    private static bool IsCompanionFile(string relative, string companion, IEnumerable<string> paths)
+    {
+        if (relative.Equals(companion, StringComparison.OrdinalIgnoreCase)) return true;
+        if (relative.StartsWith("_internal/", StringComparison.OrdinalIgnoreCase))
+            return Path.GetExtension(companion).Equals(".exe", StringComparison.OrdinalIgnoreCase);
+        if (relative.Contains('/') || !IsData(relative)) return false;
+        // NativeQuit.ini beside NativeQuit.asi stays the plugin's.
+        var stem = Path.GetFileNameWithoutExtension(relative);
+        return !paths.Any(p => !p.Contains('/') && IsCode(p) && Path.GetFileNameWithoutExtension(p).Equals(stem, StringComparison.OrdinalIgnoreCase));
+    }
+
+    /// <summary>A Linux build's .tar.gz as a zip in a temporary file. Only plain files and folders; links stop it.</summary>
+    internal static FileStream TarballAsZip(Stream file, CancellationToken token)
+    {
+        var temp = new FileStream(Path.Combine(Path.GetTempPath(), Path.GetRandomFileName()), FileMode.CreateNew,
+            FileAccess.ReadWrite, FileShare.None, 81920, FileOptions.DeleteOnClose);
+        try
+        {
+            using (var gz = new GZipStream(file, CompressionMode.Decompress, leaveOpen: true))
+            using (var tar = new System.Formats.Tar.TarReader(gz))
+            using (var zip = new ZipArchive(temp, ZipArchiveMode.Create, leaveOpen: true))
+            {
+                long total = 0;
+                int count = 0;
+                while (tar.GetNextEntry() is { } entry)
+                {
+                    token.ThrowIfCancellationRequested();
+                    var name = entry.Name.Replace('\\', '/');
+                    while (name.StartsWith("./", StringComparison.Ordinal)) name = name[2..];
+                    switch (entry.EntryType)
+                    {
+                        case System.Formats.Tar.TarEntryType.Directory:
+                        case System.Formats.Tar.TarEntryType.GlobalExtendedAttributes:
+                            continue;
+                        case System.Formats.Tar.TarEntryType.RegularFile:
+                        case System.Formats.Tar.TarEntryType.V7RegularFile:
+                            break;
+                        default:
+                            throw new InvalidDataException("The archive contains a link or a special file.");
+                    }
+                    if (name.Length == 0 || name.EndsWith('/')) continue;
+                    if (++count > MaxFiles * 2) throw new InvalidDataException("Too many files in the mod archive.");
+                    if (entry.Length > ExpandedLimit - total) throw new InvalidDataException("The mod archive is too large.");
+                    total += entry.Length;
+                    using var output = zip.CreateEntry(name, CompressionLevel.NoCompression).Open();
+                    entry.DataStream?.CopyTo(output);
+                }
+            }
+            temp.Position = 0;
+            return temp;
+        }
+        catch { temp.Dispose(); throw; }
+    }
+
+    /// <summary>The companion program among a package's installed files: the .exe or .py right inside a companion folder.</summary>
+    internal static bool IsCompanionProgram(string path) =>
+        Path.GetExtension(path).ToLowerInvariant() is ".exe" or ".py"
+        && Path.GetFileName(Path.GetDirectoryName(path)) is { } folder && folder.StartsWith(CompanionPrefix, StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>The companion program this package installs, or null.</summary>
+    internal string? CompanionProgram => _parts.Select(p => p.Target).FirstOrDefault(IsCompanionProgram);
+
+    /// <summary>What to tell the player before the install about the companion program, or "".</summary>
+    internal string CompanionText => CompanionProgram is not { } program ? ""
+        : string.Format(Localizer.T("This mod comes with a companion program, {0}. The launcher starts it when you play this runner and stops it when the game ends."), Path.GetFileName(program))
+          + (program.EndsWith(".py", StringComparison.OrdinalIgnoreCase) ? " " + Localizer.T("It needs Python 3 (python3).") : "");
 
     /// <summary>A file Windows or a shell would run. Never installed as a mod's data, whatever folder it is in.</summary>
     private static bool IsRunnable(string path) => Path.GetExtension(path).ToLowerInvariant() is
@@ -400,6 +517,9 @@ internal sealed class PortwatchPackage : IDisposable
             && files.Any(f => f.Path.Equals(prefix + "link/leonida_account_link.luau", StringComparison.OrdinalIgnoreCase));
         needsCreatorFollowup = viceLivingSetup;
 
+        var inPackage = files.Where(f => f.Path.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+            .Select(f => f.Path[prefix.Length..]).ToList();
+        var companion = CompanionEntry(inPackage);
         var result = new List<(ZipArchiveEntry, string)>();
         foreach (var (entry, path) in files)
         {
@@ -416,6 +536,13 @@ internal sealed class PortwatchPackage : IDisposable
             if (!relative.Contains('/') && relative.ToLowerInvariant() is "mod.json" or "mods.json" or "setup.json" or "manifest.json") continue;
             if (!relative.Contains('/') && (IsNote(relative) ||
                 Path.GetExtension(relative).ToLowerInvariant() is ".txt" or ".tsv" or ".bat" or ".cmd" or ".ps1" or ".sh" or ".pdf" or ".url")) continue;
+            // The mod's companion program (a Discord bridge beside its VISE script), its runtime and its data at the top.
+            if (companion != null && IsCompanionFile(relative, companion, inPackage))
+            {
+                if (result.Count >= MaxFiles) throw new InvalidDataException("Too many files to install.");
+                result.Add((entry, CompanionFolder(companion) + "/" + relative));
+                continue;
+            }
             // Notes inside the mod's folders (mods/LeonidaMap/data/game_items.LICENSE.md, LICENSE) are not installed.
             if (IsNote(relative) || IsCreatorFile(relative)) continue;
             // With every plugin and script inside mods, plugins or scripts, a folder beside those (ViceLiving's phone-apps
@@ -527,6 +654,8 @@ internal sealed class PortwatchPackage : IDisposable
         file.Position = 0;
         switch (Path.GetExtension(relative).ToLowerInvariant())
         {
+            case ".dll" when IsCompanionPath(relative):
+                break;   // the companion program's runtime (Python's DLLs): loaded by that program, never by the game
             case ".dll":
             case ".asi":
                 ModPackage.CheckDll(file, requireX64: true);

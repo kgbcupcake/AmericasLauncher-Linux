@@ -229,6 +229,12 @@ public sealed class AppConfig
     /// <summary>Show MangoHud's overlay (frame rate, frame times, load) over the game.</summary>
     public bool UseMangoHud { get; set; }
 
+    /// <summary>
+    /// Linux: MangoHud (when installed) logs every game's frame times, hidden (no overlay), and each session keeps its
+    /// frame rate, lows and stutters (FrameLog).
+    /// </summary>
+    public bool RecordFrames { get; set; } = true;
+
     /// <summary>Start the game with Feral GameMode (asked of its service, gamemoded): CPU governor and priorities for games.</summary>
     public bool UseGameMode { get; set; }
 

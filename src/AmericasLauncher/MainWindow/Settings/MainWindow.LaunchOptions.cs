@@ -122,6 +122,9 @@ public partial class MainWindow
         if (sender is not Button { Tag: RunnerProfile profile }) return;
         e.Handled = true;
 
+        // A fork of VODKA (or Vodka-RDNA) has its own runner page, shaped like that runner's.
+        if (CnfSelectCustom(profile)) return;
+
         if (IsCustomId(profile.Id))
         {
             if (SettingsNavButton.IsChecked != true) SettingsNavButton.IsChecked = true;

@@ -899,7 +899,9 @@ internal sealed class PortwatchBrowser : UserControl
     /// <summary>Looks up the newest release of every mod the launcher installed from Portwatch.</summary>
     private async Task CheckUpdatesAsync()
     {
-        if (_catalog == null) return;
+        // A failed first load (network blip, timeout) leaves no catalog: load it now instead of doing nothing.
+        if (_catalog == null) await ReloadAsync();
+        if (_catalog == null) return;   // still unavailable: ReloadAsync has already said why
         _installs = PortwatchInstalls.Load();
         var mods = _installs.Where(FromRelease).Select(i => i.ModId).Distinct(StringComparer.OrdinalIgnoreCase)
             .Select(id => _catalog.Mods.FirstOrDefault(m => m.Id == id)).OfType<PortwatchMod>().Where(m => m.CanCheckRelease).ToList();
@@ -1339,7 +1341,8 @@ internal sealed class PortwatchBrowser : UserControl
             : "Existing files will not be replaced.")
             + (ready.Kept.Count > 0 ? "\n" + T("Kept as you changed them:") + "\n" + string.Join("\n", ready.Kept) : "")
             + (ready.NeedsCreatorFollowup ? "\n" + PortwatchPackage.CreatorFollowupText : "")
-            + (ready.EnablesViseOverlay ? "\n" + T(PortwatchPackage.ViseOverlayText) : "");
+            + (ready.EnablesViseOverlay ? "\n" + T(PortwatchPackage.ViseOverlayText) : "")
+            + (ready.CompanionText.Length > 0 ? "\n" + ready.CompanionText : "");
         _install.Content = T(ready.IsUpdate ? "Update" : "Install");
         _installPaths.Children.Clear();
         foreach (var path in ReviewLines(ready.Paths.ToList()))

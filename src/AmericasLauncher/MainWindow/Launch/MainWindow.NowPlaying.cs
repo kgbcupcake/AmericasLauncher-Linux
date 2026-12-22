@@ -107,6 +107,9 @@ public partial class MainWindow
         _nowTicks++;
         if (_nowTicks % 3 == 0) await DetectFoundGameAsync();
         var game = CurrentGame();
+        // Installed mods' companion programs (a Discord bridge) run while their runner's game does, however it started.
+        // Darner's preload is not a game a mod's companion follows.
+        CompanionPrograms.Sync(game?.Kind == "darner" ? null : game?.Exe, Log);
         var key = game == null ? null : game.Kind + ":" + game.Name;
         if (key != _nowKey)
         {

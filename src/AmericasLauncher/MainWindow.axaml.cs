@@ -249,7 +249,7 @@ public partial class MainWindow : Window
             NvQueueTick();
         };
         _logTimer.Start();
-        Closed += (_, _) => { _logTimer!.Stop(); GtaHubView.Deactivate(); DiscordRpcService.Shutdown(); };
+        Closed += (_, _) => { _logTimer!.Stop(); GtaHubView.Deactivate(); DiscordRpcService.Shutdown(); CompanionPrograms.StopAll(); };
     }
 
     private void FlushLog(ConcurrentQueue<string> queue, AnsiLogBox log)

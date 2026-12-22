@@ -23,6 +23,13 @@ public sealed class GameSession
     public bool Preload { get; set; }
     public double? AverageFps { get; set; }
     public double? Low1Fps { get; set; }
+    /// <summary>The rate the slowest 0.1 % of frames ran at, and the single slow frames (FrameStats); null for older sessions.</summary>
+    public double? Low01Fps { get; set; }
+    public int? Stutters { get; set; }
+
+    /// <summary>Its frame stats as one line, or null when it was not measured.</summary>
+    public string? FramesText() => AverageFps is { } average && Low1Fps is { } low
+        ? new FrameStats(average, low, 0, Low01Fps, Stutters).Text() : null;
 
     /// <summary>Its frame rate counts when two builds are compared: measured, no preload, at least two minutes long.</summary>
     public bool Measured => AverageFps != null && !Preload && Seconds >= SessionStore.MeasuredSeconds;
@@ -99,7 +106,7 @@ public sealed class SessionStore
             StartedUtc = run.StartedUtc, Seconds = Math.Max(0, (int)Math.Round(run.Length.TotalSeconds)),
             Ended = run.StoppedByUser ? "stopped" : run.ExitCode == 0 ? "ok" : "error",
             ExitCode = run.StoppedByUser ? null : run.ExitCode, Preload = preload,
-            AverageFps = frames?.AverageFps, Low1Fps = frames?.Low1Fps,
+            AverageFps = frames?.AverageFps, Low1Fps = frames?.Low1Fps, Low01Fps = frames?.Low01Fps, Stutters = frames?.Stutters,
         };
     }
 

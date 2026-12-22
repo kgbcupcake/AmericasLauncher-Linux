@@ -44,11 +44,16 @@ internal sealed class PortwatchClient
 
     private async Task<JsonElement> CatalogFeedAsync(string url, CancellationToken token)
     {
-        try { return await JsonAsync(url, token).ConfigureAwait(false); }
-        catch (Exception ex) when (!token.IsCancellationRequested &&
-            ex is HttpRequestException or IOException or InvalidDataException or JsonException or OperationCanceledException)
+        // One retry: a single dropped connection or slow response should not leave the Mods page without a catalog.
+        for (int attempt = 0; ; attempt++)
         {
-            return default; // Either feed can stand on its own during an outage.
+            try { return await JsonAsync(url, token).ConfigureAwait(false); }
+            catch (Exception ex) when (!token.IsCancellationRequested &&
+                ex is HttpRequestException or IOException or InvalidDataException or JsonException or OperationCanceledException)
+            {
+                if (attempt == 0) { await Task.Delay(1000, token).ConfigureAwait(false); continue; }
+                return default; // Either feed can stand on its own during an outage.
+            }
         }
     }
 
@@ -118,7 +123,18 @@ internal sealed class PortwatchClient
                 !size.TryGetInt64(out long length) || length is <= 0 or > MaxBytes) continue;
             result.Add(new(mod.Repo, tag, name, length, digest[7..], pre));
         }
-        return result;
+        return ForPlatform(result, OperatingSystem.IsLinux());
+    }
+
+    /// <summary>
+    /// A release with a Linux build (GTA VI Rich Presence: a native Discord bridge in a .tar.gz) and a Windows one: on
+    /// Linux only the Linux build is offered, because the Windows bridge, inside Proton, cannot reach Discord on the desktop.
+    /// </summary>
+    internal static List<PortwatchAsset> ForPlatform(List<PortwatchAsset> assets, bool linux)
+    {
+        if (linux && assets.Any(a => LinuxBuild.IsMatch(a.Name)))
+            assets.RemoveAll(a => WindowsBuild.IsMatch(a.Name));
+        return assets;
     }
 
     // ---- Source code --------------------------------------------------------------------------------------------
@@ -189,10 +205,23 @@ internal sealed class PortwatchClient
         && text[7..].All(Uri.IsHexDigit);
     private static bool SafeSegment(string s) => s.Length > 0 && s is not ("." or "..") &&
         s.All(c => char.IsAsciiLetterOrDigit(c) || c is '_' or '-' or '.' or '+');
-    private static bool SupportedName(string name) => SafeSegment(name)
-        && Path.GetExtension(name).ToLowerInvariant() is ".zip" or ".dll" or ".asi" or ".luau"
-        && !Regex.IsMatch(name, @"(?:^|[-_.])(sdk|linux|macos|android|ps5|arm64|win32|x86|source|sources|src|symbols|debug|developer|installer)(?:[-_.]|$)",
-            RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    private static bool SupportedName(string name) => SupportedName(name, OperatingSystem.IsLinux());
+
+    /// <summary>A release file the launcher can install: a mod file or archive, and on Linux also a Linux build (.tar.gz).</summary>
+    internal static bool SupportedName(string name, bool linux)
+    {
+        if (!SafeSegment(name) || NotAMod.IsMatch(name)) return false;
+        bool tarball = PortwatchPackage.IsTarball(name);
+        string ext = Path.GetExtension(name).ToLowerInvariant();
+        // A Linux build (or any .tar.gz) installs only on Linux, and only as an archive.
+        if (tarball || LinuxBuild.IsMatch(name)) return linux && (tarball || ext == ".zip");
+        return ext is ".zip" or ".dll" or ".asi" or ".luau";
+    }
+
+    private static readonly Regex NotAMod = new(@"(?:^|[-_.])(sdk|macos|android|ps5|arm64|win32|x86|source|sources|src|symbols|debug|developer|installer)(?:[-_.]|$)",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    private static readonly Regex LinuxBuild = new(@"(?:^|[-_.])(linux|steamos|steamdeck)(?:[-_.]|$)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    private static readonly Regex WindowsBuild = new(@"(?:^|[-_.])(windows|win64|win)(?:[-_.]|$)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
     internal async Task<FileStream> DownloadAsync(PortwatchAsset asset, IProgress<long>? progress, CancellationToken token)
     {

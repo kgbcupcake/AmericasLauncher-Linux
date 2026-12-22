@@ -44,6 +44,8 @@ public partial class MainWindow
             var description = new StackPanel { Spacing = 4, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 12, 0) };
             description.Children.Add(new TextBlock { Text = session.Runner, FontSize = 14, FontWeight = FontWeight.SemiBold, Foreground = ThemeBrush("TextBrightBrush"), TextTrimming = TextTrimming.CharacterEllipsis });
             description.Children.Add(new TextBlock { Text = when, FontSize = 12, Foreground = ThemeBrush("TextDimBrush"), TextTrimming = TextTrimming.CharacterEllipsis });
+            if (session.FramesText() is { } frames)
+                description.Children.Add(new TextBlock { Text = frames, FontSize = 11.5, Foreground = ThemeBrush("AccentBrush"), TextTrimming = TextTrimming.CharacterEllipsis });
             Grid.SetColumn(description, 2); row.Children.Add(description);
             var length = new Border { BorderThickness = new Thickness(1, 0, 0, 0), BorderBrush = Dialogs.Hex("#365262"), Padding = new Thickness(18, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, Child = new TextBlock { Text = Localizer.T(SessionStore.PlayedText(TimeSpan.FromSeconds(session.Seconds))), FontSize = 12, Foreground = ThemeBrush("TextBrush") } };
             Grid.SetColumn(length, 3); row.Children.Add(length);
@@ -69,7 +71,8 @@ public partial class MainWindow
                 "stopped" => "Stopped",
                 _ => "Ended normally"
             };
-            HomeView.LastSessionDetailsText.Text = $"{Localizer.T(SessionStore.PlayedText(TimeSpan.FromSeconds(lastSession.Seconds)))}  ·  {ended}";
+            HomeView.LastSessionDetailsText.Text = $"{Localizer.T(SessionStore.PlayedText(TimeSpan.FromSeconds(lastSession.Seconds)))}  ·  {ended}" +
+                (lastSession.FramesText() is { } frames ? "\n" + frames : "");
         }
 
         var chart = HomeView.MonthlyActivityChart;

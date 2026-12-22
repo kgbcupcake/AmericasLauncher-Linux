@@ -141,7 +141,15 @@ public partial class MainWindow
                 Text = profile.RepoLabel, FontSize = 11, Foreground = ThemeBrush("TextDimBrush"),
                 TextTrimming = TextTrimming.CharacterEllipsis
             });
-            var buttons = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto") };
+            // A fork of VODKA (or Vodka-RDNA) says so, and has that runner's settings page a click away.
+            var baseRunner = RunnerBase.RunnerOf(profile);
+            if (baseRunner is { } shownBase)
+                body.Children.Add(new TextBlock
+                {
+                    Text = $"Based on {RunnerBase.NameOf(shownBase)} · uses its saves and mods", FontSize = 11,
+                    Foreground = ThemeBrush("TextDimBrush"), TextTrimming = TextTrimming.CharacterEllipsis
+                });
+            var buttons = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto,Auto") };
             var repo = new Button
             {
                 Content = "Repository ↗", Tag = profile, Theme = Dialogs.Theme("SecondaryButton"),
@@ -166,8 +174,20 @@ public partial class MainWindow
                 if (RunnerInstalled(profile)) Launch_Click(null, new RoutedEventArgs());
                 else Install_Click(null, new RoutedEventArgs());
             };
-            Grid.SetColumn(manage, 1); Grid.SetColumn(primary, 2);
+            Grid.SetColumn(manage, 1); Grid.SetColumn(primary, 3);
             buttons.Children.Add(repo); buttons.Children.Add(manage); buttons.Children.Add(primary);
+            if (baseRunner != null)
+            {
+                var settings = new Button
+                {
+                    Content = "Settings", Theme = Dialogs.Theme("SecondaryButton"),
+                    Padding = new Thickness(8, 5), Margin = new Thickness(6, 0, 0, 0)
+                };
+                ToolTip.SetTip(settings, $"{profile.Name}'s own page: Play, game options, performance, presets and resolution.");
+                settings.Click += (_, _) => CnfSelectCustom(profile);
+                Grid.SetColumn(settings, 2);
+                buttons.Children.Add(settings);
+            }
             body.Children.Add(buttons);
             var content = new StackPanel();
             content.Children.Add(cover); content.Children.Add(body);
@@ -204,6 +224,9 @@ public partial class MainWindow
             {
                 _config.CustomRunners.RemoveAll(p => p.Id.Equals(profile.Id, StringComparison.OrdinalIgnoreCase));
                 _profiles.Remove(profile);
+                // Its run folder (a copy of its exe and links into its base runner's folder) goes with it.
+                try { ForkRunFolder.Remove(CustomRunFolder(profile)); }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Log("Could not remove its run folder: " + ex.Message); }
             }
             else
             {
@@ -248,7 +271,7 @@ public partial class MainWindow
             Id = "custom-" + Guid.NewGuid().ToString("N"),
             Name = details.Name, GitUrl = details.Url, IconUrl = details.IconUrl,
             Dependencies = template.Dependencies.ToList(), BuildCommands = details.BuildCommands,
-            Exe = details.Exe, LaunchArgs = details.LaunchArgs, Notes = "Custom GitHub repository"
+            Exe = details.Exe, LaunchArgs = details.LaunchArgs, BasedOn = details.BasedOn, Notes = "Custom GitHub repository"
         };
         _config.CustomRunners.Add(profile);
         _profiles.Add(profile);
@@ -275,6 +298,7 @@ public partial class MainWindow
         profile.BuildCommands = details.BuildCommands;
         profile.Exe = details.Exe;
         profile.LaunchArgs = details.LaunchArgs;
+        profile.BasedOn = details.BasedOn;
         _configService.Save(_config);
         RefreshRunnerLists();
         UpdateOneClickState();
@@ -287,7 +311,7 @@ public partial class MainWindow
         _ => "Custom Runner 1"
     };
 
-    private sealed record CustomRunnerDetails(string Name, string Url, string IconUrl, List<string> BuildCommands, string Exe, string LaunchArgs);
+    private sealed record CustomRunnerDetails(string Name, string Url, string IconUrl, List<string> BuildCommands, string Exe, string LaunchArgs, string BasedOn);
 
     private async Task<CustomRunnerDetails?> AskCustomRunner(RunnerProfile? existing, RunnerProfile template)
     {
@@ -305,6 +329,17 @@ public partial class MainWindow
         commandsBox.Height = 86;
         var exeBox = Box(existing?.Exe ?? template.Exe, "Relative path to built executable", 300);
         var argsBox = Box(existing?.LaunchArgs ?? template.LaunchArgs, "Arguments; {gameExe} is replaced", 500);
+        // Based on: a fork of VODKA (or Vodka-RDNA) starts with that runner's settings, saves, mods and upscalers.
+        var shownBase = existing != null ? RunnerBase.RunnerOf(existing) : RunnerBase.RunnerFor(RunnerBase.Suggest(exeBox.Text));
+        var shownKey = shownBase is { } known ? RunnerBase.KeyOf(known) : RunnerBase.None;
+        var baseBox = new ComboBox
+        {
+            ItemsSource = RunnerBase.Choices.Select(c => c.Name).ToList(), HorizontalAlignment = HorizontalAlignment.Stretch,
+            SelectedIndex = Math.Max(0, Array.FindIndex(RunnerBase.Choices, c => c.Key == shownKey)),
+            Margin = new Thickness(0, 0, 0, 4)
+        };
+        var baseNote = Txt("A fork of that runner starts with its settings page, saves, mods, DLSS, FSR and Streamline. Only the exe is this runner's own.", 11.5, "#94A3B8");
+        baseNote.Margin = new Thickness(0, 0, 0, 10);
         var error = Txt("", 12, "#F87171");
         error.IsVisible = false;
         var advanced = new StackPanel();
@@ -321,9 +356,10 @@ public partial class MainWindow
         body.Children.Add(Txt("Name")); body.Children.Add(nameBox);
         body.Children.Add(Txt("Repository URL")); body.Children.Add(urlBox);
         body.Children.Add(Txt("Icon URL (optional; a repository icon is tried automatically)")); body.Children.Add(iconBox);
+        body.Children.Add(Txt("Based on")); body.Children.Add(baseBox); body.Children.Add(baseNote);
         body.Children.Add(details); body.Children.Add(error);
         CustomRunnerDetails? result = null;
-        var win = NewDialog(existing == null ? "Add runner" : "Edit runner", 560, 570);
+        var win = NewDialog(existing == null ? "Add runner" : "Edit runner", 560, 650);
         var save = new Button { Content = existing == null ? "Add runner" : "Save changes", Theme = Dialogs.Theme("PatriotBlueButton"), Padding = new Thickness(18, 8), IsDefault = true };
         var cancel = new Button { Content = "Cancel", Theme = Dialogs.Theme("SecondaryButton"), Padding = new Thickness(18, 8), IsCancel = true, Margin = new Thickness(8, 0, 0, 0) };
         save.Click += (_, _) =>
@@ -348,7 +384,8 @@ public partial class MainWindow
                 return;
             }
             var commands = (commandsBox.Text ?? "").Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
-            result = new CustomRunnerDetails(name, url, icon, commands, exe, (argsBox.Text ?? "").Trim());
+            var based = RunnerBase.Choices[Math.Clamp(baseBox.SelectedIndex, 0, RunnerBase.Choices.Length - 1)].Key;
+            result = new CustomRunnerDetails(name, url, icon, commands, exe, (argsBox.Text ?? "").Trim(), based);
             win.Close();
         };
         cancel.Click += (_, _) => win.Close();

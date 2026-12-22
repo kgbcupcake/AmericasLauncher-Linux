@@ -96,6 +96,15 @@ public partial class MainWindow
         }
 
         if (Selected is not { } profile) return;
+        // A fork of VODKA (or Vodka-RDNA) has its own runner page and starts from it, with that page's settings.
+        if (RunnerBase.RunnerOf(profile) != null && RunnerInstalled(profile))
+        {
+            CnfSelectCustom(profile);
+            if (_cnfRunning) { CnfLog("A game is running already. Stop it first."); return; }
+            var mode = _config.CnfQuickPlayConsoleMode.GetValueOrDefault(profile.Id, SelectedConsoleMode);
+            _ = CnfRunAsync(seriesS: mode == "s");
+            return;
+        }
         // A background preload has the graphics card and the Wine prefix: a game beside it would starve, and
         // stopping either one ends both.
         if (_nvidiaRunning)

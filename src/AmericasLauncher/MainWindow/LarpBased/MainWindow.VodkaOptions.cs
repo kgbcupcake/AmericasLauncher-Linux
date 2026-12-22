@@ -13,7 +13,7 @@ namespace AmericasLauncher;
 /// </summary>
 public partial class MainWindow
 {
-    private string CnfVodkaKey => CnfIsVodkaRdna ? "vodka-rdna" : "vodka";
+    private string CnfVodkaKey => _cnfCustom is { } customPage ? customPage.Id : CnfIsVodkaRdna ? "vodka-rdna" : "vodka";
 
     private const string WeatherFixKey = "LARP_WEATHER_FIX";
 

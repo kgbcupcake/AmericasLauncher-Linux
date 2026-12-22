@@ -18,10 +18,14 @@ public partial class MainWindow
         try
         {
             SaveBackupAfterGame();
-            if (SessionStore.From(run, buildSha, profile, preload, frames: null) is not { } session) return;
+            // MangoHud's log of this run (Linux, FrameLog): read, then deleted. A run that preloaded says nothing about speed.
+            var frames = preload ? null : FrameLog.ReadSince(FrameLog.Dir, run.StartedUtc.AddSeconds(-5));
+            FrameLog.Clear(FrameLog.Dir);
+            if (SessionStore.From(run, buildSha, profile, preload, frames) is not { } session) return;
             Sessions.Add(session);
             UpdateHomePlayTime();
-            log($"Session: {SessionStore.PlayedText(TimeSpan.FromSeconds(session.Seconds))}.");
+            log($"Session: {SessionStore.PlayedText(TimeSpan.FromSeconds(session.Seconds))}." +
+                (frames != null ? " Frame rate: " + frames.Text() + "." : ""));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {

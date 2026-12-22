@@ -211,7 +211,7 @@ public static class InstallFinder
                     // Linked folders are skipped: they loop, or lead to a folder that is searched anyway.
                     AttributesToSkip = FileAttributes.Hidden | FileAttributes.System | FileAttributes.ReparsePoint
                 })
-                .Where(d => !Skipped.Contains(d.Name))
+                .Where(d => !Skipped.Contains(d.Name) && !ForkRunFolder.IsRunFolder(d.Name))
                 .Select(d => d.FullName)
                 .ToArray();
         }

@@ -184,13 +184,15 @@ public partial class MainWindow
         if (_localModBusy.Contains(build)) return;
         if (await LocalRunnerAsync(build) == null) return;
         var path = await Dialogs.PickFileAsync(this, string.Format(Localizer.T("Choose a mod file for {0}"), RunnerTitle(build)),
-            "Mods (zip, dll, asi, luau)", ["*.zip", "*.dll", "*.asi", "*.luau"],
+            OperatingSystem.IsLinux() ? "Mods (zip, tar.gz, dll, asi, luau)" : "Mods (zip, dll, asi, luau)",
+            OperatingSystem.IsLinux() ? ["*.zip", "*.tar.gz", "*.tgz", "*.dll", "*.asi", "*.luau"] : ["*.zip", "*.dll", "*.asi", "*.luau"],
             Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads"));
         if (string.IsNullOrEmpty(path)) return;
         await RunLocalModAsync(build, button, null, async runner =>
         {
             var name = Path.GetFileName(path);
-            if (Path.GetExtension(name).ToLowerInvariant() is not (".zip" or ".dll" or ".asi" or ".luau"))
+            if (Path.GetExtension(name).ToLowerInvariant() is not (".zip" or ".dll" or ".asi" or ".luau")
+                && !(OperatingSystem.IsLinux() && PortwatchPackage.IsTarball(name)))
                 throw new InvalidDataException(Localizer.T("Choose a .zip, .dll, .asi or .luau file."));
             var package = await Task.Run(() =>
             {
@@ -327,6 +329,7 @@ public partial class MainWindow
             var ask = string.Format(Localizer.T("Install {0} into {1}? These files are added:"), name, title) + "\n\n"
                 + string.Join("\n", files.Take(20)) + (files.Count > 20 ? "\n…" : "") + "\n\n" + note
                 + (package.EnablesViseOverlay ? Localizer.T(PortwatchPackage.ViseOverlayText) + "\n\n" : "")
+                + (package.CompanionText.Length > 0 ? package.CompanionText + "\n\n" : "")
                 + Localizer.T("Only install mods from creators you trust. Mods can run code when you start the runner.");
             if (await LocBox.Show(ask, title, MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
 

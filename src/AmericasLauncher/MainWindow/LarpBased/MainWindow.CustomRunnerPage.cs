@@ -1,0 +1,127 @@
+// SPDX-License-Identifier: GPL-2.0-only
+using System.IO;
+using AmericasLauncher.Models;
+using AmericasLauncher.Platform;
+using AmericasLauncher.Services;
+
+namespace AmericasLauncher;
+
+/// <summary>
+/// The runner page for a custom runner based on VODKA or Vodka-RDNA (RunnerProfile.BasedOn): the page of its base runner,
+/// but its own. Its name and repository, Play starts its own exe, Install builds it from its source, and its game options,
+/// Performance switches, resolution and watchdog choice are kept under its own id. It shares the base runner's folder
+/// (saves, mods, DLSS, FSR, Streamline, cache), so the saves and mods of that runner load in it.
+/// </summary>
+public partial class MainWindow
+{
+    /// <summary>The custom runner the page shows, or null when it shows one of the launcher's own (<see cref="CnfActive"/>).</summary>
+    private RunnerProfile? _cnfCustom;
+
+    /// <summary>The id of the custom runner whose game is running, null for one of the launcher's own.</summary>
+    private string? _cnfRunningCustom;
+
+    /// <summary>The save profile key of the shown runner: a custom runner's own id (as Library > Profiles has it), else "cnf-" + its key.</summary>
+    private string CnfSaveProfileKey => _cnfCustom?.Id ?? "cnf-" + CnfRunnerKey;
+
+    /// <summary>Opens the page of a custom runner based on VODKA or Vodka-RDNA. False when it is based on none.</summary>
+    private bool CnfSelectCustom(RunnerProfile profile)
+    {
+        if (RunnerBase.RunnerOf(profile) is not { } runner) return false;
+        if (_cnfBusy) return true;   // an install is working: the page stays as it is
+        CnfSelectRunner(runner);     // clears notes and any custom runner shown before
+        _cnfCustom = profile;
+        _cnfLatestTag = null;
+        ShowCnfRunner();
+        CnfNavButton.IsChecked = true;
+        return true;
+    }
+
+    /// <summary>The folder a custom runner runs from (ForkRunFolder), beside its base runner's.</summary>
+    private static string CustomRunFolder(RunnerProfile profile) => Path.Combine(Platforms.Current.RunnerLocalAppData, ForkRunFolder.FolderName(profile.Id));
+
+    /// <summary>The replacement shaders its build made (target\shader-replace), or null when it made none.</summary>
+    private static string? CustomShaderFolder(RunnerProfile profile)
+    {
+        var folder = Path.Combine(RunnerService.SourceDir(profile), "target", ForkRunFolder.ShaderFolder);
+        return Directory.Exists(folder) ? folder : null;
+    }
+
+    private static string CustomPageRepoUrl(RunnerProfile profile)
+    {
+        var url = (profile.GitUrl ?? "").Trim();
+        return url.EndsWith(".git", StringComparison.OrdinalIgnoreCase) ? url[..^4] : url;
+    }
+
+    private string CustomPageDescription(RunnerProfile profile)
+    {
+        var baseName = RunnerBase.RunnerOf(profile) is { } runner ? RunnerBase.NameOf(runner) : "VODKA";
+        return $"Your runner, built from {profile.RepoLabel}. Install builds it from its source; Check for updates looks for new commits. " +
+               $"Play starts its own {Path.GetFileName(profile.Exe.Replace('\\', '/'))} with the settings on this page, " +
+               $"and with everything in {baseName}'s folder below: saves, mods, VISE and its plugins, DLSS, FSR and Streamline.";
+    }
+
+    private static string CustomPageStatus(RunnerProfile profile) => profile.HealthState switch
+    {
+        RunnerHealthState.UpdateAvailable => "Built. An update is available: click Install to build it.",
+        RunnerHealthState.Broken => "Built, but its repository could not be reached.",
+        _ => "Built from its source" + (string.IsNullOrWhiteSpace(profile.Branch) ? "." : $" ({profile.Branch}).")
+    };
+
+    /// <summary>Install on the page: downloads the source (or its new commits) and builds it, as the Runners page does.</summary>
+    private async Task CustomPageInstallAsync(RunnerProfile profile)
+    {
+        if (_cnfBusy || _cnfRunning) return;
+        _cnfBusy = true;
+        _cnfNote = "Building " + profile.Name + "...";
+        UpdateCnfState();
+        try
+        {
+            var ok = _config.ReviewBeforeBuild
+                ? await _runners.BuildAsync(profile, _config, CnfLog)
+                : await _runners.InstallOrUpdateAsync(profile, _config, CnfLog);
+            _cnfNote = ok ? null : "The build did not finish. Check the messages below.";
+            if (ok) CnfLog("Done. " + profile.Name + " is ready to play.");
+        }
+        catch (Exception ex)
+        {
+            CnfLog("ERROR: " + ex.Message);
+            _cnfNote = "The build did not finish. Check the messages below.";
+        }
+        finally
+        {
+            _cnfBusy = false;
+            SyncCardInstallState(profile, RunnerInstalled(profile), checkedUpstream: true);
+            UpdateCnfState();
+        }
+        await CheckAllRunnersHealthAsync();
+        UpdateCnfState();
+    }
+
+    /// <summary>Check for updates on the page: whether the runner's repository has commits its build does not.</summary>
+    private async Task CustomPageCheckAsync(RunnerProfile profile)
+    {
+        _cnfBusy = true;
+        _cnfNote = "Checking for updates...";
+        UpdateCnfState();
+        try
+        {
+            await CheckAllRunnersHealthAsync();
+            _cnfNote = profile.HealthState switch
+            {
+                RunnerHealthState.UpdateAvailable => "An update is available. Click Install to build it.",
+                RunnerHealthState.Broken => "Its repository could not be reached.",
+                RunnerHealthState.NotInstalled => "Not built yet. Click Install.",
+                _ => "Up to date.",
+            };
+        }
+        catch (Exception ex)
+        {
+            _cnfNote = "Could not check for updates: " + ex.Message;
+        }
+        finally
+        {
+            _cnfBusy = false;
+            UpdateCnfState();
+        }
+    }
+}

@@ -45,7 +45,7 @@ public partial class MainWindow
     private CnfRunner? _cnfRunningRunner;
 
     /// <summary>The open runner is the one whose game runs.</summary>
-    private bool CnfOpenIsRunning => _cnfRunning && _cnfRunningRunner == CnfActive;
+    private bool CnfOpenIsRunning => _cnfRunning && _cnfRunningRunner == CnfActive && _cnfRunningCustom == _cnfCustom?.Id;
     private bool _cnfExpanded = true;   // Larp Based always shows the chosen runner
     private string? _cnfNote;
     private string? _cnfLatestTag;
@@ -119,19 +119,20 @@ public partial class MainWindow
     private string CnfAssetUrl(JsonElement release) =>
         CnfIsLmb ? LmbAssetUrl(release) : CnfIsMiniXs ? CnfService.NamedAssetUrl(release, CnfAssetName) : CnfService.AssetUrl(release, CnfAssetName);
 
-    private string CnfPageUrlFor => CnfActive switch { CnfRunner.Community => CommunityPageUrl, CnfRunner.Vodka => VodkaPageUrl, CnfRunner.VodkaRdna => VodkaRdnaPageUrl, CnfRunner.Gimzzy => GimzzyPageUrl, CnfRunner.Bogdy => BogdyPackage.PageUrl, CnfRunner.MiniXs => MiniXsPageUrl, CnfRunner.Lmb => LmbPackage.PageUrl, _ => CnfPageUrl };
+    private string CnfPageUrlFor => _cnfCustom is { } customPage ? CustomPageRepoUrl(customPage) : CnfActive switch { CnfRunner.Community => CommunityPageUrl, CnfRunner.Vodka => VodkaPageUrl, CnfRunner.VodkaRdna => VodkaRdnaPageUrl, CnfRunner.Gimzzy => GimzzyPageUrl, CnfRunner.Bogdy => BogdyPackage.PageUrl, CnfRunner.MiniXs => MiniXsPageUrl, CnfRunner.Lmb => LmbPackage.PageUrl, _ => CnfPageUrl };
 
     /// <summary>The folder of the runner that is shown.</summary>
     private string CnfFolderPath => CnfFolderFor(CnfActive);
 
-    private string CnfRunnerName => CnfActive switch { CnfRunner.Community => "Larpcity (Community)", CnfRunner.Vodka => "VODKA", CnfRunner.VodkaRdna => "Vodka-RDNA", CnfRunner.Gimzzy => "Gimzzy", CnfRunner.Bogdy => "VIctory - Bogdy", CnfRunner.MiniXs => "MiniXS", CnfRunner.Lmb => "Larp More Better", _ => "Original CNF" };
+    private string CnfRunnerName => _cnfCustom is { } customPage ? customPage.Name : CnfActive switch { CnfRunner.Community => "Larpcity (Community)", CnfRunner.Vodka => "VODKA", CnfRunner.VodkaRdna => "Vodka-RDNA", CnfRunner.Gimzzy => "Gimzzy", CnfRunner.Bogdy => "VIctory - Bogdy", CnfRunner.MiniXs => "MiniXS", CnfRunner.Lmb => "Larp More Better", _ => "Original CNF" };
 
     /// <summary>The installed tag of the runner that is shown.</summary>
     private string CnfActiveTag
     {
-        get => CnfActive switch { CnfRunner.Community => _config.CnfCommunityTag, CnfRunner.Vodka => VodkaInstalledTag, CnfRunner.VodkaRdna => _config.CnfVodkaRdnaTag, CnfRunner.Gimzzy => _config.CnfGimzzyTag, CnfRunner.Bogdy => BogdyPackage.InstalledTag ?? "", CnfRunner.MiniXs => _config.CnfMiniXsTag, CnfRunner.Lmb => _config.CnfLmbTag, _ => _config.CnfTag };
+        get => _cnfCustom != null ? "" : CnfActive switch { CnfRunner.Community => _config.CnfCommunityTag, CnfRunner.Vodka => VodkaInstalledTag, CnfRunner.VodkaRdna => _config.CnfVodkaRdnaTag, CnfRunner.Gimzzy => _config.CnfGimzzyTag, CnfRunner.Bogdy => BogdyPackage.InstalledTag ?? "", CnfRunner.MiniXs => _config.CnfMiniXsTag, CnfRunner.Lmb => _config.CnfLmbTag, _ => _config.CnfTag };
         set
         {
+            if (_cnfCustom != null) return;   // a custom runner is built from its source, not installed from a release
             switch (CnfActive)
             {
                 case CnfRunner.Community: _config.CnfCommunityTag = value; break;
@@ -148,13 +149,13 @@ public partial class MainWindow
 
     private string CnfGameDirFile => Path.Combine(CnfFolderPath, "game-dir.txt");
 
-    private string CnfExePath => CnfIsBogdy ? BogdyPackage.ExePath : CnfIsMiniXs ? Path.Combine(CnfFolderPath, CnfService.MiniXsExe) : CnfIsVodka ? Path.Combine(CnfFolderPath, CnfService.VodkaExe) : Path.Combine(CnfFolderPath, "bin", "larp.exe");
+    private string CnfExePath => _cnfCustom is { } customPage ? RunnerService.ExePath(customPage) : CnfIsBogdy ? BogdyPackage.ExePath : CnfIsMiniXs ? Path.Combine(CnfFolderPath, CnfService.MiniXsExe) : CnfIsVodka ? Path.Combine(CnfFolderPath, CnfService.VodkaExe) : Path.Combine(CnfFolderPath, "bin", "larp.exe");
 
     /// <summary>The runner's exe inside its zip (the shown runner), as <see cref="CnfService.HoldsRunner"/> wants it.</summary>
     private string CnfZipExe => CnfIsVodka ? CnfService.VodkaExe : "bin/larp.exe";
 
     /// <summary>Installed: the runner is in its folder (also when it was put there by hand), or the launcher installed it.</summary>
-    private bool CnfInstalled => File.Exists(CnfExePath) || (!string.IsNullOrEmpty(CnfActiveTag) && Directory.Exists(CnfFolderPath));
+    private bool CnfInstalled => _cnfCustom is { } customPage ? RunnerInstalled(customPage) : File.Exists(CnfExePath) || (!string.IsNullOrEmpty(CnfActiveTag) && Directory.Exists(CnfFolderPath));
 
     private void CnfLog(string msg)
     {
@@ -202,6 +203,7 @@ public partial class MainWindow
         else if (_cnfBusy) CnfStatusText.Text = "Working...";
         else if (CnfOpenIsRunning) CnfStatusText.Text = "Running...";
         else if (!installed) CnfStatusText.Text = "Not installed yet. Click Install.";
+        else if (_cnfCustom is { } customPage) CnfStatusText.Text = CustomPageStatus(customPage);
         else if (tag.Length == 0) CnfStatusText.Text = "Installed (manual install).";
         else if (hasUpdate) CnfStatusText.Text = $"Installed: {tag}. Update available: {_cnfLatestTag}.";
         else CnfStatusText.Text = $"Installed: {tag}" + (_cnfLatestTag == null || !release ? "" : " (up to date).");
@@ -285,7 +287,9 @@ public partial class MainWindow
         }
         _cnfExpanded = true;
         _suspectShown = false;
-        if (CnfActive != runner)
+        var fromCustom = _cnfCustom != null;
+        _cnfCustom = null;
+        if (CnfActive != runner || fromCustom)
         {
             CnfToolDetailPanel.IsVisible = false;
             _cnfNote = null;
@@ -308,8 +312,8 @@ public partial class MainWindow
         ShowLarpHeroPortrait();
         CnfCardOriginal.Classes.Set("Open", CnfIsOriginal);
         CnfCardCommunity.Classes.Set("Open", CnfIsCommunity);
-        CnfCardVodka.Classes.Set("Open", CnfActive == CnfRunner.Vodka);
-        CnfCardVodkaRdna.Classes.Set("Open", CnfIsVodkaRdna);
+        CnfCardVodka.Classes.Set("Open", CnfActive == CnfRunner.Vodka && _cnfCustom == null);
+        CnfCardVodkaRdna.Classes.Set("Open", CnfIsVodkaRdna && _cnfCustom == null);
         CnfCardGimzzy.Classes.Set("Open", CnfIsGimzzy);
         CnfCardBogdy.Classes.Set("Open", CnfIsBogdy);
         CnfCardMiniXs.Classes.Set("Open", CnfIsMiniXs);
@@ -317,7 +321,7 @@ public partial class MainWindow
         ShowSuspectOrRunner();
         CnfTitleText.Text = CnfRunnerName;
         CnfChooseFolderButton.IsVisible = CnfIsOriginal;
-        CnfHeaderDescription.Text = Localizer.T(CnfActive switch
+        CnfHeaderDescription.Text = _cnfCustom is { } customPage ? CustomPageDescription(customPage) : Localizer.T(CnfActive switch
         {
             CnfRunner.Community => "Install downloads a FULL build from git.larpcity.xyz/larpcity/larp, extracts it and writes game-dir.txt with your Game Folder. Play runs series-s.cmd or series-x.cmd.",
             CnfRunner.Bogdy => "Install downloads the newest VIctory - Bogdy release (git.victorybogdy.com/victory-bogdy/victory-bogdy), checks it against the release's SHA256SUMS.txt and unpacks it into VIctoryBogdy beside your other data. Nothing is built. Play starts the package's own linux/play.sh, which runs it under Proton through umu-launcher (umu-run must be installed). Its saves, settings and mods stay when you update.",
@@ -430,6 +434,7 @@ public partial class MainWindow
     internal async void CnfCheck_Click(object? sender, RoutedEventArgs e)
     {
         if (_cnfBusy || _cnfRunning) return;
+        if (_cnfCustom is { } customPage) { await CustomPageCheckAsync(customPage); return; }
         _cnfBusy = true;
         _cnfNote = "Checking for updates...";
         UpdateCnfState();
@@ -455,7 +460,11 @@ public partial class MainWindow
         if (Directory.Exists(CnfFolderPath)) OpenFolder(CnfFolderPath);
     }
 
-    internal void CnfInstall_Click(object? sender, RoutedEventArgs e) => CnfInstallMenu.IsOpen = true;
+    internal async void CnfInstall_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_cnfCustom is { } customPage) { await CustomPageInstallAsync(customPage); return; }
+        CnfInstallMenu.IsOpen = true;
+    }
 
     internal async void CnfInstallLast_Click(object? sender, RoutedEventArgs e)
     {
@@ -498,6 +507,11 @@ public partial class MainWindow
     /// <summary>Install old: lists the releases (Larpcity: each build of a release) and installs the one picked.</summary>
     internal async void CnfInstallOld_Click(object? sender, RoutedEventArgs e)
     {
+        if (_cnfCustom is { } customShown)
+        {
+            await LocBox.Show($"{customShown.Name} is built from its source: Install builds its newest commit.", customShown.Name, MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
         CnfInstallMenu.IsOpen = false;
         if (_cnfBusy || _cnfRunning) return;
         _cnfBusy = true;
@@ -766,6 +780,11 @@ public partial class MainWindow
     /// <summary>Install ▾ > Install from a zip file: a build of the runner that is on this PC already.</summary>
     internal async void CnfInstallFile_Click(object? sender, RoutedEventArgs e)
     {
+        if (_cnfCustom is { } customShown)
+        {
+            await LocBox.Show($"{customShown.Name} is built from its source: Install builds it, so there is no zip to pick.", customShown.Name, MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
         CnfInstallMenu.IsOpen = false;
         if (_cnfBusy || _cnfRunning) return;
         if (!await CnfHasGameFolderAsync()) return;
@@ -863,6 +882,11 @@ public partial class MainWindow
     /// </summary>
     internal async void CnfUninstall_Click(object? sender, RoutedEventArgs e)
     {
+        if (_cnfCustom is { } customShown)
+        {
+            await LocBox.Show($"{customShown.Name} is built from its source: remove it on the Runners page. The folder here is shared with its base runner and is kept.", customShown.Name, MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
         if (!await CnfIdleAsync()) return;
         if (CnfIsBogdy)
         {
@@ -960,6 +984,11 @@ public partial class MainWindow
     /// <summary>Gear > Move CNF folder: moves the original CNF's whole folder into another folder, as CNF-Larp.</summary>
     internal async void CnfMoveFolder_Click(object? sender, RoutedEventArgs e)
     {
+        if (_cnfCustom is { } customShown)
+        {
+            await LocBox.Show($"{customShown.Name} is built from its source: its folder here is its base runner's. Move it from that runner's page.", customShown.Name, MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
         if (!await CnfIdleAsync()) return;
         var source = Path.GetFullPath(CnfOriginalFolder).TrimEnd(Path.DirectorySeparatorChar);
         if (!Directory.Exists(source))
@@ -1127,7 +1156,7 @@ public partial class MainWindow
 
     private void CnfSetVodkaPs5Pro(bool enabled)
     {
-        var settings = Path.Combine(SaveProfilePaths.SelectedDataRoot(_config, "cnf-" + CnfRunnerKey) ?? Path.Combine(CnfFolderPath, "data"), "settings.ini");
+        var settings = Path.Combine(SaveProfilePaths.SelectedDataRoot(_config, CnfSaveProfileKey) ?? Path.Combine(CnfFolderPath, "data"), "settings.ini");
         if (!File.Exists(settings))
         {
             CnfLog("VODKA has no data/settings.ini yet; start it once to create game settings before applying the PS5 Pro preset.");
@@ -1172,7 +1201,7 @@ public partial class MainWindow
     {
         if (!CnfInstalled || _cnfRunning || _cnfBusy) return;
         string? saveDataRoot;
-        try { saveDataRoot = SaveProfilePaths.SelectedDataRoot(_config, "cnf-" + CnfRunnerKey); }
+        try { saveDataRoot = SaveProfilePaths.SelectedDataRoot(_config, CnfSaveProfileKey); }
         catch (Exception ex) when (ex is InvalidDataException or IOException) { CnfLog("ERROR: " + ex.Message); return; }
         if (ps5Pro && CnfActive != CnfRunner.Vodka && !CnfIsLmb) return;
         if (CnfActive == CnfRunner.Vodka)
@@ -1228,6 +1257,7 @@ public partial class MainWindow
         _cnfCts = cts;
         _cnfRunning = true;
         _cnfRunningRunner = CnfActive;
+        _cnfRunningCustom = _cnfCustom?.Id;
         var runnerName = CnfRunnerName;
         var runnerTag = CnfActiveTag;
         DiscordRpcService.SetBuild(runnerName);
@@ -1262,6 +1292,15 @@ public partial class MainWindow
                     if (!await linux.InstallD3dCompilerAsync(CnfLog, cts.Token))
                         CnfLog("CNF starts anyway, but the screen may stay black.");
                 }
+                // A custom runner based on VODKA runs from a folder that looks like VODKA's (ForkRunFolder): its own exe
+                // and shaders, and links to the rest, so VISE, its plugins and every file Windows wants beside the exe load.
+                var runFolder = folder;
+                string? forkExe = null;
+                if (_cnfCustom is { } fork)
+                {
+                    runFolder = CustomRunFolder(fork);
+                    forkExe = ForkRunFolder.Sync(folder, runFolder, RunnerService.ExePath(fork), CustomShaderFolder(fork), CnfLog);
+                }
                 var options = Path.Combine(folder, "options.ini");
                 // Before the game has made its settings.ini, VODKA gets Streamline as before. Vodka-RDNA runs on AMD cards,
                 // where NVIDIA's Streamline has nothing to do: never.
@@ -1270,7 +1309,7 @@ public partial class MainWindow
                 if (!streamline && !rdna)
                     CnfLog("DLSS frame generation is off in settings.ini: VODKA starts without Streamline and the MFG Unlocker (under Wine their frame pacer fails at every frame). DLSS upscaling still works; turn frame generation on in Game settings and start again to use it.");
                 var start = vodka
-                    ? CnfService.PlanVodkaStart(Win(folder), Win(gameExe), seriesS, CnfResolution, streamline, watchdogOff: CnfWatchdogOff,
+                    ? CnfService.PlanVodkaStart(Win(runFolder), Win(gameExe), seriesS, CnfResolution, streamline, watchdogOff: CnfWatchdogOff,
                         options: CnfVodkaChoices, rainFix: !CnfIsVodkaRdna, performance: CnfPerformance?.Options)
                     : miniXs ? CnfService.PlanMiniXsStart(Win(folder), Win(gameExe), seriesS, CnfResolution, watchdogOff: CnfWatchdogOff,
                         choices: _config.VodkaOptions.GetValueOrDefault(CnfOptionsKey), switches: CnfRunnerSwitches)
@@ -1287,7 +1326,7 @@ public partial class MainWindow
                 Directory.CreateDirectory(saveDataRoot ?? Path.Combine(folder, "data"));
                 // What launch.ps1 does on Windows: the output is kept in logs\play.log too (written anew at each start),
                 // the file larp's bug reports ask for.
-                var logs = Path.Combine(folder, "logs");
+                var logs = Path.Combine(runFolder, "logs");
                 Directory.CreateDirectory(logs);
                 using var playLog = new StreamWriter(Path.Combine(logs, "play.log"), append: false) { AutoFlush = true };
                 void PlayLine(string line)
@@ -1295,7 +1334,7 @@ public partial class MainWindow
                     CnfLog(line);
                     lock (playLog) playLog.WriteLine(line);
                 }
-                var exe = CnfExePath;
+                var exe = forkExe ?? CnfExePath;
                 PlayLine($"> {Win(exe)} {start.Arguments}");
                 PlayLine($"{runnerName}, game: {Win(gameExe)}, as {(ps5Pro ? "a PS5 Pro" : $"an Xbox Series {(seriesS ? "S" : "X")}")}");
                 if (!vodka && !miniXs) PlayLine($"options.ini: {start.FrameRate} frames a second, stream budget {start.StreamBudget}");
@@ -1308,7 +1347,7 @@ public partial class MainWindow
                     PlayLine(memoryNote);
                 if (vodka && ViseBundle.RepairLoaderFromManifest(folder))
                     PlayLine("VISE's verified xinput1_4.dll was restored from its installer backup; the replaced loader was kept beside it.");
-                var psi = Platforms.Current.ExeStartInfo(exe, start.Arguments, folder, game: true);
+                var psi = Platforms.Current.ExeStartInfo(exe, start.Arguments, runFolder, game: true);
                 var startedUtc = DateTime.UtcNow;
                 gameStartedUtc = startedUtc;
                 runExe = exe;
@@ -1355,6 +1394,7 @@ public partial class MainWindow
             cts.Dispose();
             _cnfRunning = false;
             _cnfRunningRunner = null;
+            _cnfRunningCustom = null;
             UpdateCnfState();
             DiscordRpcService.ClearBuild();
             SaveBackupAfterGame();

@@ -107,7 +107,7 @@ public partial class MainWindow
 
             // 3. The game's graphics settings: now if settings.ini is there, else as soon as the game makes it.
             var values = PreSettingsGameValues(nvidiaCard);
-            var data = SaveProfilePaths.SelectedDataRoot(_config, "cnf-" + CnfRunnerKey) ?? Path.Combine(folder, "data");
+            var data = SaveProfilePaths.SelectedDataRoot(_config, CnfSaveProfileKey) ?? Path.Combine(folder, "data");
             var existing = Directory.Exists(data)
                 ? Directory.EnumerateFiles(data, "settings.ini", SearchOption.AllDirectories).FirstOrDefault()
                 : null;
@@ -154,7 +154,7 @@ public partial class MainWindow
             _configService.Save(_config);
             return;
         }
-        var key = runner == CnfRunner.VodkaRdna ? "vodka-rdna" : "vodka";
+        var key = _cnfCustom?.Id ?? (runner == CnfRunner.VodkaRdna ? "vodka-rdna" : "vodka");
         if (!_config.VodkaOptions.TryGetValue(key, out var choices)) _config.VodkaOptions[key] = choices = new Dictionary<string, bool>();
         foreach (var option in CnfService.VodkaOptions)
         {

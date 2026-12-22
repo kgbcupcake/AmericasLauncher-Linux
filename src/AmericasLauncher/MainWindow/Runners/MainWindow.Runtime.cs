@@ -33,7 +33,7 @@ public partial class MainWindow
     private string CnfResolution => _config.Resolution.GetValueOrDefault(CnfResolutionKey, "default");
 
     /// <summary>The key the active runner's watchdog choice is kept under in the config.</summary>
-    private string CnfRunnerKey => CnfActive switch
+    private string CnfRunnerKey => _cnfCustom is { } customPage ? customPage.Id : CnfActive switch
     {
         CnfRunner.Community => "community", CnfRunner.Vodka => "vodka", CnfRunner.VodkaRdna => "vodka-rdna", CnfRunner.Gimzzy => "gimzzy", CnfRunner.Bogdy => "victory-bogdy", CnfRunner.MiniXs => "minixs", CnfRunner.Lmb => "lmb", _ => "original",
     };
@@ -157,7 +157,7 @@ public partial class MainWindow
     {
         try
         {
-            var data = SaveProfilePaths.SelectedDataRoot(_config, "cnf-" + CnfRunnerKey) ?? Path.Combine(folder, "data");
+            var data = SaveProfilePaths.SelectedDataRoot(_config, CnfSaveProfileKey) ?? Path.Combine(folder, "data");
             var ini = Directory.Exists(data) ? Directory.EnumerateFiles(data, "settings.ini", SearchOption.AllDirectories).FirstOrDefault() : null;
             return ini == null ? null : CnfService.ParseIniValues(File.ReadAllText(ini));
         }
