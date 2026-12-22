@@ -128,16 +128,16 @@ public partial class MainWindow
             ModsOpenButton.IsEnabled = false;
             ModsPathBox.Text = Win(_modsFolder);
             ModsInfoText.Text = "The mods folder could not be created: " + ex.Message;
+            ModsInfoText.IsVisible = true;
             ModsListBox.Text = "";
-            ((Control)ModsListBox.Parent!).IsVisible = false;
+            ModsCountBadge.IsVisible = false;
             return;
         }
         ModsOpenButton.IsEnabled = true;
         ModsPathBox.Text = Win(_modsFolder);
         var text = FileListText(_modsFolder, out var count, filesOnly: false);
-        ModsInfoText.Text = count == 0 ? "No mods are installed." : $"Installed in the mods folder: {count}";
-        ModsListBox.Text = count == 0 ? "No mods are installed." : text;
-        ((Control)ModsListBox.Parent!).IsVisible = count > 0;   // the line above says when there are none
+        ModsInfoText.IsVisible = false;
+        SetFolderCount(ModsCountBadge, ModsCountText, ModsListBox, count, text);
     }
 
     internal void ModsRefresh_Click(object? sender, RoutedEventArgs e) => RefreshModsPage();
@@ -187,16 +187,16 @@ public partial class MainWindow
             ModsVicOpenButton.IsEnabled = false;
             ModsVicPathBox.Text = Win(_vicModsFolder);
             ModsVicInfoText.Text = "The mods folder could not be created: " + ex.Message;
+            ModsVicInfoText.IsVisible = true;
             ModsVicListBox.Text = "";
-            ((Control)ModsVicListBox.Parent!).IsVisible = false;
+            ModsVicCountBadge.IsVisible = false;
             return;
         }
         ModsVicOpenButton.IsEnabled = true;
         ModsVicPathBox.Text = Win(_vicModsFolder);
         var text = FileListText(_vicModsFolder, out var count, filesOnly: false);
-        ModsVicInfoText.Text = count == 0 ? "No mods are installed." : $"Installed in the mods folder: {count}";
-        ModsVicListBox.Text = count == 0 ? "No mods are installed." : text;
-        ((Control)ModsVicListBox.Parent!).IsVisible = count > 0;   // the line above says when there are none
+        ModsVicInfoText.IsVisible = false;
+        SetFolderCount(ModsVicCountBadge, ModsVicCountText, ModsVicListBox, count, text);
     }
 
     internal void ModsVicRefresh_Click(object? sender, RoutedEventArgs e) => RefreshVictoryModsPage();

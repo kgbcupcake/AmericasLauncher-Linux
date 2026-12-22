@@ -196,9 +196,11 @@ public partial class MainWindow
     {
         if (BogdyModsPathBox == null) return;
         var installed = File.Exists(BogdyPackage.ExePath);
-        BogdyModsPathBox.Text = installed ? Path.Combine(BogdyPackage.Root, "mods") : Localizer.T("Install VIctory - Bogdy on the Larp Based page first.");
-        BogdyAddModButton.IsEnabled = installed;
+        // Not installed: the card shows where the folder will be, an Unavailable badge and a note, with its buttons off.
+        BogdyModsPathBox.Text = Win(Path.Combine(BogdyPackage.Root, "mods"));
+        BogdyAddModButton.IsEnabled = BogdyBuildButton.IsEnabled = BogdyMoreButton.IsEnabled = installed;
         BogdyModsOpenButton.IsEnabled = installed;
+        BogdyUnavailableBadge.IsVisible = BogdyUnavailableNote.IsVisible = !installed;
     }
 
     internal async void BogdyAddMod_Click(object? sender, Avalonia.Interactivity.RoutedEventArgs e)

@@ -1,127 +1,252 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="AmericasLauncher.Pages.FoldersPage">
+    <!-- Library > Mods > Folders. Each card: the runner's icon and art (set by MainWindow.ModFolderArt.cs), a badge, what
+         the folder is for, its path with a copy button, the main action, Build from source and a ⋯ menu for the rest.
+         VODKA, Vodka-RDNA, Gimzzy, MiniXS and Larp More Better have the same card built in MainWindow.LocalMods.cs. -->
     <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <StackPanel MaxWidth="1160" HorizontalAlignment="Left" Margin="0,0,0,20" Spacing="12">
-            <StackPanel Margin="0,0,0,4">
-                <TextBlock Text="MOD FOLDERS" FontSize="25" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}"/>
-                <TextBlock Text="Choose a runner folder to add local mods, build from source, or open and refresh its files."
-                           FontSize="12.5" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" Margin="0,3,0,0"/>
+        <StackPanel MaxWidth="1500" Margin="0,0,0,20" Spacing="18">
+            <StackPanel Spacing="6" Margin="0,4,0,4">
+                <TextBlock Text="Mod Folders" FontSize="34" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}"/>
+                <TextBlock Text="Manage runner mod folders. Choose a folder to add local mods, build from source, or open and refresh its files."
+                           FontSize="14" Foreground="{StaticResource TextBrush}" TextWrapping="Wrap"/>
             </StackPanel>
 
-            <Border Background="{StaticResource CardBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1"
-                    CornerRadius="12" Padding="14,10">
-                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                    <Border Width="8" Height="8" CornerRadius="4" Background="{StaticResource AccentBrush}" VerticalAlignment="Center"/>
-                    <TextBlock Text="Each card shows the folder used by that runner. Installs preview the files before writing anything."
-                               FontSize="11.5" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap"/>
-                </StackPanel>
-            </Border>
-
-            <WrapPanel x:Name="ModsFoldersPanel" ItemWidth="560">
+            <UniformGrid x:Name="ModsFoldersPanel" Columns="3">
+                <!-- Darner -->
                 <Border Classes="FolderCard">
-                    <StackPanel>
-                        <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,8">
-                            <Border Classes="FolderGlyph"><TextBlock Text="D"/></Border>
-                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                <TextBlock Classes="FolderTitle" Text="Darner"/>
-                                <TextBlock Classes="FolderKind" Text="Runner mods folder"/>
+                    <Panel>
+                        <Border x:Name="DarnerFolderArt" Classes="FolderArt"/>
+                        <StackPanel>
+                            <Grid Classes="FolderHead" ColumnDefinitions="Auto,*,Auto">
+                                <Border x:Name="DarnerFolderIcon" Classes="FolderIcon"><TextBlock Text="D"/></Border>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Classes="FolderTitle" Text="Darner"/>
+                                    <TextBlock Classes="FolderKind" Text="Runner mods folder"/>
+                                </StackPanel>
+                                <Button x:Name="ModsCountBadge" Grid.Column="2" Classes="FolderBadge Files" IsVisible="False"
+                                        ToolTip.Tip="Show the files in this folder">
+                                    <StackPanel Orientation="Horizontal" Spacing="7">
+                                        <TextBlock Classes="Fa" Text="&#xF15B;"/>
+                                        <TextBlock x:Name="ModsCountText"/>
+                                    </StackPanel>
+                                    <Button.Flyout>
+                                        <Flyout Placement="BottomEdgeAlignedRight">
+                                            <Border Classes="FolderList"><TextBox x:Name="ModsListBox" Classes="ModList" IsReadOnly="True"/></Border>
+                                        </Flyout>
+                                    </Button.Flyout>
+                                </Button>
+                            </Grid>
+                            <TextBlock Classes="FolderDescription" Text="Loads every .dll in this folder when the runner starts."
+                                       ToolTip.Tip="The runner loads every .dll in it at the next start. The launcher creates the folder if it is missing."/>
+                            <Grid Classes="FolderPathField">
+                                <TextBox x:Name="ModsPathBox" Classes="FolderPath" IsReadOnly="True" Theme="{StaticResource ModernTextBox}"/>
+                                <Button Classes="FolderCopy" Click="CopyPath_Click" ToolTip.Tip="Copy the path"><TextBlock Classes="Fa" Text="&#xF0C5;"/></Button>
+                            </Grid>
+                            <StackPanel Classes="FolderActions">
+                                <Button x:Name="ModsOpenButton" Classes="FolderPrimary" Theme="{StaticResource PatriotBlueButton}" Click="ModsOpen_Click">
+                                    <StackPanel Orientation="Horizontal" Spacing="8"><TextBlock Classes="Fa" Text="&#xF07B;"/><TextBlock Text="Open folder"/></StackPanel>
+                                </Button>
+                                <Button Classes="FolderSecondary" Theme="{StaticResource SecondaryButton}" Tag="darner" Click="LocalModBuild_Click">
+                                    <StackPanel Orientation="Horizontal" Spacing="8"><TextBlock Classes="Fa" Text="&#xF121;"/><TextBlock Text="Build from source"/><TextBlock Classes="Fa Chevron" Text="&#xF078;"/></StackPanel>
+                                </Button>
+                                <Button Classes="FolderMore" Theme="{StaticResource SecondaryButton}" ToolTip.Tip="More">
+                                    <TextBlock Classes="Fa" Text="&#xF141;"/>
+                                    <Button.Flyout>
+                                        <MenuFlyout Placement="BottomEdgeAlignedRight">
+                                            <MenuItem Header="Install local mod…" Tag="darner" Click="LocalModInstall_Click"/>
+                                            <MenuItem Header="Refresh" Click="ModsRefresh_Click"/>
+                                        </MenuFlyout>
+                                    </Button.Flyout>
+                                </Button>
                             </StackPanel>
-                        </Grid>
-                        <TextBlock Classes="FolderDescription" Text="Loads every .dll in this folder when the runner starts."
-                                   ToolTip.Tip="The runner loads every .dll in it at the next start. The launcher creates the folder if it is missing."/>
-                        <TextBox x:Name="ModsPathBox" Classes="FolderPath" IsReadOnly="True" Theme="{StaticResource ModernTextBox}"/>
-                        <WrapPanel Classes="FolderActions">
-                            <Button Theme="{StaticResource PatriotBlueButton}" Content="Install local mod" Tag="darner" Click="LocalModInstall_Click"/>
-                            <Button Theme="{StaticResource SecondaryButton}" Content="Build from source ▾" Tag="darner" Click="LocalModBuild_Click"/>
-                            <Button x:Name="ModsOpenButton" Theme="{StaticResource SecondaryButton}" Content="Open folder" Click="ModsOpen_Click"/>
-                            <Button Theme="{StaticResource SecondaryButton}" Content="Refresh" Click="ModsRefresh_Click"/>
-                        </WrapPanel>
-                        <TextBlock x:Name="ModsInfoText" Classes="FolderStatus"/>
-                        <Border Classes="FolderList"><TextBox x:Name="ModsListBox" Classes="ModList" IsReadOnly="True"/></Border>
-                    </StackPanel>
+                            <TextBlock x:Name="ModsInfoText" Classes="FolderStatus" IsVisible="False"/>
+                        </StackPanel>
+                    </Panel>
                 </Border>
 
+                <!-- VIctory based runners (shared folder) -->
                 <Border Classes="FolderCard">
-                    <StackPanel>
-                        <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,8">
-                            <Border Classes="FolderGlyph"><TextBlock Text="V"/></Border>
-                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                <TextBlock Classes="FolderTitle" Text="VIctory Based Runners"/>
-                                <TextBlock Classes="FolderKind" Text="Shared runner mods folder"/>
+                    <Panel>
+                        <Border x:Name="VicFolderArt" Classes="FolderArt"/>
+                        <StackPanel>
+                            <Grid Classes="FolderHead" ColumnDefinitions="Auto,*,Auto">
+                                <Border x:Name="VicFolderIcon" Classes="FolderIcon"><TextBlock Text="V"/></Border>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Classes="FolderTitle" Text="VIctory Based Runners"/>
+                                    <TextBlock Classes="FolderKind" Text="Shared runner mods folder"/>
+                                </StackPanel>
+                                <Button x:Name="ModsVicCountBadge" Grid.Column="2" Classes="FolderBadge Files" IsVisible="False"
+                                        ToolTip.Tip="Show the files in this folder">
+                                    <StackPanel Orientation="Horizontal" Spacing="7">
+                                        <TextBlock Classes="Fa" Text="&#xF15B;"/>
+                                        <TextBlock x:Name="ModsVicCountText"/>
+                                    </StackPanel>
+                                    <Button.Flyout>
+                                        <Flyout Placement="BottomEdgeAlignedRight">
+                                            <Border Classes="FolderList"><TextBox x:Name="ModsVicListBox" Classes="ModList" IsReadOnly="True"/></Border>
+                                        </Flyout>
+                                    </Button.Flyout>
+                                </Button>
+                            </Grid>
+                            <TextBlock Classes="FolderDescription" Text="Shared by the VIctory based runners. The launcher creates it if needed."/>
+                            <Grid Classes="FolderPathField">
+                                <TextBox x:Name="ModsVicPathBox" Classes="FolderPath" IsReadOnly="True" Theme="{StaticResource ModernTextBox}"/>
+                                <Button Classes="FolderCopy" Click="CopyPath_Click" ToolTip.Tip="Copy the path"><TextBlock Classes="Fa" Text="&#xF0C5;"/></Button>
+                            </Grid>
+                            <StackPanel Classes="FolderActions">
+                                <Button x:Name="ModsVicOpenButton" Classes="FolderPrimary" Theme="{StaticResource PatriotBlueButton}" Click="ModsVicOpen_Click">
+                                    <StackPanel Orientation="Horizontal" Spacing="8"><TextBlock Classes="Fa" Text="&#xF07B;"/><TextBlock Text="Open folder"/></StackPanel>
+                                </Button>
+                                <Button Classes="FolderMore" Theme="{StaticResource SecondaryButton}" ToolTip.Tip="More">
+                                    <TextBlock Classes="Fa" Text="&#xF141;"/>
+                                    <Button.Flyout>
+                                        <MenuFlyout Placement="BottomEdgeAlignedRight">
+                                            <MenuItem Header="Refresh" Click="ModsVicRefresh_Click"/>
+                                        </MenuFlyout>
+                                    </Button.Flyout>
+                                </Button>
                             </StackPanel>
-                        </Grid>
-                        <TextBlock Classes="FolderDescription" Text="Shared by the VIctory based runners. The launcher creates it if needed."/>
-                        <TextBox x:Name="ModsVicPathBox" Classes="FolderPath" IsReadOnly="True" Theme="{StaticResource ModernTextBox}"/>
-                        <WrapPanel Classes="FolderActions">
-                            <Button x:Name="ModsVicOpenButton" Theme="{StaticResource PatriotBlueButton}" Content="Open folder" Click="ModsVicOpen_Click"/>
-                            <Button Theme="{StaticResource SecondaryButton}" Content="Refresh" Click="ModsVicRefresh_Click"/>
-                        </WrapPanel>
-                        <TextBlock x:Name="ModsVicInfoText" Classes="FolderStatus"/>
-                        <Border Classes="FolderList"><TextBox x:Name="ModsVicListBox" Classes="ModList" IsReadOnly="True"/></Border>
-                    </StackPanel>
+                            <TextBlock x:Name="ModsVicInfoText" Classes="FolderStatus" IsVisible="False"/>
+                        </StackPanel>
+                    </Panel>
                 </Border>
 
+                <!-- VIctory - Bogdy -->
                 <Border Classes="FolderCard">
-                    <StackPanel>
-                        <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,8">
-                            <Border Classes="FolderGlyph"><TextBlock Text="B"/></Border>
-                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                <TextBlock Classes="FolderTitle" Text="VIctory - Bogdy"/>
-                                <TextBlock Classes="FolderKind" Text="Game plugins and mods"/>
+                    <Panel>
+                        <Border x:Name="BogdyFolderArt" Classes="FolderArt"/>
+                        <StackPanel>
+                            <Grid Classes="FolderHead" ColumnDefinitions="Auto,*,Auto">
+                                <Border x:Name="BogdyFolderIcon" Classes="FolderIcon"><TextBlock Text="B"/></Border>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Classes="FolderTitle" Text="VIctory - Bogdy"/>
+                                    <TextBlock Classes="FolderKind" Text="Game plugins and mods"/>
+                                </StackPanel>
+                                <Border x:Name="BogdyUnavailableBadge" Grid.Column="2" Classes="FolderBadge Muted" IsVisible="False">
+                                    <StackPanel Orientation="Horizontal" Spacing="7">
+                                        <TextBlock Classes="Fa" Text="&#xF05E;"/>
+                                        <TextBlock Text="Unavailable"/>
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+                            <TextBlock Classes="FolderDescription" Text="Add a zip, .dll, or .asi. The installer keeps the archive layout and never writes to saves or settings."/>
+                            <Grid Classes="FolderPathField">
+                                <TextBox x:Name="BogdyModsPathBox" Classes="FolderPath" IsReadOnly="True" Theme="{StaticResource ModernTextBox}"/>
+                                <Button Classes="FolderCopy" Click="CopyPath_Click" ToolTip.Tip="Copy the path"><TextBlock Classes="Fa" Text="&#xF0C5;"/></Button>
+                            </Grid>
+                            <StackPanel Classes="FolderActions">
+                                <Button x:Name="BogdyAddModButton" Classes="FolderPrimary" Theme="{StaticResource PatriotBlueButton}" Click="BogdyAddMod_Click">
+                                    <StackPanel Orientation="Horizontal" Spacing="8"><TextBlock Classes="Fa" Text="&#xF019;"/><TextBlock Text="Install local mod"/></StackPanel>
+                                </Button>
+                                <Button x:Name="BogdyBuildButton" Classes="FolderSecondary" Theme="{StaticResource SecondaryButton}" Tag="victory-bogdy" Click="LocalModBuild_Click">
+                                    <StackPanel Orientation="Horizontal" Spacing="8"><TextBlock Classes="Fa" Text="&#xF121;"/><TextBlock Text="Build from source"/><TextBlock Classes="Fa Chevron" Text="&#xF078;"/></StackPanel>
+                                </Button>
+                                <Button x:Name="BogdyMoreButton" Classes="FolderMore" Theme="{StaticResource SecondaryButton}" ToolTip.Tip="More">
+                                    <TextBlock Classes="Fa" Text="&#xF141;"/>
+                                    <Button.Flyout>
+                                        <MenuFlyout Placement="BottomEdgeAlignedRight">
+                                            <MenuItem x:Name="BogdyModsOpenButton" Header="Open folder" Click="BogdyModsOpen_Click"/>
+                                        </MenuFlyout>
+                                    </Button.Flyout>
+                                </Button>
                             </StackPanel>
-                        </Grid>
-                        <TextBlock Classes="FolderDescription" Text="Add a zip, .dll, or .asi. The installer keeps the archive layout and never writes to saves or settings."
-                                   TextWrapping="Wrap"/>
-                        <TextBox x:Name="BogdyModsPathBox" Classes="FolderPath" IsReadOnly="True" Theme="{StaticResource ModernTextBox}"/>
-                        <WrapPanel Classes="FolderActions">
-                            <Button x:Name="BogdyAddModButton" Theme="{StaticResource PatriotBlueButton}" Content="Add mod" Click="BogdyAddMod_Click"/>
-                            <Button Theme="{StaticResource SecondaryButton}" Content="Build from source ▾" Tag="victory-bogdy" Click="LocalModBuild_Click"/>
-                            <Button x:Name="BogdyModsOpenButton" Theme="{StaticResource SecondaryButton}" Content="Open folder" Click="BogdyModsOpen_Click"/>
-                        </WrapPanel>
-                    </StackPanel>
+                            <StackPanel x:Name="BogdyUnavailableNote" Classes="FolderNote" IsVisible="False">
+                                <TextBlock Classes="Fa" Text="&#xF05A;"/>
+                                <TextBlock Text="Not available. Install VIctory - Bogdy on the Larp Based page first."/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Panel>
                 </Border>
 
+                <!-- Original CNF -->
                 <Border Classes="FolderCard">
-                    <StackPanel>
-                        <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,8">
-                            <Border Classes="FolderGlyph"><TextBlock Text="C"/></Border>
-                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                <TextBlock Classes="FolderTitle" Text="Original CNF"/>
-                                <TextBlock Classes="FolderKind" Text="Runner mods folder"/>
+                    <Panel>
+                        <Border x:Name="CnfFolderArt" Classes="FolderArt"/>
+                        <StackPanel>
+                            <Grid Classes="FolderHead" ColumnDefinitions="Auto,*,Auto">
+                                <Border x:Name="CnfFolderIcon" Classes="FolderIcon"><TextBlock Text="C"/></Border>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Classes="FolderTitle" Text="Original CNF"/>
+                                    <TextBlock Classes="FolderKind" Text="Runner mods folder"/>
+                                </StackPanel>
+                                <Border Grid.Column="2" Classes="FolderBadge Caution">
+                                    <StackPanel Orientation="Horizontal" Spacing="7">
+                                        <TextBlock Classes="Fa" Text="&#xF071;"/>
+                                        <TextBlock Text="Caution"/>
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+                            <TextBlock Classes="FolderWarning" Text="Mods for CNF may not work yet. This has not been tested."/>
+                            <Grid Classes="FolderPathField">
+                                <TextBox x:Name="CnfModsPathBox" Classes="FolderPath" IsReadOnly="True" Theme="{StaticResource ModernTextBox}"
+                                         ToolTip.Tip="%LOCALAPPDATA%\CNF-Larp\mods. The launcher creates it if it is missing."/>
+                                <Button Classes="FolderCopy" Click="CopyPath_Click" ToolTip.Tip="Copy the path"><TextBlock Classes="Fa" Text="&#xF0C5;"/></Button>
+                            </Grid>
+                            <StackPanel Classes="FolderActions">
+                                <Button Classes="FolderPrimary" Theme="{StaticResource PatriotBlueButton}" Tag="cnf-original" Click="LocalModInstall_Click">
+                                    <StackPanel Orientation="Horizontal" Spacing="8"><TextBlock Classes="Fa" Text="&#xF019;"/><TextBlock Text="Install local mod"/></StackPanel>
+                                </Button>
+                                <Button Classes="FolderSecondary" Theme="{StaticResource SecondaryButton}" Tag="cnf-original" Click="LocalModBuild_Click">
+                                    <StackPanel Orientation="Horizontal" Spacing="8"><TextBlock Classes="Fa" Text="&#xF121;"/><TextBlock Text="Build from source"/><TextBlock Classes="Fa Chevron" Text="&#xF078;"/></StackPanel>
+                                </Button>
+                                <Button Classes="FolderMore" Theme="{StaticResource SecondaryButton}" ToolTip.Tip="More">
+                                    <TextBlock Classes="Fa" Text="&#xF141;"/>
+                                    <Button.Flyout>
+                                        <MenuFlyout Placement="BottomEdgeAlignedRight">
+                                            <MenuItem x:Name="CnfModsOpenButton" Header="Open folder" Click="CnfModsOpen_Click"/>
+                                        </MenuFlyout>
+                                    </Button.Flyout>
+                                </Button>
                             </StackPanel>
-                        </Grid>
-                        <TextBlock Classes="FolderWarning" Text="Mods for CNF may not work yet. This has not been tested."/>
-                        <TextBox x:Name="CnfModsPathBox" Classes="FolderPath" IsReadOnly="True" Theme="{StaticResource ModernTextBox}"
-                                 ToolTip.Tip="%LOCALAPPDATA%\CNF-Larp\mods. The launcher creates it if it is missing."/>
-                        <WrapPanel Classes="FolderActions">
-                            <Button Theme="{StaticResource PatriotBlueButton}" Content="Install local mod" Tag="cnf-original" Click="LocalModInstall_Click"/>
-                            <Button Theme="{StaticResource SecondaryButton}" Content="Build from source ▾" Tag="cnf-original" Click="LocalModBuild_Click"/>
-                            <Button x:Name="CnfModsOpenButton" Theme="{StaticResource SecondaryButton}" Content="Open folder" Click="CnfModsOpen_Click"/>
-                        </WrapPanel>
-                    </StackPanel>
+                        </StackPanel>
+                    </Panel>
                 </Border>
 
+                <!-- Larpcity (Community) -->
                 <Border Classes="FolderCard">
-                    <StackPanel>
-                        <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,8">
-                            <Border Classes="FolderGlyph"><TextBlock Text="L"/></Border>
-                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                <TextBlock Classes="FolderTitle" Text="Larpcity (Community)"/>
-                                <TextBlock Classes="FolderKind" Text="Community runner mods folder"/>
+                    <Panel>
+                        <Border x:Name="LarpcityFolderArt" Classes="FolderArt"/>
+                        <StackPanel>
+                            <Grid Classes="FolderHead" ColumnDefinitions="Auto,*,Auto">
+                                <Border x:Name="LarpcityFolderIcon" Classes="FolderIcon"><TextBlock Text="L"/></Border>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Classes="FolderTitle" Text="Larpcity (Community)"/>
+                                    <TextBlock Classes="FolderKind" Text="Community runner mods folder"/>
+                                </StackPanel>
+                                <Border Grid.Column="2" Classes="FolderBadge Caution">
+                                    <StackPanel Orientation="Horizontal" Spacing="7">
+                                        <TextBlock Classes="Fa" Text="&#xF071;"/>
+                                        <TextBlock Text="Caution"/>
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+                            <TextBlock Classes="FolderWarning" Text="Mods for CNF may not work yet. This has not been tested."/>
+                            <Grid Classes="FolderPathField">
+                                <TextBox x:Name="CnfCommunityModsPathBox" Classes="FolderPath" IsReadOnly="True" Theme="{StaticResource ModernTextBox}"
+                                         ToolTip.Tip="%LOCALAPPDATA%\CNF-Larp-Community\mods. The launcher creates it if it is missing."/>
+                                <Button Classes="FolderCopy" Click="CopyPath_Click" ToolTip.Tip="Copy the path"><TextBlock Classes="Fa" Text="&#xF0C5;"/></Button>
+                            </Grid>
+                            <StackPanel Classes="FolderActions">
+                                <Button Classes="FolderPrimary" Theme="{StaticResource PatriotBlueButton}" Tag="cnf" Click="LocalModInstall_Click">
+                                    <StackPanel Orientation="Horizontal" Spacing="8"><TextBlock Classes="Fa" Text="&#xF019;"/><TextBlock Text="Install local mod"/></StackPanel>
+                                </Button>
+                                <Button Classes="FolderSecondary" Theme="{StaticResource SecondaryButton}" Tag="cnf" Click="LocalModBuild_Click">
+                                    <StackPanel Orientation="Horizontal" Spacing="8"><TextBlock Classes="Fa" Text="&#xF121;"/><TextBlock Text="Build from source"/><TextBlock Classes="Fa Chevron" Text="&#xF078;"/></StackPanel>
+                                </Button>
+                                <Button Classes="FolderMore" Theme="{StaticResource SecondaryButton}" ToolTip.Tip="More">
+                                    <TextBlock Classes="Fa" Text="&#xF141;"/>
+                                    <Button.Flyout>
+                                        <MenuFlyout Placement="BottomEdgeAlignedRight">
+                                            <MenuItem x:Name="CnfCommunityModsOpenButton" Header="Open folder" Click="CnfCommunityModsOpen_Click"/>
+                                        </MenuFlyout>
+                                    </Button.Flyout>
+                                </Button>
                             </StackPanel>
-                        </Grid>
-                        <TextBlock Classes="FolderWarning" Text="Mods for CNF may not work yet. This has not been tested."/>
-                        <TextBox x:Name="CnfCommunityModsPathBox" Classes="FolderPath" IsReadOnly="True" Theme="{StaticResource ModernTextBox}"
-                                 ToolTip.Tip="%LOCALAPPDATA%\CNF-Larp-Community\mods. The launcher creates it if it is missing."/>
-                        <WrapPanel Classes="FolderActions">
-                            <Button Theme="{StaticResource PatriotBlueButton}" Content="Install local mod" Tag="cnf" Click="LocalModInstall_Click"/>
-                            <Button Theme="{StaticResource SecondaryButton}" Content="Build from source ▾" Tag="cnf" Click="LocalModBuild_Click"/>
-                            <Button x:Name="CnfCommunityModsOpenButton" Theme="{StaticResource SecondaryButton}" Content="Open folder" Click="CnfCommunityModsOpen_Click"/>
-                        </WrapPanel>
-                    </StackPanel>
+                        </StackPanel>
+                    </Panel>
                 </Border>
-            </WrapPanel>
+            </UniformGrid>
         </StackPanel>
     </ScrollViewer>
 
@@ -131,78 +256,211 @@
             <Setter Property="BorderBrush" Value="{StaticResource CardBorderBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="CornerRadius" Value="12"/>
-            <Setter Property="Padding" Value="16"/>
-            <Setter Property="Margin" Value="0,0,14,14"/>
+            <Setter Property="Padding" Value="18"/>
+            <Setter Property="Margin" Value="0,0,16,16"/>
+            <Setter Property="ClipToBounds" Value="True"/>
         </Style>
-        <Style Selector="Border.FolderGlyph">
-            <Setter Property="Width" Value="38"/>
-            <Setter Property="Height" Value="38"/>
+        <!-- The runner's picture in the card's top-right corner, fading out to the left and down (set in code). -->
+        <Style Selector="Border.FolderArt">
+            <Setter Property="Width" Value="260"/>
+            <Setter Property="Height" Value="170"/>
+            <Setter Property="Margin" Value="0,-18,-18,0"/>
+            <Setter Property="HorizontalAlignment" Value="Right"/>
+            <Setter Property="VerticalAlignment" Value="Top"/>
+            <Setter Property="Opacity" Value="0.5"/>
+            <Setter Property="IsHitTestVisible" Value="False"/>
+        </Style>
+        <Style Selector="Grid.FolderHead">
+            <Setter Property="Margin" Value="0,0,0,14"/>
+        </Style>
+        <Style Selector="Border.FolderIcon">
+            <Setter Property="Width" Value="46"/>
+            <Setter Property="Height" Value="46"/>
             <Setter Property="CornerRadius" Value="10"/>
-            <Setter Property="Background" Value="{StaticResource HoverBrush}"/>
-            <Setter Property="BorderBrush" Value="{StaticResource CardBorderBrush}"/>
+            <Setter Property="Background" Value="{StaticResource AccentSubtleBrush}"/>
+            <Setter Property="BorderBrush" Value="#5554CFC5"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Margin" Value="0,0,11,0"/>
+            <Setter Property="ClipToBounds" Value="True"/>
+            <Setter Property="Margin" Value="0,0,14,0"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
         </Style>
-        <Style Selector="Border.FolderGlyph TextBlock">
-            <Setter Property="FontSize" Value="15"/>
+        <Style Selector="Border.FolderIcon TextBlock">
+            <Setter Property="FontSize" Value="18"/>
             <Setter Property="FontWeight" Value="Bold"/>
             <Setter Property="Foreground" Value="{StaticResource AccentBrush}"/>
             <Setter Property="HorizontalAlignment" Value="Center"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
         </Style>
         <Style Selector="TextBlock.FolderTitle">
-            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="FontSize" Value="17"/>
             <Setter Property="FontWeight" Value="Bold"/>
             <Setter Property="Foreground" Value="{StaticResource TextBrightBrush}"/>
+            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
         </Style>
         <Style Selector="TextBlock.FolderKind">
-            <Setter Property="FontSize" Value="10.5"/>
+            <Setter Property="FontSize" Value="12"/>
             <Setter Property="Foreground" Value="{StaticResource TextDimBrush}"/>
-            <Setter Property="Margin" Value="0,2,0,0"/>
+            <Setter Property="Margin" Value="0,3,0,0"/>
         </Style>
-        <Style Selector="TextBlock.FolderDescription">
+        <Style Selector="TextBlock.Fa">
+            <Setter Property="FontFamily" Value="avares://AmericasLauncher/assets/fonts#Font Awesome 6 Free"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style Selector="TextBlock.Chevron">
+            <Setter Property="FontSize" Value="9"/>
+        </Style>
+
+        <!-- Badges in the top-right corner: file count (opens the list), Unavailable, Caution -->
+        <Style Selector=":is(Control).FolderBadge">
+            <Setter Property="VerticalAlignment" Value="Top"/>
+            <Setter Property="Margin" Value="10,2,0,0"/>
+        </Style>
+        <Style Selector="Border.FolderBadge">
+            <Setter Property="CornerRadius" Value="14"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="11,5"/>
+        </Style>
+        <Style Selector="Border.FolderBadge TextBlock">
             <Setter Property="FontSize" Value="11.5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+        <Style Selector="Border.FolderBadge.Muted">
+            <Setter Property="Background" Value="#14FFFFFF"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BorderStrongBrush}"/>
+        </Style>
+        <Style Selector="Border.FolderBadge.Muted TextBlock">
             <Setter Property="Foreground" Value="{StaticResource TextDimBrush}"/>
+        </Style>
+        <Style Selector="Border.FolderBadge.Caution">
+            <Setter Property="Background" Value="{StaticResource WarningSubtleBrush}"/>
+            <Setter Property="BorderBrush" Value="#80ffc93c"/>
+        </Style>
+        <Style Selector="Border.FolderBadge.Caution TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource WarningBrush}"/>
+        </Style>
+        <Style Selector="Button.FolderBadge">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Foreground" Value="{StaticResource AccentBrush}"/>
+            <Setter Property="FontSize" Value="11.5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Name="Bd" Background="{StaticResource AccentSubtleBrush}" BorderBrush="#7054CFC5" BorderThickness="1"
+                            CornerRadius="14" Padding="11,5">
+                        <ContentPresenter Content="{TemplateBinding Content}"/>
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="Button.FolderBadge:pointerover /template/ Border#Bd">
+            <Setter Property="Background" Value="{StaticResource AccentFillBrush}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+        </Style>
+
+        <Style Selector="TextBlock.FolderDescription">
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
             <Setter Property="TextWrapping" Value="Wrap"/>
             <Setter Property="MaxLines" Value="2"/>
-            <Setter Property="MinHeight" Value="32"/>
-            <Setter Property="Margin" Value="0,0,0,8"/>
+            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+            <Setter Property="MinHeight" Value="36"/>
+            <Setter Property="Margin" Value="0,0,0,16"/>
         </Style>
         <Style Selector="TextBlock.FolderWarning">
-            <Setter Property="FontSize" Value="11.5"/>
+            <Setter Property="FontSize" Value="13"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Foreground" Value="{StaticResource WarningBrush}"/>
             <Setter Property="TextWrapping" Value="Wrap"/>
-            <Setter Property="Margin" Value="0,0,0,7"/>
+            <Setter Property="MinHeight" Value="36"/>
+            <Setter Property="Margin" Value="0,0,0,16"/>
+        </Style>
+
+        <!-- The path, with a copy button inside the box -->
+        <Style Selector="Grid.FolderPathField">
+            <Setter Property="Margin" Value="0,0,0,16"/>
         </Style>
         <Style Selector="TextBox.FolderPath">
-            <Setter Property="FontFamily" Value="Cascadia Mono,Consolas,DejaVu Sans Mono,monospace"/>
-            <Setter Property="FontSize" Value="11"/>
-            <Setter Property="Margin" Value="0,0,0,9"/>
+            <Setter Property="FontFamily" Value="{StaticResource MonoFont}"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Padding" Value="12,9,40,9"/>
         </Style>
-        <Style Selector="WrapPanel.FolderActions Button">
-            <Setter Property="Padding" Value="10,5"/>
-            <Setter Property="FontSize" Value="11.5"/>
-            <Setter Property="Margin" Value="0,0,7,5"/>
-        </Style>
-        <Style Selector="TextBlock.FolderStatus">
-            <Setter Property="FontSize" Value="11"/>
+        <Style Selector="Button.FolderCopy">
+            <Setter Property="HorizontalAlignment" Value="Right"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="0,0,6,0"/>
+            <Setter Property="Width" Value="30"/>
+            <Setter Property="Height" Value="30"/>
+            <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Foreground" Value="{StaticResource TextDimBrush}"/>
-            <Setter Property="Margin" Value="0,2,0,0"/>
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Name="Bd" Background="Transparent" CornerRadius="6">
+                        <ContentPresenter Content="{TemplateBinding Content}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                </ControlTemplate>
+            </Setter>
         </Style>
+        <Style Selector="Button.FolderCopy:pointerover">
+            <Setter Property="Foreground" Value="{StaticResource AccentBrush}"/>
+        </Style>
+        <Style Selector="Button.FolderCopy:pointerover /template/ Border#Bd">
+            <Setter Property="Background" Value="{StaticResource AccentSubtleBrush}"/>
+        </Style>
+        <Style Selector="Button.FolderCopy TextBlock.Fa">
+            <Setter Property="FontSize" Value="13"/>
+        </Style>
+
+        <!-- Main action, Build from source, ⋯ -->
+        <Style Selector="StackPanel.FolderActions">
+            <Setter Property="Orientation" Value="Horizontal"/>
+            <Setter Property="Spacing" Value="10"/>
+        </Style>
+        <Style Selector="StackPanel.FolderActions > Button">
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Height" Value="40"/>
+            <Setter Property="Padding" Value="15,0"/>
+        </Style>
+        <Style Selector="StackPanel.FolderActions > Button.FolderMore">
+            <Setter Property="Width" Value="40"/>
+            <Setter Property="Padding" Value="0"/>
+        </Style>
+        <Style Selector="StackPanel.FolderActions > Button.FolderMore TextBlock.Fa">
+            <Setter Property="FontSize" Value="14"/>
+        </Style>
+
+        <Style Selector="TextBlock.FolderStatus">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Foreground" Value="{StaticResource WarningBrush}"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="Margin" Value="0,12,0,0"/>
+        </Style>
+        <Style Selector="StackPanel.FolderNote">
+            <Setter Property="Orientation" Value="Horizontal"/>
+            <Setter Property="Spacing" Value="8"/>
+            <Setter Property="Margin" Value="0,14,0,0"/>
+        </Style>
+        <Style Selector="StackPanel.FolderNote TextBlock">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Foreground" Value="{StaticResource TextDimBrush}"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+
+        <!-- The file list, in the file-count badge's flyout -->
         <Style Selector="Border.FolderList">
             <Setter Property="Background" Value="{StaticResource InputBrush}"/>
             <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="CornerRadius" Value="8"/>
             <Setter Property="Padding" Value="4"/>
-            <Setter Property="Margin" Value="0,6,0,0"/>
+            <Setter Property="Width" Value="420"/>
         </Style>
         <Style Selector="TextBox.ModList">
-            <Setter Property="Height" Value="78"/>
+            <Setter Property="MaxHeight" Value="320"/>
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+            <Setter Property="FontFamily" Value="{StaticResource MonoFont}"/>
             <Setter Property="FontSize" Value="11"/>
             <Setter Property="TextWrapping" Value="Wrap"/>
         </Style>

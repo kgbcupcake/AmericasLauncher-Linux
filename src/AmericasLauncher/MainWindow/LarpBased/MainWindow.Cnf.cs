@@ -1491,7 +1491,7 @@ public partial class MainWindow
         open.IsEnabled = saves != null;
     }
 
-    private void SetCnfModsBox(TextBox box, Button open, string folder)
+    private void SetCnfModsBox(TextBox box, Control open, string folder)
     {
         var mods = Path.Combine(folder, "mods");
         box.Text = Win(mods);

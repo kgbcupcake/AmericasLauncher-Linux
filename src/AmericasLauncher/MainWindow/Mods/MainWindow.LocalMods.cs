@@ -24,8 +24,9 @@ public partial class MainWindow
     {
         public required Border Card;
         public required TextBox PathBox;
-        public required Button Install, Build, Open, Run;
-        public required TextBlock Info;
+        public required Control Install, Run;
+        public required Button Build, Open, CountBadge;
+        public required TextBlock CountText;
         public required TextBox List;
     }
 
@@ -46,6 +47,7 @@ public partial class MainWindow
     private void RefreshRunnerModCards()
     {
         if (ModsFoldersPanel == null) return;
+        ApplyModFolderArt();
         if (_runnerModCards.Count == 0)
             foreach (var (build, title) in CodeRunnerCards)
             {
@@ -64,31 +66,83 @@ public partial class MainWindow
             card.PathBox.Text = Win(folder);
             var count = 0;
             var text = Directory.Exists(folder) ? FileListText(folder, out count, filesOnly: false) : "";
-            card.Info.Text = count == 0 ? Localizer.T("No mods are installed.") : $"{Localizer.T("Installed in the mods folder:")} {count}";
-            card.List.Text = text;
-            ((Control)card.List.Parent!).IsVisible = count > 0;
+            SetFolderCount(card.CountBadge, card.CountText, card.List, count, text);
             card.Install.IsEnabled = card.Build.IsEnabled = card.Run.IsEnabled = !_localModBusy.Contains(build);
         }
     }
 
+    /// <summary>A runner's card, laid out as the XAML cards of FoldersPage (whose styles it uses).</summary>
     private RunnerModsCard NewRunnerModsCard(string build, string title)
     {
-        static Button Btn(string text, bool primary) => new()
+        static TextBlock Glyph(string glyph, params string[] classes)
         {
-            Content = Localizer.T(text), Theme = Dialogs.Theme(primary ? "PatriotBlueButton" : "SecondaryButton")
-        };
-        var desc = Localizer.T("Install local mod adds a mod file you have (.zip, .dll, .asi or .luau); Build from source builds a Rust mod from a source zip or folder you have. Each shows the files first and never replaces one.");
-        var install = Btn("Install local mod", true);
-        var buildButton = Btn("Build from source ▾", false);
-        var run = Btn("Run program", false);
-        run.Tag = build;
-        run.Click += RunWindowsProgram_Click;
-        ToolTip.SetTip(run, Localizer.T("Runs a mod's setup or tool (.exe) for this runner, in the launcher's Wine prefix."));
-        var open = Btn("Open mods folder", false);
-        var refresh = Btn("Refresh", false);
-        install.Tag = buildButton.Tag = build;
-        install.Click += LocalModInstall_Click;
-        buildButton.Click += LocalModBuild_Click;
+            var t = new TextBlock { Text = glyph };
+            t.Classes.Add("Fa");
+            foreach (var c in classes) t.Classes.Add(c);
+            return t;
+        }
+        static StackPanel IconText(string glyph, string text, bool chevron = false)
+        {
+            var row = new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, Spacing = 8 };
+            row.Children.Add(Glyph(glyph));
+            row.Children.Add(new TextBlock { Text = Localizer.T(text) });
+            if (chevron) row.Children.Add(Glyph("\uF078", "Chevron"));
+            return row;
+        }
+        static TextBlock Text(string text, string cls)
+        {
+            var t = new TextBlock { Text = text };
+            t.Classes.Add(cls);
+            return t;
+        }
+
+        // Header: icon, title and kind, file-count badge (its flyout lists the files).
+        var icon = new Border { Child = new TextBlock { Text = title.Length > 0 ? title[..1] : "M" } };
+        icon.Classes.Add("FolderIcon");
+        var art = new Border();
+        art.Classes.Add("FolderArt");
+        SetModFolderArt(icon, art, build);
+        var heading = new StackPanel { VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center };
+        heading.Children.Add(Text(title, "FolderTitle"));
+        heading.Children.Add(Text(Localizer.T("Runner mods folder"), "FolderKind"));
+        var countText = new TextBlock();
+        var countRow = new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, Spacing = 7 };
+        countRow.Children.Add(Glyph("\uF15B"));
+        countRow.Children.Add(countText);
+        var list = new TextBox { IsReadOnly = true };
+        list.Classes.Add("ModList");
+        var listBorder = new Border { Child = list };
+        listBorder.Classes.Add("FolderList");
+        var countBadge = new Button { Content = countRow, IsVisible = false, Flyout = new Flyout { Content = listBorder, Placement = PlacementMode.BottomEdgeAlignedRight } };
+        countBadge.Classes.Add("FolderBadge");
+        ToolTip.SetTip(countBadge, Localizer.T("Show the files in this folder"));
+        var head = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto") };
+        head.Classes.Add("FolderHead");
+        head.Children.Add(icon);
+        Grid.SetColumn(heading, 1);
+        head.Children.Add(heading);
+        Grid.SetColumn(countBadge, 2);
+        head.Children.Add(countBadge);
+
+        var desc = Localizer.T("Install local mod adds a mod file you have (.zip, .dll, .asi or .luau); Build from source builds a Rust mod from a source zip or folder.");
+        var descText = Text(desc, "FolderDescription");
+        ToolTip.SetTip(descText, desc + " " + Localizer.T("Each shows the files first and never replaces one."));
+
+        // The path, with its copy button.
+        var path = new TextBox { IsReadOnly = true, Theme = Dialogs.Theme("ModernTextBox") };
+        path.Classes.Add("FolderPath");
+        var copy = new Button { Content = Glyph("\uF0C5") };
+        copy.Classes.Add("FolderCopy");
+        ToolTip.SetTip(copy, Localizer.T("Copy the path"));
+        copy.Click += (s, _) => Pages.FoldersPage.CopyPath(s);
+        var pathField = new Grid();
+        pathField.Classes.Add("FolderPathField");
+        pathField.Children.Add(path);
+        pathField.Children.Add(copy);
+
+        // Open folder, Build from source, and ⋯ for Install local mod, Run program and Refresh.
+        var open = new Button { Content = IconText("\uF07B", "Open folder"), Theme = Dialogs.Theme("PatriotBlueButton") };
+        open.Classes.Add("FolderPrimary");
         open.Click += (_, _) =>
         {
             if (PortwatchRunners().FirstOrDefault(r => r.Build == build) is not { } r) return;
@@ -96,40 +150,37 @@ public partial class MainWindow
             Directory.CreateDirectory(folder);
             OpenFolder(folder);
         };
+        var buildButton = new Button { Content = IconText("\uF121", "Build from source", chevron: true), Theme = Dialogs.Theme("SecondaryButton"), Tag = build };
+        buildButton.Classes.Add("FolderSecondary");
+        buildButton.Click += LocalModBuild_Click;
+        var install = new MenuItem { Header = Localizer.T("Install local mod…"), Tag = build };
+        install.Click += LocalModInstall_Click;
+        var run = new MenuItem { Header = Localizer.T("Run program…"), Tag = build };
+        run.Click += RunWindowsProgram_Click;
+        ToolTip.SetTip(run, Localizer.T("Runs a mod's setup or tool (.exe) for this runner, in the launcher's Wine prefix."));
+        var refresh = new MenuItem { Header = Localizer.T("Refresh") };
         refresh.Click += (_, _) => RefreshRunnerModCards();
-        var path = new TextBox { IsReadOnly = true, Theme = Dialogs.Theme("ModernTextBox") };
-        path.Classes.Add("FolderPath");
-        var info = new TextBlock();
-        info.Classes.Add("FolderStatus");
-        var list = new TextBox { IsReadOnly = true };
-        list.Classes.Add("ModList");
-        var listBorder = new Border { Child = list };
-        listBorder.Classes.Add("FolderList");
-        var buttons = new WrapPanel();
-        buttons.Classes.Add("FolderActions");
-        foreach (var b in new[] { install, buildButton, run, open, refresh }) buttons.Children.Add(b);
-        var glyph = new Border { Child = new TextBlock { Text = title.Length > 0 ? title[..1] : "M", HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center } };
-        glyph.Classes.Add("FolderGlyph");
-        var titleText = new TextBlock { Text = title };
-        titleText.Classes.Add("FolderTitle");
-        var kindText = new TextBlock { Text = "Runner mods folder" };
-        kindText.Classes.Add("FolderKind");
-        var heading = new StackPanel { Spacing = 2, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center };
-        heading.Children.Add(titleText);
-        heading.Children.Add(kindText);
-        var titleRow = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), Margin = new Thickness(0, 0, 0, 8) };
-        titleRow.Children.Add(glyph);
-        Grid.SetColumn(heading, 1);
-        titleRow.Children.Add(heading);
-        var descText = new TextBlock { Text = desc };
-        descText.Classes.Add("ModDesc");
-        descText.Classes.Add("FolderDescription");
-        ToolTip.SetTip(descText, desc);
+        var menu = new MenuFlyout { Placement = PlacementMode.BottomEdgeAlignedRight };
+        foreach (var item in new[] { install, run, refresh }) menu.Items.Add(item);
+        var more = new Button { Content = Glyph("\uF141"), Theme = Dialogs.Theme("SecondaryButton"), Flyout = menu };
+        more.Classes.Add("FolderMore");
+        ToolTip.SetTip(more, Localizer.T("More"));
+        var actions = new StackPanel();
+        actions.Classes.Add("FolderActions");
+        foreach (var b in new[] { open, buildButton, more }) actions.Children.Add(b);
+
         var stack = new StackPanel();
-        foreach (Control c in new Control[] { titleRow, descText, path, buttons, info, listBorder }) stack.Children.Add(c);
-        var border = new Border { Child = stack };
+        foreach (Control c in new Control[] { head, descText, pathField, actions }) stack.Children.Add(c);
+        var layers = new Panel();
+        layers.Children.Add(art);
+        layers.Children.Add(stack);
+        var border = new Border { Child = layers };
         border.Classes.Add("FolderCard");
-        return new RunnerModsCard { Card = border, PathBox = path, Install = install, Build = buildButton, Open = open, Run = run, Info = info, List = list };
+        return new RunnerModsCard
+        {
+            Card = border, PathBox = path, Install = install, Build = buildButton, Open = open, Run = run,
+            CountBadge = countBadge, CountText = countText, List = list
+        };
     }
 
     // ---- Install local mod ----------------------------------------------------------------------------------------

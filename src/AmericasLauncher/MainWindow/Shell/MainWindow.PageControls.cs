@@ -348,21 +348,29 @@ public partial class MainWindow
     private Button InstalledVodkaLauncherButton => InstalledModsView?.InstalledVodkaLauncherButton!;
     private TextBlock InstalledModsStatus => InstalledModsView?.InstalledModsStatus!;
     private TextBox CnfModsPathBox => FoldersView?.CnfModsPathBox!;
-    private Button CnfModsOpenButton => FoldersView?.CnfModsOpenButton!;
+    private MenuItem CnfModsOpenButton => FoldersView?.CnfModsOpenButton!;
     private TextBox CnfCommunityModsPathBox => FoldersView?.CnfCommunityModsPathBox!;
-    private Button CnfCommunityModsOpenButton => FoldersView?.CnfCommunityModsOpenButton!;
+    private MenuItem CnfCommunityModsOpenButton => FoldersView?.CnfCommunityModsOpenButton!;
     private TextBox ModsPathBox => FoldersView?.ModsPathBox!;
     private Button ModsOpenButton => FoldersView?.ModsOpenButton!;
     private TextBlock ModsInfoText => FoldersView?.ModsInfoText!;
     private TextBox ModsListBox => FoldersView?.ModsListBox!;
     private TextBox ModsVicPathBox => FoldersView?.ModsVicPathBox!;
+    private Button ModsCountBadge => FoldersView?.ModsCountBadge!;
+    private TextBlock ModsCountText => FoldersView?.ModsCountText!;
     private TextBox BogdyModsPathBox => FoldersView?.BogdyModsPathBox!;
     private Button BogdyAddModButton => FoldersView?.BogdyAddModButton!;
-    private Button BogdyModsOpenButton => FoldersView?.BogdyModsOpenButton!;
+    private MenuItem BogdyModsOpenButton => FoldersView?.BogdyModsOpenButton!;
+    private Button BogdyBuildButton => FoldersView?.BogdyBuildButton!;
+    private Button BogdyMoreButton => FoldersView?.BogdyMoreButton!;
+    private Border BogdyUnavailableBadge => FoldersView?.BogdyUnavailableBadge!;
+    private StackPanel BogdyUnavailableNote => FoldersView?.BogdyUnavailableNote!;
     private Button ModsVicOpenButton => FoldersView?.ModsVicOpenButton!;
     private TextBlock ModsVicInfoText => FoldersView?.ModsVicInfoText!;
     private TextBox ModsVicListBox => FoldersView?.ModsVicListBox!;
-    private WrapPanel ModsFoldersPanel => FoldersView?.ModsFoldersPanel!;
+    private Button ModsVicCountBadge => FoldersView?.ModsVicCountBadge!;
+    private TextBlock ModsVicCountText => FoldersView?.ModsVicCountText!;
+    private Avalonia.Controls.Primitives.UniformGrid ModsFoldersPanel => FoldersView?.ModsFoldersPanel!;
 
     // ---- SettingsPage (SettingsView)
     private Button CheckLauncherUpdateButton => SettingsView?.CheckLauncherUpdateButton!;
