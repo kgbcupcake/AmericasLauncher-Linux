@@ -26,7 +26,7 @@ public static partial class CnfService
 {
     public const string ZipName = "larp.zip";
 
-    /// <summary>The zip of a VODKA release (github.com/skuza-oss/vodka): vodka.exe and its files at the top, no wrapping folder and no bin\.</summary>
+    /// <summary>The zip of a VODKA release (git.gtahub.st/skuza/vodka): vodka.exe and its files at the top, no wrapping folder and no bin\.</summary>
     public const string VodkaZipName = "vodka-win64.zip";
 
     /// <summary>Vodka-RDNA (VGLALALA/vodka-rdna): VODKA for AMD Radeon cards, released as a zip of the same layout.</summary>

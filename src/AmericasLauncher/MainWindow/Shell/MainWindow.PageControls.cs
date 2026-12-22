@@ -48,6 +48,7 @@ public partial class MainWindow
     private StackPanel RunnerCatalogFilters => LaunchView?.RunnerCatalogFilters!;
     private Button RunnerCatalogManage => LaunchView?.RunnerCatalogManage!;
     private WrapPanel RunnerCatalogCards => LaunchView?.RunnerCatalogCards!;
+    private Grid PengvinLauncherTile => LaunchView?.PengvinLauncherTile!;
     private Expander LaunchConsoleExpander => LaunchView?.LaunchConsoleExpander!;
 
     // ---- HomePage (HomeView)

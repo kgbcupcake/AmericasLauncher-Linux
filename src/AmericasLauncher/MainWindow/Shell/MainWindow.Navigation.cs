@@ -56,6 +56,7 @@ public partial class MainWindow
         {
             UpdateSixMPage();
             UpdateAmericasMPage();
+            UpdatePengvinTile();
             _ = RefreshPortwatchLaunchCatalogAsync();
         }
         NvidiaView.IsVisible = NvidiaNavButton.IsChecked == true;

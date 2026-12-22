@@ -15,9 +15,10 @@ namespace AmericasLauncher;
 /// <summary>PortWatch's ten currently tested builds, shown as cards on Launch.</summary>
 public partial class MainWindow
 {
-    private sealed record LaunchCatalogEntry(PortwatchLeaderboardBuild Build, RunnerProfile? Profile, CnfRunner? Cnf)
+    /// <param name="Pengvin">PengVIn's card: installed by its own signed installer and opened in its own launcher.</param>
+    private sealed record LaunchCatalogEntry(PortwatchLeaderboardBuild Build, RunnerProfile? Profile, CnfRunner? Cnf, bool Pengvin = false)
     {
-        public bool Supported => Profile != null || Cnf != null;
+        public bool Supported => Profile != null || Cnf != null || Pengvin;
     }
 
     private IReadOnlyList<PortwatchLeaderboardBuild> _launchCatalog = [];
@@ -333,6 +334,7 @@ public partial class MainWindow
         if (string.Equals(build.Id, "victory-bogdy", StringComparison.OrdinalIgnoreCase)
             && string.IsNullOrWhiteSpace(build.Repo))
             build = build with { Repo = BogdyPackage.PageUrl };
+        if (PengvinService.Available && PengvinService.IsPengvin(build.Id, build.Repo)) return new(build, null, null, Pengvin: true);
         var cnf = CnfRunnerFor(build);
         if (cnf is { } knownCnf) return new(build, null, knownCnf);
         var profile = _launchProfiles.FirstOrDefault(p => p.HasGitUrl && string.Equals(
@@ -344,7 +346,7 @@ public partial class MainWindow
     {
         var id = build.Id.ToLowerInvariant();
         var repo = NormalizeRepo(build.Repo);
-        if (id is "vodka" || repo == "github.com/skuza-oss/vodka") return CnfRunner.Vodka;
+        if (id is "vodka" || repo is "github.com/skuza-oss/vodka" or "git.gtahub.st/skuza/vodka") return CnfRunner.Vodka;
         if (id is "vodka-rdna" || repo == "github.com/vglalala/vodka-rdna") return CnfRunner.VodkaRdna;
         if (id is "victory-bogdy" || repo is "git.gtahub.st/bybogdy/victory-bogdy" or "git.victorybogdy.com/victory-bogdy/victory-bogdy") return CnfRunner.Bogdy;
         if (id is "larpcity" || repo == "git.larpcity.xyz/larpcity/larp") return CnfRunner.Community;
@@ -367,6 +369,7 @@ public partial class MainWindow
 
     private bool IsLaunchCatalogInstalled(LaunchCatalogEntry entry)
     {
+        if (entry.Pengvin) return PengvinService.InstalledExe() != null;
         if (entry.Profile is { } profile) return RunnerInstalled(profile);
         if (entry.Cnf is not { } runner) return false;
         var previous = CnfActive;
@@ -374,7 +377,7 @@ public partial class MainWindow
         finally { CnfActive = previous; }
     }
 
-    private bool IsLaunchCatalogRunning(LaunchCatalogEntry entry) => entry.Profile is { } profile
+    private bool IsLaunchCatalogRunning(LaunchCatalogEntry entry) => !entry.Pengvin && entry.Profile is { } profile
         ? _launchProfile?.Id == profile.Id && _launchCts != null
         : entry.Cnf is { } cnf && _cnfRunning && _cnfRunningRunner == cnf;
 
@@ -454,12 +457,18 @@ public partial class MainWindow
 
         if (entry.Supported)
         {
+            var installing = entry.Pengvin ? _pengvinStage : null;
             var primary = new Button
             {
-                Content = IsLaunchCatalogRunning(entry) ? "Stop" : IsLaunchCatalogInstalled(entry) ? "Play" : "Install / Update",
+                Content = installing ?? (IsLaunchCatalogRunning(entry) ? "Stop" : IsLaunchCatalogInstalled(entry) ? "Play" : "Install / Update"),
                 Theme = Dialogs.Theme(IsLaunchCatalogRunning(entry) ? "PatriotRedButton" : IsLaunchCatalogInstalled(entry) ? "PlayButton" : "PatriotBlueButton"),
-                Padding = new Thickness(10, 5), Tag = entry, Margin = new Thickness(6, 0, 0, 0), IsEnabled = !_cnfBusy
+                Padding = new Thickness(10, 5), Tag = entry, Margin = new Thickness(6, 0, 0, 0),
+                IsEnabled = entry.Pengvin ? installing == null : !_cnfBusy
             };
+            if (entry.Pengvin)
+                ToolTip.SetTip(primary, IsLaunchCatalogInstalled(entry)
+                    ? "Opens PengVIn's own launcher. It keeps PengVIn up to date."
+                    : "Installs PengVIn with its signed installer. It builds from source, which takes a while.");
             primary.Click += IsLaunchCatalogInstalled(entry) ? PortwatchLaunchPlay_Click : PortwatchLaunchInstall_Click;
             Grid.SetColumn(primary, 1);
             buttons.Children.Add(primary);
@@ -524,7 +533,11 @@ public partial class MainWindow
 
     private void OpenLaunchRunnerSettings(LaunchCatalogEntry entry)
     {
-        if (entry.Cnf is { } cnf)
+        if (entry.Pengvin)
+        {
+            if (PengvinService.InstalledExe() != null) OpenPengvinLauncher();
+        }
+        else if (entry.Cnf is { } cnf)
         {
             CnfSelectRunner(cnf);
             CnfNavButton.IsChecked = true;
@@ -636,6 +649,11 @@ public partial class MainWindow
     internal void PortwatchLaunchInstall_Click(object? sender, RoutedEventArgs e)
     {
         if (sender is not Button { Tag: LaunchCatalogEntry entry } || !entry.Supported) return;
+        if (entry.Pengvin)
+        {
+            _ = InstallPengvinAsync();
+            return;
+        }
         if (entry.Profile is { } profile)
         {
             RunnerBox.SelectedItem = profile;
@@ -651,6 +669,11 @@ public partial class MainWindow
     internal void PortwatchLaunchPlay_Click(object? sender, RoutedEventArgs e)
     {
         if (sender is not Button { Tag: LaunchCatalogEntry entry }) return;
+        if (entry.Pengvin)
+        {
+            OpenPengvinLauncher();
+            return;
+        }
         if (entry.Profile is { } profile)
         {
             RunnerBox.SelectedItem = profile;

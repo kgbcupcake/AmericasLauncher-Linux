@@ -449,7 +449,7 @@ internal sealed class WelcomeSetup
         [
             ("Home", "Press Play to start the game with your runner. If you skipped the runner, press Start setup here first."),
             ("Larp Based", "Install, update and start VODKA, Vodka-RDNA, Larpcity, Gimzzy, VIctory - Bogdy, MiniXS and the original CNF."),
-            ("Launch", "Install, update and build the other runners."),
+            ("Launchers", "Open the other launchers, and install, update and build the other runners."),
             ("Mods", "Add mods to your runners and open their mod folders."),
             ("Save", "Back up your saves and move them between runners."),
             ("Settings", "Change the game folder, the exe, Proton, the language and more."),

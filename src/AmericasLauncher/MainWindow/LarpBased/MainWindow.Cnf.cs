@@ -30,8 +30,10 @@ public partial class MainWindow
     private const string CnfPageUrl = CnfSite + "/" + CnfRepo + "/";
     private const string CommunityApi = "https://git.larpcity.xyz/api/v1/repos/larpcity/larp";
     private const string CommunityPageUrl = "https://git.larpcity.xyz/larpcity/larp";
+    /// <summary>VODKA lives on git.gtahub.st (Gitea's API); GitHub (skuza-oss/vodka, now answering 451) is only a fallback.</summary>
+    private const string VodkaRepo = "skuza/vodka";
     private const string VodkaApi = "https://api.github.com/repos/skuza-oss/vodka";
-    private const string VodkaPageUrl = "https://github.com/skuza-oss/vodka";
+    private const string VodkaPageUrl = CnfSite + "/" + VodkaRepo;
     private const string GimzzyRepo = "gimzzy/GimzzyLarp";
     private const string GimzzyPageUrl = CnfSite + "/" + GimzzyRepo;
     private const string VodkaRdnaApi = "https://api.github.com/repos/VGLALALA/vodka-rdna";
@@ -339,7 +341,7 @@ public partial class MainWindow
             CnfRunner.Bogdy => "Install downloads the newest VIctory - Bogdy release (git.victorybogdy.com/victory-bogdy/victory-bogdy), checks it against the release's SHA256SUMS.txt and unpacks it into VIctoryBogdy beside your other data. Nothing is built. Play starts the package's own linux/play.sh, which runs it under Proton through umu-launcher (umu-run must be installed). Its saves, settings and mods stay when you update.",
             CnfRunner.Gimzzy => "Install downloads the newest GimzzyLarp zip from git.gtahub.st/gimzzy/GimzzyLarp (a larp build with its own fixes), extracts it and writes game-dir.txt with your Game Folder. Play starts bin\\larp.exe with what its launch.ps1 would set: options.ini, bin\\extra-env.txt (else the release's defaults), its keyboard bindings and its DLSS and FSR files.",
             CnfRunner.VodkaRdna => "Install downloads vodka-rdna-win64.zip from github.com/VGLALALA/vodka-rdna (VODKA for AMD Radeon cards, RDNA 2 and 3), extracts it and writes game-dir.txt with your Game Folder. Play starts vodka.exe. Runtime downloads its replacement shaders, Direct3D 12 and FSR beside it. Use FSR: the DLSS options need an NVIDIA card.",
-            CnfRunner.Vodka => "Install downloads vodka-win64.zip from github.com/skuza-oss/vodka (NVIDIA RTX only), extracts it and writes game-dir.txt with your Game Folder. Play starts vodka.exe. Its runtimes (Direct3D, DLSS...) are installed by vodka-launcher.exe or scripts\\get-runtimes.ps1.",
+            CnfRunner.Vodka => "Install downloads vodka-win64.zip from git.gtahub.st/skuza/vodka (NVIDIA RTX only), extracts it and writes game-dir.txt with your Game Folder. Play starts vodka.exe. Its runtimes (Direct3D, DLSS...) are installed by vodka-launcher.exe or scripts\\get-runtimes.ps1.",
             CnfRunner.MiniXs => "Install downloads MiniXS.exe from github.com/Androtim/MiniXS (NVIDIA and AMD), checks its SHA-256 and writes game-dir.txt with your Game Folder. Play starts MiniXS.exe. Run MiniXS.exe get-d3d12 once for its Direct3D 12 Agility SDK; MiniXS-Launcher also manages its runtimes.",
             CnfRunner.Lmb => "Install downloads a release of github.com/larp-more-better/larp-more-better, checks it against the SHA-256 GitHub gives for it and extracts it. 0.8.0 and later start through larp-launcher.exe under Proton with one of five presets; the game folder is written to lmb.toml, and your in-game (F10) settings are kept until you pick another preset. Older releases run bin/launch.ps1 with PowerShell 7 and umu-run.",
             _ => "Install downloads larp.zip, extracts it and writes game-dir.txt with your Game Folder. Play runs series-s.cmd or series-x.cmd.",
@@ -380,6 +382,20 @@ public partial class MainWindow
     /// <summary>A repository on git.gtahub.st (Gitea's API): the original CNF's, or Gimzzy's.</summary>
     private static Task<JsonElement> GetGiteaAsync(string repo, string path) => GetJsonAsync($"{CnfSite}/api/v1/repos/{repo}/{path}");
 
+    /// <summary>
+    /// A VODKA release request: git.gtahub.st first, then GitHub when gtahub cannot answer (its error is the one kept
+    /// when both fail). <paramref name="giteaPath"/> and <paramref name="gitHubPath"/> differ only in the paging query.
+    /// </summary>
+    private static async Task<JsonElement> GetVodkaAsync(string giteaPath, string gitHubPath)
+    {
+        try { return await GetGiteaAsync(VodkaRepo, giteaPath); }
+        catch (Exception first) when (first is System.Net.Http.HttpRequestException or TaskCanceledException or JsonException)
+        {
+            try { return await GetJsonAsync($"{VodkaApi}/{gitHubPath}"); }
+            catch (Exception) { throw first; }
+        }
+    }
+
     /// <summary>The shown runner's repository on git.gtahub.st.</summary>
     private string CnfGiteaRepo => CnfIsGimzzy ? GimzzyRepo : CnfRepo;
 
@@ -391,7 +407,7 @@ public partial class MainWindow
         if (!network) return what + ": " + ex.Message;
         if (CnfIsBogdy)
             return "Could not connect to git.victorybogdy.com. The site may be blocked on your network or temporarily unavailable. Check your internet connection, then try again.";
-        return CnfIsCommunity || CnfIsVodka || CnfIsMiniXs || CnfIsLmb
+        return CnfIsCommunity || CnfIsVodkaRdna || CnfIsMiniXs || CnfIsLmb
             ? "Could not connect to github.com. Check your internet connection, then try again."
             : "Could not connect to git.gtahub.st. The site may be blocked on your network or temporarily unavailable. Check your internet connection (or try a different network), then try again.";
     }
@@ -422,8 +438,9 @@ public partial class MainWindow
                 NoteLatestRelease(CnfCommunityReleaseKey, build.Tag);
                 return true;
             }
-            var onGitHub = CnfIsVodka || CnfIsMiniXs || CnfIsLmb;
-            var release = onGitHub ? await GetJsonAsync($"{CnfGitHubApi}/releases/latest") : await GetGiteaAsync(CnfGiteaRepo, "releases/latest");
+            var onGitHub = CnfIsVodkaRdna || CnfIsMiniXs || CnfIsLmb;
+            var release = CnfActive == CnfRunner.Vodka ? await GetVodkaAsync("releases/latest", "releases/latest")
+                : onGitHub ? await GetJsonAsync($"{CnfGitHubApi}/releases/latest") : await GetGiteaAsync(CnfGiteaRepo, "releases/latest");
             var tag = JsonText(release, "tag_name");
             var url = CnfAssetUrl(release);
             if (tag.Length == 0 || url.Length == 0) throw new InvalidOperationException($"the newest release has no {CnfAssetName}.");
@@ -536,7 +553,8 @@ public partial class MainWindow
                 list.AddRange(BogdyPackage.Parse(await GetJsonAsync(BogdyPackage.ReleasesApi)).Select(r => new CnfBuild(r.Tag, r.Tag, r.Parts[0].Url, r.Prerelease)));
             var releases = CnfIsBogdy ? default : CnfIsCommunity
                 ? await GetCommunityReleasesAsync()
-                : CnfIsVodka || CnfIsMiniXs || CnfIsLmb ? await GetJsonAsync($"{CnfGitHubApi}/releases?per_page=30")
+                : CnfActive == CnfRunner.Vodka ? await GetVodkaAsync("releases?limit=30", "releases?per_page=30")
+                : CnfIsVodkaRdna || CnfIsMiniXs || CnfIsLmb ? await GetJsonAsync($"{CnfGitHubApi}/releases?per_page=30")
                 : await GetGiteaAsync(CnfGiteaRepo, "releases?limit=30");
             if (releases.ValueKind == JsonValueKind.Array)
                 foreach (var release in releases.EnumerateArray())

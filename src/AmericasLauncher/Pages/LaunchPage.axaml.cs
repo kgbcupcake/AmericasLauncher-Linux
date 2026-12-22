@@ -53,6 +53,8 @@ public partial class LaunchPage : UserControl
         if (Host is { } host) await host.OpenVimpCardAsync(setup: true);
     }
 
+    private void PengvinLauncher_Click(object? sender, RoutedEventArgs e) => Host?.OpenPengvinLauncher();
+
     private void RunnerCatalogSearch_Changed(object? sender, TextChangedEventArgs e) => Host?.PortwatchLaunchSearchChanged();
     private void RunnerCatalogRefresh_Click(object? sender, RoutedEventArgs e) => Host?.RefreshPortwatchLaunchCatalog();
     private void RunnerCatalogManage_Click(object? sender, RoutedEventArgs e) => Host?.ManagePortwatchLaunchRunners();

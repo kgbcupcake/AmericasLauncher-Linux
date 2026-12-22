@@ -247,7 +247,7 @@
                             <RadioButton x:Name="LaunchNavButton" GroupName="Nav" Theme="{StaticResource NavRadioStyle}" Checked="Nav_Checked">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Classes="Glyph" Text="&#xF135;" VerticalAlignment="Center"/>
-                                    <TextBlock Text="Launch" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Launchers" VerticalAlignment="Center"/>
                                     <Border x:Name="LaunchUpdateBadge" Classes="Badge" IsVisible="False"><TextBlock Text="UPDATE"/></Border>
                                 </StackPanel>
                             </RadioButton>

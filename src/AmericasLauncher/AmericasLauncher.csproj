@@ -44,6 +44,9 @@
     <Content Include="..\..\scripts\linux-start.sh" Link="start.sh" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
              Condition="'$(RuntimeIdentifier)' == '' Or $(RuntimeIdentifier.StartsWith('linux'))" />
     <AvaloniaResource Include="assets\americas-logo.ico" />
+    <!-- PengVIn's own signed installer, run by its Launchers card (assets/pengvin/README.md). -->
+    <Content Include="assets\pengvin\install.sh" Link="pengvin-install.sh" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
+             Condition="'$(RuntimeIdentifier)' == '' Or $(RuntimeIdentifier.StartsWith('linux'))" />
   </ItemGroup>
 
 </Project>

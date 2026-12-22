@@ -2024,7 +2024,7 @@ Working ||| İşleniyor
 Update available ||| Güncelleme var
 # ---- Vodka-RDNA on Larp Based
 VODKA for AMD Radeon cards ||| AMD Radeon kartları için VODKA
-VODKA replacement shaders (latest, from skuza-oss/vodka) ||| VODKA yedek gölgelendiricileri (en yeni, skuza-oss/vodka'dan)
+VODKA replacement shaders (latest, from gtahub skuza/vodka) ||| VODKA yedek gölgelendiricileri (en yeni, gtahub skuza/vodka'dan)
 # ---- VODKA's game options
 Weather fix ||| Hava düzeltmesi
 Allow tearing ||| Yırtılmaya izin ver

@@ -1640,7 +1640,7 @@ Working ||| 處理中
 Update available ||| 有可用更新
 # ---- Vodka-RDNA on Larp Based
 VODKA for AMD Radeon cards ||| 適用於 AMD Radeon 顯示卡的 VODKA
-VODKA replacement shaders (latest, from skuza-oss/vodka) ||| VODKA 替換著色器（最新版，來自 skuza-oss/vodka）
+VODKA replacement shaders (latest, from gtahub skuza/vodka) ||| VODKA 替換著色器（最新版，來自 gtahub skuza/vodka）
 # ---- VODKA's game options
 Weather fix ||| 天氣修正
 Allow tearing ||| 允許畫面撕裂

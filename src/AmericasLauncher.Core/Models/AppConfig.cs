@@ -64,7 +64,7 @@ public sealed class AppConfig
 
 
 
-    /// <summary>CNF page, VODKA (github.com/skuza-oss/vodka): the release tag unpacked into %LOCALAPPDATA%\CNF-Vodka.</summary>
+    /// <summary>CNF page, VODKA (git.gtahub.st/skuza/vodka): the release tag unpacked into %LOCALAPPDATA%\CNF-Vodka.</summary>
     public string CnfVodkaTag { get; set; } = "";
 
     /// <summary>The installed Vodka-RDNA release tag (empty: not installed by the launcher).</summary>

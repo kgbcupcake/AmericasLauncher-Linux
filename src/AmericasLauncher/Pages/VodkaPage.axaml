@@ -1,13 +1,13 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="AmericasLauncher.Pages.VodkaPage">
-    <!-- VODKA (github.com/skuza-oss/vodka): installed and played from the Larp Based page; this page opens VODKA's own
+    <!-- VODKA (git.gtahub.st/skuza/vodka): installed and played from the Larp Based page; this page opens VODKA's own
          launcher (vodka-launcher.exe), which installs its runtimes and has its own settings. -->
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel MaxWidth="1000" HorizontalAlignment="Left">
             <TextBlock VerticalAlignment="Center">
                 <Run Text="VODKA" FontSize="22" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}"/>
-                <Run Text="  by skuza-oss" FontSize="11.5" FontWeight="Normal" Foreground="{StaticResource TextDimBrush}"/>
+                <Run Text="  by skuza" FontSize="11.5" FontWeight="Normal" Foreground="{StaticResource TextDimBrush}"/>
             </TextBlock>
             <TextBlock Text="VODKA is installed and played from the Larp Based page. Its own launcher has VODKA's settings and, on Windows, installs the runtimes VODKA needs (Direct3D 12 Agility SDK, DLSS, Streamline, FSR). NVIDIA RTX cards only."
                        FontSize="12.5" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" Margin="0,4,0,14"/>

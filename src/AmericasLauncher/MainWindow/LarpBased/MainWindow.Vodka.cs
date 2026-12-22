@@ -127,7 +127,7 @@ public partial class MainWindow
         UpdateVodkaPage();
     }
 
-    // ---- Linux: VODKA's own launcher (github.com/skuza-oss/vodka, linux/README.md) ---------------------------------
+    // ---- Linux: VODKA's own launcher (git.gtahub.st/skuza/vodka, linux/README.md) ---------------------------------
 
     private const string VodkaLinuxAsset = "vodka-linux-x86_64.tar.gz";
     private bool _vodkaBusy;
@@ -308,21 +308,16 @@ public partial class MainWindow
     private async Task DownloadVodkaLinuxAsync(string? tag)
     {
         VodkaNote("Looking up the VODKA release...");
-        var api = tag == null
-            ? "https://api.github.com/repos/skuza-oss/vodka/releases/latest"
-            : $"https://api.github.com/repos/skuza-oss/vodka/releases/tags/{Uri.EscapeDataString(tag)}";
+        var path = tag == null ? "releases/latest" : $"releases/tags/{Uri.EscapeDataString(tag)}";
         string archiveUrl = "", sumsUrl = "", releaseTag;
-        using (var resp = await NvidiaHttp.GetAsync(api))
+        // git.gtahub.st first; GitHub (where VODKA used to be) only when gtahub cannot answer.
+        var release = await GetVodkaAsync(path, path);
+        releaseTag = JsonText(release, "tag_name");
+        foreach (var asset in release.GetProperty("assets").EnumerateArray())
         {
-            resp.EnsureSuccessStatusCode();
-            using var doc = System.Text.Json.JsonDocument.Parse(await resp.Content.ReadAsStringAsync());
-            releaseTag = JsonText(doc.RootElement, "tag_name");
-            foreach (var asset in doc.RootElement.GetProperty("assets").EnumerateArray())
-            {
-                var name = JsonText(asset, "name");
-                if (name == VodkaLinuxAsset) archiveUrl = JsonText(asset, "browser_download_url");
-                else if (name == "SHA256SUMS.txt") sumsUrl = JsonText(asset, "browser_download_url");
-            }
+            var name = JsonText(asset, "name");
+            if (name == VodkaLinuxAsset) archiveUrl = JsonText(asset, "browser_download_url");
+            else if (name == "SHA256SUMS.txt") sumsUrl = JsonText(asset, "browser_download_url");
         }
         if (archiveUrl.Length == 0 || sumsUrl.Length == 0)
         {

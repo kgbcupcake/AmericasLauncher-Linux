@@ -212,7 +212,7 @@ public partial class MainWindow
         // (its get-runtimes.ps1 "Shaders", which the list above cannot carry: its files come from VODKA's release).
         var shaderBox = new CheckBox
         {
-            Content = Localizer.T(rdna ? "Vodka-RDNA replacement shaders (matched to this release)" : "VODKA replacement shaders (latest, from skuza-oss/vodka)") + (shadersThere ? "  (installed)" : ""),
+            Content = Localizer.T(rdna ? "Vodka-RDNA replacement shaders (matched to this release)" : "VODKA replacement shaders (latest, from gtahub skuza/vodka)") + (shadersThere ? "  (installed)" : ""),
             IsChecked = !shadersThere, Margin = new Thickness(0, 0, 0, 8), FontSize = 13, Foreground = Hex("#E2E8F0"),
         };
         // DLSS 5 Neural Rendering (NVIDIA only, not in VODKA's list): its own pinned archive, one build per card generation.

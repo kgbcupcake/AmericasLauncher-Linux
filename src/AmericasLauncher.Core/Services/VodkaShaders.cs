@@ -10,7 +10,7 @@ namespace AmericasLauncher.Services;
 /// <summary>
 /// VODKA's replacement shaders (shader-replace\*.dxil), which vodka.exe needs beside it. Vodka-RDNA's releases hold none:
 /// its scripts\get-runtimes.ps1 ("Shaders", Sync-LatestOgVodkaShaders) takes them from the newest release of VODKA
-/// itself (skuza-oss/vodka): vodka-win64.zip, checked against that release's SHA256SUMS.txt, and only the files under
+/// itself (git.gtahub.st/skuza/vodka, formerly github.com/skuza-oss/vodka): vodka-win64.zip, checked against that release's SHA256SUMS.txt, and only the files under
 /// shader-replace\ taken out. This does the same, so no PowerShell is needed. A manifest beside them
 /// (shader-pack-manifest.json, the script's own) lets a second run with the same release do nothing.
 /// </summary>
@@ -18,9 +18,11 @@ public static class VodkaShaders
 {
     public const string Folder = "shader-replace";
     public const string ManifestFile = "shader-pack-manifest.json";
-    private const string LatestApi = "https://api.github.com/repos/skuza-oss/vodka/releases/latest";
+    /// <summary>Where VODKA's newest release is asked for, in order: its home on git.gtahub.st, then GitHub.</summary>
+    private static readonly string[] LatestApis =
+        ["https://git.gtahub.st/api/v1/repos/skuza/vodka/releases/latest", "https://api.github.com/repos/skuza-oss/vodka/releases/latest"];
     private static readonly string[] TrustedHosts =
-        ["github.com", "api.github.com", "objects.githubusercontent.com", "release-assets.githubusercontent.com", "codeload.github.com"];
+        ["git.gtahub.st", "github.com", "api.github.com", "objects.githubusercontent.com", "release-assets.githubusercontent.com", "codeload.github.com"];
 
     /// <summary>Whether the folder has replacement shaders (at least one .dxil in shader-replace).</summary>
     public static bool Present(string runnerFolder)
@@ -83,7 +85,7 @@ public static class VodkaShaders
     /// </summary>
     public static async Task SyncAsync(HttpClient http, string runnerFolder, Action<string> log, CancellationToken ct = default)
     {
-        using var release = JsonDocument.Parse(await http.GetStringAsync(LatestApi, ct));
+        using var release = JsonDocument.Parse(await LatestReleaseJsonAsync(http, ct));
         var tag = release.RootElement.TryGetProperty("tag_name", out var t) ? t.GetString() ?? "" : "";
         string? zipUrl = null, sumsUrl = null;
         foreach (var asset in release.RootElement.GetProperty("assets").EnumerateArray())
@@ -96,7 +98,7 @@ public static class VodkaShaders
         if (zipUrl == null || sumsUrl == null) throw new InvalidDataException($"VODKA {tag} has no vodka-win64.zip or SHA256SUMS.txt.");
         foreach (var url in new[] { zipUrl, sumsUrl })
             if (!Uri.TryCreate(url, UriKind.Absolute, out var u) || u.Scheme != "https" || !TrustedHosts.Contains(u.Host.ToLowerInvariant()))
-                throw new InvalidDataException("Refusing a VODKA download from outside GitHub: " + url);
+                throw new InvalidDataException("Refusing a VODKA download from outside git.gtahub.st and GitHub: " + url);
 
         var expected = ShaFor(await http.GetStringAsync(sumsUrl, ct), "vodka-win64.zip")
                        ?? throw new InvalidDataException($"VODKA {tag}'s SHA256SUMS.txt does not list vodka-win64.zip.");
@@ -127,6 +129,20 @@ public static class VodkaShaders
         {
             try { Directory.Delete(stage, recursive: true); } catch (IOException) { /* a temp folder */ }
         }
+    }
+
+    /// <summary>The newest release's JSON from the first of <see cref="LatestApis"/> that answers; the first error when none does.</summary>
+    private static async Task<string> LatestReleaseJsonAsync(HttpClient http, CancellationToken ct)
+    {
+        Exception? first = null;
+        foreach (var api in LatestApis)
+        {
+            try { return await http.GetStringAsync(api, ct); }
+            catch (HttpRequestException ex) { first ??= ex; }
+            catch (TaskCanceledException ex) when (!ct.IsCancellationRequested) { first ??= ex; }
+        }
+        System.Runtime.ExceptionServices.ExceptionDispatchInfo.Throw(first!);
+        throw first!;
     }
 
     /// <summary>The manifest names this release and archive, and every file it lists is there with its SHA-256.</summary>

@@ -7,7 +7,7 @@
             <StackPanel MaxWidth="1500" HorizontalAlignment="Left" Margin="0,0,0,16" Spacing="12">
                 <Grid ColumnDefinitions="*,Auto,Auto" Margin="0,0,12,0">
                     <StackPanel VerticalAlignment="Center">
-                        <TextBlock Text="LAUNCH" FontSize="26" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}"/>
+                        <TextBlock Text="LAUNCHERS" FontSize="26" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}"/>
                         <TextBlock Text="Open a launcher, or choose a community runner to install and play."
                                    FontSize="12.5" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" Margin="0,3,0,0"/>
                     </StackPanel>
@@ -88,6 +88,21 @@
                                 Margin="0,10,10,0" Width="30" Height="30" Click="VODKASetup_Click"
                                 ToolTip.Tip="VODKA setup and options" AutomationProperties.Name="VODKA setup and options">
                             <TextBlock Classes="Glyph" Text="&#xF013;" FontSize="12"/>
+                        </Button>
+                    </Grid>
+                    <!-- Shown once PengVIn is installed: it is a native Linux program with a launcher of its own. -->
+                    <Grid x:Name="PengvinLauncherTile" IsVisible="False" Width="300" Height="206" Margin="0,0,12,8">
+                        <Button Classes="LauncherTile" Theme="{StaticResource SecondaryButton}" Click="PengvinLauncher_Click"
+                                HorizontalAlignment="Stretch" VerticalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                                Padding="20" CornerRadius="14" Background="{StaticResource CardBrush}"
+                                BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1"
+                                ToolTip.Tip="PengVIn runs natively on Linux. NVIDIA support is experimental."
+                                AutomationProperties.Name="Open PengVIn launcher">
+                            <StackPanel Spacing="10" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <Image Source="/assets/launchers/pengvin.png" Width="76" Height="76" Stretch="Uniform"/>
+                                <TextBlock Text="PengVIn" FontSize="19" FontWeight="SemiBold" Foreground="{StaticResource TextBrightBrush}" HorizontalAlignment="Center"/>
+                                <TextBlock Text="Open launcher ↗" FontSize="12" Foreground="{StaticResource TextDimBrush}" HorizontalAlignment="Center"/>
+                            </StackPanel>
                         </Button>
                     </Grid>
                 </WrapPanel>
