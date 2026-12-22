@@ -12,18 +12,16 @@ internal static class GitInstallation
 
     // Use the same executable for the card, the dependency check and git operations. An installer
     // can finish while the launcher is open, so don't cache a missing or removed installation.
+    // Linux has no registry or Git for Windows: there Registry.CurrentUser is null, and reading it crashed every
+    // git command the launcher ran ("Object reference not set to an instance of an object"). Only PATH is searched.
     internal static Task<string?> FindAsync(CancellationToken ct) => Task.Run(
-        () => Find(Environment.GetEnvironmentVariable("PATH"), InstallRoots()), ct);
+        () => OperatingSystem.IsWindows()
+            ? Find(Environment.GetEnvironmentVariable("PATH"), InstallRoots())
+            : FindOnPath(Environment.GetEnvironmentVariable("PATH"), ':', "git"), ct);
 
     internal static string? Find(string? path, IEnumerable<string> roots)
     {
-        foreach (var entry in (path ?? "").Split(';', StringSplitOptions.RemoveEmptyEntries))
-        {
-            var dir = entry.Trim().Trim('"');
-            if (!Path.IsPathFullyQualified(dir)) continue;
-            var file = Path.Combine(dir, "git.exe");
-            if (File.Exists(file)) return file;
-        }
+        if (FindOnPath(path, ';', "git.exe") is { } onPath) return onPath;
         foreach (var root in roots)
         {
             if (!Path.IsPathFullyQualified(root)) continue;
@@ -36,6 +34,19 @@ internal static class GitInstallation
         return null;
     }
 
+    internal static string? FindOnPath(string? path, char separator, string name)
+    {
+        foreach (var entry in (path ?? "").Split(separator, StringSplitOptions.RemoveEmptyEntries))
+        {
+            var dir = entry.Trim().Trim('"');
+            if (!Path.IsPathFullyQualified(dir)) continue;
+            var file = Path.Combine(dir, name);
+            if (File.Exists(file)) return file;
+        }
+        return null;
+    }
+
+    [System.Runtime.Versioning.SupportedOSPlatform("windows")]
     private static IEnumerable<string> InstallRoots()
     {
         foreach (var hive in new[] { Registry.CurrentUser, Registry.LocalMachine })
