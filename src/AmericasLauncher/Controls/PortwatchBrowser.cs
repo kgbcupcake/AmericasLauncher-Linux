@@ -42,12 +42,12 @@ internal sealed class PortwatchBrowser : UserControl
     private readonly Func<PortwatchRunner, Task<bool>>? _installVise;
     private readonly List<string> _favourites;
     private readonly Action _saveFavourites;
-    private readonly Button _favourite = Btn("☆ Add to favourites", false);
+    private readonly Button _favourite = ModCatalogKit.Outline("", "☆ Add to favourites");
 
     /// <summary>The category entry that lists the starred mods.</summary>
     private const string FavouritesKey = "favourites";
-    /// <summary>The category entry that lists every mod found installed in any runner.</summary>
-    private const string InstalledKey = "installed";
+    /// <summary>The install-status entries: installed in any runner, in none, or with a newer release found.</summary>
+    private const string InstalledKey = "installed", NotInstalledKey = "not-installed", UpdatesKey = "updates";
 
     private bool IsFavourite(PortwatchMod mod) => _favourites.Contains(mod.Id, StringComparer.OrdinalIgnoreCase);
     private (string ModId, string Build)? _pendingMod;
@@ -57,7 +57,8 @@ internal sealed class PortwatchBrowser : UserControl
         if (_catalog == null) { _pendingMod = (modId, build); return; }
         if (_catalog.Mods.FirstOrDefault(m => m.Id == modId) is not { } mod) return;
         _category.SelectedIndex = 0;
-        _compatible.IsChecked = false;
+        _state.SelectedIndex = 0;
+        _compat.SelectedIndex = 0;
         _runner.SelectedItem = _runner.Items.OfType<Choice>().FirstOrDefault(c => c.Key == build);
         _search.Text = mod.Name;
         Filter();
@@ -80,12 +81,24 @@ internal sealed class PortwatchBrowser : UserControl
     private bool _closing, _filtering;
 
     // The page
-    private readonly TextBox _search = new() { Watermark = "Search mods or creators", MaxLength = 150, Height = 36 };
-    private readonly ComboBox _category = new() { Height = 36, HorizontalAlignment = HorizontalAlignment.Stretch };
-    private readonly ComboBox _sort = new() { Height = 36, HorizontalAlignment = HorizontalAlignment.Stretch };
-    private readonly WrapPanel _categoryTabs = new() { Orientation = Orientation.Horizontal };
-    private readonly ComboBox _runner = new() { Height = 36, Width = 230, IsEnabled = false };
-    private readonly CheckBox _compatible = new() { Content = "Only reported working", IsEnabled = false, Margin = new Thickness(16, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
+    // The search text comes from the Mods page's header (SetSearch); this box is not shown.
+    private readonly TextBox _search = new() { MaxLength = 150 };
+    private readonly ComboBox _category = ModCatalogKit.Dropdown(150);
+    private readonly ComboBox _compat = ModCatalogKit.Dropdown(150);
+    private readonly ComboBox _state = ModCatalogKit.Dropdown(150);
+    private readonly ComboBox _sort = ModCatalogKit.Dropdown(150);
+    private readonly ComboBox _runner = ModCatalogKit.Dropdown(160);
+    private readonly StackPanel _moreFilters = new() { Orientation = Orientation.Horizontal, Spacing = 8, Margin = new Thickness(0, 10, 0, 0), IsVisible = false };
+    private bool _gridView;
+    private readonly Button _viewToggle = ModCatalogKit.Square(ModCatalogKit.ListView, 36);
+    // The selected mod's header
+    private readonly (Border Frame, Image Image) _banner = ModCatalogKit.Thumbnail(double.NaN, 150, 0);
+    private readonly (Border Frame, Image Image) _icon = ModCatalogKit.Thumbnail(84, 84, 10, ModCatalogKit.Accent);
+    private readonly TextBlock _author = new() { FontSize = 13, FontWeight = FontWeight.SemiBold, Foreground = ModCatalogKit.Accent, Cursor = new Cursor(StandardCursorType.Hand) };
+    private readonly ContentControl _installedPill = new() { VerticalAlignment = VerticalAlignment.Center };
+    private readonly Button _star = ModCatalogKit.Square("☆", 36);
+    private readonly Button _detailMenu = ModCatalogKit.Square(ModCatalogKit.Ellipsis, 36);
+    private readonly StackPanel _compatRows = new();
     private readonly ItemsControl _results = new();
     private readonly ScrollViewer _resultsScroll = new()
     {
@@ -93,10 +106,10 @@ internal sealed class PortwatchBrowser : UserControl
         HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled
     };
     private Row? _selectedRow;
-    private const int ModsPerPage = 16;
+    private const int ModsPerPage = 40;
     private int _pageIndex;
     private (string Search, string? Category, string? Build, int Sort)? _pageFilter;
-    private readonly Button _previousPage = Btn("Previous 16", false);
+    private readonly Button _previousPage = Btn("Previous page", false);
     private sealed record NextPage;
     private bool _hasNextPage;
     private readonly TextBlock _pageStatus = new()
@@ -108,7 +121,7 @@ internal sealed class PortwatchBrowser : UserControl
     private readonly TextBlock _count = new() { FontSize = 11, FontWeight = FontWeight.SemiBold, Foreground = Hex("#CBD5E1"), VerticalAlignment = VerticalAlignment.Center };
     private readonly TextBlock _status = new() { FontSize = 12.5, Foreground = Hex("#FBBF24"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 10, 0, 0), IsVisible = false };
     private readonly StackPanel _toolbar = new() { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
-    private readonly Button _refresh = Btn("Refresh", false);
+    private readonly Button _refresh = ModCatalogKit.Link("Refresh");
     private readonly Button _checkUpdates = Btn("Check for updates", false);
     private readonly Button _updateAll = Btn("Update all", true);
     private readonly Button _updatesCancel = Btn("Cancel", false);
@@ -132,16 +145,13 @@ internal sealed class PortwatchBrowser : UserControl
     private readonly Grid _catalogView = new();
     private readonly ScrollViewer _details = new() { VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto, IsVisible = false };
     private readonly StackPanel _actions = new() { Margin = new Thickness(0, 10, 0, 0), IsVisible = false };
-    private readonly TextBlock _badge = new() { FontSize = 11, FontWeight = FontWeight.SemiBold, Foreground = Hex("#BFDBFE"), TextWrapping = TextWrapping.Wrap };
-    private readonly TextBlock _modName = new() { FontSize = 18, FontWeight = FontWeight.SemiBold, Foreground = Hex("#F8FAFC"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 3) };
-    private readonly TextBlock _repo = new() { FontSize = 12, Foreground = Hex("#94A3B8") };
-    private readonly TextBlock _summary = new() { FontSize = 13, Foreground = Hex("#CBD5E1"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 10, 0, 6) };
-    private readonly WrapPanel _reports = new();
-    private readonly TextBlock _reportNote = new() { FontSize = 12, Foreground = Hex("#94A3B8"), Margin = new Thickness(0, 3, 0, 0) };
+    private readonly TextBlock _modName = new() { FontSize = 26, FontWeight = FontWeight.Bold, Foreground = ModCatalogKit.Bright, TextWrapping = TextWrapping.Wrap };
+    private readonly TextBlock _summary = new() { FontSize = 13, Foreground = ModCatalogKit.Text, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 12, 0, 12) };
+    private readonly TextBlock _reportNote = new() { FontSize = 12, Foreground = ModCatalogKit.Dim, Margin = new Thickness(0, 0, 0, 10) };
     private readonly ComboBox _files = new() { IsVisible = false, HorizontalAlignment = HorizontalAlignment.Stretch, Margin = new Thickness(0, 0, 0, 8) };
-    private readonly StackPanel _installed = new() { Margin = new Thickness(0, 0, 0, 10), Spacing = 6 };
-    private readonly TextBlock _runnerNote = new() { FontSize = 12, Foreground = Hex("#94A3B8"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 9) };
-    private readonly Button _review = Btn("Review install", true);
+    private readonly StackPanel _installed = new() { Margin = new Thickness(0, 4, 0, 0) };
+    private readonly TextBlock _runnerNote = new() { FontSize = 12, Foreground = ModCatalogKit.Dim, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 10) };
+    private readonly Button _review = ModCatalogKit.Primary(ModCatalogKit.Download, "Review install");
     private readonly Button _fromFile = Btn("Install from file…", false);
     private readonly Button _build = Btn("Build from source", false);
     /// <summary>Mods whose GitHub repository has no release file to install, so building from source is offered.</summary>
@@ -190,26 +200,46 @@ internal sealed class PortwatchBrowser : UserControl
         _search.Text = initialSearch ?? "";
 
         _category.Items.Add(new Choice(null, T("All categories")));
-        _category.Items.Add(new Choice(FavouritesKey, "★ " + T("Favourites")));
-        _category.Items.Add(new Choice(InstalledKey, "✓ " + T("Installed")));
         foreach (var pair in PortwatchCatalog.Categories) _category.Items.Add(new Choice(pair.Key, T(pair.Value)));
         _category.SelectedIndex = 0;
-        foreach (var s in new[] { T("Most liked"), T("Newest"), T("Name") }) _sort.Items.Add(s);
+        _compat.Items.Add(new Choice(null, T("All compatibility")));
+        _compat.SelectedIndex = 0;
+        ToolTip.SetTip(_compat, "Only mods players reported working on this runner.");
+        foreach (var choice in new[] { new Choice(null, T("All install status")), new Choice(InstalledKey, T("Installed")),
+                     new Choice(NotInstalledKey, T("Not installed")), new Choice(UpdatesKey, T("Updates available")),
+                     new Choice(FavouritesKey, T("Favourites")) })
+            _state.Items.Add(choice);
+        _state.SelectedIndex = 0;
+        foreach (var s in new[] { T("Most liked"), T("Newest"), T("Name") }) _sort.Items.Add(new Choice(s, T("Sort:") + " " + s));
         _sort.SelectedIndex = 0;
+        _sort.Margin = new Thickness(0);
+        ToolTip.SetTip(_runner, "The runner Install puts the mod into.");
 
         _search.TextChanged += (_, _) => { if (!_filtering && _catalog != null) Filter(); };
         _category.SelectionChanged += (_, _) => { if (!_filtering && _catalog != null) Filter(); };
+        _compat.SelectionChanged += (_, _) => { if (!_filtering && _catalog != null) Filter(); };
+        _state.SelectionChanged += (_, _) => { if (!_filtering && _catalog != null) Filter(); };
         _sort.SelectionChanged += (_, _) => { if (!_filtering && _catalog != null) Filter(); };
-        _compatible.IsCheckedChanged += (_, _) => { if (!_filtering && _catalog != null) Filter(); };
         _runner.SelectionChanged += (_, _) =>
         {
             if (_filtering) return;
-            _compatible.IsEnabled = Build != null;
-            if (Build == null) _compatible.IsChecked = false;
             if (_catalog != null) Filter();
         };
-        _results.ItemTemplate = new FuncDataTemplate<object>((item, _) => item is Row row ? RowView(row) : NextPageView(), false);
-        _results.ItemsPanel = new FuncTemplate<Panel?>(() => new WrapPanel());
+        _viewToggle.Click += (_, _) =>
+        {
+            _gridView = !_gridView;
+            _viewToggle.Content = ModCatalogKit.Icon(_gridView ? ModCatalogKit.ListView : ModCatalogKit.GridView, 13, ModCatalogKit.Text);
+            _results.ItemsPanel = _gridView ? new FuncTemplate<Panel?>(() => new WrapPanel()) : new FuncTemplate<Panel?>(() => new StackPanel());
+            if (_catalog != null) Filter();
+        };
+        ToolTip.SetTip(_viewToggle, "Switch between the list and picture cards.");
+        _star.Click += (_, _) => ToggleFavourite();
+        ToolTip.SetTip(_star, "Add to favourites or remove from them.");
+        _author.PointerPressed += (_, _) => Open(Selected?.RepoUrl);
+        _detailMenu.Flyout = new MenuFlyout();
+        ((MenuFlyout)_detailMenu.Flyout).Opening += (_, _) => FillDetailMenu();
+        _results.ItemTemplate = new FuncDataTemplate<object>((item, _) => item is Row row ? (_gridView ? CardView(row) : RowView(row)) : NextPageView(), false);
+        _results.ItemsPanel = new FuncTemplate<Panel?>(() => new StackPanel());
         _previousPage.Click += (_, _) => { if (_pageIndex > 0) { _pageIndex--; Filter(); ScrollToPageStart(); } };
         _files.SelectionChanged += (_, _) => { if (_files.IsVisible) _review.IsEnabled = _files.SelectedItem != null; };
         _review.Click += async (_, _) => await ReviewAsync();
@@ -227,7 +257,7 @@ internal sealed class PortwatchBrowser : UserControl
         Content = BuildLayout();
         KeyDown += (_, e) =>
         {
-            if (e.Key == Key.Escape && !_sort.IsDropDownOpen && !_runner.IsDropDownOpen && !_files.IsDropDownOpen)
+            if (e.Key == Key.Escape && !_sort.IsDropDownOpen && !_runner.IsDropDownOpen && !_files.IsDropDownOpen && !_category.IsDropDownOpen && !_compat.IsDropDownOpen && !_state.IsDropDownOpen)
             {
                 GoBack();
                 e.Handled = true;
@@ -235,7 +265,61 @@ internal sealed class PortwatchBrowser : UserControl
         };
     }
 
+    /// <summary>The icon for a PortWatch category, as on its chip.</summary>
+    private static string CategoryGlyph(string category) => category switch
+    {
+        "launchers" => ModCatalogKit.Rocket,
+        "menus" => ModCatalogKit.Layers,
+        "multiplayer" => ModCatalogKit.Users,
+        "hooks" => ModCatalogKit.Code,
+        "graphics" => ModCatalogKit.Image,
+        "fixes" => ModCatalogKit.Wrench,
+        "fun" => ModCatalogKit.Gamepad,
+        _ => ModCatalogKit.Cube
+    };
+
+    /// <summary>The ⋯ menu of a mod: its pages and favourites.</summary>
+    private IEnumerable<(string, Action)> ModMenu(PortwatchMod mod) =>
+    [
+        (T(IsFavourite(mod) ? "Remove from favourites" : "Add to favourites"), () => ToggleFavourite(mod)),
+        (T("Open on Portwatch"), () => Open(mod.ProjectUrl)),
+        (T("Creator’s page"), () => Open(mod.RepoUrl)),
+    ];
+
+    /// <summary>One row of the list: picture, name, category, the two most reported runners and the install state.</summary>
     private Control RowView(Row row)
+    {
+        var (frame, image) = ModCatalogKit.Thumbnail(62, 46, 8);
+        if (row.Item.ImageUrl.Length > 0 || row.Item.AvatarUrl.Length > 0)
+            _ = MainWindow.Current?.LoadPortwatchImageAsync(image, row.Item.ImageUrl, row.Item.AvatarUrl);
+        var chips = row.Item.Reports.OrderByDescending(r => r.Total).Take(2)
+            .Select(r => (Control)ModCatalogKit.ReportChip($"{r.Name} {r.Yes}/{r.Total}", r.Positive)).ToList();
+        Control status = ModCatalogKit.StatusPill(row.Update ? "Update" : row.Installed ? "Installed" : "Not installed");
+        if (row.Update)
+        {
+            // The Update pill updates in place: it downloads the newer release and shows the usual review.
+            var due = _installs.Where(i => i.ModId == row.Item.Id && HasUpdate(i)).ToList();
+            var update = new Button { Content = status, Background = Brushes.Transparent, BorderThickness = new Thickness(0), Padding = new Thickness(0), Cursor = new Cursor(StandardCursorType.Hand) };
+            ToolTip.SetTip(update, string.Join("\n", due.Select(i => $"{i.RunnerName}: {i.Version} → {_latest[i.ModId][0].Tag}")));
+            update.Click += async (_, e) =>
+            {
+                e.Handled = true;
+                _selectedRow = row;
+                ShowDetails();
+                var pick = due.FirstOrDefault(i => i.Build == Build) ?? due.FirstOrDefault();
+                if (pick != null) await UpdateAsync(pick);
+            };
+            status = update;
+        }
+        var view = ModCatalogKit.Row(image, frame, row.Item.Name, row.Item.Author,
+            ModCatalogKit.CategoryChip(CategoryGlyph(row.Item.Category), T(PortwatchCatalog.Categories[row.Item.Category])),
+            chips, status, ModCatalogKit.MenuButton(ModMenu(row.Item), 30), row.Item.Id == Selected?.Id,
+            () => { _selectedRow = row; Filter(); });
+        ToolTip.SetTip(view, row.Item.Description.Length > 0 ? row.Item.Description : null);
+        return view;
+    }
+
+    private Control CardView(Row row)
     {
         var cover = new Grid { Height = 112, ClipToBounds = true };
         if (row.Item.ImageUrl.Length > 0 || row.Item.AvatarUrl.Length > 0)
@@ -394,16 +478,45 @@ internal sealed class PortwatchBrowser : UserControl
     {
         var root = new Grid { RowDefinitions = new RowDefinitions("Auto,*,Auto") };
 
-        // Title bar: back, title, count; toolbar or progress on the right.
-        var head = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), Margin = new Thickness(0, 0, 0, 16), Height = 38 };
-        var title = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
-        title.Children.Add(new TextBlock { Text = "Portwatch catalog", FontSize = 18, FontWeight = FontWeight.Bold, Foreground = Hex("#F8FAFC"), VerticalAlignment = VerticalAlignment.Center });
-        title.Children.Add(new Border { Background = Hex("#2A3550"), CornerRadius = new CornerRadius(6), Padding = new Thickness(7, 1, 7, 2), Margin = new Thickness(10, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, Child = _count });
-        head.Children.Add(title);
-        var site = Btn("Portwatch", false);
+        // Filter bar: category, compatibility, install status; the chevron shows the catalog's own links.
+        var filterGrid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto") };
+        var filterLabel = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 9, Margin = new Thickness(6, 0, 18, 0), VerticalAlignment = VerticalAlignment.Center };
+        filterLabel.Children.Add(ModCatalogKit.Icon(ModCatalogKit.Filter, 14, ModCatalogKit.Bright));
+        filterLabel.Children.Add(new TextBlock { Text = T("Filters"), FontSize = 14, FontWeight = FontWeight.Bold, Foreground = ModCatalogKit.Bright, VerticalAlignment = VerticalAlignment.Center });
+        filterGrid.Children.Add(filterLabel);
+        var dropdowns = new StackPanel { Orientation = Orientation.Horizontal };
+        dropdowns.Children.Add(_category);
+        dropdowns.Children.Add(_compat);
+        dropdowns.Children.Add(_state);
+        Grid.SetColumn(dropdowns, 1);
+        filterGrid.Children.Add(dropdowns);
+        var expand = ModCatalogKit.Square(ModCatalogKit.ChevronDown, 32);
+        expand.BorderBrush = Brushes.Transparent;
+        ToolTip.SetTip(expand, "More: the Portwatch site and Refresh.");
+        expand.Click += (_, _) =>
+        {
+            _moreFilters.IsVisible = !_moreFilters.IsVisible;
+            expand.Content = ModCatalogKit.Icon(_moreFilters.IsVisible ? ModCatalogKit.ChevronUp : ModCatalogKit.ChevronDown, 13, ModCatalogKit.Text);
+        };
+        Grid.SetColumn(expand, 2);
+        filterGrid.Children.Add(expand);
+        var site = ModCatalogKit.Link("Portwatch website");
         site.Click += (_, _) => Open("https://portwatch-vi.xyz/mods/");
         _toolbar.Children.Add(site);
         _toolbar.Children.Add(_refresh);
+        _moreFilters.Children.Add(_toolbar);
+        var filterStack = new StackPanel();
+        filterStack.Children.Add(filterGrid);
+        filterStack.Children.Add(_moreFilters);
+
+        // List: heading with the count, progress, sort and view switch; the rows; the pager.
+        var listHead = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto,Auto"), Margin = new Thickness(4, 0, 0, 14) };
+        var heading = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+        heading.Children.Add(new TextBlock { Text = T("Portwatch catalog"), FontSize = 19, FontWeight = FontWeight.Bold, Foreground = ModCatalogKit.Bright, VerticalAlignment = VerticalAlignment.Center });
+        heading.Children.Add(ModCatalogKit.CountPill(_count));
+        listHead.Children.Add(heading);
+        Grid.SetColumn(_sort, 2);
+        listHead.Children.Add(_sort);
         var cancel = Btn("Cancel", false);
         cancel.Click += (_, _) => _operation?.Cancel();
         DockPanel.SetDock(cancel, Dock.Right);
@@ -412,100 +525,99 @@ internal sealed class PortwatchBrowser : UserControl
         bar.Children.Add(_progress);
         _busy.Children.Add(cancel);
         _busy.Children.Add(bar);
-        var right = new Grid();
-        right.Children.Add(_toolbar);
-        right.Children.Add(_busy);
-        Grid.SetColumn(right, 1);
-        head.Children.Add(right);
-        root.Children.Add(head);
+        _busy.Margin = new Thickness(12, 0);
+        Grid.SetColumn(_busy, 1);
+        listHead.Children.Add(_busy);
+        _viewToggle.Margin = new Thickness(10, 0, 0, 0);
+        Grid.SetColumn(_viewToggle, 3);
+        listHead.Children.Add(_viewToggle);
 
-        // Catalog: category tabs, search and runner filters, an image-card grid, and the selected mod's details.
-        _catalogView.RowDefinitions = new RowDefinitions("*");
-
-        var body = new Grid { ColumnDefinitions = new ColumnDefinitions("1.55*,14,0.85*") };
-        var list = new Grid { RowDefinitions = new RowDefinitions("*,Auto") };
+        var list = new Grid { RowDefinitions = new RowDefinitions("Auto,*,Auto") };
+        list.Children.Add(listHead);
         _resultsScroll.Content = _results;
+        Grid.SetRow(_resultsScroll, 1);
         list.Children.Add(_resultsScroll);
+        Grid.SetRow(_empty, 1);
         list.Children.Add(_empty);
-        var pager = new WrapPanel { Margin = new Thickness(8, 10, 0, 8) };
+        var pager = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(4, 10, 0, 0) };
         pager.Children.Add(_previousPage);
         pager.Children.Add(_pageStatus);
-        Grid.SetRow(pager, 1);
+        Grid.SetRow(pager, 2);
         list.Children.Add(pager);
-        body.Children.Add(Card(list, new Thickness(4)));
-        var side = new Grid { RowDefinitions = new RowDefinitions("1.15*,12,*") };
-        var d = new StackPanel { Margin = new Thickness(0, 0, 4, 0), Spacing = 2 };
-        d.Children.Add(new Border { Background = Hex("#1E3A8A"), CornerRadius = new CornerRadius(4), Padding = new Thickness(8, 2), HorizontalAlignment = HorizontalAlignment.Left, Child = _badge });
-        d.Children.Add(_modName);
-        d.Children.Add(_repo);
-        d.Children.Add(_summary);
-        var links = new WrapPanel();
-        var project = Btn("Portwatch", false);
+
+        var left = new Grid { RowDefinitions = new RowDefinitions("Auto,14,*") };
+        left.Children.Add(ModCatalogKit.Card(filterStack, new Thickness(12, 10)));
+        var listCard = ModCatalogKit.Card(list, new Thickness(12, 16, 12, 12));
+        Grid.SetRow(listCard, 2);
+        left.Children.Add(listCard);
+
+        // Details: banner, picture, name and author, links, compatibility, then where it is installed and the actions.
+        var d = new StackPanel();
+        _banner.Frame.Height = 150;
+        _banner.Frame.HorizontalAlignment = HorizontalAlignment.Stretch;
+        d.Children.Add(_banner.Frame);
+        var inner = new StackPanel { Margin = new Thickness(22, 18, 22, 18) };
+        var header = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto") };
+        header.Children.Add(_icon.Frame);
+        var titles = new StackPanel { Margin = new Thickness(18, 2, 10, 0), VerticalAlignment = VerticalAlignment.Center, Spacing = 4 };
+        titles.Children.Add(_modName);
+        var by = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 5 };
+        by.Children.Add(new TextBlock { Text = T("by"), FontSize = 13, Foreground = ModCatalogKit.Text });
+        by.Children.Add(_author);
+        titles.Children.Add(by);
+        Grid.SetColumn(titles, 1);
+        header.Children.Add(titles);
+        var corner = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 6, 0, 0) };
+        corner.Children.Add(_installedPill);
+        corner.Children.Add(_star);
+        corner.Children.Add(_detailMenu);
+        Grid.SetColumn(corner, 2);
+        header.Children.Add(corner);
+        inner.Children.Add(header);
+        var textColumn = new StackPanel { Margin = new Thickness(102, 0, 0, 0) };
+        textColumn.Children.Add(_summary);
+        var links = new StackPanel { Orientation = Orientation.Horizontal };
+        var project = ModCatalogKit.Link(T("Portwatch"));
         project.Click += (_, _) => Open(Selected?.ProjectUrl);
-        var source = Btn("Creator’s page ↗", false);
+        var source = ModCatalogKit.Link(T("Creator’s page"));
         source.Click += (_, _) => Open(Selected?.RepoUrl);
         links.Children.Add(project);
         links.Children.Add(source);
-        d.Children.Add(links);
-        d.Children.Add(new Border { Height = 1, Background = Hex("#2E3A52"), Margin = new Thickness(0, 10, 0, 12) });
-        d.Children.Add(new TextBlock { Text = "Compatibility", FontSize = 14, FontWeight = FontWeight.SemiBold, Foreground = Hex("#F8FAFC") });
-        d.Children.Add(new TextBlock { Text = "Positive reports / total reports", FontSize = 12, Foreground = Hex("#94A3B8"), Margin = new Thickness(0, 4, 0, 8) });
-        d.Children.Add(_reports);
-        d.Children.Add(_reportNote);
+        textColumn.Children.Add(links);
+        inner.Children.Add(textColumn);
+        inner.Children.Add(new Border { Height = 1, Background = ModCatalogKit.PanelBorder, Margin = new Thickness(0, 20, 0, 16) });
+        inner.Children.Add(ModCatalogKit.SectionHeading(ModCatalogKit.Layers, T("Compatibility"), T("Positive reports / total reports")));
+        inner.Children.Add(_compatRows);
+        inner.Children.Add(_reportNote);
+        d.Children.Add(inner);
         _details.Content = d;
+
+        // The actions stay at the bottom of the panel, below the scrolling details.
+        _actions.Margin = new Thickness(18, 0, 18, 18);
         _actions.Children.Add(_installed);
         _actions.Children.Add(_files);
+        var runnerRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10, Margin = new Thickness(0, 0, 0, 8) };
+        runnerRow.Children.Add(new TextBlock { Text = T("Install to"), FontSize = 12.5, FontWeight = FontWeight.SemiBold, Foreground = ModCatalogKit.Text, VerticalAlignment = VerticalAlignment.Center });
+        _runner.Margin = new Thickness(0);
+        runnerRow.Children.Add(_runner);
+        _actions.Children.Add(runnerRow);
         _actions.Children.Add(_runnerNote);
-        var buttonRow = new WrapPanel();
+        var buttonRow = new Grid { ColumnDefinitions = new ColumnDefinitions("*,12,*") };
         buttonRow.Children.Add(_review);
-        buttonRow.Children.Add(_fromFile);
-        buttonRow.Children.Add(_build);
+        Grid.SetColumn(_favourite, 2);
         buttonRow.Children.Add(_favourite);
         _actions.Children.Add(buttonRow);
+        var side = new Grid { RowDefinitions = new RowDefinitions("*,Auto") };
+        side.Children.Add(_details);
         Grid.SetRow(_actions, 1);
-        d.Children.Add(_actions);
-        var detailsCard = Card(_details, new Thickness(14, 12));
-        side.Children.Add(detailsCard);
+        side.Children.Add(_actions);
+        var detailsCard = ModCatalogKit.Card(side, new Thickness(0));
 
-        var filterPanel = new StackPanel { Spacing = 8 };
-        var filterHeading = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, VerticalAlignment = VerticalAlignment.Center };
-        filterHeading.Children.Add(new TextBlock { Text = "⌕", FontSize = 18, Foreground = Hex("#FB3C8D"), VerticalAlignment = VerticalAlignment.Center });
-        filterHeading.Children.Add(new TextBlock { Text = "Find your mod", FontSize = 15, FontWeight = FontWeight.SemiBold, Foreground = Hex("#F8FAFC"), VerticalAlignment = VerticalAlignment.Center });
-        filterPanel.Children.Add(filterHeading);
-        _search.Height = 34;
-        filterPanel.Children.Add(_search);
-        var sortLabel = new TextBlock { Text = "Sort by", FontSize = 11, FontWeight = FontWeight.SemiBold, Foreground = Hex("#94A3B8") };
-        var sortRow = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,8,*"), VerticalAlignment = VerticalAlignment.Center };
-        sortRow.Children.Add(sortLabel);
-        Grid.SetColumn(_sort, 2);
-        _sort.Height = 32;
-        sortRow.Children.Add(_sort);
-        filterPanel.Children.Add(sortRow);
-        filterPanel.Children.Add(new Border { Height = 1, Background = Hex("#2E3A52"), Margin = new Thickness(0, 1) });
-        filterPanel.Children.Add(new TextBlock { Text = "Categories", FontSize = 11, FontWeight = FontWeight.SemiBold, Foreground = Hex("#94A3B8") });
-        var categoryScroll = new ScrollViewer
-        {
-            Content = _categoryTabs, MaxHeight = 118, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled,
-            VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto
-        };
-        filterPanel.Children.Add(categoryScroll);
-        filterPanel.Children.Add(new Border { Height = 1, Background = Hex("#2E3A52"), Margin = new Thickness(0, 1) });
-        var runnerTitle = new TextBlock { Text = "RUNNER", FontSize = 10, FontWeight = FontWeight.Bold, Foreground = Hex("#94A3B8"), Margin = new Thickness(0, 0, 0, 4) };
-        filterPanel.Children.Add(runnerTitle);
-        _runner.Height = 34;
-        _runner.Width = double.NaN;
-        _runner.HorizontalAlignment = HorizontalAlignment.Stretch;
-        filterPanel.Children.Add(_runner);
-        _compatible.Margin = new Thickness(0, 2, 0, 0);
-        filterPanel.Children.Add(_compatible);
-        var filtersCard = Card(filterPanel, new Thickness(14, 12));
-        Grid.SetRow(filtersCard, 2);
-        side.Children.Add(filtersCard);
-
-        var sideCard = side;
-        Grid.SetColumn(sideCard, 2);
-        body.Children.Add(sideCard);
-        Grid.SetRow(body, 0);
+        var body = new Grid { ColumnDefinitions = new ColumnDefinitions("1.3*,18,*") };
+        body.Children.Add(left);
+        Grid.SetColumn(detailsCard, 2);
+        body.Children.Add(detailsCard);
+        _catalogView.RowDefinitions = new RowDefinitions("*");
         _catalogView.Children.Add(body);
         Grid.SetRow(_catalogView, 1);
         root.Children.Add(_catalogView);
@@ -592,7 +704,7 @@ internal sealed class PortwatchBrowser : UserControl
     {
         var runners = _runners();
         var previous = Build;
-        var onlyWorking = _compatible.IsChecked == true;
+        var previousCompat = (_compat.SelectedItem as Choice)?.Key;
         _filtering = true;
         try
         {
@@ -603,32 +715,45 @@ internal sealed class PortwatchBrowser : UserControl
             var keep = runners.ToList().FindIndex(r => r.Build == previous);
             _runner.SelectedIndex = keep >= 0 ? keep + 1 : runners.Count > 0 ? 1 : 0;
             _runner.IsEnabled = runners.Count > 0;
-            _compatible.IsEnabled = Build != null;
-            _compatible.IsChecked = onlyWorking && Build != null;
+            _compat.Items.Clear();
+            _compat.Items.Add(new Choice(null, T("All compatibility")));
+            foreach (var runner in runners) _compat.Items.Add(new Choice(runner.Build, string.Format(T("Works on {0}"), runner.Name)));
+            _compat.SelectedItem = _compat.Items.OfType<Choice>().FirstOrDefault(c => c.Key == previousCompat) ?? _compat.Items[0];
         }
         finally { _filtering = false; }
+    }
 
+    /// <summary>The Mods page's search box.</summary>
+    internal void SetSearch(string text)
+    {
+        if ((_search.Text ?? "") != text) _search.Text = text;
     }
 
     private void Filter(bool refreshing = false)
     {
         if (_catalog == null) return;
-        BuildCategoryTabs();
         var previous = Selected?.Id;
         var search = (_search.Text ?? "").Trim();
         var category = (_category.SelectedItem as Choice)?.Key;
-        var build = _compatible.IsChecked == true ? Build : null;
-        var favourites = category == FavouritesKey;
-        var installed = category == InstalledKey;
-        var matches = _catalog.Mods.Where(m => m.Matches(search, favourites || installed ? null : category, build)
-            && (!favourites || IsFavourite(m)) && (!installed || IsInstalled(m)));
+        var build = (_compat.SelectedItem as Choice)?.Key;
+        var state = (_state.SelectedItem as Choice)?.Key;
+        var favourites = state == FavouritesKey;
+        var installed = state == InstalledKey;
+        var matches = _catalog.Mods.Where(m => m.Matches(search, category, build) && state switch
+        {
+            FavouritesKey => IsFavourite(m),
+            InstalledKey => IsInstalled(m),
+            NotInstalledKey => !IsInstalled(m),
+            UpdatesKey => _installs.Any(i => i.ModId == m.Id && HasUpdate(i)),
+            _ => true
+        });
         var sorted = _sort.SelectedIndex switch
         {
             1 => matches.OrderByDescending(m => m.Listed),
             2 => matches.OrderBy(m => m.Name, StringComparer.CurrentCultureIgnoreCase),
             _ => matches.OrderByDescending(m => m.Likes).ThenByDescending(m => m.Stars)
         };
-        var criteria = (search, category, build, _sort.SelectedIndex);
+        var criteria = (search, (category ?? "") + "|" + state, build, _sort.SelectedIndex);
         if (_pageFilter != criteria)
         {
             _pageIndex = 0;
@@ -652,9 +777,9 @@ internal sealed class PortwatchBrowser : UserControl
         }
         finally { _filtering = false; }
         ShowDetails();
-        _count.Text = $"{rows.Count} / {_catalog.Mods.Count}";
+        _count.Text = string.Format(T("{0} mods"), total);
         _empty.Text = rows.Count > 0 ? "" : favourites && _favourites.Count == 0
-            ? T("No favourites yet. Pick a mod and press Add to favourites.")
+            ? T("No favourites yet. Pick a mod and press the star.")
             : installed && search.Length == 0 && build == null
             ? T("No Portwatch mods are installed in your runners yet.")
             : T("No matching mods. Try a different search or filter.");
@@ -667,36 +792,6 @@ internal sealed class PortwatchBrowser : UserControl
         Dispatcher.UIThread.Post(() => _resultsScroll.ScrollToHome(), DispatcherPriority.Loaded);
     }
 
-    private void BuildCategoryTabs()
-    {
-        _categoryTabs.Children.Clear();
-        var selected = (_category.SelectedItem as Choice)?.Key;
-        var choices = new List<Choice> { new(null, T("All Mods")) };
-        foreach (var key in new[] { "launchers", "menus", "multiplayer", "hooks", "graphics", "fixes", "fun", "other" })
-            choices.Add(new Choice(key, T(PortwatchCatalog.Categories[key])));
-        choices.Add(new Choice(FavouritesKey, "★ " + T("Favourites")));
-        choices.Add(new Choice(InstalledKey, "✓ " + T("Installed")));
-
-        foreach (var choice in choices)
-        {
-            int count = choice.Key switch
-            {
-                null => _catalog?.Mods.Count ?? 0,
-                FavouritesKey => _catalog?.Mods.Count(IsFavourite) ?? 0,
-                InstalledKey => _catalog?.Mods.Count(IsInstalled) ?? 0,
-                _ => _catalog?.Mods.Count(m => m.Category == choice.Key || m.Also.Contains(choice.Key)) ?? 0
-            };
-            var button = Btn($"{choice.Label}  {count}", choice.Key == selected);
-            button.Padding = new Thickness(12, 6);
-            button.Click += (_, _) =>
-            {
-                _category.SelectedItem = _category.Items.OfType<Choice>().FirstOrDefault(item => item.Key == choice.Key);
-                Filter();
-            };
-            _categoryTabs.Children.Add(button);
-        }
-    }
-
     private void ShowDetails()
     {
         if (_operation == null) Notify("");
@@ -706,37 +801,72 @@ internal sealed class PortwatchBrowser : UserControl
         _actions.IsVisible = _details.IsVisible = mod != null;
         if (mod == null) return;
         _details.ScrollToHome();
-        _badge.Text = T(PortwatchCatalog.Categories[mod.Category]) + (mod.Version.Length > 0 ? "  ·  " + mod.Version : "");
         _modName.Text = mod.Name;
-        _repo.Text = mod.Host + "/" + mod.Repo;
+        _author.Text = mod.Author;
+        ToolTip.SetTip(_author, mod.RepoUrl);
         _summary.Text = mod.Description.Length > 0 ? mod.Description : T("See the creator’s page for details.");
-        _reports.Children.Clear();
-        foreach (var r in mod.Reports)
-            _reports.Children.Add(new Border
-            {
-                Background = Hex("#0F131C"), CornerRadius = new CornerRadius(6), Padding = new Thickness(9, 5), Margin = new Thickness(0, 0, 6, 6),
-                Child = new TextBlock { Text = r.Label, FontSize = 12, Foreground = Hex("#CBD5E1"), TextWrapping = TextWrapping.Wrap, MaxWidth = 250 }
-            });
+        _banner.Image.Source = _icon.Image.Source = null;
+        if (mod.ImageUrl.Length > 0 || mod.AvatarUrl.Length > 0)
+        {
+            _ = MainWindow.Current?.LoadPortwatchImageAsync(_banner.Image, mod.ImageUrl, mod.AvatarUrl);
+            _ = MainWindow.Current?.LoadPortwatchImageAsync(_icon.Image, mod.AvatarUrl.Length > 0 ? mod.AvatarUrl : mod.ImageUrl, mod.ImageUrl);
+        }
+        _banner.Frame.IsVisible = mod.ImageUrl.Length > 0 || mod.AvatarUrl.Length > 0;
+        var installedAnywhere = IsInstalled(mod);
+        _installedPill.Content = installedAnywhere ? InstalledPill() : null;
+        _star.Content = ModCatalogKit.Icon(ModCatalogKit.Star, 14, IsFavourite(mod) ? ModCatalogKit.Accent : Hex("#3A5361"));
+        _compatRows.Children.Clear();
+        foreach (var r in mod.Reports.OrderByDescending(r => r.Total))
+            _compatRows.Children.Add(ModCatalogKit.CompatibilityRow(r.Name, r.Yes, r.Total));
         _reportNote.Text = mod.Reports.Count == 0 ? T("No compatibility reports yet.") : "";
+        _reportNote.IsVisible = mod.Reports.Count == 0;
         _runnerNote.Text = mod.BuiltIn != null ? T("Choose a runner in the built-in installer.")
             : !mod.CanInstallFile ? T("Follow the creator’s setup instructions for this project.")
             : Build == null ? T(_runner.Items.Count == 1 ? "Install a supported runner, then refresh." : "Choose a runner to review the install.")
             : (mod.CanCheckRelease ? "" : string.Format(T(PortwatchClient.CanBuildFrom(mod) ? "The launcher cannot download a release from {0}. Use Build from source, or get the mod file from the creator’s page and use Install from file." : "The launcher cannot download from {0}. Get the mod file from the creator’s page, then use Install from file."), mod.Host) + "\n")
-              + T("Installs to") + " " + (_runner.SelectedItem as Choice)?.Label + "\n" + Compatibility(mod);
-        _review.Content = T(mod.BuiltIn != null ? "Open installer" : mod.CanCheckRelease ? "Install…" : "Creator’s page ↗");
+              + Compatibility(mod);
+        _runnerNote.IsVisible = _runnerNote.Text.Trim().Length > 0;
+        var reviewText = T(mod.BuiltIn != null ? "Open installer" : mod.CanCheckRelease ? "Install…" : "Creator’s page ↗");
+        _review.Content = ModCatalogKit.IconText(mod.BuiltIn != null || mod.CanCheckRelease ? ModCatalogKit.Download : ModCatalogKit.External, reviewText, 14, ModCatalogKit.OnAccent, ModCatalogKit.OnAccent);
         _review.IsEnabled = !mod.CanCheckRelease || Build != null;
         _fromFile.IsVisible = mod.CanInstallFile;
         _fromFile.IsEnabled = Build != null;
         _build.IsVisible = PortwatchClient.CanBuildFrom(mod) && (!mod.CanCheckRelease || _noRelease.Contains(mod.Id));
         _build.IsEnabled = Build != null;
-        _favourite.Content = T(IsFavourite(mod) ? "★ Remove from favourites" : "☆ Add to favourites");
+        _favourite.Content = ModCatalogKit.IconText(ModCatalogKit.Star, T(IsFavourite(mod) ? "Remove from favourites" : "Add to favourites"), 14, IsFavourite(mod) ? ModCatalogKit.Accent : ModCatalogKit.Text, ModCatalogKit.Text);
         ShowInstalled(mod);
     }
 
-    /// <summary>Stars or unstars the selected mod. It is saved at once; the list shows the star (and, on Favourites, drops an unstarred mod).</summary>
-    private void ToggleFavourite()
+    private static Border InstalledPill() => new()
     {
+        Background = ModCatalogKit.GoodFill, BorderBrush = ModCatalogKit.GoodBorder, BorderThickness = new Thickness(1),
+        CornerRadius = new CornerRadius(8), Height = 36, Padding = new Thickness(14, 0),
+        Child = ModCatalogKit.IconText(ModCatalogKit.Check, T("Installed"), 12.5, ModCatalogKit.GoodText, ModCatalogKit.Bright)
+    };
+
+    /// <summary>The details' ⋯ menu: the other ways to install, and the mod's pages.</summary>
+    private void FillDetailMenu()
+    {
+        if (_detailMenu.Flyout is not MenuFlyout menu) return;
+        menu.Items.Clear();
+        void Add(string label, Action run, bool enabled = true)
+        {
+            var item = new MenuItem { Header = label, IsEnabled = enabled };
+            item.Click += (_, _) => run();
+            menu.Items.Add(item);
+        }
         if (Selected is not { } mod) return;
+        if (_fromFile.IsVisible) Add(T("Install from file…"), () => _ = ReviewFileAsync(), _fromFile.IsEnabled && _operation == null);
+        if (_build.IsVisible) Add(T("Build from source"), () => _ = BuildFromSourceAsync(), _build.IsEnabled && _operation == null);
+        Add(T("Open on Portwatch"), () => Open(mod.ProjectUrl));
+        Add(T("Creator’s page"), () => Open(mod.RepoUrl));
+    }
+
+    /// <summary>Stars or unstars the selected mod. It is saved at once; the list shows the star (and, on Favourites, drops an unstarred mod).</summary>
+    private void ToggleFavourite(PortwatchMod? mod = null)
+    {
+        mod ??= Selected;
+        if (mod == null) return;
         var known = _favourites.FindIndex(id => id.Equals(mod.Id, StringComparison.OrdinalIgnoreCase));
         if (known >= 0) _favourites.RemoveAt(known);
         else _favourites.Add(mod.Id);
@@ -788,19 +918,8 @@ internal sealed class PortwatchBrowser : UserControl
         Filter();
     }
 
-    private Control InstalledLine(string text, Func<Task> remove, string tip)
-    {
-        var button = Btn("Remove", false);
-        button.Margin = new Thickness(10, 0, 0, 0);
-        button.Click += async (_, _) => await remove();
-        ToolTip.SetTip(button, tip);
-        var label = new TextBlock { Text = text, FontSize = 12.5, FontWeight = FontWeight.SemiBold, Foreground = Hex("#86EFAC"), TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center };
-        var row = new DockPanel();
-        DockPanel.SetDock(button, Dock.Right);
-        row.Children.Add(button);
-        row.Children.Add(label);
-        return new Border { Background = Hex("#0F2A1A"), BorderBrush = Hex("#166534"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(8), Padding = new Thickness(12, 7), Child = row };
-    }
+    private static Control InstalledLine(string text, Func<Task> remove, string tip) =>
+        ModCatalogKit.InstalledBox(text.TrimStart('✓', ' '), tip, remove);
 
     /// <summary>One line per runner the mod is installed in, each with its own Remove button.</summary>
     private void ShowInstalled(PortwatchMod mod)
@@ -897,7 +1016,7 @@ internal sealed class PortwatchBrowser : UserControl
     }
 
     /// <summary>Looks up the newest release of every mod the launcher installed from Portwatch.</summary>
-    private async Task CheckUpdatesAsync()
+    internal async Task CheckUpdatesAsync()
     {
         // A failed first load (network blip, timeout) leaves no catalog: load it now instead of doing nothing.
         if (_catalog == null) await ReloadAsync();
@@ -1005,7 +1124,7 @@ internal sealed class PortwatchBrowser : UserControl
     }
 
     /// <summary>Updates every install with a newer release, one after another, after one confirmation. A failure skips that mod.</summary>
-    private async Task UpdateAllAsync()
+    internal async Task UpdateAllAsync()
     {
         if (_operation != null || _catalog == null) return;
         var due = _installs.Where(HasUpdate).ToList();

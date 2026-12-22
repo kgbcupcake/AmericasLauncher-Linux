@@ -1,99 +1,324 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="AmericasLauncher.Pages.InstalledModsPage">
+    <!-- Library > Mods > Installed: header with the runner picker, three counters, the update banner, and two columns of
+         rows (enabled mods, disabled mods). The rows are built by MainWindow.InstalledMods. -->
     <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <StackPanel MaxWidth="1400" HorizontalAlignment="Left" Margin="0,0,0,20" Spacing="10">
-            <Grid ColumnDefinitions="*,Auto" Margin="0,0,12,4">
+    <Grid MaxWidth="1600" Margin="0,0,14,16" RowDefinitions="Auto,16,Auto,16,Auto,Auto,16,Auto,Auto">
+            <!-- Header -->
+            <Grid ColumnDefinitions="*,Auto">
                 <StackPanel VerticalAlignment="Center">
-                    <TextBlock Text="INSTALLED MODS" FontSize="25" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}"/>
-                    <TextBlock Text="Switch or remove mods for one runner. The runner must be closed while changing a mod."
-                               FontSize="12.5" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                    <TextBlock Text="Installed Mods" FontSize="27" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}"/>
+                    <TextBlock Text="Manage your installed mods for the selected runner. Enable, disable, update, or remove mods."
+                               FontSize="13" Foreground="{StaticResource TextBrush}" TextWrapping="Wrap" Margin="0,4,0,0"/>
                 </StackPanel>
-                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                    <Button x:Name="InstalledVodkaLauncherButton" Theme="{StaticResource SecondaryButton}" Content="Open VODKA Launcher"
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                    <Button x:Name="InstalledVodkaLauncherButton" Classes="Outline" Theme="{StaticResource SecondaryButton}" Content="Open VODKA Launcher"
                             IsVisible="False" ToolTip.Tip="Open VODKA's own launcher to check its setup and update its runtimes."
                             Click="InstalledVodkaLauncher_Click"/>
-                    <ComboBox x:Name="InstalledRunnerBox" MinWidth="210" Height="36" Theme="{StaticResource ModernComboBox}"
-                              SelectionChanged="Runner_SelectionChanged"/>
-                    <Button Theme="{StaticResource SecondaryButton}" Content="Refresh" Padding="12,6" Click="RefreshInstalledMods_Click"/>
+                    <ComboBox x:Name="InstalledRunnerBox" MinWidth="190" Height="40" Theme="{StaticResource ModernComboBox}"
+                              VerticalContentAlignment="Center" SelectionChanged="Runner_SelectionChanged"/>
+                    <Button Classes="Outline" Theme="{StaticResource SecondaryButton}" Click="RefreshInstalledMods_Click" ToolTip.Tip="Read the runner's mod folder and the catalogs again.">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Classes="Glyph" Text="&#xf2f9;" FontSize="13"/>
+                            <TextBlock Text="Refresh" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
                 </StackPanel>
             </Grid>
 
-            <Border Classes="ModUpdatesBar">
-                <Grid ColumnDefinitions="*,Auto">
-                    <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
-                        <TextBlock x:Name="ModsUpdateTitle" Text="Built-in mod updates" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextBrightBrush}"/>
-                        <TextBlock x:Name="ModsUpdateText" Text="Check every installed mod for a newer release." FontSize="11.5"
-                                   Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+            <!-- Counters -->
+            <Grid Grid.Row="2" ColumnDefinitions="*,16,*,16,*">
+                <Border Classes="StatTile">
+                    <StackPanel Orientation="Horizontal" Spacing="18">
+                        <Border Classes="StatIcon"><TextBlock Classes="Glyph StatGlyph" Text="&#xf5fd;"/></Border>
+                        <TextBlock x:Name="InstalledCountText" Classes="StatNumber" Text="0"/>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Classes="StatTitle" Text="Installed"/>
+                            <TextBlock x:Name="InstalledCountNote" Classes="StatNote" Text="Total mods in this runner"/>
+                        </StackPanel>
                     </StackPanel>
-                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                        <Button x:Name="ModsCheckUpdatesButton" Theme="{StaticResource SecondaryButton}" Content="Check for updates" Margin="0,0,8,0"
-                                ToolTip.Tip="Reads the newest release of every mod; each card then shows it. Nothing is downloaded." Click="ModsCheckUpdates_Click"/>
-                        <Button x:Name="ModsUpdateAllButton" Theme="{StaticResource PatriotBlueButton}" Content="Update all" IsEnabled="False"
-                                ToolTip.Tip="Updates every mod that has a newer release, for the runners it is installed for." Click="ModsUpdateAll_Click"/>
+                </Border>
+                <Border Grid.Column="2" Classes="StatTile">
+                    <StackPanel Orientation="Horizontal" Spacing="18">
+                        <Border Classes="StatIcon"><TextBlock Classes="Glyph StatGlyph" Text="&#xf04b;" Margin="3,0,0,0"/></Border>
+                        <TextBlock x:Name="EnabledCountText" Classes="StatNumber" Text="0"/>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Classes="StatTitle" Text="Enabled"/>
+                            <TextBlock Classes="StatNote" Text="Active and loading in-game"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+                <Border x:Name="UpdateCountTile" Grid.Column="4" Classes="StatTile">
+                    <StackPanel Orientation="Horizontal" Spacing="18">
+                        <Border Classes="StatIcon"><TextBlock Classes="Glyph StatGlyph" Text="&#xf019;"/></Border>
+                        <TextBlock x:Name="UpdateCountText" Classes="StatNumber" Text="0"/>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock x:Name="UpdateCountTitle" Classes="StatTitle" Text="Update available"/>
+                            <TextBlock Classes="StatNote" Text="Mods with pending updates"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- Update banner -->
+            <Border Grid.Row="4" Classes="UpdateBanner">
+                <Grid ColumnDefinitions="Auto,Auto,*,Auto">
+                    <Border x:Name="UpdateBannerThumb" Width="222" Height="60" CornerRadius="6" ClipToBounds="True"
+                            Background="#1A2A35" Margin="0,0,16,0"/>
+                    <Border Grid.Column="1" x:Name="UpdateBannerDivider" Width="1" Background="#2C4452" Margin="0,4,18,4"/>
+                    <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="5">
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <TextBlock x:Name="UpdateBannerIcon" Classes="Glyph" Text="&#xf019;" FontSize="16" Foreground="#F2C14E"/>
+                            <TextBlock x:Name="UpdateBannerTitle" Text="Mod updates" FontSize="17" FontWeight="Bold"
+                                       Foreground="{StaticResource TextBrightBrush}" VerticalAlignment="Center"
+                                       TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+                        <TextBlock x:Name="UpdateBannerText" Text="Check every installed mod for a newer release." FontSize="13"
+                                   Foreground="{StaticResource TextBrush}" TextWrapping="Wrap"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center" Margin="16,0,0,0">
+                        <Button x:Name="BannerUpdateAllButton" Classes="Filled" Theme="{StaticResource PatriotBlueButton}" Click="BannerUpdateAll_Click"
+                                ToolTip.Tip="Updates every mod of this runner that has a newer release.">
+                            <StackPanel Orientation="Horizontal" Spacing="9">
+                                <TextBlock Classes="Glyph" Text="&#xf2f9;" FontSize="14" Foreground="#081D27"/>
+                                <TextBlock x:Name="BannerUpdateAllText" Text="Update all" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="BannerCheckButton" Classes="Filled" Theme="{StaticResource PatriotBlueButton}" Click="BannerCheck_Click"
+                                ToolTip.Tip="Reads the newest release of every installed mod. Nothing is downloaded.">
+                            <StackPanel Orientation="Horizontal" Spacing="9">
+                                <TextBlock Classes="Glyph" Text="&#xf2f9;" FontSize="14" Foreground="#081D27"/>
+                                <TextBlock Text="Check for updates" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="ViewUpdatesButton" Classes="Outline" Theme="{StaticResource SecondaryButton}" Content="View updates" Click="ViewUpdates_Click"
+                                ToolTip.Tip="Show the update details of built-in and Portwatch mods."/>
                     </StackPanel>
                 </Grid>
             </Border>
-            <Border Classes="ModUpdatesBar">
-                <StackPanel Spacing="6">
-                    <TextBlock Text="Portwatch mod updates" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextBrightBrush}"/>
-                    <ContentControl x:Name="PortwatchUpdatesHost" HorizontalContentAlignment="Stretch"/>
-                </StackPanel>
-            </Border>
 
-            <Border Background="{StaticResource CardBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1"
-                    CornerRadius="10" Padding="12,8" Margin="0,0,12,2">
-                <TextBlock x:Name="InstalledModsStatus" Text="Choose a runner to see its installed mods."
-                           FontSize="11.5" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap"/>
-            </Border>
+            <!-- Update details (View updates) -->
+            <StackPanel Grid.Row="5" x:Name="UpdateDetailsPanel" IsVisible="False" Spacing="10" Margin="0,10,0,0">
+                <Border Classes="DetailBar">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+                            <TextBlock x:Name="ModsUpdateTitle" Text="Built-in mod updates" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextBrightBrush}"/>
+                            <TextBlock x:Name="ModsUpdateText" Text="Check every installed mod for a newer release." FontSize="11.5"
+                                       Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button x:Name="ModsCheckUpdatesButton" Theme="{StaticResource SecondaryButton}" Content="Check for updates" Margin="0,0,8,0"
+                                    ToolTip.Tip="Reads the newest release of every mod; each row then shows it. Nothing is downloaded." Click="ModsCheckUpdates_Click"/>
+                            <Button x:Name="ModsUpdateAllButton" Theme="{StaticResource PatriotBlueButton}" Content="Update all" IsEnabled="False"
+                                    ToolTip.Tip="Updates every mod that has a newer release, for the runners it is installed for." Click="ModsUpdateAll_Click"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+                <Border Classes="DetailBar">
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="Portwatch mod updates" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextBrightBrush}"/>
+                        <ContentControl x:Name="PortwatchUpdatesHost" HorizontalContentAlignment="Stretch"/>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
 
-            <WrapPanel x:Name="InstalledModsCards" ItemWidth="330"/>
-        </StackPanel>
+            <!-- Enabled / Disabled columns -->
+            <StackPanel Grid.Row="7" Spacing="18">
+                <Border Classes="ListPanel">
+                    <StackPanel>
+                        <Grid ColumnDefinitions="Auto,*,Auto" Margin="14,14,14,12">
+                            <Border Classes="ListIcon"><TextBlock Classes="Glyph" Text="&#xf04b;" FontSize="16" Foreground="{StaticResource AccentBrush}" Margin="3,0,0,0"/></Border>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="14,0,8,0">
+                                <TextBlock x:Name="EnabledHeading" Classes="ListTitle" Text="Enabled (0)"/>
+                                <TextBlock Classes="ListNote" Text="Mods active in the current runner."/>
+                            </StackPanel>
+                            <ComboBox Grid.Column="2" x:Name="EnabledFilterBox" Classes="ListFilter" Theme="{StaticResource ModernComboBox}"
+                                      SelectedIndex="0" SelectionChanged="Filter_SelectionChanged">
+                                <ComboBoxItem Content="All mods"/>
+                                <ComboBoxItem Content="Updates available"/>
+                                <ComboBoxItem Content="Catalog mods"/>
+                                <ComboBoxItem Content="Local mods"/>
+                            </ComboBox>
+                        </Grid>
+                        <Border Height="1" Background="#1E3340"/>
+                        <TextBlock x:Name="EnabledEmptyText" Classes="ListEmpty" Text="No enabled mods."/>
+                        <UniformGrid x:Name="EnabledModsList" Columns="2"/>
+                    </StackPanel>
+                </Border>
+                <Border Classes="ListPanel">
+                    <StackPanel>
+                        <Grid ColumnDefinitions="Auto,*,Auto" Margin="14,14,14,12">
+                            <Border Classes="ListIcon" Background="#1C2730">
+                                <Border Width="15" Height="15" CornerRadius="3" Background="#E4ECEB"/>
+                            </Border>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="14,0,8,0">
+                                <TextBlock x:Name="DisabledHeading" Classes="ListTitle" Text="Disabled (0)"/>
+                                <TextBlock Classes="ListNote" Text="Mods installed but not currently active."/>
+                            </StackPanel>
+                            <ComboBox Grid.Column="2" x:Name="DisabledFilterBox" Classes="ListFilter" Theme="{StaticResource ModernComboBox}"
+                                      SelectedIndex="0" SelectionChanged="Filter_SelectionChanged">
+                                <ComboBoxItem Content="All mods"/>
+                                <ComboBoxItem Content="Updates available"/>
+                                <ComboBoxItem Content="Catalog mods"/>
+                                <ComboBoxItem Content="Local mods"/>
+                            </ComboBox>
+                        </Grid>
+                        <Border Height="1" Background="#1E3340"/>
+                        <TextBlock x:Name="DisabledEmptyText" Classes="ListEmpty" Text="No disabled mods."/>
+                        <UniformGrid x:Name="DisabledModsList" Columns="2"/>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <TextBlock Grid.Row="8" x:Name="InstalledModsStatus" Text="Choose a runner to see its installed mods."
+                       FontSize="11.5" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" Margin="2,10,0,0"/>
+    </Grid>
     </ScrollViewer>
 
     <UserControl.Styles>
-        <Style Selector="Border.ModUpdatesBar">
-            <Setter Property="Background" Value="{StaticResource CardBrush}"/>
-            <Setter Property="BorderBrush" Value="{StaticResource CardBorderBrush}"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CornerRadius" Value="10"/>
-            <Setter Property="Padding" Value="14,10"/>
-            <Setter Property="Margin" Value="0,10,12,0"/>
+        <Style Selector="TextBlock.Glyph">
+            <Setter Property="FontFamily" Value="avares://AmericasLauncher/assets/fonts#Font Awesome 6 Free"/>
+            <Setter Property="FontWeight" Value="Black"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
         </Style>
-        <Style Selector="Border.ModUpdatesBar Button">
+
+        <!-- Header buttons -->
+        <Style Selector="Button.Outline">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="#4A6472"/>
+            <Setter Property="Foreground" Value="{StaticResource TextBrightBrush}"/>
+            <Setter Property="Height" Value="40"/>
+            <Setter Property="Padding" Value="18,0"/>
+            <Setter Property="FontSize" Value="13.5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+        <Style Selector="Button.Filled">
+            <Setter Property="Background" Value="{StaticResource AccentBrush}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+            <Setter Property="Foreground" Value="#081D27"/>
+            <Setter Property="Height" Value="40"/>
+            <Setter Property="Padding" Value="20,0"/>
+            <Setter Property="FontSize" Value="13.5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+
+        <!-- Counters -->
+        <Style Selector="Border.StatTile">
+            <Setter Property="Background" Value="#E60E1821"/>
+            <Setter Property="BorderBrush" Value="#2A4250"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="14,0"/>
+            <Setter Property="Height" Value="70"/>
+        </Style>
+        <Style Selector="Border.StatTile > StackPanel">
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style Selector="Border.StatTile.HasUpdates">
+            <Setter Property="Background" Value="#E6211E14"/>
+            <Setter Property="BorderBrush" Value="#8A6A2A"/>
+        </Style>
+        <Style Selector="Border.StatIcon">
+            <Setter Property="Width" Value="58"/>
+            <Setter Property="Height" Value="58"/>
+            <Setter Property="CornerRadius" Value="29"/>
+            <Setter Property="Background" Value="#16303A"/>
+        </Style>
+        <Style Selector="Border.StatTile.HasUpdates Border.StatIcon">
+            <Setter Property="Background" Value="#3A3018"/>
+        </Style>
+        <Style Selector="TextBlock.StatGlyph">
+            <Setter Property="FontSize" Value="26"/>
+            <Setter Property="Foreground" Value="{StaticResource AccentBrush}"/>
+        </Style>
+        <Style Selector="Border.StatTile.HasUpdates TextBlock.StatGlyph">
+            <Setter Property="Foreground" Value="#F2C14E"/>
+        </Style>
+        <Style Selector="TextBlock.StatNumber">
+            <Setter Property="FontSize" Value="32"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="{StaticResource TextBrightBrush}"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="MinWidth" Value="40"/>
+        </Style>
+        <Style Selector="Border.StatTile.HasUpdates TextBlock.StatNumber">
+            <Setter Property="Foreground" Value="#F2C14E"/>
+        </Style>
+        <Style Selector="TextBlock.StatTitle">
+            <Setter Property="FontSize" Value="17"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{StaticResource TextBrightBrush}"/>
+        </Style>
+        <Style Selector="Border.StatTile.HasUpdates TextBlock.StatTitle">
+            <Setter Property="Foreground" Value="#F2C14E"/>
+        </Style>
+        <Style Selector="TextBlock.StatNote">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+            <Setter Property="Margin" Value="0,3,0,0"/>
+        </Style>
+
+        <!-- Update banner and details -->
+        <Style Selector="Border.UpdateBanner">
+            <Setter Property="Background" Value="#E60E1821"/>
+            <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+            <Setter Property="BorderThickness" Value="1.5"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="16,10"/>
+            <Setter Property="BoxShadow" Value="0 0 18 0 #2254CFC5"/>
+        </Style>
+        <Style Selector="Border.DetailBar">
+            <Setter Property="Background" Value="#E60E1821"/>
+            <Setter Property="BorderBrush" Value="#2A4250"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="14,10"/>
+        </Style>
+        <Style Selector="Border.DetailBar Button">
             <Setter Property="Padding" Value="12,6"/>
             <Setter Property="FontSize" Value="12"/>
         </Style>
 
-        <Style Selector="Border.InstalledCard">
-            <Setter Property="Background" Value="{StaticResource CardBrush}"/>
-            <Setter Property="BorderBrush" Value="{StaticResource CardBorderBrush}"/>
+        <!-- Columns -->
+        <Style Selector="Border.ListPanel">
+            <Setter Property="Background" Value="#E60E1821"/>
+            <Setter Property="BorderBrush" Value="#2A4250"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CornerRadius" Value="10"/>
-            <Setter Property="Padding" Value="0"/>
-            <Setter Property="Margin" Value="0,0,12,12"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="ClipToBounds" Value="True"/>
         </Style>
-        <Style Selector="TextBlock.InstalledTitle">
-            <Setter Property="FontSize" Value="13.5"/>
-            <Setter Property="FontWeight" Value="Bold"/>
+        <Style Selector="Border.ListIcon">
+            <Setter Property="Width" Value="42"/>
+            <Setter Property="Height" Value="42"/>
+            <Setter Property="CornerRadius" Value="21"/>
+            <Setter Property="Background" Value="#16303A"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style Selector="TextBlock.ListTitle">
+            <Setter Property="FontSize" Value="18"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Foreground" Value="{StaticResource TextBrightBrush}"/>
         </Style>
-        <Style Selector="TextBlock.InstalledMeta">
-            <Setter Property="FontSize" Value="10.5"/>
-            <Setter Property="Foreground" Value="{StaticResource TextDimBrush}"/>
-            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+        <Style Selector="TextBlock.ListNote">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+            <Setter Property="Margin" Value="0,3,0,0"/>
         </Style>
-        <Style Selector="TextBlock.InstalledDescription">
-            <Setter Property="FontSize" Value="11.5"/>
+        <Style Selector="TextBlock.ListEmpty">
+            <Setter Property="FontSize" Value="12.5"/>
             <Setter Property="Foreground" Value="{StaticResource TextDimBrush}"/>
-            <Setter Property="TextWrapping" Value="Wrap"/>
-            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+            <Setter Property="Margin" Value="18,22"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
         </Style>
-        <Style Selector="TextBlock.InstalledState">
-            <Setter Property="FontSize" Value="11"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Foreground" Value="{StaticResource TextDimBrush}"/>
+        <Style Selector="ComboBox.ListFilter">
+            <Setter Property="MinWidth" Value="142"/>
+            <Setter Property="Height" Value="34"/>
+            <Setter Property="FontSize" Value="12.5"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Background" Value="#0B151D"/>
+            <Setter Property="BorderBrush" Value="#3A5361"/>
         </Style>
     </UserControl.Styles>
 </UserControl>

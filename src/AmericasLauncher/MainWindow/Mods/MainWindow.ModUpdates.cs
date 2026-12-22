@@ -281,7 +281,9 @@ public partial class MainWindow
     internal async void ModsCheckUpdates_Click(object? sender, Avalonia.Interactivity.RoutedEventArgs e) => await CheckModUpdatesAsync(all: true);
 
     /// <summary>Runs each behind mod's own Update, one after another, for the runners it is installed for.</summary>
-    internal async void ModsUpdateAll_Click(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    internal async void ModsUpdateAll_Click(object? sender, Avalonia.Interactivity.RoutedEventArgs e) => await ModsUpdateAllAsync();
+
+    private async Task ModsUpdateAllAsync()
     {
         if (_modUpdatesBusy) return;
         var behind = ModsBehind();

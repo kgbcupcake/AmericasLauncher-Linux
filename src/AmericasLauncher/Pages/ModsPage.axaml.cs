@@ -14,7 +14,30 @@ namespace AmericasLauncher.Pages;
 public partial class ModsPage : UserControl
 {
     private Gta6ModsBrowser? _gta6ModsBrowser;
-    public ModsPage() => InitializeComponent();
+    public ModsPage()
+    {
+        InitializeComponent();
+        // Ctrl+K jumps to the search box, as its hint says.
+        AddHandler(KeyDownEvent, (_, e) =>
+        {
+            if (e.Key == Key.K && e.KeyModifiers.HasFlag(KeyModifiers.Control))
+            {
+                ModSearchBox.Focus();
+                ModSearchBox.SelectAll();
+                e.Handled = true;
+            }
+        }, RoutingStrategies.Tunnel);
+    }
+
+    /// <summary>The header's search box drives whichever catalog is showing.</summary>
+    private void ModSearch_TextChanged(object? sender, TextChangedEventArgs e) => PushSearch();
+
+    private void PushSearch()
+    {
+        var text = ModSearchBox?.Text ?? "";
+        if (PortwatchBrowserHost.IsVisible && PortwatchBrowserHost.Content is PortwatchBrowser portwatch) portwatch.SetSearch(text);
+        if (Gta6ModsHost.IsVisible) _gta6ModsBrowser?.SetSearch(text);
+    }
 
     private static MainWindow? Host => MainWindow.Current;
 
@@ -35,6 +58,7 @@ public partial class ModsPage : UserControl
             Gta6ModsHost.Content = _gta6ModsBrowser;
             _ = _gta6ModsBrowser.InitializeAsync();
         }
+        PushSearch();
     }
 
     private void CnfModsOpen_Click(object? sender, RoutedEventArgs e) => Host?.CnfModsOpen_Click(sender!, e);
