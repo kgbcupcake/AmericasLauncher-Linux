@@ -96,3 +96,80 @@ jobs:
             dist/AmericasLauncher-${{ github.ref_name }}-x86_64.AppImage
           draft: false
           prerelease: false
+
+  # Backup copy on git.gtahub.st (Forgejo): pushes the branches and this tag there, then makes the same release with
+  # the same files. Runs beside the GitHub release, so a gtahub outage never blocks it. Needs the repository secret
+  # GTAHUB_TOKEN (a gtahub access token with repository read/write); without it the job skips itself.
+  mirror-gtahub:
+    name: Mirror Release to gtahub
+    needs: [build-linux]
+    runs-on: ubuntu-latest
+    env:
+      GTAHUB_HOST: git.gtahub.st
+      GTAHUB_OWNER: googlebing
+      GTAHUB_REPO: AmericasLauncher_Linux
+      GTAHUB_TOKEN: ${{ secrets.GTAHUB_TOKEN }}
+      TAG: ${{ github.ref_name }}
+
+    steps:
+      - name: Check for token
+        id: token
+        run: |
+          if [ -n "$GTAHUB_TOKEN" ]; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::GTAHUB_TOKEN is not set, skipping the gtahub release."
+          fi
+
+      - name: Checkout repository
+        if: steps.token.outputs.ok == 'true'
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Push branches and tag to gtahub
+        if: steps.token.outputs.ok == 'true'
+        run: |
+          auth=$(printf '%s:%s' "$GTAHUB_OWNER" "$GTAHUB_TOKEN" | base64 -w0)
+          echo "::add-mask::$auth"
+          url="https://$GTAHUB_HOST/$GTAHUB_OWNER/$GTAHUB_REPO.git"
+          git() { command git -c "http.https://$GTAHUB_HOST/.extraheader=Authorization: Basic $auth" "$@"; }
+          # The tag is required for the release. The branches are best effort: a branch changed on gtahub by hand
+          # warns instead of failing the release.
+          git push "$url" "refs/tags/$TAG:refs/tags/$TAG"
+          for b in avalonia-port main; do
+            git push "$url" "refs/remotes/origin/$b:refs/heads/$b" || echo "::warning::Could not update $b on gtahub."
+          done
+
+      - name: Download builds
+        if: steps.token.outputs.ok == 'true'
+        uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Create gtahub release
+        if: steps.token.outputs.ok == 'true'
+        run: |
+          api="https://$GTAHUB_HOST/api/v1/repos/$GTAHUB_OWNER/$GTAHUB_REPO"
+          hdr="Authorization: token $GTAHUB_TOKEN"
+
+          notes="release-notes/$TAG.md"
+          [ -f "$notes" ] || { echo "See the README for installation instructions." > notes.md; notes=notes.md; }
+
+          # Reuse the release if a rerun already made it, so assets are replaced instead of duplicated.
+          id=$(curl -fsS -H "$hdr" "$api/releases/tags/$TAG" | jq -r '.id // empty' || true)
+          if [ -z "$id" ]; then
+            body=$(jq -n --arg tag "$TAG" --arg name "Americas Launcher $TAG" --rawfile body "$notes" \
+              '{tag_name: $tag, name: $name, body: $body, draft: false, prerelease: false}')
+            id=$(curl -fsS -X POST -H "$hdr" -H "Content-Type: application/json" -d "$body" "$api/releases" | jq -r '.id')
+          fi
+          echo "gtahub release id: $id"
+
+          for f in "dist/AmericasLauncher-$TAG-linux-x64.tar.gz" "dist/AmericasLauncher-$TAG-x86_64.AppImage"; do
+            name=$(basename "$f")
+            old=$(curl -fsS -H "$hdr" "$api/releases/$id/assets" | jq -r --arg n "$name" '.[] | select(.name == $n) | .id')
+            for a in $old; do curl -fsS -X DELETE -H "$hdr" "$api/releases/$id/assets/$a"; done
+            curl -fsS -X POST -H "$hdr" -F "attachment=@$f" "$api/releases/$id/assets?name=$name" > /dev/null
+            echo "uploaded $name"
+          done
