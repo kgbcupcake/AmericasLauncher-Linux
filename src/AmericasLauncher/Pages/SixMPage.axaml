@@ -32,6 +32,8 @@
                         <WrapPanel>
                             <Button x:Name="SixMInstallButton" Theme="{StaticResource PatriotBlueButton}" Content="Install SixM" Margin="0,0,6,0"
                                     ToolTip.Tip="Downloads the newest SixM setup from github.com/PlaySixM/launcher, checks its SHA-256 and installs SixM." Click="SixMInstall_Click"/>
+                            <Button x:Name="SixMUpdateButton" Theme="{StaticResource SecondaryButton}" Content="Update SixM" Margin="0,0,6,0" IsVisible="False"
+                                    ToolTip.Tip="Checks sixm.win and SixM's GitHub release for a newer SixM and installs it over this one. Your sign-in and settings stay." Click="SixMUpdate_Click"/>
                             <Button x:Name="SixMCheckButton" Theme="{StaticResource SecondaryButton}" Content="Check for updates" Margin="0,0,6,0" Click="SixMCheck_Click"/>
                             <Button x:Name="SixMFolderButton" Theme="{StaticResource SecondaryButton}" Content="Open folder" Margin="0,0,6,0" Click="SixMFolder_Click"/>
                             <Button x:Name="SixMQuitButton" Theme="{StaticResource SecondaryButton}" Content="Quit SixM" IsVisible="False"
@@ -44,7 +46,11 @@
                             <TextBlock Text="sixm.win ↗"/>
                         </Button>
                         <Button Theme="{StaticResource LinkButton}" FontSize="11.5" Click="SixMGitHub_Click">
-                            <TextBlock Text="GitHub ↗"/>
+                            <TextBlock x:Name="SixMRepoLinkText" Text="GitHub ↗"/>
+                        </Button>
+                        <Button Theme="{StaticResource LinkButton}" FontSize="11.5" Click="SixMEditRepo_Click"
+                                ToolTip.Tip="Change the repository installs and updates come from (GitHub or a Forgejo server such as git.gtahub.st), for when the project moves.">
+                            <TextBlock Text="✎ Edit repository"/>
                         </Button>
                     </StackPanel>
                 </StackPanel>

@@ -7,8 +7,9 @@
             <StackPanel MaxWidth="1500" HorizontalAlignment="Left" Margin="0,0,0,16" Spacing="12">
                 <Grid ColumnDefinitions="*,Auto,Auto" Margin="0,0,12,0">
                     <StackPanel VerticalAlignment="Center">
-                        <TextBlock Text="LAUNCHERS" FontSize="26" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}"/>
-                        <TextBlock Text="Open a launcher, or choose a community runner to install and play."
+                        <!-- Play > Runners, MP and Launchers are this one page; ShowSection (LaunchPage.axaml.cs) sets the title and what shows. -->
+                        <TextBlock x:Name="LaunchTitleText" Text="RUNNERS" FontSize="26" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}"/>
+                        <TextBlock x:Name="LaunchSubtitleText" Text="Choose a runner to install and play."
                                    FontSize="12.5" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" Margin="0,3,0,0"/>
                     </StackPanel>
                     <Button Grid.Column="1" x:Name="RunnerCatalogManage" Theme="{StaticResource SecondaryButton}" Content="Manage runners" Padding="14,7"
@@ -17,96 +18,147 @@
                             VerticalAlignment="Center" Click="RunnerCatalogRefresh_Click"/>
                 </Grid>
 
-                <WrapPanel Margin="0,0,0,6">
-                    <Grid Width="300" Height="206" Margin="0,0,12,8">
-                        <Button Classes="LauncherTile" Theme="{StaticResource SecondaryButton}" Click="SixMLauncher_Click"
-                                HorizontalAlignment="Stretch" VerticalAlignment="Stretch" HorizontalContentAlignment="Stretch"
-                                Padding="20" CornerRadius="14" Background="{StaticResource CardBrush}"
-                                BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1"
-                                AutomationProperties.Name="Open SixM launcher">
-                            <StackPanel Spacing="10" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                <Image Source="/assets/launchers/sixm.png" Width="76" Height="76" Stretch="Uniform"/>
-                                <TextBlock Text="SixM" FontSize="19" FontWeight="SemiBold" Foreground="{StaticResource TextBrightBrush}" HorizontalAlignment="Center"/>
-                                <TextBlock Text="Open launcher ↗" FontSize="12" Foreground="{StaticResource TextDimBrush}" HorizontalAlignment="Center"/>
+                <!-- MP: the multiplayer launchers. Cards as on Mod Folders: icon, picture (set in LaunchPage.axaml.cs), Open and Setup. -->
+                <UniformGrid x:Name="MpTiles" Columns="3" Margin="0,4,0,6">
+                    <Border Classes="LauncherCard">
+                        <Panel>
+                            <Border x:Name="SixMCardArt" Classes="CardArt"/>
+                            <StackPanel>
+                                <Grid Classes="CardHead" ColumnDefinitions="Auto,*">
+                                    <Border Classes="CardIcon">
+                                        <Border.Background><ImageBrush Source="/assets/launchers/sixm.png" Stretch="UniformToFill"/></Border.Background>
+                                    </Border>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <TextBlock Classes="CardTitle" Text="SixM"/>
+                                        <TextBlock Classes="CardKind" Text="Multiplayer launcher"/>
+                                    </StackPanel>
+                                </Grid>
+                                <TextBlock Classes="CardDescription" Text="Multiplayer free roam by PlaySixM. Sign in, pick your runner and join SixM Online."/>
+                                <StackPanel Classes="CardActions">
+                                    <Button Classes="CardPrimary" Theme="{StaticResource PatriotBlueButton}" Click="SixMLauncher_Click"
+                                            AutomationProperties.Name="Open SixM launcher">
+                                        <StackPanel Orientation="Horizontal" Spacing="8"><TextBlock Classes="Fa" Text="&#xF04B;"/><TextBlock Text="Open launcher"/></StackPanel>
+                                    </Button>
+                                    <Button Classes="CardSecondary" Theme="{StaticResource SecondaryButton}" Click="SixMSetup_Click"
+                                            ToolTip.Tip="SixM setup and options" AutomationProperties.Name="SixM setup and options">
+                                        <StackPanel Orientation="Horizontal" Spacing="8"><TextBlock Classes="Fa" Text="&#xF013;"/><TextBlock Text="Setup"/></StackPanel>
+                                    </Button>
+                                </StackPanel>
                             </StackPanel>
-                        </Button>
-                        <Button Theme="{StaticResource CardIconButton}" HorizontalAlignment="Right" VerticalAlignment="Top"
-                                Margin="0,10,10,0" Width="30" Height="30" Click="SixMSetup_Click"
-                                ToolTip.Tip="SixM setup and options" AutomationProperties.Name="SixM setup and options">
-                            <TextBlock Classes="Glyph" Text="&#xF013;" FontSize="12"/>
-                        </Button>
-                    </Grid>
-                    <Grid Width="300" Height="206" Margin="0,0,12,8">
-                        <Button Classes="LauncherTile" Theme="{StaticResource SecondaryButton}" Click="AmericasMLauncher_Click"
-                                HorizontalAlignment="Stretch" VerticalAlignment="Stretch" HorizontalContentAlignment="Stretch"
-                                Padding="20" CornerRadius="14" Background="{StaticResource CardBrush}"
-                                BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1"
-                                AutomationProperties.Name="Open AmericasM launcher">
-                            <StackPanel Spacing="10" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                <Image Source="/assets/launchers/americasm.png" Width="76" Height="76" Stretch="Uniform"/>
-                                <TextBlock Text="AmericasM" FontSize="19" FontWeight="SemiBold" Foreground="{StaticResource TextBrightBrush}" HorizontalAlignment="Center"/>
-                                <TextBlock Text="Open launcher ↗" FontSize="12" Foreground="{StaticResource TextDimBrush}" HorizontalAlignment="Center"/>
+                        </Panel>
+                    </Border>
+                    <Border Classes="LauncherCard">
+                        <Panel>
+                            <Border x:Name="AmericasMCardArt" Classes="CardArt"/>
+                            <StackPanel>
+                                <Grid Classes="CardHead" ColumnDefinitions="Auto,*">
+                                    <Border Classes="CardIcon">
+                                        <Border.Background><ImageBrush Source="/assets/launchers/americasm.png" Stretch="UniformToFill"/></Border.Background>
+                                    </Border>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <TextBlock Classes="CardTitle" Text="AmericasM"/>
+                                        <TextBlock Classes="CardKind" Text="Multiplayer launcher"/>
+                                    </StackPanel>
+                                </Grid>
+                                <TextBlock Classes="CardDescription" Text="Open-source multiplayer with its own server browser (Quick Play). Choose your game and runner in its setup."/>
+                                <StackPanel Classes="CardActions">
+                                    <Button Classes="CardPrimary" Theme="{StaticResource PatriotBlueButton}" Click="AmericasMLauncher_Click"
+                                            AutomationProperties.Name="Open AmericasM launcher">
+                                        <StackPanel Orientation="Horizontal" Spacing="8"><TextBlock Classes="Fa" Text="&#xF04B;"/><TextBlock Text="Open launcher"/></StackPanel>
+                                    </Button>
+                                    <Button Classes="CardSecondary" Theme="{StaticResource SecondaryButton}" Click="AmericasMSetup_Click"
+                                            ToolTip.Tip="AmericasM setup and options" AutomationProperties.Name="AmericasM setup and options">
+                                        <StackPanel Orientation="Horizontal" Spacing="8"><TextBlock Classes="Fa" Text="&#xF013;"/><TextBlock Text="Setup"/></StackPanel>
+                                    </Button>
+                                </StackPanel>
                             </StackPanel>
-                        </Button>
-                        <Button Theme="{StaticResource CardIconButton}" HorizontalAlignment="Right" VerticalAlignment="Top"
-                                Margin="0,10,10,0" Width="30" Height="30" Click="AmericasMSetup_Click"
-                                ToolTip.Tip="AmericasM setup and options" AutomationProperties.Name="AmericasM setup and options">
-                            <TextBlock Classes="Glyph" Text="&#xF013;" FontSize="12"/>
-                        </Button>
-                    </Grid>
-                    <Grid Width="300" Height="206" Margin="0,0,12,8">
-                        <Button Classes="LauncherTile" Theme="{StaticResource SecondaryButton}" Click="VimpLauncher_Click"
-                                HorizontalAlignment="Stretch" VerticalAlignment="Stretch" HorizontalContentAlignment="Stretch"
-                                Padding="20" CornerRadius="14" Background="{StaticResource CardBrush}"
-                                BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1"
-                                AutomationProperties.Name="Open VI:MP launcher">
-                            <StackPanel Spacing="10" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                <Image Source="/assets/launchers/vimp.png" Width="76" Height="76" Stretch="Uniform"/>
-                                <TextBlock Text="VI:MP" FontSize="19" FontWeight="SemiBold" Foreground="{StaticResource TextBrightBrush}" HorizontalAlignment="Center"/>
-                                <TextBlock Text="Open launcher ↗" FontSize="12" Foreground="{StaticResource TextDimBrush}" HorizontalAlignment="Center"/>
+                        </Panel>
+                    </Border>
+                    <Border Classes="LauncherCard">
+                        <Panel>
+                            <Border x:Name="VimpCardArt" Classes="CardArt"/>
+                            <StackPanel>
+                                <Grid Classes="CardHead" ColumnDefinitions="Auto,*">
+                                    <Border Classes="CardIcon">
+                                        <Border.Background><ImageBrush Source="/assets/launchers/vimp.png" Stretch="UniformToFill"/></Border.Background>
+                                    </Border>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <TextBlock Classes="CardTitle" Text="VI:MP"/>
+                                        <TextBlock Classes="CardKind" Text="Multiplayer launcher"/>
+                                    </StackPanel>
+                                </Grid>
+                                <TextBlock Classes="CardDescription" Text="Multiplayer for larp and its forks, with a server list. Join starts the game through your runner."/>
+                                <StackPanel Classes="CardActions">
+                                    <Button Classes="CardPrimary" Theme="{StaticResource PatriotBlueButton}" Click="VimpLauncher_Click"
+                                            AutomationProperties.Name="Open VI:MP launcher">
+                                        <StackPanel Orientation="Horizontal" Spacing="8"><TextBlock Classes="Fa" Text="&#xF04B;"/><TextBlock Text="Open launcher"/></StackPanel>
+                                    </Button>
+                                    <Button Classes="CardSecondary" Theme="{StaticResource SecondaryButton}" Click="VimpSetup_Click"
+                                            ToolTip.Tip="VI:MP setup and options" AutomationProperties.Name="VI:MP setup and options">
+                                        <StackPanel Orientation="Horizontal" Spacing="8"><TextBlock Classes="Fa" Text="&#xF013;"/><TextBlock Text="Setup"/></StackPanel>
+                                    </Button>
+                                </StackPanel>
                             </StackPanel>
-                        </Button>
-                        <Button Theme="{StaticResource CardIconButton}" HorizontalAlignment="Right" VerticalAlignment="Top"
-                                Margin="0,10,10,0" Width="30" Height="30" Click="VimpSetup_Click"
-                                ToolTip.Tip="VI:MP setup and options" AutomationProperties.Name="VI:MP setup and options">
-                            <TextBlock Classes="Glyph" Text="&#xF013;" FontSize="12"/>
-                        </Button>
-                    </Grid>
-                    <Grid Width="300" Height="206" Margin="0,0,12,8">
-                        <Button Classes="LauncherTile" Theme="{StaticResource SecondaryButton}" Click="VODKALauncher_Click"
-                                HorizontalAlignment="Stretch" VerticalAlignment="Stretch" HorizontalContentAlignment="Stretch"
-                                Padding="20" CornerRadius="14" Background="{StaticResource CardBrush}"
-                                BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1"
-                                AutomationProperties.Name="Open VODKA launcher">
-                            <StackPanel Spacing="10" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                <Image Source="/assets/launchers/vodka.png" Width="76" Height="76" Stretch="Uniform"/>
-                                <TextBlock Text="VODKA" FontSize="19" FontWeight="SemiBold" Foreground="{StaticResource TextBrightBrush}" HorizontalAlignment="Center"/>
-                                <TextBlock Text="Open launcher ↗" FontSize="12" Foreground="{StaticResource TextDimBrush}" HorizontalAlignment="Center"/>
-                            </StackPanel>
-                        </Button>
-                        <Button Theme="{StaticResource CardIconButton}" HorizontalAlignment="Right" VerticalAlignment="Top"
-                                Margin="0,10,10,0" Width="30" Height="30" Click="VODKASetup_Click"
-                                ToolTip.Tip="VODKA setup and options" AutomationProperties.Name="VODKA setup and options">
-                            <TextBlock Classes="Glyph" Text="&#xF013;" FontSize="12"/>
-                        </Button>
-                    </Grid>
-                    <!-- Shown once PengVIn is installed: it is a native Linux program with a launcher of its own. -->
-                    <Grid x:Name="PengvinLauncherTile" IsVisible="False" Width="300" Height="206" Margin="0,0,12,8">
-                        <Button Classes="LauncherTile" Theme="{StaticResource SecondaryButton}" Click="PengvinLauncher_Click"
-                                HorizontalAlignment="Stretch" VerticalAlignment="Stretch" HorizontalContentAlignment="Stretch"
-                                Padding="20" CornerRadius="14" Background="{StaticResource CardBrush}"
-                                BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1"
-                                ToolTip.Tip="PengVIn runs natively on Linux. NVIDIA support is experimental."
-                                AutomationProperties.Name="Open PengVIn launcher">
-                            <StackPanel Spacing="10" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                <Image Source="/assets/launchers/pengvin.png" Width="76" Height="76" Stretch="Uniform"/>
-                                <TextBlock Text="PengVIn" FontSize="19" FontWeight="SemiBold" Foreground="{StaticResource TextBrightBrush}" HorizontalAlignment="Center"/>
-                                <TextBlock Text="Open launcher ↗" FontSize="12" Foreground="{StaticResource TextDimBrush}" HorizontalAlignment="Center"/>
-                            </StackPanel>
-                        </Button>
-                    </Grid>
-                </WrapPanel>
+                        </Panel>
+                    </Border>
+                </UniformGrid>
 
+                <!-- Launchers: the runners' own launchers (PengVIn once it is installed) -->
+                <UniformGrid x:Name="LauncherTiles" Columns="3" Margin="0,4,0,6">
+                    <Border Classes="LauncherCard">
+                        <Panel>
+                            <Border x:Name="VodkaCardArt" Classes="CardArt"/>
+                            <StackPanel>
+                                <Grid Classes="CardHead" ColumnDefinitions="Auto,*">
+                                    <Border Classes="CardIcon">
+                                        <Border.Background><ImageBrush Source="/assets/launchers/vodka.png" Stretch="UniformToFill"/></Border.Background>
+                                    </Border>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <TextBlock Classes="CardTitle" Text="VODKA"/>
+                                        <TextBlock Classes="CardKind" Text="Runner launcher"/>
+                                    </StackPanel>
+                                </Grid>
+                                <TextBlock Classes="CardDescription" Text="VODKA's own launcher (vodka-launcher.exe): its runtimes, DLSS and settings."/>
+                                <StackPanel Classes="CardActions">
+                                    <Button Classes="CardPrimary" Theme="{StaticResource PatriotBlueButton}" Click="VODKALauncher_Click"
+                                            AutomationProperties.Name="Open VODKA launcher">
+                                        <StackPanel Orientation="Horizontal" Spacing="8"><TextBlock Classes="Fa" Text="&#xF04B;"/><TextBlock Text="Open launcher"/></StackPanel>
+                                    </Button>
+                                    <Button Classes="CardSecondary" Theme="{StaticResource SecondaryButton}" Click="VODKASetup_Click"
+                                            ToolTip.Tip="VODKA setup and options" AutomationProperties.Name="VODKA setup and options">
+                                        <StackPanel Orientation="Horizontal" Spacing="8"><TextBlock Classes="Fa" Text="&#xF013;"/><TextBlock Text="Setup"/></StackPanel>
+                                    </Button>
+                                </StackPanel>
+                            </StackPanel>
+                        </Panel>
+                    </Border>
+                    <Border Classes="LauncherCard" x:Name="PengvinLauncherTile" IsVisible="False">
+                        <Panel>
+                            <Border x:Name="PengvinCardArt" Classes="CardArt"/>
+                            <StackPanel>
+                                <Grid Classes="CardHead" ColumnDefinitions="Auto,*">
+                                    <Border Classes="CardIcon">
+                                        <Border.Background><ImageBrush Source="/assets/launchers/pengvin.png" Stretch="UniformToFill"/></Border.Background>
+                                    </Border>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <TextBlock Classes="CardTitle" Text="PengVIn"/>
+                                        <TextBlock Classes="CardKind" Text="Runner launcher"/>
+                                    </StackPanel>
+                                </Grid>
+                                <TextBlock Classes="CardDescription" Text="Runs natively on Linux, with a launcher of its own. NVIDIA support is experimental."/>
+                                <StackPanel Classes="CardActions">
+                                    <Button Classes="CardPrimary" Theme="{StaticResource PatriotBlueButton}" Click="PengvinLauncher_Click"
+                                            AutomationProperties.Name="Open PengVIn launcher" ToolTip.Tip="PengVIn runs natively on Linux. NVIDIA support is experimental.">
+                                        <StackPanel Orientation="Horizontal" Spacing="8"><TextBlock Classes="Fa" Text="&#xF04B;"/><TextBlock Text="Open launcher"/></StackPanel>
+                                    </Button>
+                                </StackPanel>
+                            </StackPanel>
+                        </Panel>
+                    </Border>
+                </UniformGrid>
+
+                <!-- Runners: your runners and the community's -->
+                <StackPanel x:Name="RunnersArea" Spacing="12">
                 <StackPanel x:Name="YourRunnersSection" IsVisible="False" Spacing="8" Margin="0,0,0,4">
                     <TextBlock Text="Your runners" FontSize="18" FontWeight="SemiBold" Foreground="{StaticResource TextBrightBrush}"/>
                     <WrapPanel x:Name="YourRunnerCards"/>
@@ -124,6 +176,7 @@
 
                 <TextBlock x:Name="RunnerCatalogStatus" Text="" FontSize="12" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap"/>
                 <WrapPanel x:Name="RunnerCatalogCards" ItemWidth="300"/>
+                </StackPanel>
             </StackPanel>
         </ScrollViewer>
 
@@ -339,4 +392,72 @@
         </Grid>
         </StackPanel>
     </Grid>
+    <UserControl.Styles>
+        <!-- The MP and Launchers cards, laid out as the Mod Folders cards (FoldersPage.axaml) -->
+        <Style Selector="Border.LauncherCard">
+            <Setter Property="Background" Value="{StaticResource CardBrush}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource CardBorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="Padding" Value="18"/>
+            <Setter Property="Margin" Value="0,0,16,16"/>
+            <Setter Property="ClipToBounds" Value="True"/>
+        </Style>
+        <Style Selector="Border.CardArt">
+            <Setter Property="Width" Value="260"/>
+            <Setter Property="Height" Value="170"/>
+            <Setter Property="Margin" Value="0,-18,-18,0"/>
+            <Setter Property="HorizontalAlignment" Value="Right"/>
+            <Setter Property="VerticalAlignment" Value="Top"/>
+            <Setter Property="Opacity" Value="0.5"/>
+            <Setter Property="IsHitTestVisible" Value="False"/>
+        </Style>
+        <Style Selector="Grid.CardHead">
+            <Setter Property="Margin" Value="0,0,0,14"/>
+        </Style>
+        <Style Selector="Border.CardIcon">
+            <Setter Property="Width" Value="52"/>
+            <Setter Property="Height" Value="52"/>
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="BorderBrush" Value="#5554CFC5"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="ClipToBounds" Value="True"/>
+            <Setter Property="Margin" Value="0,0,14,0"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style Selector="TextBlock.CardTitle">
+            <Setter Property="FontSize" Value="18"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="{StaticResource TextBrightBrush}"/>
+            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+        </Style>
+        <Style Selector="TextBlock.CardKind">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Foreground" Value="{StaticResource TextDimBrush}"/>
+            <Setter Property="Margin" Value="0,3,0,0"/>
+        </Style>
+        <Style Selector="TextBlock.CardDescription">
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="MaxLines" Value="2"/>
+            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+            <Setter Property="MinHeight" Value="36"/>
+            <Setter Property="Margin" Value="0,0,0,16"/>
+        </Style>
+        <Style Selector="TextBlock.Fa">
+            <Setter Property="FontFamily" Value="avares://AmericasLauncher/assets/fonts#Font Awesome 6 Free"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style Selector="StackPanel.CardActions">
+            <Setter Property="Orientation" Value="Horizontal"/>
+            <Setter Property="Spacing" Value="10"/>
+        </Style>
+        <Style Selector="StackPanel.CardActions > Button">
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Height" Value="40"/>
+            <Setter Property="Padding" Value="15,0"/>
+        </Style>
+    </UserControl.Styles>
 </UserControl>

@@ -80,6 +80,7 @@ public partial class MainWindow : Window
             _config.WelcomeSetupDone = !freshInstall;
             _configService.Save(_config);
         }
+        ApplyMultiplayerRepos();
         Platforms.Configure(() => _config);   // Linux reads Proton, prefix and DXC from the settings
         LocalizerScreen.Attach();
         _profiles = ConfigService.LoadProfiles();
@@ -138,7 +139,7 @@ public partial class MainWindow : Window
             var page = Environment.GetEnvironmentVariable("AMERICAS_PAGE")?.ToLowerInvariant();
             var nav = page switch
             {
-                "launch" => LaunchNavButton, "settings" => SettingsNavButton, "port" => PortStatusNavButton,
+                "launch" => LaunchNavButton, "mp" => MpNavButton, "launchers" => LaunchersNavButton, "settings" => SettingsNavButton, "port" => PortStatusNavButton,
                 "runners" => RunnersNavButton, "darner" => NvidiaNavButton, "checks" => LaunchNavButton, "report" => NvidiaNavButton, "compare" => NvidiaNavButton,
                 "home" => HomeNavButton, "foxhound" => FoxHoundNavButton, "cnf" => CnfNavButton, "save" => SaveNavButton, "profiles" => SaveProfilesNavButton, "mods" => ModsNavButton, "installed" => InstalledModsNavButton, "folders" => FoldersNavButton, "gtahub" => GtaHubNavButton,
                 "suspect" => CnfNavButton, _ => null
@@ -187,7 +188,7 @@ public partial class MainWindow : Window
         {
             var page = Environment.GetEnvironmentVariable("AL_DEBUG_PAGE") switch
             {
-                "larp" => CnfNavButton, "launch" => LaunchNavButton, "save" => SaveNavButton, "mods" => ModsNavButton, "installed" => InstalledModsNavButton, "folders" => FoldersNavButton,
+                "larp" => CnfNavButton, "launch" => LaunchNavButton, "mp" => MpNavButton, "launchers" => LaunchersNavButton, "save" => SaveNavButton, "mods" => ModsNavButton, "installed" => InstalledModsNavButton, "folders" => FoldersNavButton,
                 "settings" => SettingsNavButton, "darner" => NvidiaNavButton, "foxhound" => FoxHoundNavButton, _ => null,
             };
             if (page != null) page.IsChecked = true;

@@ -17,9 +17,11 @@ public partial class SixMPage : UserControl
 
     private void SixMOpen_Click(object? sender, RoutedEventArgs e) => Host?.SixMOpen_Click(sender, e);
     private void SixMInstall_Click(object? sender, RoutedEventArgs e) => Host?.SixMInstall_Click(sender, e);
+    private void SixMUpdate_Click(object? sender, RoutedEventArgs e) => Host?.SixMUpdate_Click(sender, e);
     private void SixMCheck_Click(object? sender, RoutedEventArgs e) => Host?.SixMCheck_Click(sender, e);
     private void SixMFolder_Click(object? sender, RoutedEventArgs e) => Host?.SixMFolder_Click(sender, e);
     private void SixMQuit_Click(object? sender, RoutedEventArgs e) => Host?.SixMQuit_Click(sender, e);
     private void SixMWebsite_Click(object? sender, RoutedEventArgs e) => Host?.SixMWebsite_Click(sender, e);
+    private void SixMEditRepo_Click(object? sender, RoutedEventArgs e) => Host?.SixMEditRepo_Click(sender, e);
     private void SixMGitHub_Click(object? sender, RoutedEventArgs e) => Host?.SixMGitHub_Click(sender, e);
 }

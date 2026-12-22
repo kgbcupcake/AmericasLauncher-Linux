@@ -31,6 +31,8 @@
 
   <ItemGroup>
     <PackageReference Include="DiscordRichPresence" Version="1.2.1.24" />
+    <!-- BLAKE3 and Ed25519, to check AmericasM's signed releases (AmericasMSignature). -->
+    <PackageReference Include="BouncyCastle.Cryptography" Version="2.6.2" />
   </ItemGroup>
 
 </Project>

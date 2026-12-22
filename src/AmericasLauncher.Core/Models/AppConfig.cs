@@ -11,6 +11,14 @@ public sealed record LauncherCheck(DateTimeOffset CheckedAt, string Version, boo
 
 public sealed class AppConfig
 {
+    /// <summary>
+    /// The repositories the multiplayer launchers download from, when the player changed them (Edit repository on
+    /// their page): owner/name on GitHub, host/owner/name on a Forgejo server. Empty: the launcher's default.
+    /// </summary>
+    public string SixMRepo { get; set; } = "";
+    public string AmericasMRepo { get; set; } = "";
+    public string VimpRepo { get; set; } = "";
+
     /// <summary>Named save profiles and the selected profile ID for each runner. Missing selection means Default.</summary>
     public List<SaveProfile> SaveProfiles { get; set; } = new();
     public Dictionary<string, string> SelectedSaveProfiles { get; set; } = new();

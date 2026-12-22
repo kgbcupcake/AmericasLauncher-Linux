@@ -16,10 +16,12 @@ namespace AmericasLauncher.Services;
 /// </summary>
 internal static class SixMPackage
 {
-    public const string Repo = "PlaySixM/launcher";
-    public const string PageUrl = "https://github.com/" + Repo;
-    public const string ReleasesUrl = PageUrl + "/releases";
-    public const string ReleasesApi = "https://api.github.com/repos/" + Repo + "/releases/latest";
+    public static readonly RepoAddress DefaultRepo = RepoAddress.GitHub("PlaySixM", "launcher");
+    /// <summary>The repository SixM comes from: <see cref="DefaultRepo"/>, or the one the player set (Edit repository): GitHub or a Forgejo server.</summary>
+    public static RepoAddress Repo { get; set; } = DefaultRepo;
+    public static string PageUrl => Repo.PageUrl;
+    public static string ReleasesUrl => Repo.ReleasesUrl;
+    public static string ReleasesApi => Repo.LatestApi;
     public const string Website = "https://sixm.win";
     public const string DownloadPage = Website + "/download/";
     private const string DownloadHost = "https://downloads.sixm.win/releases/";

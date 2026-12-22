@@ -26,6 +26,7 @@ public partial class MainWindow
     private bool _sixmBusy;
     private string? _sixmLatest;
     private string? _sixmNote;
+    private bool _sixmAutoChecked;
 
     /// <summary>The runners' Wine prefix on Linux; null on Windows (SixM is installed for the Windows user).</summary>
     private static string? SixMPrefix => Platforms.Current is LinuxPlatform linux ? linux.Prefix : null;
@@ -35,11 +36,13 @@ public partial class MainWindow
     internal void UpdateSixMPage()
     {
         if (SixMView == null) return;
+        ShowRepoLink(SixMRepoLinkText, SixMPackage.Repo, SixMPackage.DefaultRepo);
         var exe = SixMExe;
         var version = exe != null ? SixMPackage.InstalledVersion(exe) : null;
         var running = SixMPackage.RunningUnderWine().Count > 0;
         SixMStateText.Text = Localizer.T(_sixmBusy ? "Working..." : running ? "Running" : exe != null ? "Installed" : "Not installed");
-        SixMStateDot.Fill = ThemeBrush(_sixmBusy ? "WarningBrush" : exe != null ? "OnlineBrush" : "MutedBrush");
+        // Green while the launcher works on SixM and when it is installed; grey when it is not.
+        SixMStateDot.Fill = ThemeBrush(_sixmBusy || exe != null ? "OnlineBrush" : "MutedBrush");
         // Under Wine SixM's tray icon (its only way to quit) may not show anywhere: Quit SixM closes it.
         SixMQuitButton.IsVisible = SixMPrefix != null;
         SixMQuitButton.IsEnabled = !_sixmBusy && running;
@@ -47,6 +50,18 @@ public partial class MainWindow
         SixMInstallButton.IsEnabled = SixMCheckButton.IsEnabled = !_sixmBusy;
         SixMInstallButton.Content = Localizer.T(exe != null ? "Reinstall" : "Install SixM");
         SixMFolderButton.IsEnabled = exe != null;
+        // Update SixM: shown once SixM is installed; it stands out once a newer release is known.
+        var newer = SixMIsNewer(_sixmLatest, version);
+        SixMUpdateButton.IsVisible = exe != null;
+        SixMUpdateButton.IsEnabled = !_sixmBusy;
+        SixMUpdateButton.Content = newer ? string.Format(Localizer.T("Update to {0}"), _sixmLatest) : Localizer.T("Update SixM");
+        SixMUpdateButton.Theme = Dialogs.Theme(newer ? "PatriotBlueButton" : "SecondaryButton");
+        // The first time the page shows an installed SixM, it looks for a newer release quietly.
+        if (exe != null && !_sixmAutoChecked && !_sixmBusy)
+        {
+            _sixmAutoChecked = true;
+            _ = SixMQuietCheckAsync();
+        }
         var status = exe == null ? Localizer.T("SixM is not installed yet. Install downloads its setup (about 270 MB) and installs it.")
             : version != null ? string.Format(Localizer.T("Installed: {0}"), version) : Localizer.T("Installed.");
         if (_sixmLatest != null) status += "  ·  " + string.Format(Localizer.T("Latest release: {0}"), _sixmLatest);
@@ -122,11 +137,13 @@ public partial class MainWindow
     /// </summary>
     private static async Task<SixMPackage.Release?> SixMLatestAsync()
     {
-        try
-        {
-            if (SixMPackage.FromDownloadPage(await NvidiaHttp.GetStringAsync(SixMPackage.DownloadPage)) is { } page) return page;
-        }
-        catch (Exception e) when (e is System.Net.Http.HttpRequestException or TaskCanceledException) { /* GitHub then */ }
+        // sixm.win belongs to the default repository; a repository the player set is asked on GitHub only.
+        if (SixMPackage.Repo == SixMPackage.DefaultRepo)
+            try
+            {
+                if (SixMPackage.FromDownloadPage(await NvidiaHttp.GetStringAsync(SixMPackage.DownloadPage)) is { } page) return page;
+            }
+            catch (Exception e) when (e is System.Net.Http.HttpRequestException or TaskCanceledException) { /* GitHub then */ }
         return SixMPackage.FromLatest(await GetJsonAsync(SixMPackage.ReleasesApi));
     }
 
@@ -146,7 +163,84 @@ public partial class MainWindow
         }
     }
 
-    internal async void SixMInstall_Click(object? sender, RoutedEventArgs e)
+    /// <summary>Whether <paramref name="latest"/> is a newer version than <paramref name="installed"/> (tags as "v0.2.45").</summary>
+    private static bool SixMIsNewer(string? latest, string? installed)
+    {
+        static Version? Parse(string? tag) =>
+            tag != null && Version.TryParse(Regex.Match(tag, @"\d+(\.\d+){1,3}").Value, out var v) ? v : null;
+        return Parse(latest) is { } l && Parse(installed) is { } i && l > i;
+    }
+
+    /// <summary>Finds the latest release for the page, without a note when it cannot.</summary>
+    private async Task SixMQuietCheckAsync()
+    {
+        try
+        {
+            if (await SixMLatestAsync() is { } release)
+            {
+                _sixmLatest = release.Tag;
+                UpdateSixMPage();
+            }
+        }
+        catch (Exception ex) when (ex is System.Net.Http.HttpRequestException or TaskCanceledException or InvalidOperationException or System.Text.Json.JsonException)
+        {
+            /* offline: Check for updates says why */
+        }
+    }
+
+    /// <summary>
+    /// Update SixM: finds the latest release and, when it is newer than the installed one, installs it over it with the
+    /// same checked download as Install (SixM's NSIS setup keeps the player's sign-in and settings). SixM is closed first.
+    /// </summary>
+    internal async void SixMUpdate_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_sixmBusy || SixMExe is not { } exe) return;
+        var installed = SixMPackage.InstalledVersion(exe);
+        SixMPackage.Release? release;
+        _sixmBusy = true;
+        SixMNote(Localizer.T("Finding SixM's latest release..."));
+        try
+        {
+            release = await SixMLatestAsync();
+        }
+        catch (Exception ex) when (ex is System.Net.Http.HttpRequestException or TaskCanceledException or InvalidOperationException or System.Text.Json.JsonException)
+        {
+            _sixmBusy = false;
+            SixMNote(Localizer.T("Could not check for updates:") + " " + ex.Message);
+            return;
+        }
+        _sixmBusy = false;
+        if (release == null)
+        {
+            SixMNote(Localizer.T("Neither sixm.win/download nor SixM's GitHub release offers a setup with a checksum."));
+            return;
+        }
+        _sixmLatest = release.Tag;
+        if (!SixMIsNewer(release.Tag, installed))
+        {
+            SixMNote(string.Format(Localizer.T("SixM is up to date ({0})."), installed ?? release.Tag));
+            return;
+        }
+        if (SixMPackage.RunningUnderWine().Count > 0)
+        {
+            if (await LocBox.Show(Localizer.T("SixM is open. Close it and update now?"), SixMTitle, MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+            {
+                SixMNote(null);
+                return;
+            }
+            SixMQuit_Click(sender, e);
+            for (var i = 0; i < 40 && _sixmBusy; i++) await Task.Delay(250);
+        }
+        await SixMInstallAsync(release, installed);
+    }
+
+    internal async void SixMInstall_Click(object? sender, RoutedEventArgs e) => await SixMInstallAsync(null, null);
+
+    /// <summary>
+    /// Downloads and installs SixM: <paramref name="known"/> when Update already found the release (<paramref name="from"/>
+    /// is then the installed version), else the latest one.
+    /// </summary>
+    private async Task SixMInstallAsync(SixMPackage.Release? known, string? from)
     {
         if (_sixmBusy) return;
         if (ModInstallBusy)
@@ -159,10 +253,12 @@ public partial class MainWindow
         string? setup = null;
         try
         {
-            var release = await SixMLatestAsync()
+            var release = known ?? await SixMLatestAsync()
                           ?? throw new InvalidDataException(Localizer.T("Neither sixm.win/download nor SixM's GitHub release offers a setup with a checksum."));
             _sixmLatest = release.Tag;
-            var ask = string.Format(Localizer.T("Download SixM {0} (about 270 MB) from {1} and install it?"), release.Tag, release.Source)
+            var ask = (from != null
+                    ? string.Format(Localizer.T("Update SixM from {0} to {1}? The setup (about 270 MB) comes from {2}."), from, release.Tag, release.Source)
+                    : string.Format(Localizer.T("Download SixM {0} (about 270 MB) from {1} and install it?"), release.Tag, release.Source))
                 + "\n\n" + Localizer.T("SixM is alpha software by its own creators. Its setup is not signed; the launcher checks it against the SHA-256 SixM publishes for it before running it.")
                 + (SixMPrefix != null ? "\n\n" + Localizer.T("It is installed in the runners' Wine prefix, so it finds them there. SixM's window needs Microsoft WebView2, which the launcher offers to add.") : "");
             if (await LocBox.Show(ask, SixMTitle, MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)

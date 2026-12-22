@@ -36,10 +36,11 @@ public partial class MainWindow
     internal void UpdateVimpPage()
     {
         if (VimpView == null) return;
+        ShowRepoLink(VimpRepoLinkText, VimpPackage.Repo, VimpPackage.DefaultRepo);
         var exe = VimpExe;
         var installed = VimpInstalledRunners();
         VimpStateText.Text = Localizer.T(_vimpBusy ? "Working..." : installed.Count > 0 ? "Installed" : exe != null ? "Downloaded" : "Not installed");
-        VimpStateDot.Fill = ThemeBrush(_vimpBusy ? "WarningBrush" : installed.Count > 0 ? "OnlineBrush" : "MutedBrush");
+        VimpStateDot.Fill = ThemeBrush(_vimpBusy || installed.Count > 0 ? "OnlineBrush" : "MutedBrush");
         VimpRunnersText.Text = installed.Count == 0
             ? Localizer.T("Not installed for any runner.")
             : Localizer.T("Installed for:") + " " + string.Join(", ", installed.Select(t => t.Name));

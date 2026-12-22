@@ -19,7 +19,7 @@
                     <TextBlock Text="Open-source multiplayer: servers, voice chat and scripting, by Vonsek" FontSize="12" Foreground="{StaticResource TextDimBrush}" Margin="0,0,0,6"/>
                     <TextBlock x:Name="AmericasMStatusText" Text="" FontSize="12.5" Foreground="{StaticResource TextBrush}" TextWrapping="Wrap"/>
                     <TextBlock FontSize="12" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" Margin="0,6,0,0"
-                               Text="AmericasM has its own setup and launcher. Install downloads its setup from its GitHub release, checks its SHA-256 and opens it: choose your game and runner there. Open AmericasM starts its server browser (Quick Play). AmericasM updates itself after that."/>
+                               Text="AmericasM has its own setup and launcher. Install downloads its setup from its release, checks its signature and opens it: choose your game and runner there. Open AmericasM starts its server browser (Quick Play). AmericasM updates itself after that."/>
 
                     <TextBlock Text="PLAY" FontSize="10.5" FontWeight="Bold" Foreground="{StaticResource MutedBrush}" Margin="0,16,0,6"/>
                     <WrapPanel>
@@ -31,7 +31,7 @@
                             Padding="6" HorizontalAlignment="Left" Margin="0,4,0,0">
                         <WrapPanel>
                             <Button x:Name="AmericasMInstallButton" Theme="{StaticResource PatriotBlueButton}" Content="Install AmericasM" Margin="0,0,6,0"
-                                    ToolTip.Tip="Downloads the newest AmericasM setup from github.com/Vonsek/AmericasM, checks it against the release's SHA256SUMS.txt and opens it." Click="AmericasMInstall_Click"/>
+                                    ToolTip.Tip="Downloads the newest AmericasM setup from its repository (Edit repository), checks it against AmericasM's release signature or SHA256SUMS.txt and opens it." Click="AmericasMInstall_Click"/>
                             <Button x:Name="AmericasMCheckButton" Theme="{StaticResource SecondaryButton}" Content="Check for updates" Margin="0,0,6,0" Click="AmericasMCheck_Click"/>
                             <Button x:Name="AmericasMFolderButton" Theme="{StaticResource SecondaryButton}" Content="Open folder" Click="AmericasMFolder_Click"/>
                         </WrapPanel>
@@ -45,7 +45,11 @@
                             <TextBlock Text="Servers ↗"/>
                         </Button>
                         <Button Theme="{StaticResource LinkButton}" FontSize="11.5" Click="AmericasMGitHub_Click">
-                            <TextBlock Text="GitHub ↗"/>
+                            <TextBlock x:Name="AmericasMRepoLinkText" Text="GitHub ↗"/>
+                        </Button>
+                        <Button Theme="{StaticResource LinkButton}" FontSize="11.5" Click="AmericasMEditRepo_Click"
+                                ToolTip.Tip="Change the repository installs and updates come from (GitHub or a Forgejo server such as git.gtahub.st), for when the project moves.">
+                            <TextBlock Text="✎ Edit repository"/>
                         </Button>
                     </StackPanel>
                 </StackPanel>

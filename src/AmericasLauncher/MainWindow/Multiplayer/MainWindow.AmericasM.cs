@@ -14,7 +14,7 @@ namespace AmericasLauncher;
 /// <summary>
 /// The AmericasM page (Multiplayer): AmericasM (github.com/Vonsek/AmericasM) is an open-source multiplayer mod with its
 /// own setup and launcher. Install downloads the project's AmericasM-Setup.exe from its newest stable GitHub release
-/// (never a copy of the launcher's own), checks it against the release's SHA256SUMS.txt and opens it: the player picks the
+/// (never a copy of the launcher's own), checks its signature or the release's SHA256SUMS.txt and opens it: the player picks the
 /// game and runner there, and it puts its plugin into the runner. Open AmericasM starts the installed AmericasM.exe
 /// (its Quick Play server browser), which updates itself. On Linux both run in the runners' Wine prefix. The page also
 /// lists the folders the setup asks for, as it sees them, ready to copy.
@@ -34,9 +34,10 @@ public partial class MainWindow
     internal void UpdateAmericasMPage()
     {
         if (AmericasMView == null) return;
+        ShowRepoLink(AmericasMRepoLinkText, AmericasMPackage.Repo, AmericasMPackage.DefaultRepo);
         var exe = AmericasMExe;
         AmericasMStateText.Text = Localizer.T(_americasmBusy ? "Working..." : exe != null ? "Installed" : "Not installed");
-        AmericasMStateDot.Fill = ThemeBrush(_americasmBusy ? "WarningBrush" : exe != null ? "OnlineBrush" : "MutedBrush");
+        AmericasMStateDot.Fill = ThemeBrush(_americasmBusy || exe != null ? "OnlineBrush" : "MutedBrush");
         AmericasMOpenButton.IsEnabled = !_americasmBusy && exe != null;
         AmericasMInstallButton.IsEnabled = AmericasMCheckButton.IsEnabled = !_americasmBusy;
         AmericasMInstallButton.Content = Localizer.T(exe != null ? "Open setup" : "Install AmericasM");
@@ -112,7 +113,7 @@ public partial class MainWindow
         {
             var release = AmericasMPackage.FromLatest(await GetJsonAsync(AmericasMPackage.ReleasesApi));
             _americasmLatest = release?.Tag;
-            AmericasMNote(release == null ? Localizer.T("AmericasM's latest release has no setup with a SHA256SUMS.txt.")
+            AmericasMNote(release == null ? Localizer.T("AmericasM's latest release has no setup with a signature or SHA256SUMS.txt.")
                 : AmericasMExe != null ? Localizer.T("AmericasM updates itself when you open it.") : null);
         }
         catch (Exception ex) when (ex is System.Net.Http.HttpRequestException or TaskCanceledException or InvalidOperationException or System.Text.Json.JsonException)
@@ -135,10 +136,10 @@ public partial class MainWindow
         try
         {
             var release = AmericasMPackage.FromLatest(await GetJsonAsync(AmericasMPackage.ReleasesApi))
-                          ?? throw new InvalidDataException(Localizer.T("AmericasM's latest release has no setup with a SHA256SUMS.txt."));
+                          ?? throw new InvalidDataException(Localizer.T("AmericasM's latest release has no setup with a signature or SHA256SUMS.txt."));
             _americasmLatest = release.Tag;
             var ask = string.Format(Localizer.T("Download AmericasM {0}'s setup ({1} MB) from {2} and open it?"), release.Tag, Math.Max(1, release.Size / (1024 * 1024)), AmericasMPackage.ReleasesUrl)
-                + "\n\n" + Localizer.T("AmericasM is made by its own team. This launcher checks its setup against the release's SHA-256 before opening it. In the setup, choose your game and runner.")
+                + "\n\n" + Localizer.T("AmericasM is made by its own team. This launcher checks its setup against AmericasM's release signature (or the release's SHA-256) before opening it. In the setup, choose your game and runner.")
                 + (AmericasMPrefix != null ? "\n\n" + Localizer.T("It is installed in the runners' Wine prefix, so it finds them there.") : "");
             if (await LocBox.Show(ask, AmericasMTitle, MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
             {

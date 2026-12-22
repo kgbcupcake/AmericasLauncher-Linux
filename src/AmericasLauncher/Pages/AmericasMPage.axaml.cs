@@ -21,5 +21,6 @@ public partial class AmericasMPage : UserControl
     private void AmericasMFolder_Click(object? sender, RoutedEventArgs e) => Host?.AmericasMFolder_Click(sender, e);
     private void AmericasMWebsite_Click(object? sender, RoutedEventArgs e) => Host?.AmericasMWebsite_Click(sender, e);
     private void AmericasMServers_Click(object? sender, RoutedEventArgs e) => Host?.AmericasMServers_Click(sender, e);
+    private void AmericasMEditRepo_Click(object? sender, RoutedEventArgs e) => Host?.AmericasMEditRepo_Click(sender, e);
     private void AmericasMGitHub_Click(object? sender, RoutedEventArgs e) => Host?.AmericasMGitHub_Click(sender, e);
 }

@@ -49,7 +49,11 @@
                             <TextBlock Text="Host a server ↗"/>
                         </Button>
                         <Button Theme="{StaticResource LinkButton}" FontSize="11.5" Click="VimpGitHub_Click">
-                            <TextBlock Text="GitHub ↗"/>
+                            <TextBlock x:Name="VimpRepoLinkText" Text="GitHub ↗"/>
+                        </Button>
+                        <Button Theme="{StaticResource LinkButton}" FontSize="11.5" Click="VimpEditRepo_Click"
+                                ToolTip.Tip="Change the repository installs and updates come from (GitHub or a Forgejo server such as git.gtahub.st), for when the project moves.">
+                            <TextBlock Text="✎ Edit repository"/>
                         </Button>
                     </StackPanel>
                 </StackPanel>

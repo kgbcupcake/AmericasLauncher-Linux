@@ -22,5 +22,6 @@ public partial class VimpPage : UserControl
     private void VimpFolder_Click(object? sender, RoutedEventArgs e) => Host?.VimpFolder_Click(sender, e);
     private void VimpWebsite_Click(object? sender, RoutedEventArgs e) => Host?.VimpWebsite_Click(sender, e);
     private void VimpHost_Click(object? sender, RoutedEventArgs e) => Host?.VimpHost_Click(sender, e);
+    private void VimpEditRepo_Click(object? sender, RoutedEventArgs e) => Host?.VimpEditRepo_Click(sender, e);
     private void VimpGitHub_Click(object? sender, RoutedEventArgs e) => Host?.VimpGitHub_Click(sender, e);
 }

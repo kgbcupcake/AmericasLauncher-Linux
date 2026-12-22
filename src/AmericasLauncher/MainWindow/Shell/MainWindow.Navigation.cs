@@ -26,7 +26,7 @@ public partial class MainWindow
         // Avalonia raises Checked before it unchecks the group's other buttons (WPF does it the other way
         // round), so the page that was open would stay visible: uncheck the others first.
         if (sender is RadioButton clicked)
-            foreach (var other in new[] { HomeNavButton, LaunchNavButton, NvidiaNavButton, FoxHoundNavButton, CnfNavButton, VodkaNavButton, SaveNavButton, SaveProfilesNavButton,
+            foreach (var other in new[] { HomeNavButton, LaunchNavButton, MpNavButton, LaunchersNavButton, NvidiaNavButton, FoxHoundNavButton, CnfNavButton, VodkaNavButton, SaveNavButton, SaveProfilesNavButton,
                          ModsNavButton, InstalledModsNavButton, FoldersNavButton, SaveBackupNavButton, GtaHubNavButton, PortStatusNavButton, RunnersNavButton, SettingsNavButton })
                 if (other != clicked) other.IsChecked = false;
         if (sender is RadioButton opened) UnfoldNavSectionOf(opened);   // a page opened from elsewhere shows where it is
@@ -51,9 +51,12 @@ public partial class MainWindow
             RefreshVictoryModsPage();
             RefreshRunnerModCards();
         }
-        LaunchView.IsVisible = LaunchNavButton.IsChecked == true;
-        if (LaunchNavButton.IsChecked == true)
+        // Play > Runners, MP and Launchers are one page showing different parts.
+        LaunchView.IsVisible = LaunchNavButton.IsChecked == true || MpNavButton.IsChecked == true || LaunchersNavButton.IsChecked == true;
+        if (LaunchView.IsVisible)
         {
+            LaunchView.ShowSection(MpNavButton.IsChecked == true ? Pages.LaunchPage.Section.Mp
+                : LaunchersNavButton.IsChecked == true ? Pages.LaunchPage.Section.Launchers : Pages.LaunchPage.Section.Runners);
             UpdateSixMPage();
             UpdateAmericasMPage();
             UpdatePengvinTile();

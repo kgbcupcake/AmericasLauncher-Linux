@@ -48,7 +48,7 @@ public partial class MainWindow
     private StackPanel RunnerCatalogFilters => LaunchView?.RunnerCatalogFilters!;
     private Button RunnerCatalogManage => LaunchView?.RunnerCatalogManage!;
     private WrapPanel RunnerCatalogCards => LaunchView?.RunnerCatalogCards!;
-    private Grid PengvinLauncherTile => LaunchView?.PengvinLauncherTile!;
+    private Border PengvinLauncherTile => LaunchView?.PengvinLauncherTile!;
     private Expander LaunchConsoleExpander => LaunchView?.LaunchConsoleExpander!;
 
     // ---- HomePage (HomeView)
@@ -169,6 +169,10 @@ public partial class MainWindow
     private Ellipse SixMStateDot => SixMView?.SixMStateDot!;
     private Button SixMOpenButton => SixMView?.SixMOpenButton!;
     private Button SixMInstallButton => SixMView?.SixMInstallButton!;
+    private Button SixMUpdateButton => SixMView?.SixMUpdateButton!;
+    private TextBlock SixMRepoLinkText => SixMView?.SixMRepoLinkText!;
+    private TextBlock AmericasMRepoLinkText => AmericasMView?.AmericasMRepoLinkText!;
+    private TextBlock VimpRepoLinkText => VimpView?.VimpRepoLinkText!;
     private Button SixMCheckButton => SixMView?.SixMCheckButton!;
     private Button SixMFolderButton => SixMView?.SixMFolderButton!;
     private Button SixMQuitButton => SixMView?.SixMQuitButton!;
@@ -355,10 +359,10 @@ public partial class MainWindow
     private Button ModsOpenButton => FoldersView?.ModsOpenButton!;
     private TextBlock ModsInfoText => FoldersView?.ModsInfoText!;
     private TextBox ModsListBox => FoldersView?.ModsListBox!;
-    private TextBox ModsVicPathBox => FoldersView?.ModsVicPathBox!;
     private Button ModsCountBadge => FoldersView?.ModsCountBadge!;
     private TextBlock ModsCountText => FoldersView?.ModsCountText!;
     private TextBox BogdyModsPathBox => FoldersView?.BogdyModsPathBox!;
+    private TextBox ModsVicPathBox => FoldersView?.ModsVicPathBox!;
     private Button BogdyAddModButton => FoldersView?.BogdyAddModButton!;
     private MenuItem BogdyModsOpenButton => FoldersView?.BogdyModsOpenButton!;
     private Button BogdyBuildButton => FoldersView?.BogdyBuildButton!;

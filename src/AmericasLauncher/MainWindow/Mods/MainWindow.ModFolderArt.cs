@@ -51,20 +51,57 @@ public partial class MainWindow
         }
         if (art != null && cover != null && portrait is { } p)
         {
-            // Full in the top-right corner, fading out towards the bottom-left, so the text beside it stays clear.
-            art.Background = CoverCut(cover, p, 1.7, 1.1);
-            art.OpacityMask = new LinearGradientBrush
-            {
-                StartPoint = new RelativePoint(1, 0, RelativeUnit.Relative),
-                EndPoint = new RelativePoint(0, 1, RelativeUnit.Relative),
-                GradientStops =
-                {
-                    new GradientStop(Colors.Black, 0),
-                    new GradientStop(Color.FromArgb(0x80, 0, 0, 0), 0.25),
-                    new GradientStop(Colors.Transparent, 0.5),
-                },
-            };
+            CornerArt(art, CoverCut(cover, p, 1.7, 1.1));
         }
+    }
+
+    /// <summary>
+    /// A card's picture: full in its top-right corner, fading out towards the bottom-left, so the text beside it stays
+    /// clear. Used by the Mod Folders cards and the MP and Launchers cards.
+    /// </summary>
+    private static void CornerArt(Border art, IBrush picture)
+    {
+        art.Background = picture;
+        art.OpacityMask = new LinearGradientBrush
+        {
+            StartPoint = new RelativePoint(1, 0, RelativeUnit.Relative),
+            EndPoint = new RelativePoint(0, 1, RelativeUnit.Relative),
+            GradientStops =
+            {
+                new GradientStop(Colors.Black, 0),
+                new GradientStop(Color.FromArgb(0x80, 0, 0, 0), 0.25),
+                new GradientStop(Colors.Transparent, 0.5),
+            },
+        };
+    }
+
+    /// <summary>
+    /// The picture of a card on Play > MP or Launchers: the bundled Port Status art for SixM (night drive), AmericasM
+    /// (sunset coast), VI:MP (neon skyline) and PengVIn (palms); a runner's cover portrait for VODKA.
+    /// </summary>
+    internal static void ApplyLauncherCardArt(Border? art, string key)
+    {
+        if (art == null) return;
+        var file = key switch
+        {
+            "sixm" => "night-drive", "americasm" => "sunset-coast", "vimp" => "neon-skyline", "pengvin" => "palms", _ => null,
+        };
+        if (file == null)
+        {
+            SetModFolderArt(null, art, key);
+            return;
+        }
+        if (!ModFolderIcons.TryGetValue("art:" + file, out var bitmap))
+        {
+            try
+            {
+                using var stream = AssetLoader.Open(new Uri($"avares://AmericasLauncher/assets/port-status/{file}.png"));
+                bitmap = Bitmap.DecodeToWidth(stream, 520);
+            }
+            catch (Exception e) when (e is IOException or FileNotFoundException or InvalidOperationException or ArgumentException) { }
+            ModFolderIcons["art:" + file] = bitmap;
+        }
+        if (bitmap != null) CornerArt(art, new ImageBrush(bitmap) { Stretch = Stretch.UniformToFill });
     }
 
     /// <summary>

@@ -246,8 +246,8 @@
                             <StackPanel x:Name="NavPlayItems">
                             <RadioButton x:Name="LaunchNavButton" GroupName="Nav" Theme="{StaticResource NavRadioStyle}" Checked="Nav_Checked">
                                 <StackPanel Orientation="Horizontal">
-                                    <TextBlock Classes="Glyph" Text="&#xF135;" VerticalAlignment="Center"/>
-                                    <TextBlock Text="Launchers" VerticalAlignment="Center"/>
+                                    <TextBlock Classes="Glyph" Text="&#xF70C;" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Runners" VerticalAlignment="Center"/>
                                     <Border x:Name="LaunchUpdateBadge" Classes="Badge" IsVisible="False"><TextBlock Text="UPDATE"/></Border>
                                 </StackPanel>
                             </RadioButton>
@@ -284,6 +284,20 @@
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Classes="Glyph" Text="↳" VerticalAlignment="Center"/>
                                     <TextBlock Text="VODKA" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </RadioButton>
+
+                            <!-- MP and Launchers: the same page as Runners, showing the multiplayer launchers or the runners' launchers -->
+                            <RadioButton x:Name="MpNavButton" GroupName="Nav" Theme="{StaticResource NavRadioStyle}" Checked="Nav_Checked">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Classes="Glyph" Text="&#xF0C0;" VerticalAlignment="Center"/>
+                                    <TextBlock Text="MP" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </RadioButton>
+                            <RadioButton x:Name="LaunchersNavButton" GroupName="Nav" Theme="{StaticResource NavRadioStyle}" Checked="Nav_Checked">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Classes="Glyph" Text="&#xF135;" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Launchers" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </RadioButton>
 
@@ -375,7 +389,7 @@
                             <RadioButton x:Name="RunnersNavButton" GroupName="Nav" Theme="{StaticResource NavRadioStyle}" Checked="Nav_Checked">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Classes="Glyph" Text="&#xF466;" VerticalAlignment="Center"/>
-                                    <TextBlock Text="Runners" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Manage runners" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </RadioButton>
                             <RadioButton x:Name="SettingsNavButton" GroupName="Nav" Theme="{StaticResource NavRadioStyle}" Checked="Nav_Checked">

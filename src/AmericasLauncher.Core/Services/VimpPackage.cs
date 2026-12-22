@@ -15,10 +15,13 @@ namespace AmericasLauncher.Services;
 /// </summary>
 public static partial class VimpPackage
 {
-    public const string PageUrl = "https://github.com/VI-MP/VI-MP";
+    public static readonly RepoAddress DefaultRepo = RepoAddress.GitHub("VI-MP", "VI-MP");
+    /// <summary>The repository VI:MP comes from: <see cref="DefaultRepo"/>, or the one the player set (Edit repository): GitHub or a Forgejo server.</summary>
+    public static RepoAddress Repo { get; set; } = DefaultRepo;
+    public static string PageUrl => Repo.PageUrl;
     public const string Website = "https://vimp.app";
     public const string HostingGuide = "https://vimp.app/host";
-    public const string LatestApi = "https://api.github.com/repos/VI-MP/VI-MP/releases/latest";
+    public static string LatestApi => Repo.LatestApi;
     public const string Exe = "vimp.exe";
     public const string ClientFile = "vimp.asi";
 
