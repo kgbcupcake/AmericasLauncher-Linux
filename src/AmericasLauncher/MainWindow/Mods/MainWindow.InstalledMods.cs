@@ -185,7 +185,58 @@ public partial class MainWindow
         var cardBody = new StackPanel();
         cardBody.Children.Add(new Border { Child = hero, CornerRadius = new Avalonia.CornerRadius(9, 9, 0, 0), ClipToBounds = true });
         cardBody.Children.Add(body);
-        return new Border { Classes = { "InstalledCard" }, Child = cardBody, ClipToBounds = true };
+        var card = new Border { Classes = { "InstalledCard" }, Child = cardBody, ClipToBounds = true };
+        MakeCardOpenPage(card, ModPageByName("VISE"));
+        return card;
+    }
+
+    /// <summary>
+    /// The mod page for an installed mod: its PortWatch listing or its GTA6 Mods listing, never a source repository. Null
+    /// when nothing identifies the mod well enough to send the player anywhere.
+    /// </summary>
+    private string? InstalledModPage(InstalledModEntry entry)
+    {
+        if (entry.Mod is { } mod) return mod.ProjectUrl;
+        if (entry.ModId.StartsWith("gta6-mods:", StringComparison.Ordinal))
+        {
+            var id = entry.ModId["gta6-mods:".Length..];
+            return _installedModsGta6Listing?.FirstOrDefault(m => m.Id.ToString() == id)?.PageUrl;
+        }
+        if (entry.Install != null && IsPortwatchInstall(entry.ModId))
+            return $"https://portwatch-vi.xyz/mods/#{Uri.EscapeDataString(entry.ModId)}";
+        if (entry.Install != null) return null;
+        if (LocalModImages.Known(entry.Name)?.Gta6Slug is { } slug) return $"https://gta6-mods.fr/en/{slug}/";
+        return ModPageByName(entry.Name);
+    }
+
+    /// <summary>The PortWatch or GTA6 Mods page of the one listed mod with this name, or null (none, or several).</summary>
+    private string? ModPageByName(string name)
+    {
+        var key = PortwatchDetect.Key(Path.GetFileNameWithoutExtension(name.Trim()));
+        if (key.Length < 4) return null;
+        var portwatch = (_installedModsCatalog?.Mods ?? [])
+            .Where(m => PortwatchDetect.Key(m.Id) == key || PortwatchDetect.Key(m.Name) == key)
+            .Select(m => m.ProjectUrl).Distinct(StringComparer.Ordinal).ToList();
+        if (portwatch.Count > 0) return portwatch.Count == 1 ? portwatch[0] : null;
+        var gta6 = (_installedModsGta6Listing ?? [])
+            .Where(m => PortwatchDetect.Key(m.Slug) == key || PortwatchDetect.Key(m.Name) == key)
+            .Select(m => m.PageUrl).Distinct(StringComparer.Ordinal).ToList();
+        return gta6.Count == 1 ? gta6[0] : null;
+    }
+
+    /// <summary>A click anywhere on the card that is not one of its buttons opens the mod's page.</summary>
+    private static void MakeCardOpenPage(Border card, string? url)
+    {
+        if (url == null) return;
+        card.Cursor = new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.Hand);
+        ToolTip.SetTip(card, Localizer.T("Click to open the mod's page:") + " " + url);
+        card.Tapped += (_, e) =>
+        {
+            for (var v = e.Source as Avalonia.Visual; v != null && v != card; v = Avalonia.VisualTree.VisualExtensions.GetVisualParent(v))
+                if (v is Button or ToggleButton) return;
+            e.Handled = true;
+            ExternalLink.Open(url);
+        };
     }
 
     private async void InstalledViseUpdate_Click(object? sender, RoutedEventArgs e)
@@ -396,6 +447,7 @@ public partial class MainWindow
         cardBody.Children.Add(body);
         var card = new Border { Classes = { "InstalledCard" }, Child = cardBody, ClipToBounds = true };
         ToolTip.SetTip(toggle, "Switch this mod on or off. The game must be closed.");
+        MakeCardOpenPage(card, InstalledModPage(entry));
         return card;
     }
 

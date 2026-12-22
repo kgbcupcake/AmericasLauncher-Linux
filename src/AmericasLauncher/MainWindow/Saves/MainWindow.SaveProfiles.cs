@@ -28,16 +28,20 @@ public partial class MainWindow
         var selected = CurrentSaveProfileRunner ?? "darner";
         _loadingSaveProfiles = true;
         box.Items.Clear();
-        box.Items.Add(new ComboBoxItem { Content = "Darner", Tag = "darner" });
-        foreach (var runner in _launchProfiles)
-            box.Items.Add(new ComboBoxItem { Content = runner.Name + " (Launch)", Tag = runner.Id });
+        var all = new List<(string Tag, string Name, bool Installed)> { ("darner", "Darner", NvidiaInstalled) };
+        all.AddRange(_launchProfiles.Select(r => (r.Id, r.Name + " (Launch)", RunnerInstalled(r))));
         foreach (var (id, name) in new[]
         {
             ("original", "Original CNF"), ("community", "Larpcity"), ("vodka", "VODKA"),
             ("vodka-rdna", "Vodka-RDNA"), ("minixs", "MiniXS"), ("gimzzy", "Gimzzy"),
             ("victory-bogdy", "VIctory - Bogdy"), ("lmb", "Larp More Better")
         })
-            box.Items.Add(new ComboBoxItem { Content = name + " (Larp Based)", Tag = "cnf-" + id });
+            all.Add(("cnf-" + id, name + " (Larp Based)", LarpLaunchRunner(id) is { } cnf && CnfInstalledFor(cnf)));
+        // Only installed runners. With none, a disabled placeholder says so (it has no Tag, so no runner is chosen).
+        foreach (var r in all.Where(r => r.Installed))
+            box.Items.Add(new ComboBoxItem { Content = r.Name, Tag = r.Tag });
+        if (box.Items.Count == 0)
+            box.Items.Add(new ComboBoxItem { Content = "No runners installed", IsEnabled = false });
         box.SelectedItem = box.Items.OfType<ComboBoxItem>().FirstOrDefault(i => (string?)i.Tag == selected) ?? box.Items[0];
         _loadingSaveProfiles = false;
         RefreshSaveProfileChoices();
@@ -51,7 +55,7 @@ public partial class MainWindow
     private void RefreshSaveProfileChoices()
     {
         var runner = CurrentSaveProfileRunner;
-        if (runner == null) return;
+        if (runner == null) { ShowNoSaveProfileRunner(); return; }
         var box = SaveProfilesView.SaveProfileBox;
         _loadingSaveProfiles = true;
         box.Items.Clear();
@@ -62,6 +66,22 @@ public partial class MainWindow
         box.SelectedItem = box.Items.OfType<SaveProfileChoice>().FirstOrDefault(i => i.Id == chosen) ?? box.Items[0];
         _loadingSaveProfiles = false;
         ShowSaveProfilePath();
+    }
+
+    /// <summary>No runner is installed: nothing to pick, so the profile list and its buttons are emptied.</summary>
+    private void ShowNoSaveProfileRunner()
+    {
+        var v = SaveProfilesView;
+        v.SaveProfileBox.Items.Clear();
+        v.SelectedSaveProfileNameText.Text = "No runners installed";
+        v.SelectedSaveProfileDetailText.Text = "Install a runner first. Its save profiles show up here once it is installed.";
+        v.SaveProfilePathText.Text = "";
+        v.ProfileSaveTitleText.Text = "";
+        v.ProfileSaveProgressText.Text = "";
+        v.ProfileSaveDetailText.Text = "";
+        v.StartingSaveText.Text = "";
+        v.RenameButton.IsEnabled = v.RemoveButton.IsEnabled = v.OpenDataButton.IsEnabled = false;
+        v.ChooseSaveButton.IsEnabled = v.LocalSavesButton.IsEnabled = false;
     }
 
     private void ShowSaveProfilePath()
