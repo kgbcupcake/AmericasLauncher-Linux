@@ -1,0 +1,54 @@
+name: Mirror to gtahub
+
+# Keeps the backup on git.gtahub.st (Forgejo) in step with GitHub: every push to these branches is copied there.
+# Release tags and release files are handled by release.yml. Needs the repository secret GTAHUB_TOKEN (a gtahub access
+# token with repository read/write); without it the job skips itself.
+on:
+  push:
+    branches:
+      - avalonia-port
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: mirror-gtahub-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  mirror:
+    name: Push branch to gtahub
+    runs-on: ubuntu-latest
+    env:
+      GTAHUB_HOST: git.gtahub.st
+      GTAHUB_OWNER: googlebing
+      GTAHUB_REPO: AmericasLauncher_Linux
+      GTAHUB_TOKEN: ${{ secrets.GTAHUB_TOKEN }}
+      BRANCH: ${{ github.ref_name }}
+
+    steps:
+      - name: Check for token
+        id: token
+        run: |
+          if [ -n "$GTAHUB_TOKEN" ]; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::GTAHUB_TOKEN is not set, skipping the gtahub mirror."
+          fi
+
+      # Full history, so gtahub gets every commit it is missing, not a shallow tip it would refuse.
+      - name: Checkout repository
+        if: steps.token.outputs.ok == 'true'
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Push to gtahub
+        if: steps.token.outputs.ok == 'true'
+        run: |
+          auth=$(printf '%s:%s' "$GTAHUB_OWNER" "$GTAHUB_TOKEN" | base64 -w0)
+          echo "::add-mask::$auth"
+          git -c "http.https://$GTAHUB_HOST/.extraheader=Authorization: Basic $auth" \
+            push "https://$GTAHUB_HOST/$GTAHUB_OWNER/$GTAHUB_REPO.git" "HEAD:refs/heads/$BRANCH"
