@@ -503,6 +503,13 @@ public sealed class LinuxPlatform : IPlatform
         psi.ArgumentList.Add(exe);
         foreach (var arg in CommandLine.Split(args)) psi.ArgumentList.Add(arg);
         ApplyProtonEnvironment(psi);
+        // In-game phone hosts start WebView2 from the runner process. The Fixed Version runtime used by
+        // setup apps is not registered as Evergreen, so its loader needs the folder on game launches too.
+        if (game && !HomesteadPackage.HasWebView2(Prefix) && HomesteadPackage.FixedRuntimeFolder(Prefix) is { } webView2)
+        {
+            psi.Environment["WEBVIEW2_BROWSER_EXECUTABLE_FOLDER"] = ToRunnerPath(webView2);
+            psi.Environment["WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS"] = "--disable-gpu --no-sandbox";
+        }
         // VISE (Leonida Exchange, Vice Mod) starts from its xinput1_4.dll beside the runner's exe. Wine hands the game
         // its own xinput1_4 first, so without this VISE never loads: the one beside the exe first, then Wine's.
         if (Path.GetDirectoryName(exe) is { Length: > 0 } exeDir && LeonidaPackage.HasViseLoader(exeDir))

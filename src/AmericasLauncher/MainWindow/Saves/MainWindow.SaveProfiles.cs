@@ -458,4 +458,79 @@ public partial class MainWindow
         _configService.Save(_config);
         RefreshSaveProfileChoices();
     }
+
+    // ---- Runner page > Profile pill ------------------------------------------------------------------------------
+
+    private const string ManageSaveProfilesTag = "__manage";
+    private bool _cnfSaveProfileLoading;
+
+    /// <summary>Fills the runner page's Profile pill with Default, this runner's save profiles and "Manage profiles…".</summary>
+    private void RefreshCnfSaveProfileBox()
+    {
+        if (CnfSaveProfileBox is not { } box) return;
+        _config.SaveProfiles ??= new();
+        _config.SelectedSaveProfiles ??= new();
+        var runner = CnfSaveProfileKey;
+        _cnfSaveProfileLoading = true;
+        try
+        {
+            box.Items.Clear();
+            box.Items.Add(new ComboBoxItem { Content = "Default", Tag = "" });
+            foreach (var p in _config.SaveProfiles.Where(p => string.Equals(p.RunnerId, runner, StringComparison.OrdinalIgnoreCase)))
+                box.Items.Add(new ComboBoxItem { Content = p.Name, Tag = p.Id });
+            box.Items.Add(new ComboBoxItem { Content = "Manage profiles…", Tag = ManageSaveProfilesTag, FontStyle = Avalonia.Media.FontStyle.Italic });
+            var chosen = _config.SelectedSaveProfiles.GetValueOrDefault(runner, "");
+            box.SelectedItem = box.Items.OfType<ComboBoxItem>().FirstOrDefault(i => (string?)i.Tag == chosen) ?? box.Items[0];
+            box.IsEnabled = !(GameRunningHere || _cnfRunning || _autoSaveBusy);
+        }
+        finally { _cnfSaveProfileLoading = false; }
+    }
+
+    internal void CnfSaveProfile_Changed()
+    {
+        if (_cnfSaveProfileLoading || CnfSaveProfileBox?.SelectedItem is not ComboBoxItem { Tag: string id }) return;
+        var runner = CnfSaveProfileKey;
+        if (id == ManageSaveProfilesTag)
+        {
+            // Not inside the pill's own selection change: close it, put it back on the profile in use, then leave.
+            var box = CnfSaveProfileBox;
+            box.IsDropDownOpen = false;
+            Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+            {
+                var chosen = _config.SelectedSaveProfiles.GetValueOrDefault(runner, "");
+                _cnfSaveProfileLoading = true;
+                try { box.SelectedItem = box.Items.OfType<ComboBoxItem>().FirstOrDefault(i => (string?)i.Tag == chosen) ?? box.Items[0]; }
+                finally { _cnfSaveProfileLoading = false; }
+                OpenSaveProfilesFor(runner);
+            });
+            return;
+        }
+        if (GameRunningHere || _cnfRunning || _autoSaveBusy)
+        {
+            RefreshCnfSaveProfileBox();
+            return;
+        }
+        if (id.Length == 0) _config.SelectedSaveProfiles.Remove(runner);
+        else _config.SelectedSaveProfiles[runner] = id;
+        _configService.Save(_config);
+        var name = (CnfSaveProfileBox.SelectedItem as ComboBoxItem)?.Content as string ?? "Default";
+        CnfLog($"{CnfRunnerName}: the next Play uses the \"{name}\" save profile.");
+    }
+
+    /// <summary>Opens the Profiles page with this runner chosen.</summary>
+    private void OpenSaveProfilesFor(string runner)
+    {
+        var box = SaveProfilesView.SaveProfileRunnerBox;
+        if (box.Items.OfType<ComboBoxItem>().FirstOrDefault(i => (string?)i.Tag == runner) is { } item)
+            box.SelectedItem = item;
+        else
+        {
+            // The page has not been built yet: add the runner so RefreshSaveProfilesPage keeps it selected.
+            var tmp = new ComboBoxItem { Tag = runner };
+            box.Items.Add(tmp);
+            box.SelectedItem = tmp;
+        }
+        if (SaveProfilesNavButton.IsChecked == true) RefreshSaveProfilesPage();
+        else SaveProfilesNavButton.IsChecked = true;
+    }
 }

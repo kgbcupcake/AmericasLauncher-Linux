@@ -48,6 +48,7 @@ public partial class CnfPage : UserControl
     private void CnfPlayS_Click(object? sender, RoutedEventArgs e) => Host?.CnfPlayS_Click(sender!, e);
     private void CnfPlayX_Click(object? sender, RoutedEventArgs e) => Host?.CnfPlayX_Click(sender!, e);
     private void CnfQuickPlay_Changed(object? sender, SelectionChangedEventArgs e) => Host?.CnfQuickPlay_Changed(sender, e);
+    private void CnfSaveProfile_Changed(object? sender, SelectionChangedEventArgs e) => Host?.CnfSaveProfile_Changed();
     private void CnfPresetDefault_Click(object? sender, Avalonia.Interactivity.RoutedEventArgs e) => Host?.CnfPresetDefault_Click();
     private void CnfRunnerSettingsBack_Click(object? sender, RoutedEventArgs e) => Host?.CnfRunnerSettingsBack_Click(sender!, e);
     private void CnfToolDetailClose_Click(object? sender, RoutedEventArgs e) => Host?.CnfToolDetailClose_Click(sender!, e);

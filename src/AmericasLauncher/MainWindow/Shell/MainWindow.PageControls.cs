@@ -285,6 +285,7 @@ public partial class MainWindow
     private Button CnfPlaySButton => CnfView?.CnfPlaySButton!;
     private Button CnfPlayXButton => CnfView?.CnfPlayXButton!;
     private ComboBox CnfQuickPlayBox => CnfView?.CnfQuickPlayBox!;
+    private ComboBox CnfSaveProfileBox => CnfView?.CnfSaveProfileBox!;
     private Button CnfPlayProButton => CnfView?.CnfPlayProButton!;
     private Button CnfPlayLowSpecButton => CnfView?.CnfPlayLowSpecButton!;
     private Button CnfPlayHighEndButton => CnfView?.CnfPlayHighEndButton!;
@@ -361,8 +362,8 @@ public partial class MainWindow
     private TextBox ModsListBox => FoldersView?.ModsListBox!;
     private Button ModsCountBadge => FoldersView?.ModsCountBadge!;
     private TextBlock ModsCountText => FoldersView?.ModsCountText!;
-    private TextBox BogdyModsPathBox => FoldersView?.BogdyModsPathBox!;
     private TextBox ModsVicPathBox => FoldersView?.ModsVicPathBox!;
+    private TextBox BogdyModsPathBox => FoldersView?.BogdyModsPathBox!;
     private Button BogdyAddModButton => FoldersView?.BogdyAddModButton!;
     private MenuItem BogdyModsOpenButton => FoldersView?.BogdyModsOpenButton!;
     private Button BogdyBuildButton => FoldersView?.BogdyBuildButton!;

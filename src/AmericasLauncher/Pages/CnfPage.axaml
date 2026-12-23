@@ -231,6 +231,11 @@
                                     <ComboBoxItem Tag="s" Content="Series S"/>
                                     <ComboBoxItem Tag="x" Content="Series X"/>
                                 </ComboBox>
+                                <TextBlock Text="Profile" FontSize="12" Foreground="{StaticResource TextDimBrush}" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                                <ComboBox x:Name="CnfSaveProfileBox" MinWidth="150" CornerRadius="999" Padding="14,4,8,4"
+                                          BorderBrush="{StaticResource AccentBrush}" Background="{StaticResource AccentSubtleBrush}"
+                                          ToolTip.Tip="The save profile this runner's next Play uses (the same choice as the Profiles page)."
+                                          SelectionChanged="CnfSaveProfile_Changed"/>
                             </StackPanel>
 
                             <Border Background="{StaticResource OverlayBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="10"

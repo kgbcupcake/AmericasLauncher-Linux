@@ -71,6 +71,7 @@ public partial class MainWindow
             }
             finally { _quickPlayLoading = false; }
         }
+        RefreshCnfSaveProfileBox();
         if (CnfWatchdogOffBox != null)
         {
             _watchdogLoading = true;
