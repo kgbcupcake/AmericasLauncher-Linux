@@ -515,12 +515,12 @@ public sealed class RunnerService
 
             if (code != 0)
             {
-                // Only an answer that says the repository is gone makes it Broken. No internet, a blocked site or a
-                // server that is down says nothing about the repository: the runner keeps the state its files give.
+                // A remote check cannot invalidate a runner already built on this PC. A private repository can
+                // reject credential-free checks, and local commits remain buildable even when the server is down.
+                if (IsInstalled(p)) return RunnerHealthState.Installed;
                 bool gone;
                 lock (lines) gone = lines.Any(IsRepositoryGoneLine);
-                if (gone) return RunnerHealthState.Broken;
-                return IsInstalled(p) ? RunnerHealthState.Installed : RunnerHealthState.NotInstalled;
+                return gone ? RunnerHealthState.Broken : RunnerHealthState.NotInstalled;
             }
 
             if (!IsInstalled(p))
