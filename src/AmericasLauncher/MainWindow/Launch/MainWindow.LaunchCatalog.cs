@@ -347,7 +347,7 @@ public partial class MainWindow
         var id = build.Id.ToLowerInvariant();
         var repo = NormalizeRepo(build.Repo);
         if (id is "vodka" || repo is "github.com/skuza-oss/vodka" or "git.gtahub.st/skuza/vodka") return CnfRunner.Vodka;
-        if (id is "vodka-rdna" || repo == "github.com/vglalala/vodka-rdna") return CnfRunner.VodkaRdna;
+        if (id is "vodka-rdna" || repo is "github.com/vglalala/vodka-rdna" or "git.gtahub.st/github/vglalala--vodka-rdna") return CnfRunner.VodkaRdna;
         if (id is "victory-bogdy" || repo is "git.gtahub.st/bybogdy/victory-bogdy" or "git.victorybogdy.com/victory-bogdy/victory-bogdy") return CnfRunner.Bogdy;
         if (id is "larpcity" || repo == "git.larpcity.xyz/larpcity/larp") return CnfRunner.Community;
         if (id is "gimmzy" or "gimzzy") return CnfRunner.Gimzzy;

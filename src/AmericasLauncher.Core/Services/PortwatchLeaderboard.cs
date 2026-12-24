@@ -65,7 +65,8 @@ internal static class PortwatchLeaderboard
         var repository = (repo ?? "").Trim().TrimEnd('/').ToLowerInvariant();
         if (repository.EndsWith(".git", StringComparison.Ordinal)) repository = repository[..^4];
         if (identity is "vodka-rdna" or "larp-amd" or "larp-amd-rdna1"
-            || repository is "vglalala/vodka-rdna" or "https://github.com/vglalala/vodka-rdna") return (false, true);
+            || repository is "vglalala/vodka-rdna" or "https://github.com/vglalala/vodka-rdna"
+                or "github/vglalala--vodka-rdna" or "https://git.gtahub.st/github/vglalala--vodka-rdna") return (false, true);
         if (identity == "vodka" || repository is "skuza-oss/vodka" or "https://github.com/skuza-oss/vodka" or "skuza/vodka" or "https://git.gtahub.st/skuza/vodka") return (true, false);
 
         // PortWatch's runs-on rule: RT-on results, at least five reports, and >= half the best vendor's FPS.
