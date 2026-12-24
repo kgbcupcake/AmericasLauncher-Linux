@@ -637,31 +637,20 @@ public partial class MainWindow
 
     // ---- Install --------------------------------------------------------------------------------------------------
 
-    /// <summary>Downloads a file into a new folder only this user can open (the temp folder is shared on Linux).</summary>
+    /// <summary>
+    /// Downloads a file into a new folder only this user can open (the temp folder is shared on Linux). A download that
+    /// is cut off or times out is tried again (<see cref="ReleaseDownload.DownloadAsync"/>).
+    /// </summary>
     private static async Task<string> CnfDownloadAsync(string url, string fileName, Action<string>? progress = null)
     {
         var folder = Directory.CreateTempSubdirectory("AmericasLauncher-cnf-").FullName;
         var path = Path.Combine(folder, fileName);
         try
         {
-            using var resp = await NvidiaHttp.GetAsync(url, System.Net.Http.HttpCompletionOption.ResponseHeadersRead);
-            resp.EnsureSuccessStatusCode();
-            var total = resp.Content.Headers.ContentLength;
-            await using var input = await resp.Content.ReadAsStreamAsync();
-            await using var output = File.Create(path);
-            var buffer = new byte[81920];
-            long done = 0;
             // upstream v3.4.8: percentage, downloaded and total size and the speed, twice a second at most.
             var shown = progress == null ? null
                 : new DownloadProgress(text => progress(Localizer.RightToLeft ? DownloadProgress.KeepLeftToRight(text) : text));
-            shown?.Report(0, total);
-            int n;
-            while ((n = await input.ReadAsync(buffer)) > 0)
-            {
-                await output.WriteAsync(buffer.AsMemory(0, n));
-                done += n;
-                shown?.Report(done, total);
-            }
+            await ReleaseDownload.DownloadAsync(NvidiaHttp, url, path, shown == null ? null : shown.Report);
             return path;
         }
         catch
@@ -769,7 +758,8 @@ public partial class MainWindow
         _cnfNote = "Unpacking...";
         UpdateCnfState();
         var dir = CnfFolderPath;
-        await Task.Run(() => CnfService.ExtractInto(zipPath, dir));
+        // Unpacked beside the folder first and moved in file by file; an interrupted update is finished here.
+        await Task.Run(() => CnfService.InstallZip(zipPath, dir));
         CnfWriteGameDir();
         CnfActiveTag = tag;
         _configService.Save(_config);

@@ -21,6 +21,7 @@ public sealed class DownloadProgress(Action<string> show, Func<TimeSpan>? clock 
     public void Report(long read, long? total)
     {
         var now = _clock();
+        if (read < _lastRead) { _lastTime = null; _speed = 0; }   // the download started again
         if (_lastTime is not { } last)
         {
             // The first bytes only start the measurement: there is no speed yet.

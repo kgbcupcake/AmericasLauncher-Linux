@@ -380,6 +380,139 @@ public static partial class CnfService
         return count;
     }
 
+    /// <summary>The folder beside a runner's folder that an update is unpacked into before any live file changes.</summary>
+    public static string UpdateStagingFolder(string folder) => Path.TrimEndingDirectorySeparator(Path.GetFullPath(folder)) + ".al-update";
+
+    /// <summary>The folder beside a runner's folder that holds the files an update replaced, until it is done.</summary>
+    public static string UpdateBackupFolder(string folder) => Path.TrimEndingDirectorySeparator(Path.GetFullPath(folder)) + ".al-backup";
+
+    /// <summary>Written into the staging folder once the whole zip is unpacked there: from then on the update is finished, not redone.</summary>
+    private const string UpdateReadyMarker = ".al-update-ready";
+
+    /// <summary>
+    /// Installs a zip into a runner's folder without leaving it half updated. The zip is first unpacked whole into a
+    /// folder beside it (<see cref="UpdateStagingFolder"/>), so a broken or cut-off zip changes nothing. Then each file
+    /// is moved in, the file it replaces going aside (<see cref="UpdateBackupFolder"/>); the user's files
+    /// (<see cref="IsKeptFile"/>) that are there stay. If moving fails, the replaced files are put back. An update that
+    /// was interrupted (the launcher closed, the PC went off) is finished first: the next call completes it, as its zip
+    /// was already unpacked whole. Returns the number of files moved in.
+    /// </summary>
+    public static int InstallZip(string zipPath, string folder)
+    {
+        FinishInterruptedUpdate(folder);
+        var staging = UpdateStagingFolder(folder);
+        if (Directory.Exists(staging)) RunnerService.DeleteDirectorySafe(staging);
+        try { ExtractInto(zipPath, staging); }
+        catch
+        {
+            try { RunnerService.DeleteDirectorySafe(staging); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+            throw;
+        }
+        File.WriteAllText(Path.Combine(staging, UpdateReadyMarker), "");
+        try
+        {
+            return MoveStagedIn(folder);
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            // Put the old files back; when that works too, the update is dropped, else it is finished next time.
+            try { RestoreBackup(folder); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                throw new IOException("The update stopped half way. Install or Update again to finish it.", new AggregateException(error, ex));
+            }
+            try { RunnerService.DeleteDirectorySafe(staging); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+            throw;
+        }
+    }
+
+    /// <summary>
+    /// Finishes an update of <paramref name="folder"/> that was stopped while its files were moved in. A staging folder
+    /// without the ready marker (the unpacking itself was stopped) is dropped: no live file was changed yet. True when
+    /// there was an update to finish.
+    /// </summary>
+    public static bool FinishInterruptedUpdate(string folder)
+    {
+        var staging = UpdateStagingFolder(folder);
+        var backup = UpdateBackupFolder(folder);
+        if (Directory.Exists(staging) && File.Exists(Path.Combine(staging, UpdateReadyMarker)))
+        {
+            MoveStagedIn(folder);
+            return true;
+        }
+        if (Directory.Exists(staging)) RunnerService.DeleteDirectorySafe(staging);
+        if (Directory.Exists(backup)) RunnerService.DeleteDirectorySafe(backup);
+        return false;
+    }
+
+    /// <summary>
+    /// Moves every file of the staging folder into the runner's folder, the file it replaces going to the backup
+    /// folder first. Safe to run again after any interruption: what was moved is no longer in the staging folder.
+    /// Both folders are removed at the end.
+    /// </summary>
+    private static int MoveStagedIn(string folder)
+    {
+        var root = Path.GetFullPath(folder);
+        var staging = UpdateStagingFolder(folder);
+        var backup = UpdateBackupFolder(folder);
+        Directory.CreateDirectory(root);
+        var moved = 0;
+        foreach (var dir in Directory.EnumerateDirectories(staging, "*", SearchOption.AllDirectories).OrderBy(d => d.Length))
+            Directory.CreateDirectory(LivePath(root, Path.GetRelativePath(staging, dir)));
+        foreach (var source in Directory.EnumerateFiles(staging, "*", SearchOption.AllDirectories).ToList())
+        {
+            var relative = Path.GetRelativePath(staging, source);
+            if (relative == UpdateReadyMarker) continue;
+            var target = LivePath(root, relative);
+            if (IsKeptFile(relative.Replace('\\', '/')) && File.Exists(target))
+            {
+                File.Delete(source);
+                continue;
+            }
+            if (File.Exists(target))
+            {
+                var aside = Path.Combine(backup, relative);
+                // Already set aside by the run that was interrupted: that copy is the old file, keep it.
+                if (File.Exists(aside)) File.Delete(target);
+                else
+                {
+                    Directory.CreateDirectory(Path.GetDirectoryName(aside)!);
+                    File.Move(target, aside);
+                }
+            }
+            Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+            File.Move(source, target);
+            moved++;
+        }
+        RunnerService.DeleteDirectorySafe(staging);
+        if (Directory.Exists(backup)) RunnerService.DeleteDirectorySafe(backup);
+        return moved;
+    }
+
+    /// <summary>Puts the files an update set aside back into the runner's folder, replacing the new ones.</summary>
+    private static void RestoreBackup(string folder)
+    {
+        var root = Path.GetFullPath(folder);
+        var backup = UpdateBackupFolder(folder);
+        if (!Directory.Exists(backup)) return;
+        foreach (var aside in Directory.EnumerateFiles(backup, "*", SearchOption.AllDirectories).ToList())
+        {
+            var target = LivePath(root, Path.GetRelativePath(backup, aside));
+            Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+            File.Move(aside, target, overwrite: true);
+        }
+        RunnerService.DeleteDirectorySafe(backup);
+    }
+
+    /// <summary>A path inside the runner's folder, each part spelled as it is there already (see <see cref="ExistingName"/>).</summary>
+    private static string LivePath(string root, string relative)
+    {
+        var target = root;
+        foreach (var part in relative.Split(['/', '\\'], StringSplitOptions.RemoveEmptyEntries))
+            target = Path.Combine(target, ExistingName(target, part));
+        return target;
+    }
+
     /// <summary>
     /// The one folder a zip keeps the whole runner in ("Larp" of the community's full builds: Larp/bin/larp.exe,
     /// Larp/series-s.cmd ...), or null. It is left out when the zip is unpacked, so bin lands in the CNF folder itself.
