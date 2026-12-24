@@ -11,19 +11,6 @@ public partial class MainWindow
 {
     private Window? _externalLauncherSetup;
 
-    internal void ShowVodkaLauncherOptions() => VodkaNavButton.IsChecked = true;
-
-    internal async Task OpenVodkaLauncherCardAsync()
-    {
-        if (_vodkaBusy) return;
-        if (!OperatingSystem.IsLinux() && !System.IO.File.Exists(VodkaLauncherExe))
-        {
-            ShowVodkaLauncherOptions();
-            return;
-        }
-        await OpenVodkaLauncherAsync();
-    }
-
     internal async Task OpenExternalLauncherAsync(bool sixM, bool setup = false)
     {
         if (sixM) UpdateSixMPage();

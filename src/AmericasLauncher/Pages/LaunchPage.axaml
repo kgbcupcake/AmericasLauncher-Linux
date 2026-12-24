@@ -103,35 +103,8 @@
                     </Border>
                 </UniformGrid>
 
-                <!-- Launchers: the runners' own launchers (PengVIn once it is installed) -->
+                <!-- Launchers: the runners' own launchers (PengVIn once it is installed). VODKA's launcher was dropped: its dev stopped working on it. -->
                 <UniformGrid x:Name="LauncherTiles" Columns="3" Margin="0,4,0,6">
-                    <Border Classes="LauncherCard">
-                        <Panel>
-                            <Border x:Name="VodkaCardArt" Classes="CardArt"/>
-                            <StackPanel>
-                                <Grid Classes="CardHead" ColumnDefinitions="Auto,*">
-                                    <Border Classes="CardIcon">
-                                        <Border.Background><ImageBrush Source="/assets/launchers/vodka.png" Stretch="UniformToFill"/></Border.Background>
-                                    </Border>
-                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                        <TextBlock Classes="CardTitle" Text="VODKA"/>
-                                        <TextBlock Classes="CardKind" Text="Runner launcher"/>
-                                    </StackPanel>
-                                </Grid>
-                                <TextBlock Classes="CardDescription" Text="VODKA's own launcher (vodka-launcher.exe): its runtimes, DLSS and settings."/>
-                                <StackPanel Classes="CardActions">
-                                    <Button Classes="CardPrimary" Theme="{StaticResource PatriotBlueButton}" Click="VODKALauncher_Click"
-                                            AutomationProperties.Name="Open VODKA launcher">
-                                        <StackPanel Orientation="Horizontal" Spacing="8"><TextBlock Classes="Fa" Text="&#xF04B;"/><TextBlock Text="Open launcher"/></StackPanel>
-                                    </Button>
-                                    <Button Classes="CardSecondary" Theme="{StaticResource SecondaryButton}" Click="VODKASetup_Click"
-                                            ToolTip.Tip="VODKA setup and options" AutomationProperties.Name="VODKA setup and options">
-                                        <StackPanel Orientation="Horizontal" Spacing="8"><TextBlock Classes="Fa" Text="&#xF013;"/><TextBlock Text="Setup"/></StackPanel>
-                                    </Button>
-                                </StackPanel>
-                            </StackPanel>
-                        </Panel>
-                    </Border>
                     <Border Classes="LauncherCard" x:Name="PengvinLauncherTile" IsVisible="False">
                         <Panel>
                             <Border x:Name="PengvinCardArt" Classes="CardArt"/>

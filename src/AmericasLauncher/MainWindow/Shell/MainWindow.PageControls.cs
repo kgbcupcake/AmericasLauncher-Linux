@@ -143,8 +143,6 @@ public partial class MainWindow
     private TextBlock VodkaStatusText => VodkaView?.VodkaStatusText!;
     private Button VodkaFolderButton => VodkaView?.VodkaFolderButton!;
     private ItemsControl VodkaRuntimeList => VodkaView?.VodkaRuntimeList!;
-    private Button VodkaLauncherButton => VodkaView?.VodkaLauncherButton!;
-    private TextBlock VodkaLauncherNote => VodkaView?.VodkaLauncherNote!;
 
     // ---- External launcher setup, opened from the cards on Launch
     private Pages.SixMPage SixMView { get; } = new();
@@ -350,7 +348,6 @@ public partial class MainWindow
     private Button ModsCheckUpdatesButton => InstalledModsView?.ModsCheckUpdatesButton!;
     private Button ModsUpdateAllButton => InstalledModsView?.ModsUpdateAllButton!;
     private ComboBox InstalledModsRunnerBox => InstalledModsView?.InstalledRunnerBox!;
-    private Button InstalledVodkaLauncherButton => InstalledModsView?.InstalledVodkaLauncherButton!;
     private TextBlock InstalledModsStatus => InstalledModsView?.InstalledModsStatus!;
     private TextBox CnfModsPathBox => FoldersView?.CnfModsPathBox!;
     private MenuItem CnfModsOpenButton => FoldersView?.CnfModsOpenButton!;

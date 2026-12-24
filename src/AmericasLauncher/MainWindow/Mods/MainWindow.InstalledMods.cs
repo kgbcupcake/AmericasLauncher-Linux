@@ -97,7 +97,6 @@ public partial class MainWindow
     {
         if (InstalledModsView?.EnabledModsList == null || InstalledModsStatus == null) return;
         _installedRows = [];
-        InstalledVodkaLauncherButton.IsVisible = (InstalledModsRunnerBox.SelectedItem as InstalledRunnerChoice)?.Runner.Build == "vodka";
         if ((InstalledModsRunnerBox.SelectedItem as InstalledRunnerChoice)?.Runner is not { } runner)
         {
             RenderInstalledRows();
@@ -768,11 +767,5 @@ public partial class MainWindow
         {
             /* unreadable picture: the card keeps its plain background */
         }
-    }
-
-    internal async void InstalledVodkaLauncher_Click(object? sender, RoutedEventArgs e)
-    {
-        if ((InstalledModsRunnerBox.SelectedItem as InstalledRunnerChoice)?.Runner.Build == "vodka")
-            await OpenVodkaLauncherAsync();
     }
 }

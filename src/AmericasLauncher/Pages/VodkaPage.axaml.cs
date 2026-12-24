@@ -17,6 +17,5 @@ public partial class VodkaPage : UserControl
     private void VodkaToCnf_Click(object? sender, RoutedEventArgs e) => Host?.VodkaToCnf_Click(sender, e);
     private void VodkaFolder_Click(object? sender, RoutedEventArgs e) => Host?.VodkaFolder_Click(sender, e);
     private void VodkaGitHub_Click(object? sender, RoutedEventArgs e) => Host?.VodkaGitHub_Click(sender, e);
-    private void VodkaLauncher_Click(object? sender, RoutedEventArgs e) => Host?.VodkaLauncher_Click(sender, e);
     private void VodkaRefresh_Click(object? sender, RoutedEventArgs e) => Host?.VodkaRefresh_Click(sender, e);
 }

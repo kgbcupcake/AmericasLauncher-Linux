@@ -13,9 +13,6 @@
                                FontSize="13" Foreground="{StaticResource TextBrush}" TextWrapping="Wrap" Margin="0,4,0,0"/>
                 </StackPanel>
                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-                    <Button x:Name="InstalledVodkaLauncherButton" Classes="Outline" Theme="{StaticResource SecondaryButton}" Content="Open VODKA Launcher"
-                            IsVisible="False" ToolTip.Tip="Open VODKA's own launcher to check its setup and update its runtimes."
-                            Click="InstalledVodkaLauncher_Click"/>
                     <ComboBox x:Name="InstalledRunnerBox" MinWidth="190" Height="40" Theme="{StaticResource ModernComboBox}"
                               VerticalContentAlignment="Center" SelectionChanged="Runner_SelectionChanged"/>
                     <Button Classes="Outline" Theme="{StaticResource SecondaryButton}" Click="RefreshInstalledMods_Click" ToolTip.Tip="Read the runner's mod folder and the catalogs again.">

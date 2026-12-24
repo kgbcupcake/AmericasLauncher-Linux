@@ -129,7 +129,7 @@ public partial class MainWindow
     /// <summary>The folder of the runner that is shown.</summary>
     private string CnfFolderPath => CnfFolderFor(CnfActive);
 
-    private string CnfRunnerName => _cnfCustom is { } customPage ? customPage.Name : CnfActive switch { CnfRunner.Community => "Larpcity (Community)", CnfRunner.Vodka => "VODKA", CnfRunner.VodkaRdna => "Vodka-RDNA", CnfRunner.Gimzzy => "Gimzzy", CnfRunner.Bogdy => "VIctory - Bogdy", CnfRunner.MiniXs => "MiniXS", CnfRunner.Lmb => "Larp More Better", _ => "Original CNF" };
+    private string CnfRunnerName => _cnfCustom is { } customPage ? customPage.Name : CnfDisplayName(CnfActive);
 
     /// <summary>The installed tag of the runner that is shown.</summary>
     private string CnfActiveTag
@@ -343,7 +343,7 @@ public partial class MainWindow
             CnfRunner.Bogdy => "Install downloads the newest VIctory - Bogdy release (git.victorybogdy.com/victory-bogdy/victory-bogdy), checks it against the release's SHA256SUMS.txt and unpacks it into VIctoryBogdy beside your other data. Nothing is built. Play starts the package's own linux/play.sh, which runs it under Proton through umu-launcher (umu-run must be installed). Its saves, settings and mods stay when you update.",
             CnfRunner.Gimzzy => "Install downloads the newest GimzzyLarp zip from git.gtahub.st/gimzzy/GimzzyLarp (a larp build with its own fixes), extracts it and writes game-dir.txt with your Game Folder. Play starts bin\\larp.exe with what its launch.ps1 would set: options.ini, bin\\extra-env.txt (else the release's defaults), its keyboard bindings and its DLSS and FSR files.",
             CnfRunner.VodkaRdna => "Install downloads vodka-rdna-win64.zip from git.gtahub.st/github/VGLALALA--vodka-rdna (VODKA for AMD Radeon cards, RDNA 2 and 3), extracts it and writes game-dir.txt with your Game Folder. Play starts vodka.exe. Runtime downloads its replacement shaders, Direct3D 12 and FSR beside it. Use FSR: the DLSS options need an NVIDIA card.",
-            CnfRunner.Vodka => "Install downloads vodka-win64.zip from git.gtahub.st/skuza/vodka (NVIDIA RTX only), extracts it and writes game-dir.txt with your Game Folder. Play starts vodka.exe. Its runtimes (Direct3D, DLSS...) are installed by vodka-launcher.exe or scripts\\get-runtimes.ps1.",
+            CnfRunner.Vodka => "Install downloads vodka-win64.zip from git.gtahub.st/skuza/vodka (NVIDIA RTX only), extracts it and writes game-dir.txt with your Game Folder. Play starts vodka.exe. Its runtimes (Direct3D, DLSS...) are installed by scripts\\get-runtimes.ps1.",
             CnfRunner.MiniXs => "Install downloads MiniXS.exe from github.com/Androtim/MiniXS (NVIDIA and AMD), checks its SHA-256 and writes game-dir.txt with your Game Folder. Play starts MiniXS.exe. Run MiniXS.exe get-d3d12 once for its Direct3D 12 Agility SDK; MiniXS-Launcher also manages its runtimes.",
             CnfRunner.Lmb => "Install downloads a release of github.com/larp-more-better/larp-more-better, checks it against the SHA-256 GitHub gives for it and extracts it. 0.8.0 and later start through larp-launcher.exe under Proton with one of five presets; the game folder is written to lmb.toml, and your in-game (F10) settings are kept until you pick another preset. Older releases run bin/launch.ps1 with PowerShell 7 and umu-run.",
             _ => "Install downloads larp.zip, extracts it and writes game-dir.txt with your Game Folder. Play runs series-s.cmd or series-x.cmd.",
@@ -708,7 +708,7 @@ public partial class MainWindow
             else await CnfUnpackAsync(zipPath, tag, mustHoldRunner: CnfIsCommunity || CnfIsVodka || CnfIsGimzzy || CnfIsLmb);
             CnfLog($"Installed {CnfRunnerName} {tag} into {Win(CnfFolderPath)}. game-dir.txt: {Win(_config.GameFolder)}");
             if (CnfIsMiniXs) CnfLog("MiniXS needs the Direct3D 12 Agility SDK beside MiniXS.exe: run MiniXS.exe get-d3d12 once (get-dlss and get-fsr fetch the upscaler runtimes), or let MiniXS-Launcher do it. On NVIDIA also run MiniXS.exe nv-profile as administrator.");
-            if (CnfIsVodka) CnfLog("VODKA needs its runtimes (Direct3D 12 Agility SDK, DLSS, Streamline, FSR, SDL3) beside vodka.exe. On Windows open vodka-launcher.exe once and install them, or run scripts\\get-runtimes.ps1; on Linux run that script inside the Wine prefix or copy the folders by hand. Only NVIDIA RTX cards are supported.");
+            if (CnfIsVodka) CnfLog("VODKA needs its runtimes (Direct3D 12 Agility SDK, DLSS, Streamline, FSR, SDL3) beside vodka.exe. Run scripts\\get-runtimes.ps1 (on Linux inside the Wine prefix), or copy the folders by hand. Only NVIDIA RTX cards are supported.");
             installed = true;
         }
         catch (Exception ex)

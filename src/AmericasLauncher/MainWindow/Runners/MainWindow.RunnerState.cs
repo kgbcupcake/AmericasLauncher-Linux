@@ -58,7 +58,6 @@ public partial class MainWindow
 
         if (profile.HealthState != before && Selected?.Id == profile.Id) UpdateRunnerLegendAndButtons(profile);
         RenderPortwatchRunnerCards();
-        RenderYourRunnerCards();
     }
 
     private async Task<bool> CanCheckRunnerUpdatesAsync()

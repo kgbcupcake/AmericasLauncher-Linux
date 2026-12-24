@@ -41,7 +41,6 @@ public partial class MainWindow
         RunnerBox.ItemsSource = _launchProfiles;
         RunnerBox.SelectedItem = _launchProfiles.FirstOrDefault(p => p.Id == selectedId) ?? _launchProfiles.FirstOrDefault();
         RenderPortwatchRunnerCards();
-        RenderYourRunnerCards();
 
         var nvidiaShown = visible.Any(IsNvidiaProfile);
         _darnerShown = nvidiaShown;
@@ -135,14 +134,49 @@ public partial class MainWindow
     {
         if (LaunchView?.YourRunnerCards is not { } panel) return;
         panel.Children.Clear();
+        // Your runners: what is installed on this PC, read from each runner's own folder (CNF-Vodka\vodka.exe and the
+        // like), whatever PortWatch lists. Then the built-in profiles that are built, then the runners the player added.
+        var installedCnf = Enum.GetValues<CnfRunner>().Where(CnfInstalledFor).ToList();
+        var pengvinInstalled = PengvinService.Available && PengvinService.InstalledExe() != null;
+        var installedProfiles = _launchProfiles.Where(p => !p.IsCustom && RunnerInstalled(p)).ToList();
         var custom = _launchProfiles.Where(p => p.IsCustom).ToList();
-        LaunchView.YourRunnersSection.IsVisible = custom.Count > 0;
-        foreach (var profile in custom)
+        LaunchView.YourRunnersSection.IsVisible =
+            installedCnf.Count + (pengvinInstalled ? 1 : 0) + installedProfiles.Count + custom.Count > 0;
+        // Each card its own picture from the Larp Based cover: the runner's portrait (as on its page and its Community card),
+        // or, when another card already has that one (VODKA Linux beside VODKA), the next picture no card in the row uses.
+        var usedArt = new HashSet<(double, double, double)>();
+        IBrush? ArtFor((double, double, double)? preferred, string id)
         {
-            var cover = new Grid { Height = 110, ClipToBounds = true, Background = ThemeBrush("AccentSubtleBrush") };
+            if (CoverArt.Value is not { } coverArt) return null;
+            var at = preferred is { } p && !usedArt.Contains(p) ? p : PortwatchArtFallbacks
+                .Select((_, i) => PortwatchArtFallbacks[(i + (int)((uint)StringComparer.Ordinal.GetHashCode(id) % (uint)PortwatchArtFallbacks.Length)) % PortwatchArtFallbacks.Length])
+                .FirstOrDefault(c => !usedArt.Contains(c), preferred ?? PortwatchArtFallbacks[0]);
+            usedArt.Add(at);
+            return HeroPortrait(coverArt, at);
+        }
+        if (pengvinInstalled)
+            panel.Children.Add(BuildInstalledRunnerCard("PengVIn", "", "Open launcher", OpenPengvinLauncher, null,
+                ArtFor(PortwatchArtCrops["pengvin"], "pengvin")));
+        foreach (var cnf in installedCnf)
+        {
+            var running = _cnfRunning && _cnfRunningRunner == cnf;
+            panel.Children.Add(BuildInstalledRunnerCard(CnfDisplayName(cnf), CnfTagFor(cnf), running ? "Stop" : "Play",
+                () =>
+                {
+                    if (_cnfRunning && _cnfRunningRunner == cnf) CnfStop_Click(null, new RoutedEventArgs());
+                    else { CnfSelectRunner(cnf); CnfQuickPlay_Click(null, new RoutedEventArgs()); }
+                },
+                () => { CnfSelectRunner(cnf); CnfNavButton.IsChecked = true; }, ArtFor(Portraits[cnf], "cnf-" + cnf), running));
+        }
+        foreach (var profile in installedProfiles.Concat(custom))
+        {
+            // Its base runner's portrait when that is not taken (a VODKA fork), else a picture of its own; a repository icon
+            // that loads goes over it.
+            var art = ArtFor(RunnerBase.RunnerOf(profile) is { } based && Portraits.TryGetValue(based, out var basedAt) ? basedAt : null, profile.Id);
+            var cover = new Grid { Height = 110, ClipToBounds = true, Background = art ?? ThemeBrush("AccentSubtleBrush") };
             var image = new Image
             {
-                Source = Pages.RunnersPage.FallbackFor(profile.Id), Stretch = Stretch.UniformToFill, Opacity = 0.7
+                Source = art == null ? Pages.RunnersPage.FallbackFor(profile.Id) : null, Stretch = Stretch.UniformToFill, Opacity = 0.7
             };
             cover.Children.Add(image);
             _ = SetRunnerCardIconAsync(image, profile);
@@ -190,9 +224,14 @@ public partial class MainWindow
             var buttons = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,Auto,*,Auto,Auto") };
             var manage = new Button
             {
-                Content = "Edit", Theme = Dialogs.Theme("SecondaryButton"), Padding = new Thickness(8, 5)
+                Content = profile.IsCustom ? "Edit" : "Settings", Theme = Dialogs.Theme("SecondaryButton"), Padding = new Thickness(8, 5)
             };
-            manage.Click += (_, _) => { RunnersNavButton.IsChecked = true; EditRunner_Click(new Button { Tag = profile }, new RoutedEventArgs()); };
+            manage.Click += (_, _) =>
+            {
+                if (!profile.IsCustom) { OpenRunnerSettings_Click(new Button { Tag = profile }, new RoutedEventArgs()); return; }
+                RunnersNavButton.IsChecked = true;
+                EditRunner_Click(new Button { Tag = profile }, new RoutedEventArgs());
+            };
             var installed = RunnerInstalled(profile);
             var primary = new Button
             {
@@ -246,6 +285,49 @@ public partial class MainWindow
                 ClipToBounds = true, Child = content
             });
         }
+    }
+
+    /// <summary>A card in Your runners for a runner found installed in its folder: its name, Settings (its page) and Play.</summary>
+    private Control BuildInstalledRunnerCard(string name, string version, string playLabel, Action play, Action? settings, IBrush? art,
+        bool running = false)
+    {
+        var cover = new Grid { Height = 110, ClipToBounds = true, Background = art ?? ThemeBrush("AccentSubtleBrush") };
+        if (art == null) cover.Children.Add(new Image { Source = Pages.RunnersPage.FallbackFor(name), Stretch = Stretch.UniformToFill, Opacity = 0.7 });
+        cover.Children.Add(new Border { Background = Dialogs.Hex("#7608121C") });
+        cover.Children.Add(new TextBlock
+        {
+            Text = name, FontSize = 18, FontWeight = FontWeight.Bold, Foreground = ThemeBrush("TextBrightBrush"),
+            TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(12, 0, 12, 12)
+        });
+        var body = new StackPanel { Margin = new Thickness(12, 10, 12, 12), Spacing = 7 };
+        body.Children.Add(new TextBlock
+        {
+            Text = (running ? "RUNNING" : "INSTALLED") + (version.Length > 0 ? " · " + version : ""), FontSize = 10, FontWeight = FontWeight.SemiBold, Foreground = ThemeBrush("AccentBrush")
+        });
+        var buttons = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto") };
+        if (settings != null)
+        {
+            var settingsButton = new Button { Content = "Settings", Theme = Dialogs.Theme("SecondaryButton"), Padding = new Thickness(8, 5) };
+            settingsButton.Click += (_, _) => settings();
+            buttons.Children.Add(settingsButton);
+        }
+        var primary = new Button
+        {
+            Content = playLabel, Theme = Dialogs.Theme(running ? "PatriotRedButton" : "PlayButton"),
+            Padding = new Thickness(9, 5), Margin = new Thickness(6, 0, 0, 0), IsEnabled = !_cnfBusy
+        };
+        primary.Click += (_, _) => play();
+        Grid.SetColumn(primary, 2);
+        buttons.Children.Add(primary);
+        body.Children.Add(buttons);
+        var content = new StackPanel();
+        content.Children.Add(cover); content.Children.Add(body);
+        return new Border
+        {
+            Width = 286, Margin = new Thickness(0, 0, 12, 12),
+            Background = ThemeBrush("CardBrush"), BorderBrush = ThemeBrush("CardBorderBrush"),
+            BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(12), ClipToBounds = true, Child = content
+        };
     }
 
     private async Task SetRunnerCardIconAsync(Image image, RunnerProfile profile)

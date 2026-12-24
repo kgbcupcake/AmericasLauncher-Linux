@@ -61,12 +61,12 @@ public partial class MainWindow
         {
             _launchCatalogLoading = false;
             RenderPortwatchRunnerCards();
-            RenderYourRunnerCards();
         }
     }
 
     private void RenderPortwatchRunnerCards()
     {
+        RenderYourRunnerCards();   // an install or uninstall changes what Your runners lists too
         if (RunnerCatalogCards == null || RunnerCatalogFilters == null) return;
         RunnerCatalogCards.Children.Clear();
         var available = _launchCatalog.ToDictionary(b => b.Id, StringComparer.OrdinalIgnoreCase);

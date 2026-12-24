@@ -285,7 +285,7 @@
                                     <Border x:Name="FoxHoundUpdateBadge" Classes="Badge" IsVisible="False"><TextBlock Text="UPDATE"/></Border>
                                 </StackPanel>
                             </RadioButton>
-                            <!-- VODKA: no entry of its own; Larp Based > VODKA > VODKA Launcher opens it (it opens vodka-launcher.exe) -->
+                            <!-- VODKA: no entry of its own; its page shows its install and runtimes (VODKA's own launcher is no longer opened) -->
                             <RadioButton x:Name="VodkaNavButton" GroupName="Nav" Theme="{StaticResource NavRadioStyle}" IsVisible="False"
                                          Margin="32,0,0,0" Height="32" FontSize="12.5" Checked="Nav_Checked">
                                 <StackPanel Orientation="Horizontal">

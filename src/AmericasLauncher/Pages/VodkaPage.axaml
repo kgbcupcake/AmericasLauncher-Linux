@@ -1,15 +1,15 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="AmericasLauncher.Pages.VodkaPage">
-    <!-- VODKA (git.gtahub.st/skuza/vodka): installed and played from the Larp Based page; this page opens VODKA's own
-         launcher (vodka-launcher.exe), which installs its runtimes and has its own settings. -->
+    <!-- VODKA (git.gtahub.st/skuza/vodka): installed and played from the Larp Based page; this page shows which of its
+         runtimes are in its folder. VODKA's own launcher is no longer offered: its dev stopped working on it. -->
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel MaxWidth="1000" HorizontalAlignment="Left">
             <TextBlock VerticalAlignment="Center">
                 <Run Text="VODKA" FontSize="22" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}"/>
                 <Run Text="  by skuza" FontSize="11.5" FontWeight="Normal" Foreground="{StaticResource TextDimBrush}"/>
             </TextBlock>
-            <TextBlock Text="VODKA is installed and played from the Larp Based page. Its own launcher has VODKA's settings and, on Windows, installs the runtimes VODKA needs (Direct3D 12 Agility SDK, DLSS, Streamline, FSR). NVIDIA RTX cards only."
+            <TextBlock Text="VODKA is installed and played from the Larp Based page. It needs its runtimes beside vodka.exe (Direct3D 12 Agility SDK, DLSS, Streamline, FSR). NVIDIA RTX cards only."
                        FontSize="12.5" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" Margin="0,4,0,14"/>
 
             <!-- 1. VODKA itself: status, and the way to the Larp Based page -->
@@ -26,24 +26,21 @@
                 </StackPanel>
             </Border>
 
-            <!-- 2. VODKA Launcher: runtimes and settings -->
+            <!-- 2. Runtimes: which are in the VODKA folder -->
             <Border Background="{StaticResource CardBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20,14" Margin="0,0,0,10">
                 <StackPanel>
-                    <TextBlock Text="2. VODKA Launcher" FontSize="14" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}"/>
+                    <TextBlock Text="2. Runtimes" FontSize="14" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}"/>
                     <TextBlock FontSize="12" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" Margin="0,4,0,10"
-                               Text="VODKA's own launcher, with its settings. On Windows it is vodka-launcher.exe, which also installs the runtimes; it needs Microsoft Edge WebView2. On Linux it is VODKA's native Linux launcher instead (Python and Tk), downloaded from the same release."/>
+                               Text="The runtimes VODKA needs beside vodka.exe. A missing one: run scripts\get-runtimes.ps1 from the VODKA folder (on Linux inside the Wine prefix), or copy it there by hand."/>
                     <ItemsControl x:Name="VodkaRuntimeList" Margin="0,0,0,10">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
                         </ItemsControl.ItemsPanel>
                     </ItemsControl>
                     <WrapPanel>
-                        <Button x:Name="VodkaLauncherButton" Theme="{StaticResource PlayButton}" Content="Open VODKA Launcher" Margin="0,0,10,8"
-                                ToolTip.Tip="Starts vodka-launcher.exe from the VODKA folder." Click="VodkaLauncher_Click"/>
                         <Button x:Name="VodkaRefreshButton" Theme="{StaticResource SecondaryButton}" Content="Check again" Margin="0,0,10,8"
                                 ToolTip.Tip="Looks again which runtimes are in the VODKA folder." Click="VodkaRefresh_Click"/>
                     </WrapPanel>
-                    <TextBlock x:Name="VodkaLauncherNote" FontSize="12" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap"/>
                 </StackPanel>
             </Border>
 

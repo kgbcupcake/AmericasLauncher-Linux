@@ -16,7 +16,7 @@ public partial class LaunchPage : UserControl
     {
         InitializeComponent();
         // The MP and Launchers cards: their pictures, and three cards a row on a wide window (two, one when narrower).
-        foreach (var (art, key) in new[] { (SixMCardArt, "sixm"), (AmericasMCardArt, "americasm"), (VimpCardArt, "vimp"), (VodkaCardArt, "vodka"), (PengvinCardArt, "pengvin") })
+        foreach (var (art, key) in new[] { (SixMCardArt, "sixm"), (AmericasMCardArt, "americasm"), (VimpCardArt, "vimp"), (PengvinCardArt, "pengvin") })
             MainWindow.ApplyLauncherCardArt(art, key);
         foreach (var grid in new[] { MpTiles, LauncherTiles })
             grid.SizeChanged += (_, e) =>
@@ -30,7 +30,7 @@ public partial class LaunchPage : UserControl
     public enum Section { Runners, Mp, Launchers }
 
     /// <summary>
-    /// Play > Runners (your runners and the community's), MP (SixM, AmericasM, VI:MP) or Launchers (VODKA, PengVIn):
+    /// Play > Runners (your runners and the community's), MP (SixM, AmericasM, VI:MP) or Launchers (PengVIn):
     /// one page, so every runner action keeps its controls; only the title and the parts shown change.
     /// </summary>
     public void ShowSection(Section section)
@@ -70,13 +70,6 @@ public partial class LaunchPage : UserControl
     {
         if (Host is { } host) await host.OpenExternalLauncherAsync(sixM: false, setup: true);
     }
-
-    private async void VODKALauncher_Click(object? sender, RoutedEventArgs e)
-    {
-        if (Host is { } host) await host.OpenVodkaLauncherCardAsync();
-    }
-
-    private void VODKASetup_Click(object? sender, RoutedEventArgs e) => Host?.ShowVodkaLauncherOptions();
 
     private async void VimpLauncher_Click(object? sender, RoutedEventArgs e)
     {
