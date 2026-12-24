@@ -223,5 +223,14 @@ public sealed class RunnerProfile : INotifyPropertyChanged
 
     [JsonPropertyName("notes")] public string? Notes { get; set; }
 
+    /// <summary>
+    /// Set while the Runners page lists this custom runner as a runner the launcher lists (VODKA Linux): its description.
+    /// Shown instead of <see cref="Notes"/>, never saved, so the user's runner is not changed.
+    /// </summary>
+    [JsonIgnore] public string? ListedDescription { get; set; }
+
+    /// <summary>The text under the name on the Runners page.</summary>
+    [JsonIgnore] public string? CardNotes => ListedDescription ?? Notes;
+
     public override string ToString() => Name;
 }

@@ -39,6 +39,9 @@ public partial class RunnersPage : UserControl
     private void RemoveRunner_Click(object? sender, RoutedEventArgs e) => Host?.RemoveRunner_Click(sender!, e);
     private void RestoreRunner_Click(object? sender, RoutedEventArgs e) => Host?.RestoreRunner_Click(sender!, e);
     private void AddCustomRunner_Click(object? sender, RoutedEventArgs e) => Host?.AddCustomRunner_Click(sender!, e);
+    private void AddListedRunner_Click(object? sender, RoutedEventArgs e) => Host?.AddListedRunner_Click(sender!, e);
+    private void OpenListedRunnerRepo_Click(object? sender, RoutedEventArgs e) => Host?.OpenListedRunnerRepo_Click(sender!, e);
+    private void OpenRunnerPage_Click(object? sender, RoutedEventArgs e) => Host?.OpenRunnerSettings_Click(sender!, e);
     private void EditRunner_Click(object? sender, RoutedEventArgs e) => Host?.EditRunner_Click(sender!, e);
     private void OpenLaunch_Click(object? sender, RoutedEventArgs e) => Host?.OpenLaunchFromRunners();
     private void Search_Changed(object? sender, TextChangedEventArgs e) => Host?.RunnersSearchChanged();

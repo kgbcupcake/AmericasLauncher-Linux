@@ -58,17 +58,34 @@ public partial class MainWindow
         bool Matches(RunnerProfile p) => query.Length == 0 || p.Name.Contains(query, StringComparison.OrdinalIgnoreCase)
             || p.RepoLabel.Contains(query, StringComparison.OrdinalIgnoreCase);
         var visible = _profiles.Where(p => !IsRunnerHidden(p) && Matches(p)).ToList();
-        var builtIn = visible.Where(p => !p.IsCustom).ToList();
+        // A custom runner for a listed repository (VODKA Linux) is shown with the built-in runners, with the listed
+        // description. Display only: the runner, its id, folders and settings stay the user's own.
+        foreach (var p in _profiles) p.ListedDescription = null;
+        var listedOwn = new HashSet<RunnerProfile>();
+        foreach (var r in ListedRunners.All.Where(r => !r.LinuxOnly || OperatingSystem.IsLinux()))
+            if (ListedRunners.Existing(r, visible) is { } mine)
+            {
+                mine.ListedDescription = r.Description;
+                listedOwn.Add(mine);
+            }
+        var builtIn = visible.Where(p => !p.IsCustom || listedOwn.Contains(p)).ToList();
         page.RunnersBuiltInList.ItemsSource = builtIn;
         page.BuiltInRunnersEmptyText.IsVisible = builtIn.Count == 0;
         page.BuiltInRunnersEmptyText.Text = query.Length > 0 ? "No built-in runners match this search." :
             "No built-in runners are active. Restore one below or add your own repository.";
-        page.RunnersCustomList.ItemsSource = visible.Where(p => p.IsCustom).ToList();
+        var own = visible.Where(p => p.IsCustom && !listedOwn.Contains(p)).ToList();
+        page.RunnersCustomList.ItemsSource = own;
         var removed = _profiles.Where(p => !p.IsCustom && IsRunnerHidden(p) && Matches(p)).ToList();
         page.RunnersRemovedList.ItemsSource = removed;
         page.RunnersRemovedSection.IsVisible = removed.Count > 0;
+        // Listed runners (VODKA Linux): offered until the user has a runner for that repository, which is then the one entry.
+        var listed = ListedRunners.Offered(_profiles, OperatingSystem.IsLinux())
+            .Where(r => query.Length == 0 || r.Name.Contains(query, StringComparison.OrdinalIgnoreCase)
+                || r.RepoLabel.Contains(query, StringComparison.OrdinalIgnoreCase)).ToList();
+        page.RunnersListedList.ItemsSource = listed;
+        page.RunnersListedSection.IsVisible = listed.Count > 0;
         page.AddCustomRunnerButton.IsVisible = true;
-        page.CustomRunnersEmptyText.IsVisible = !visible.Any(p => p.IsCustom);
+        page.CustomRunnersEmptyText.IsVisible = own.Count == 0;
         page.CustomRunnersEmptyText.Text = query.Length > 0 ? "No custom runners match this search." :
             "No custom runners yet. Add a repository above to make it available in the launcher.";
         page.RunnersCountsText.Text = $"{visible.Count} runners shown";
@@ -304,6 +321,40 @@ public partial class MainWindow
         _configService.Save(_config);
         RefreshRunnerLists();
         UpdateOneClickState();
+    }
+
+    /// <summary>
+    /// Adds a listed runner (VODKA Linux) as a custom runner, only when the user asks. It is not selected, installed or
+    /// built here: it shows under Your runners, Not installed, and the selected runner stays as it was.
+    /// </summary>
+    internal async void AddListedRunner_Click(object? sender, RoutedEventArgs e)
+    {
+        e.Handled = true;
+        if (sender is not Button { Tag: ListedRunner listed }) return;
+        if (ListedRunners.Existing(listed, _profiles) is { } existing)
+        {
+            Log($"[Runners] {listed.Name} is already one of your runners: \"{existing.Name}\".");
+            RefreshRunnerLists();
+            return;
+        }
+        var question = $"Add {listed.Name} to Your runners?\n\n{listed.Description}\n\nIt uses VODKA's saves, mods and settings page. " +
+                       "Nothing is downloaded until you click Install, and your selected runner stays as it is.";
+        if (await LocBox.Show(question, "Runners", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+        var template = _profiles.FirstOrDefault(p => p.Id == "custom");
+        var profile = ListedRunners.CreateProfile(listed, template?.Dependencies ?? []);
+        _config.CustomRunners.Add(profile);
+        _profiles.Add(profile);
+        _configService.Save(_config);
+        Log($"[Runners] Added {listed.Name} ({listed.RepoLabel}). Install it from Launch or its card when you want it.");
+        RefreshRunnerLists();
+        UpdateOneClickState();
+    }
+
+    internal void OpenListedRunnerRepo_Click(object? sender, RoutedEventArgs e)
+    {
+        e.Handled = true;
+        if (sender is Button { Tag: ListedRunner listed })
+            OpenRunnerGithub_Click(new Button { Tag = new RunnerProfile { GitUrl = listed.GitUrl } }, e);
     }
 
     internal async void EditRunner_Click(object? sender, RoutedEventArgs e)

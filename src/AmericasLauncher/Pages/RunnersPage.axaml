@@ -60,15 +60,58 @@
                                             <Ellipse Width="7" Height="7" Fill="{Binding BadgeColor}" VerticalAlignment="Center"/>
                                             <TextBlock Text="{Binding StatusLabel}" FontSize="10.5" Foreground="{StaticResource AccentBrush}"/>
                                         </StackPanel>
-                                        <TextBlock Text="{Binding Notes}" FontSize="11.5" Foreground="{StaticResource TextDimBrush}"
+                                        <TextBlock Text="{Binding CardNotes}" ToolTip.Tip="{Binding CardNotes}" FontSize="11.5" Foreground="{StaticResource TextDimBrush}"
                                                    TextTrimming="CharacterEllipsis" MaxLines="2" Height="31"/>
+                                        <TextBlock Text="{Binding RepoLabel}" FontSize="10.5" Foreground="{StaticResource TextDimBrush}"
+                                                   TextTrimming="CharacterEllipsis"/>
+                                        <Grid ColumnDefinitions="*,Auto,Auto,Auto" Margin="0,4,0,0">
+                                            <Button Theme="{StaticResource SecondaryButton}" Content="View repository ↗" Tag="{Binding}"
+                                                    Click="OpenRunnerGithub_Click" Padding="8,5" IsEnabled="{Binding HasGitUrl}"
+                                                    IsVisible="{Binding !IsCustom}"/>
+                                            <Button Theme="{StaticResource SecondaryButton}" Content="Repo ↗" Tag="{Binding}"
+                                                    Click="OpenRunnerGithub_Click" Padding="8,5" IsEnabled="{Binding HasGitUrl}"
+                                                    IsVisible="{Binding IsCustom}" ToolTip.Tip="View repository"/>
+                                            <Button Grid.Column="1" Theme="{StaticResource SecondaryButton}" Content="Settings" Tag="{Binding}"
+                                                    Click="OpenRunnerPage_Click" Padding="8,5" Margin="6,0,0,0" IsVisible="{Binding IsCustom}"
+                                                    ToolTip.Tip="Its own page: Play, game options, performance, presets and resolution."/>
+                                            <Button Grid.Column="2" Theme="{StaticResource SecondaryButton}" Content="Edit" Tag="{Binding}"
+                                                    Click="EditRunner_Click" Padding="8,5" Margin="6,0,0,0" IsVisible="{Binding IsCustom}"/>
+                                            <Button Grid.Column="3" Theme="{StaticResource CardIconButton}" Content="✕" Tag="{Binding}"
+                                                    Click="RemoveRunner_Click" Margin="7,0,0,0" ToolTip.Tip="Remove from launcher"/>
+                                        </Grid>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+            <StackPanel x:Name="RunnersListedSection" Spacing="8" IsVisible="False">
+                <TextBlock Classes="RunnerSection" Text="Available to add"/>
+                <TextBlock Text="Not added unless you choose to. Adding one puts it under Your runners; nothing is downloaded until you install it."
+                           FontSize="11.5" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap"/>
+                <ItemsControl x:Name="RunnersListedList">
+                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Classes="RunnerTile">
+                                <StackPanel>
+                                    <Grid Height="64" Background="{StaticResource AccentSubtleBrush}" ClipToBounds="True">
+                                        <TextBlock Text="{Binding Name}" FontSize="19" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}"
+                                                   TextTrimming="CharacterEllipsis" VerticalAlignment="Bottom" Margin="12,0,12,12"/>
+                                    </Grid>
+                                    <StackPanel Margin="12,10,12,12" Spacing="7">
+                                        <TextBlock Text="BASED ON VODKA · LINUX ONLY" FontSize="10.5" Foreground="{StaticResource AccentBrush}"/>
+                                        <TextBlock Text="{Binding Description}" FontSize="11.5" Foreground="{StaticResource TextDimBrush}"
+                                                   TextWrapping="Wrap"/>
                                         <TextBlock Text="{Binding RepoLabel}" FontSize="10.5" Foreground="{StaticResource TextDimBrush}"
                                                    TextTrimming="CharacterEllipsis"/>
                                         <Grid ColumnDefinitions="*,Auto" Margin="0,4,0,0">
                                             <Button Theme="{StaticResource SecondaryButton}" Content="View repository ↗" Tag="{Binding}"
-                                                    Click="OpenRunnerGithub_Click" Padding="8,5" IsEnabled="{Binding HasGitUrl}"/>
-                                            <Button Grid.Column="1" Theme="{StaticResource CardIconButton}" Content="✕" Tag="{Binding}"
-                                                    Click="RemoveRunner_Click" Margin="7,0,0,0" ToolTip.Tip="Remove from launcher"/>
+                                                    Click="OpenListedRunnerRepo_Click" Padding="8,5"/>
+                                            <Button Grid.Column="1" Theme="{StaticResource PatriotBlueButton}" Content="Add" Tag="{Binding}"
+                                                    Click="AddListedRunner_Click" Padding="12,5" Margin="7,0,0,0"
+                                                    ToolTip.Tip="Adds it to Your runners. Your selected runner stays as it is."/>
                                         </Grid>
                                     </StackPanel>
                                 </StackPanel>
@@ -98,7 +141,7 @@
                                             <Ellipse Width="7" Height="7" Fill="{Binding BadgeColor}" VerticalAlignment="Center"/>
                                             <TextBlock Text="{Binding StatusLabel}" FontSize="10.5" Foreground="{StaticResource AccentBrush}"/>
                                         </StackPanel>
-                                        <TextBlock Text="{Binding Notes}" FontSize="11.5" Foreground="{StaticResource TextDimBrush}"
+                                        <TextBlock Text="{Binding CardNotes}" ToolTip.Tip="{Binding CardNotes}" FontSize="11.5" Foreground="{StaticResource TextDimBrush}"
                                                    TextTrimming="CharacterEllipsis" MaxLines="2" Height="31"/>
                                         <TextBlock Text="{Binding RepoLabel}" FontSize="10.5" Foreground="{StaticResource TextDimBrush}"
                                                    TextTrimming="CharacterEllipsis"/>
