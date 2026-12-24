@@ -9,7 +9,7 @@ namespace AmericasLauncher.Controls;
 
 /// <summary>
 /// The slow Vice City sunset glow behind every page: pink, orange and purple light drifting (after Marie's HQ's ambient background). Never takes a click, and
-/// stops drawing while the window is minimized.
+/// stops drawing while the window is minimized, or while Paused (a game runs and the launcher is not in front).
 /// </summary>
 public sealed class AmbientBackground : Control
 {
@@ -24,6 +24,21 @@ public sealed class AmbientBackground : Control
     private readonly DispatcherTimer _timer;
     private Window? _window;
 
+    private static bool _paused;
+    private static event Action? PausedChanged;
+
+    /// <summary>True while a game is played: every glow keeps its last frame and draws nothing new (MainWindow.Quiet).</summary>
+    public static bool Paused
+    {
+        get => _paused;
+        set
+        {
+            if (_paused == value) return;
+            _paused = value;
+            PausedChanged?.Invoke();
+        }
+    }
+
     public AmbientBackground()
     {
         IsHitTestVisible = false;
@@ -32,11 +47,13 @@ public sealed class AmbientBackground : Control
         {
             _window = TopLevel.GetTopLevel(this) as Window;
             if (_window != null) _window.PropertyChanged += OnWindowChanged;
+            PausedChanged += UpdateTimer;
             UpdateTimer();
         };
         DetachedFromVisualTree += (_, _) =>
         {
             if (_window != null) _window.PropertyChanged -= OnWindowChanged;
+            PausedChanged -= UpdateTimer;
             _window = null;
             _timer.Stop();
         };
@@ -49,7 +66,7 @@ public sealed class AmbientBackground : Control
 
     private void UpdateTimer()
     {
-        if (_window is { WindowState: not WindowState.Minimized }) _timer.Start();
+        if (_window is { WindowState: not WindowState.Minimized } && !Paused) _timer.Start();
         else _timer.Stop();
     }
 

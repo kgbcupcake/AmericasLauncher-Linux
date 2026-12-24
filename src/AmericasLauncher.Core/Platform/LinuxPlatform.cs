@@ -249,7 +249,7 @@ public sealed class LinuxPlatform : IPlatform
             ["XWIN_ACCEPT_LICENSE"] = Config.XwinLicenseAccepted ? "1" : null,
             [$"CFLAGS_{WindowsTarget}"] = WindowsCFlags(XwinCache),
         };
-        foreach (var command in p.BuildCommands)
+        foreach (var command in LinuxBuildCommands(p, dir, log))
         {
             var rewritten = RewriteBuildCommand(command);
             if (rewritten == null)
@@ -275,6 +275,39 @@ public sealed class LinuxPlatform : IPlatform
             }
         }
         return true;
+    }
+
+    /// <summary>VODKA Linux's script that installs its published PGO build, or builds from source when none fits.</summary>
+    internal const string VodkaFetchRelease = "linux/fetch-release.sh";
+
+    /// <summary>
+    /// The commands a build runs on Linux. A VODKA checkout with linux/fetch-release.sh (VODKA Linux) whose commands
+    /// are still the plain cargo ones runs that script instead: it puts the release's profile-guided build, checked
+    /// against SHA256SUMS.txt and the tag's commit, where cargo would leave vodka.exe, and builds from source itself
+    /// when the checkout's code differs from the release. Commands the user wrote themselves are kept.
+    /// </summary>
+    public static IReadOnlyList<string> LinuxBuildCommands(RunnerProfile p, string dir, Action<string>? log = null)
+    {
+        if (!UsesVodkaFetchRelease(p, dir)) return p.BuildCommands;
+        log?.Invoke($"[..] This VODKA checkout has {VodkaFetchRelease}: it is used instead of cargo, for the tested PGO release build " +
+                    "(or a build from source when the code differs from the release).");
+        return [$"bash {VodkaFetchRelease}"];
+    }
+
+    internal static bool UsesVodkaFetchRelease(RunnerProfile p, string dir)
+    {
+        if (!p.IsCustom || p.BuildCommands.Count == 0) return false;
+        // Only the default setup (rustup and cargo lines) is replaced; anything else is the user's own choice.
+        if (!p.BuildCommands.All(c => IsCargo(c) || CommandLine.SplitWords(c) is [("rustup" or "rustup.exe"), ..])) return false;
+        var script = Path.Combine(dir, VodkaFetchRelease);
+        try
+        {
+            return File.Exists(script) && File.ReadAllText(script).Contains("vodka.exe", StringComparison.Ordinal);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return false;
+        }
     }
 
     /// <summary>Arguments as one string that .NET splits back into the same words.</summary>

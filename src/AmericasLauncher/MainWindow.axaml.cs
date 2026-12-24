@@ -240,7 +240,7 @@ public partial class MainWindow : Window
     private void EnsureLogTimer()
     {
         if (_logTimer != null) return;
-        _logTimer = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(50) };
+        _logTimer = new DispatcherTimer(DispatcherPriority.Background) { Interval = _quiet ? LogEveryQuiet : LogEveryNormal };
         _logTimer.Tick += (_, _) =>
         {
             FlushLog(_logQueue, LogBox);
@@ -261,7 +261,8 @@ public partial class MainWindow : Window
         // Lines that say nothing about the game (see LogNoise) are left out, and a line printed at every frame is
         // folded into a count (see LogRepeats), unless Settings > Linux asks for all.
         if (!_logRepeats.TryGetValue(log, out var repeats)) _logRepeats[log] = repeats = new LogRepeats();
-        for (var taken = 0; taken < 80 && queue.TryDequeue(out var line); taken++)
+        // Quiet (a game in front): drawn once a second, so a second's lines are taken at once.
+        for (var taken = 0; taken < (_quiet ? 4000 : 80) && queue.TryDequeue(out var line); taken++)
         {
             if (all) lines.Add(line);
             else if (!LogNoise.IsNoise(line)) lines.AddRange(repeats.Feed(line));

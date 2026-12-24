@@ -113,6 +113,9 @@
         <Style Selector="Border.Dot.online">
             <Setter Property="Background" Value="{StaticResource OnlineBrush}"/>
             <Setter Property="BoxShadow" Value="0 0 8 2 #442ef2c4"/>
+        </Style>
+        <!-- The pulse holds still while a game is played with the launcher behind it (MainWindow.Quiet.cs). -->
+        <Style Selector="Grid#RootGrid:not(.quiet) Border.Dot.online">
             <Style.Animations>
                 <Animation Duration="0:0:2.4" IterationCount="INFINITE">
                     <KeyFrame Cue="0%"><Setter Property="Opacity" Value="1"/></KeyFrame>

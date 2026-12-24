@@ -43,6 +43,7 @@ public partial class MainWindow
     private void StartNowPlaying()
     {
         if (_nowTimer != null) return;
+        HookQuietMode();   // MainWindow.Quiet.cs
         _nowTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
         _nowTimer.Tick += async (_, _) => await NowPlayingTickAsync();
         _nowTimer.Start();
@@ -142,6 +143,7 @@ public partial class MainWindow
             }
             ApplyPlayLock();
         }
+        UpdateQuiet();
         NowPlayingBar.IsVisible = game != null;
         if (game == null) return;
         var length = DateTime.UtcNow - _nowStartedUtc;
