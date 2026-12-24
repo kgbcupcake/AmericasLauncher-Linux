@@ -125,7 +125,7 @@ public partial class MainWindow
         // Every runner on the Runners page, installed or not: Play says what is missing when the profile is started.
         // The installed ones first, so the first choice is one that can start the game.
         var runners = new List<(string Id, string Name, bool Installed)>();
-        if (NvidiaNavButton.IsVisible) runners.Add((PlayProfile.DarnerId, "Darner", NvidiaInstalled));
+        if (_darnerShown) runners.Add((PlayProfile.DarnerId, "Darner", NvidiaInstalled));
         runners.AddRange(_launchProfiles.Select(p => (p.Id, p.Name, RunnerInstalled(p))));
         runners = runners.OrderBy(r => r.Installed ? 0 : 1).ToList();
         if (runners.Count == 0)

@@ -19,6 +19,9 @@ namespace AmericasLauncher;
 /// </summary>
 public partial class MainWindow
 {
+    /// <summary>Darner is one of the runners shown (not removed on the Runners page).</summary>
+    private bool _darnerShown;
+
     private bool IsRunnerHidden(RunnerProfile p) =>
         p.IsCustom ? !IsCustomSlotUsed(p.Id) : _config.HiddenRunnerIds.Contains(p.Id, StringComparer.OrdinalIgnoreCase);
 
@@ -41,7 +44,9 @@ public partial class MainWindow
         RenderYourRunnerCards();
 
         var nvidiaShown = visible.Any(IsNvidiaProfile);
-        NvidiaNavButton.IsVisible = nvidiaShown;
+        _darnerShown = nvidiaShown;
+        // No Darner entry in the sidebar: its page opens from its card on Launch (and the page's own links).
+        NvidiaNavButton.IsVisible = false;
         if (!nvidiaShown && NvidiaNavButton.IsChecked == true) RunnersNavButton.IsChecked = true;   // its page was open
 
         RenderRunnersDirectory();

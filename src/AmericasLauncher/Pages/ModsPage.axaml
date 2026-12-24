@@ -6,7 +6,8 @@
     <Grid RowDefinitions="Auto,Auto,*">
 
         <!-- Header: title, the catalog switch, search (sent to the catalog on show) and Import. -->
-        <Grid ColumnDefinitions="Auto,*,Auto,Auto" Margin="0,0,12,0">
+        <!-- The search box takes what is left and shrinks on a narrow window (a laptop) rather than covering the switch. -->
+        <Grid ColumnDefinitions="Auto,Auto,*,Auto" Margin="0,0,12,0">
             <StackPanel Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
                 <TextBlock Text="&#xf1b2;" FontFamily="{x:Static local:Program.IconFont}" FontSize="30"
                            Foreground="{StaticResource AccentBrush}" VerticalAlignment="Center"/>
@@ -16,11 +17,12 @@
                                FontSize="12.5" Foreground="{StaticResource TextDimBrush}" Margin="0,1,0,0"/>
                 </StackPanel>
             </StackPanel>
-            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center" VerticalAlignment="Center">
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" Margin="20,0,16,0" VerticalAlignment="Center">
                 <Button x:Name="PortwatchSourceButton" Classes="ModSource Active" Theme="{StaticResource SecondaryButton}" Content="Portwatch" Click="PortwatchSource_Click"/>
                 <Button x:Name="Gta6ModsSourceButton" Classes="ModSource" Theme="{StaticResource SecondaryButton}" Content="GTA6 Mods" Click="Gta6ModsSource_Click"/>
             </StackPanel>
-            <Border Grid.Column="2" Classes="ModSearch" Width="360" Height="44" Margin="0,0,16,0" VerticalAlignment="Center">
+            <Border Grid.Column="2" Classes="ModSearch" MaxWidth="360" MinWidth="150" Height="44" Margin="0,0,16,0"
+                    HorizontalAlignment="Right" VerticalAlignment="Center">
                 <Grid ColumnDefinitions="Auto,*,Auto">
                     <TextBlock Text="&#xf002;" FontFamily="{x:Static local:Program.IconFont}" FontSize="15"
                                Foreground="{StaticResource TextBrush}" VerticalAlignment="Center" Margin="16,0,6,0"/>

@@ -229,7 +229,11 @@
                 <!-- ═════════════ SIDEBAR ═════════════ -->
                 <Border Grid.Column="0" Background="{StaticResource SidebarGlassBrush}" BorderBrush="{StaticResource BorderBrush}"
                         BorderThickness="0,0,1,0" Padding="10,4,10,14">
-                    <Grid RowDefinitions="Auto,*,Auto,Auto">
+                    <!-- On a short window (a laptop) the sidebar scrolls instead of cutting off More, the support links and
+                         the language; when there is room, the grid fills the height and keeps them at the bottom as before. -->
+                    <Grid RowDefinitions="*,Auto">
+                    <ScrollViewer x:Name="SidebarScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <Grid RowDefinitions="Auto,*,Auto" MinHeight="{Binding #SidebarScroll.Viewport.Height}">
 
                         <StackPanel Grid.Row="0">
                             <RadioButton x:Name="HomeNavButton" GroupName="Nav" Theme="{StaticResource NavRadioStyle}"
@@ -266,7 +270,7 @@
                                 </StackPanel>
                             </RadioButton>
                             <RadioButton x:Name="NvidiaNavButton" GroupName="Nav" Theme="{StaticResource NavRadioStyle}"
-                                         Margin="16,0,0,0" Height="32" FontSize="12.5" Checked="Nav_Checked">
+                                         Margin="16,0,0,0" Height="32" FontSize="12.5" IsVisible="False" Checked="Nav_Checked">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Classes="Glyph" Text="↳" VerticalAlignment="Center"/>
                                     <TextBlock Text="Darner" VerticalAlignment="Center"/>
@@ -407,8 +411,11 @@
                             </StackPanel>
                         </StackPanel>
 
-                        <!-- Links and language -->
-                        <StackPanel Grid.Row="3" Margin="4,10,4,0" Spacing="8">
+                    </Grid>
+                    </ScrollViewer>
+
+                        <!-- Links and language: pinned under the scrolling list, so they are on screen at any window height -->
+                        <StackPanel Grid.Row="1" Margin="4,6,4,0" Spacing="6">
                             <!-- Support: the Linux port (Ko-fi) and the original launcher (Buy me a coffee). The Tag is the address. -->
                             <Button x:Name="KofiButton" Click="Coffee_Click" Tag="https://ko-fi.com/marie25710"
                                     HorizontalAlignment="Stretch" Cursor="Hand" ToolTip.Tip="https://ko-fi.com/marie25710">

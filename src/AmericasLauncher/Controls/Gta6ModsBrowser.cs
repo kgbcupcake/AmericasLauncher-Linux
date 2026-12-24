@@ -161,7 +161,7 @@ internal sealed class Gta6ModsBrowser : UserControl
         filterLabel.Children.Add(ModCatalogKit.Icon(ModCatalogKit.Filter, 14, ModCatalogKit.Bright));
         filterLabel.Children.Add(new TextBlock { Text = "Filters", FontSize = 14, FontWeight = FontWeight.Bold, Foreground = ModCatalogKit.Bright, VerticalAlignment = VerticalAlignment.Center });
         filterGrid.Children.Add(filterLabel);
-        var dropdowns = new StackPanel { Orientation = Orientation.Horizontal };
+        var dropdowns = new WrapPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
         dropdowns.Children.Add(_category);
         dropdowns.Children.Add(_compat);
         dropdowns.Children.Add(_state);

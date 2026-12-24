@@ -191,6 +191,16 @@ internal static class ModCatalogKit
         menu.BorderBrush = Brushes.Transparent;
         Grid.SetColumn(menu, 5);
         grid.Children.Add(menu);
+        // A narrow list (a laptop, or the details panel beside it) keeps the name readable: the report chips go first,
+        // then the category; both are in the details panel too.
+        grid.SizeChanged += (_, e) =>
+        {
+            var (chipsShown, categoryShown) = RowColumnsFor(e.NewSize.Width);
+            chipPanel.IsVisible = chipsShown;
+            grid.ColumnDefinitions[3].Width = new GridLength(chipsShown ? 190 : 0);
+            category.IsVisible = categoryShown;
+            grid.ColumnDefinitions[2].Width = new GridLength(categoryShown ? 114 : 0);
+        };
 
         var row = new Border
         {
@@ -297,12 +307,15 @@ internal static class ModCatalogKit
         };
     }
 
+    /// <summary>Which optional columns a list row of this width shows: chips (190) and category (114), so the name keeps ~160.</summary>
+    internal static (bool Chips, bool Category) RowColumnsFor(double width) => (width >= 680, width >= 500);
+
     /// <summary>A labelled dropdown for the filter bar, sized like the mockup's.</summary>
     internal static ComboBox Dropdown(double minWidth)
     {
         var box = new ComboBox
         {
-            Height = 34, MinWidth = minWidth, FontSize = 12, Margin = new Thickness(0, 0, 10, 0), VerticalAlignment = VerticalAlignment.Center,
+            Height = 34, MinWidth = minWidth, FontSize = 12, Margin = new Thickness(0, 3, 10, 3), VerticalAlignment = VerticalAlignment.Center,
             Background = Brush("#0B151D"), BorderBrush = Brush("#2C4452")
         };
         if (Application.Current?.TryFindResource("ModernComboBox", out var theme) == true && theme is Avalonia.Styling.ControlTheme t) box.Theme = t;
