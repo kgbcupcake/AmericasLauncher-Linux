@@ -42,6 +42,7 @@ public partial class MainWindow
         DxcDirBox.Text = Win(linux.DxcDir);
         XwinLicenseToggle.IsChecked = _config.XwinLicenseAccepted;
         GameModeToggle.IsChecked = _config.UseGameMode;
+        KeepScreenAwakeToggle.IsChecked = _config.KeepScreenAwake;
         GamescopeToggle.IsChecked = _config.UseGamescope;
         GamescopeArgsBox.Text = _config.GamescopeArgs;
         ShowAllLogToggle.IsChecked = _config.ShowAllLogLines;
@@ -72,6 +73,7 @@ public partial class MainWindow
     {
         if (_linuxLoading) return;
         _config.UseGameMode = GameModeToggle.IsChecked == true;
+        _config.KeepScreenAwake = KeepScreenAwakeToggle.IsChecked != false;
         _config.UseGamescope = GamescopeToggle.IsChecked == true;
         _config.UseIntelPreset = IntelPresetToggle.IsChecked == true;
         _config.UseNvidiaOffload = NvidiaOffloadToggle.IsChecked == true;
@@ -88,6 +90,7 @@ public partial class MainWindow
         UpdateGameToolsText();
         UpdateIntelPresetText();
         UpdateNvidiaText();
+        UpdateKeepAwake();   // switched while a game runs: held or let go now
     }
 
     /// <summary>Says what the NVIDIA switches do on this PC: it depends on the graphics cards that are in it.</summary>

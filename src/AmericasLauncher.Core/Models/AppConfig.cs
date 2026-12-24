@@ -261,6 +261,9 @@ public sealed class AppConfig
     /// <summary>Intel graphics: Mesa's shader cache gets its own folder and more room, and with a second card the game is shown the Intel one only.</summary>
     public bool UseIntelPreset { get; set; }
 
+    /// <summary>Linux: the screen does not dim, blank or lock while a game runs (a gamepad is no activity to the desktop).</summary>
+    public bool KeepScreenAwake { get; set; } = true;
+
     /// <summary>NVIDIA, a PC with a second graphics card: the game and the shader preload run on the NVIDIA one.</summary>
     public bool UseNvidiaOffload { get; set; }
 

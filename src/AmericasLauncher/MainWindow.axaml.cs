@@ -82,6 +82,7 @@ public partial class MainWindow : Window
         }
         ApplyMultiplayerRepos();
         Platforms.Configure(() => _config);   // Linux reads Proton, prefix and DXC from the settings
+        LinuxPlatform.Notice = Log;           // e.g. a full NVIDIA shader cache removed before a start
         LocalizerScreen.Attach();
         _profiles = ConfigService.LoadProfiles();
         _config.CustomRunners ??= new();

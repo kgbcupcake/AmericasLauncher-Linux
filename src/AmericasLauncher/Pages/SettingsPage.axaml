@@ -354,6 +354,10 @@
                         <TextBox x:Name="GamescopeArgsBox" Theme="{StaticResource ModernTextBox}" Width="420" HorizontalAlignment="Left" Margin="28,6,0,0"
                                  Watermark="-f" LostFocus="GamescopeArgs_LostFocus"
                                  ToolTip.Tip="gamescope's own options, for example: -f (fullscreen), -W 2560 -H 1440 (output size), -r 120 (refresh rate)."/>
+                        <CheckBox x:Name="KeepScreenAwakeToggle" Margin="0,6,0,0" IsCheckedChanged="GameTool_Changed"
+                                  ToolTip.Tip="A gamepad does not count as activity for the desktop. The launcher asks the desktop (org.freedesktop.ScreenSaver, or xset on plain X11) and lets go when the game ends.">
+                            <TextBlock TextWrapping="Wrap" FontSize="12.5" Foreground="{StaticResource TextBrush}" Text="Keep the screen awake: it does not dim, blank or lock while a game runs, also when you play with a gamepad."/>
+                        </CheckBox>
                         <TextBlock x:Name="GameToolsText" FontSize="12" Foreground="{StaticResource TextDimBrush}" Margin="0,8,0,0" TextWrapping="Wrap"/>
 
                         <TextBlock Text="INTEL GRAPHICS" Theme="{StaticResource FieldLabel}" Margin="0,18,0,6"/>

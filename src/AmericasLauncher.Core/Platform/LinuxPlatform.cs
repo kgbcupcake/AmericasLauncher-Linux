@@ -646,6 +646,9 @@ public sealed class LinuxPlatform : IPlatform
 
     public const string ProtonDllOverrides ="d3d8,d3d9,d3d10core,d3d11,dxgi,d3d12,d3d12core=n;nvapi64,nvapi,nvofapi64=n,b;d3dcompiler_47=n,b;nvcuda=b";
 
+    /// <summary>Where a start's notes go (the launcher's log); set by the window.</summary>
+    public static Action<string>? Notice { get; set; }
+
     /// <summary>The folder NVIDIA's driver keeps the runners' compiled pipelines in.</summary>
     public static string NvidiaShaderCacheDir => Path.Combine(
         Environment.GetEnvironmentVariable("XDG_CACHE_HOME") is { Length: > 0 } xdg ? xdg : Path.Combine(Home, ".cache"),
@@ -698,6 +701,10 @@ public sealed class LinuxPlatform : IPlatform
             if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable(name))) psi.Environment[name] = value;
         if (psi.Environment.TryGetValue("__GL_SHADER_DISK_CACHE_PATH", out var cache) && !string.IsNullOrEmpty(cache))
             try { Directory.CreateDirectory(cache); } catch (Exception) { /* the driver then falls back to its own folder */ }
+        // A cache file of 4 GiB is never found again by the driver (NvidiaShaderCacheGuard). Only the launcher's own
+        // folder is checked: a folder the user chose with __GL_SHADER_DISK_CACHE_PATH is theirs.
+        if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("__GL_SHADER_DISK_CACHE_PATH")))
+            NvidiaShaderCacheGuard.DropFull(NvidiaShaderCacheDir, Notice);
         // The Intel preset (Settings > Linux): Mesa's shader cache with its own folder and more room, and on a PC
         // with a second card the game is shown the Intel one only. The user's own values win.
         if (Config.UseIntelPreset)

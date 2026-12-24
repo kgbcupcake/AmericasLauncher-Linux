@@ -117,6 +117,7 @@ public partial class MainWindow
             var wasOwn = _nowKey != null && !_nowKey.StartsWith("found:", StringComparison.Ordinal);
             if (wasOwn) _ownGameEndedUtc = DateTime.UtcNow;
             _nowKey = key;
+            UpdateKeepAwake();   // MainWindow.KeepAwake.cs: held while a game runs, let go when it ends, stops or crashes
             _nowStartedUtc = game?.Kind == "found" && _found != null ? _found.StartedUtc : DateTime.UtcNow;
             if (game == null)
             {

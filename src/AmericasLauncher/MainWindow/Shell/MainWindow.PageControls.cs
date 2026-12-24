@@ -396,6 +396,7 @@ public partial class MainWindow
     private CheckBox XwinLicenseToggle => SettingsView?.XwinLicenseToggle!;
     private TextBlock LinuxToolsText => SettingsView?.LinuxToolsText!;
     private CheckBox GameModeToggle => SettingsView?.GameModeToggle!;
+    private CheckBox KeepScreenAwakeToggle => SettingsView?.KeepScreenAwakeToggle!;
     private CheckBox GamescopeToggle => SettingsView?.GamescopeToggle!;
     private TextBox GamescopeArgsBox => SettingsView?.GamescopeArgsBox!;
     private TextBlock GameToolsText => SettingsView?.GameToolsText!;
