@@ -251,6 +251,13 @@
                                 </Grid>
                             </Button>
                             <StackPanel x:Name="NavPlayItems">
+                            <!-- Games: the games the player added, each with the runner that plays it (MainWindow.Games.cs) -->
+                            <RadioButton x:Name="GamesNavButton" GroupName="Nav" Theme="{StaticResource NavRadioStyle}" Checked="Nav_Checked">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Classes="Glyph" Text="&#xF11B;" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Games" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </RadioButton>
                             <RadioButton x:Name="LaunchNavButton" GroupName="Nav" Theme="{StaticResource NavRadioStyle}" Checked="Nav_Checked">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Classes="Glyph" Text="&#xF70C;" VerticalAlignment="Center"/>
@@ -506,6 +513,7 @@
                     <pages:SaveProfilesPage x:Name="SaveProfilesView" IsVisible="False"/>
                     <pages:SaveBackupPage x:Name="SaveBackupView" IsVisible="False"/>
                     <pages:LaunchPage x:Name="LaunchView" IsVisible="False"/>
+                    <pages:GamesPage x:Name="GamesView" IsVisible="False"/>
                     <pages:HomePage x:Name="HomeView" IsVisible="True"/>
                     <pages:GtaHubPage x:Name="GtaHubView" IsVisible="False"/>
                     <!-- NVIDIA - Victory Based (a sub-page of Launch; darner.exe runs here and logs to its own log) -->

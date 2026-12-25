@@ -1,0 +1,21 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="AmericasLauncher.Pages.GamesPage">
+    <!-- Games: the games the player added, each played with the runner chosen for it (MainWindow.Games.cs) -->
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel MaxWidth="1500" HorizontalAlignment="Left" Margin="0,0,0,18" Spacing="14">
+            <Grid ColumnDefinitions="*,Auto" Margin="0,0,12,0">
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="GAMES" FontSize="26" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}"/>
+                    <TextBlock Text="Each game plays with the runner you choose for it. List a game again to play it with another runner."
+                               FontSize="12.5" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                </StackPanel>
+                <Button Grid.Column="1" Theme="{StaticResource PatriotBlueButton}" Content="+ Add game" Padding="14,7"
+                        VerticalAlignment="Center" Click="AddGame_Click" AutomationProperties.Name="Add game"/>
+            </Grid>
+            <TextBlock x:Name="GamesEmptyText" IsVisible="False" FontSize="12.5" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap"
+                       Text="No games yet. Press Add game and select the game's .exe: its name is read from the game's own files, and you choose the runner that plays it."/>
+            <WrapPanel x:Name="GameCards"/>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

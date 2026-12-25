@@ -18,7 +18,8 @@ internal sealed class GtaHubRepositories
 
     internal async Task<GtaHubRepositoryPage> SearchAsync(string search, string mode, string sort, int page, CancellationToken cancellationToken)
     {
-        using var response = await Http.GetAsync(SearchUrl(search, mode, sort, page), cancellationToken);
+        var (ownerId, name) = await OwnerQueryAsync(search, cancellationToken);
+        using var response = await Http.GetAsync(SearchUrl(ownerId is null ? search : name, ownerId, mode, sort, page), cancellationToken);
         response.EnsureSuccessStatusCode();
         using var json = await response.Content.ReadFromJsonAsync<JsonDocument>(cancellationToken: cancellationToken)
             ?? throw new InvalidDataException("GTAHub returned an empty response.");
@@ -50,10 +51,43 @@ internal sealed class GtaHubRepositories
         return new(repositories, hasMore);
     }
 
-    private static string SearchUrl(string search, string mode, string sort, int page)
+    // Forgejo's q= only matches repository names and descriptions, so typing an owner
+    // ("googlebing") or "owner/repo" found nothing. When the first word names a GTAHub
+    // user, search that user's own repositories instead, keeping sort, filter and paging.
+    private readonly Dictionary<string, long?> _owners = new(StringComparer.OrdinalIgnoreCase);
+
+    private async Task<(long? OwnerId, string Name)> OwnerQueryAsync(string search, CancellationToken cancellationToken)
+    {
+        var text = search.Trim();
+        var slash = text.IndexOf('/');
+        var owner = slash >= 0 ? text[..slash].Trim() : text;
+        var name = slash >= 0 ? text[(slash + 1)..].Trim() : "";
+        if (owner.Length == 0 || owner.Length > 40 || !owner.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_' or '.'))
+            return (null, text);
+        if (!_owners.TryGetValue(owner, out var id))
+        {
+            try
+            {
+                using var response = await Http.GetAsync($"https://git.gtahub.st/api/v1/users/{Uri.EscapeDataString(owner)}", cancellationToken);
+                if (response.IsSuccessStatusCode)
+                {
+                    using var json = await response.Content.ReadFromJsonAsync<JsonDocument>(cancellationToken: cancellationToken);
+                    if (json?.RootElement.TryGetProperty("id", out var value) == true && value.TryGetInt64(out var userId)) id = userId;
+                }
+                // Cache misses too, but only definite ones: a 5xx or timeout should retry later.
+                if (response.IsSuccessStatusCode || response.StatusCode == System.Net.HttpStatusCode.NotFound) _owners[owner] = id;
+            }
+            catch (HttpRequestException) { }
+            catch (JsonException) { }
+        }
+        return (id, name);
+    }
+
+    private static string SearchUrl(string search, long? ownerId, string mode, string sort, int page)
     {
         var order = sort == "alpha" ? "asc" : "desc";
         var url = $"https://git.gtahub.st/api/v1/repos/search?sort={sort}&order={order}&page={Math.Max(1, page)}&limit={PageSize}&includeDesc=true&private=false";
+        if (ownerId is not null) url += $"&uid={ownerId}&exclusive=true";
         if (!string.IsNullOrWhiteSpace(search)) url += "&q=" + Uri.EscapeDataString(search.Trim());
         if (mode is "source" or "mirror" or "fork") url += "&mode=" + mode;
         return url;

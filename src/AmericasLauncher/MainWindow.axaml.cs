@@ -80,6 +80,8 @@ public partial class MainWindow : Window
             _config.WelcomeSetupDone = !freshInstall;
             _configService.Save(_config);
         }
+        // The game set in Settings becomes the first of Your games, once (MainWindow.Games.cs).
+        if (GameList.AddConfiguredGame(_config)) _configService.Save(_config);
         ApplyMultiplayerRepos();
         Platforms.Configure(() => _config);   // Linux reads Proton, prefix and DXC from the settings
         LinuxPlatform.Notice = Log;           // e.g. a full NVIDIA shader cache removed before a start
@@ -140,7 +142,7 @@ public partial class MainWindow : Window
             var page = Environment.GetEnvironmentVariable("AMERICAS_PAGE")?.ToLowerInvariant();
             var nav = page switch
             {
-                "launch" => LaunchNavButton, "mp" => MpNavButton, "launchers" => LaunchersNavButton, "settings" => SettingsNavButton, "port" => PortStatusNavButton,
+                "games" => GamesNavButton, "launch" => LaunchNavButton, "mp" => MpNavButton, "launchers" => LaunchersNavButton, "settings" => SettingsNavButton, "port" => PortStatusNavButton,
                 "runners" => RunnersNavButton, "darner" => NvidiaNavButton, "checks" => LaunchNavButton, "report" => NvidiaNavButton, "compare" => NvidiaNavButton,
                 "home" => HomeNavButton, "foxhound" => FoxHoundNavButton, "cnf" => CnfNavButton, "save" => SaveNavButton, "profiles" => SaveProfilesNavButton, "mods" => ModsNavButton, "installed" => InstalledModsNavButton, "folders" => FoldersNavButton, "gtahub" => GtaHubNavButton,
                 "suspect" => CnfNavButton, _ => null

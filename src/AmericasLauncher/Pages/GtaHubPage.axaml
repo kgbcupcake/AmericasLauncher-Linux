@@ -12,7 +12,7 @@
                     Content="Refresh" Padding="14,7" VerticalAlignment="Center" Click="Refresh_Click"/>
         </Grid>
         <Grid Grid.Row="1" ColumnDefinitions="*,Auto,Auto" Margin="0,0,0,10">
-            <TextBox x:Name="SearchBox" Watermark="Search repos..." Height="38" MaxLength="120" TextChanged="Search_Changed"/>
+            <TextBox x:Name="SearchBox" Watermark="Search repos or an owner (e.g. googlebing)..." Height="38" MaxLength="120" TextChanged="Search_Changed"/>
             <ComboBox x:Name="FilterBox" Grid.Column="1" Width="135" Height="38" Margin="8,0,0,0"
                       SelectedIndex="0" SelectionChanged="Filter_Changed">
                 <ComboBoxItem Content="All repos" Tag="all"/>
@@ -20,10 +20,11 @@
                 <ComboBoxItem Content="Mirrors" Tag="mirror"/>
                 <ComboBoxItem Content="Forks" Tag="fork"/>
             </ComboBox>
-            <ComboBox x:Name="SortBox" Grid.Column="2" Width="155" Height="38" Margin="8,0,0,0"
+            <ComboBox x:Name="SortBox" Grid.Column="2" Width="175" Height="38" Margin="8,0,0,0"
                       SelectedIndex="0" SelectionChanged="Filter_Changed">
                 <ComboBoxItem Content="Most stars" Tag="stars"/>
                 <ComboBoxItem Content="Recently updated" Tag="updated"/>
+                <ComboBoxItem Content="Newest" Tag="created"/>
                 <ComboBoxItem Content="Name" Tag="alpha"/>
             </ComboBox>
         </Grid>
