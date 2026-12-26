@@ -19,7 +19,30 @@ internal sealed class GtaHubRepositories
     internal async Task<GtaHubRepositoryPage> SearchAsync(string search, string mode, string sort, int page, CancellationToken cancellationToken)
     {
         var (ownerId, name) = await OwnerQueryAsync(search, cancellationToken);
-        using var response = await Http.GetAsync(SearchUrl(ownerId is null ? search : name, ownerId, mode, sort, page), cancellationToken);
+        if (ownerId is not null)
+            return await FetchAsync(SearchUrl(name, ownerId, mode, sort, page), page, cancellationToken);
+
+        var result = await FetchAsync(SearchUrl(search, null, mode, sort, page), page, cancellationToken);
+        if (page != 1 || !IsOwnerShaped(search.Trim())) return result;
+
+        // Part of an owner's name ("google" for googlebing): put the repositories of
+        // matching owners above the name matches on the first page.
+        var owned = new List<GtaHubRepository>();
+        foreach (var userId in await MatchingOwnersAsync(search.Trim(), cancellationToken))
+        {
+            try { owned.AddRange((await FetchAsync(SearchUrl("", userId, mode, sort, 1), 1, cancellationToken)).Repositories); }
+            catch (HttpRequestException) { }
+            catch (InvalidDataException) { }
+            catch (JsonException) { }
+        }
+        if (owned.Count == 0) return result;
+        var seen = new HashSet<string>(owned.Select(repo => repo.FullName), StringComparer.OrdinalIgnoreCase);
+        return new([.. owned, .. result.Repositories.Where(repo => seen.Add(repo.FullName))], result.HasMore);
+    }
+
+    private static async Task<GtaHubRepositoryPage> FetchAsync(string url, int page, CancellationToken cancellationToken)
+    {
+        using var response = await Http.GetAsync(url, cancellationToken);
         response.EnsureSuccessStatusCode();
         using var json = await response.Content.ReadFromJsonAsync<JsonDocument>(cancellationToken: cancellationToken)
             ?? throw new InvalidDataException("GTAHub returned an empty response.");
@@ -51,6 +74,26 @@ internal sealed class GtaHubRepositories
         return new(repositories, hasMore);
     }
 
+    private static bool IsOwnerShaped(string text) =>
+        text.Length is >= 2 and <= 40 && text.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_' or '.');
+
+    private static async Task<IReadOnlyList<long>> MatchingOwnersAsync(string text, CancellationToken cancellationToken)
+    {
+        try
+        {
+            using var response = await Http.GetAsync($"https://git.gtahub.st/api/v1/users/search?q={Uri.EscapeDataString(text)}&limit=5", cancellationToken);
+            if (!response.IsSuccessStatusCode) return [];
+            using var json = await response.Content.ReadFromJsonAsync<JsonDocument>(cancellationToken: cancellationToken);
+            if (json is null || !json.RootElement.TryGetProperty("data", out var data) || data.ValueKind != JsonValueKind.Array) return [];
+            var ids = new List<long>();
+            foreach (var user in data.EnumerateArray())
+                if (user.ValueKind == JsonValueKind.Object && user.TryGetProperty("id", out var id) && id.TryGetInt64(out var value)) ids.Add(value);
+            return ids;
+        }
+        catch (HttpRequestException) { return []; }
+        catch (JsonException) { return []; }
+    }
+
     // Forgejo's q= only matches repository names and descriptions, so typing an owner
     // ("googlebing") or "owner/repo" found nothing. When the first word names a GTAHub
     // user, search that user's own repositories instead, keeping sort, filter and paging.
@@ -62,7 +105,7 @@ internal sealed class GtaHubRepositories
         var slash = text.IndexOf('/');
         var owner = slash >= 0 ? text[..slash].Trim() : text;
         var name = slash >= 0 ? text[(slash + 1)..].Trim() : "";
-        if (owner.Length == 0 || owner.Length > 40 || !owner.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_' or '.'))
+        if (!IsOwnerShaped(owner))
             return (null, text);
         if (!_owners.TryGetValue(owner, out var id))
         {

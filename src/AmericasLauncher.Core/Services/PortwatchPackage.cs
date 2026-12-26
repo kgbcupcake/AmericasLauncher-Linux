@@ -98,6 +98,9 @@ internal sealed class PortwatchPackage : IDisposable
     /// <summary>Files of the package already in the runner with the same content (a bundled ViceHook.dll): not written, not recorded.</summary>
     private int _present;
     private readonly HashSet<string> _presentAreas = new(StringComparer.OrdinalIgnoreCase);
+    /// <summary>The folders ("mods/mtx-radio/") of the helper programs this package installs.</summary>
+    private readonly HashSet<string> _helperRoots = new(StringComparer.OrdinalIgnoreCase);
+    private bool InHelper(string relative) => _helperRoots.Any(h => relative.StartsWith(h, StringComparison.OrdinalIgnoreCase));
     private readonly PortwatchRunner _runner;
     private PortwatchPackage(PortwatchRunner runner, IReadOnlyDictionary<string, string>? replacing)
     {
@@ -193,8 +196,17 @@ internal sealed class PortwatchPackage : IDisposable
                 // A Linux build's .tar.gz is read as a zip, so it goes through every check below the same way.
                 using var converted = tarball ? TarballAsZip(file, token) : null;
                 using var zip = new ZipArchive(converted ?? file, ZipArchiveMode.Read, leaveOpen: true);
-                var entries = SelectFiles(zip, assetName, out var needsCreatorFollowup);
+                var entries = SelectFiles(zip, assetName, out var needsCreatorFollowup, out var binMods);
                 package.NeedsCreatorFollowup = needsCreatorFollowup;
+                // bin/mods/… (SUBWOOFER++'s mods/mtx-radio/MixSub++.exe, found by its plugin beside the exe) is the mods
+                // folder beside the runner's exe: a runner whose mods folder is elsewhere would leave the plugin without it.
+                if (binMods && !string.Equals(runner.Mods is null ? null : Path.GetFullPath(runner.Mods),
+                        Path.GetFullPath(Path.Combine(Path.GetDirectoryName(runner.Exe)!, "mods")), StringComparison.OrdinalIgnoreCase))
+                    throw PortwatchRunner.Manual(entries.First(e => Area(e.Relative) == "mods").Entry.FullName);
+                // The folder of each helper program (mods/mtx-radio/), with its runtime.
+                foreach (var (_, relative) in entries)
+                    if (relative.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) && !IsCompanionPath(relative))
+                        package._helperRoots.Add(string.Join('/', relative.Split('/')[..2]) + "/");
                 package.EnablesViseOverlay = AsksForOverlay(zip) && OverlayIsOff(package.ViseIni);
                 var buffer = new byte[81920];
                 // A data file or folder at the top (NativeQuit.asi + NativeQuit.ini, WheelBridge.asi + WheelBridge/,
@@ -225,6 +237,10 @@ internal sealed class PortwatchPackage : IDisposable
                 Area(p.Relative) == area && IsCode(p.Relative) && p.Relative.Count(c => c == '/') <= 1)
                 // A shared loader the runner already has (Riptide's mods/ViceHook.dll) still counts as the area's entry point.
                 && !package._presentAreas.Contains(area)
+                // A helper program's folder (mods/mtx-radio/, run by plugins/mtx-radio-schafter.asi) beside the mod's data
+                // (mods/stream/…): its plugin is the entry point.
+                && !(package._helperRoots.Any(h => Area(h) == area)
+                     && placed.Where(p => Area(p.Relative) == area).All(p => package.InHelper(p.Relative) || !IsCode(p.Relative)))
                 // Only the settings of a plugin elsewhere in the package (ViceDealerships: plugins/ViceDealerships.asi
                 // reads mods/ViceDealerships_stands.ini).
                 && !placed.Where(p => Area(p.Relative) == area).All(p => IsSettingsOf(p.Relative, placed.Select(q => q.Relative))));
@@ -460,9 +476,10 @@ internal sealed class PortwatchPackage : IDisposable
     });
 
     private static List<(ZipArchiveEntry Entry, string Relative)> SelectFiles(ZipArchive zip, string assetName,
-        out bool needsCreatorFollowup)
+        out bool needsCreatorFollowup, out bool binMods)
     {
         needsCreatorFollowup = false;
+        binMods = false;
         if (IsSourceArchive(zip)) throw new InvalidDataException(SourceArchive);
         var setup = zip.Entries.Select(e => e.FullName.Replace('\\', '/')).Where(n => n.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
             .OrderBy(n => n.Count(c => c == '/')).FirstOrDefault();
@@ -554,7 +571,7 @@ internal sealed class PortwatchPackage : IDisposable
                 continue;
             if (first == "bin")
             {
-                if (!relative.Contains('/') || Area(relative[4..]) is not ("plugins" or "scripts")) throw PortwatchRunner.Manual(path);
+                if (!relative.Contains('/') || Area(relative[4..]) is not ("plugins" or "scripts" or "mods")) throw PortwatchRunner.Manual(path);
                 relative = relative[4..];
             }
             if (relative.StartsWith("larp/mods/", StringComparison.OrdinalIgnoreCase)) relative = relative[5..];
@@ -574,21 +591,30 @@ internal sealed class PortwatchPackage : IDisposable
             if (result.Count >= MaxFiles) throw new InvalidDataException("Too many files to install.");
             result.Add((entry, relative));
         }
+        // Files of the mods folder that the package keeps under bin/ (directly, or in its payload folder).
+        binMods = result.Any(r => Area(r.Item2) == "mods"
+            && ("/" + r.Item1.FullName.Replace('\\', '/')).EndsWith("/bin/" + r.Item2, StringComparison.OrdinalIgnoreCase));
         return result;
     }
 
     /// <summary>
-    /// plugins/NAME/…/x.exe of a package that also has plugins/NAME.asi (or .dll): a program the mod itself runs, kept
-    /// in the mod's own folder. Any other .exe is not installed by the launcher.
+    /// plugins/NAME/…/x.exe or mods/NAME/…/x.exe of a package that also has a plugin named after that folder in plugins
+    /// or mods (plugins/NAME.asi, or plugins/NAME-variant.asi: SUBWOOFER++'s mods/mtx-radio/MixSub++.exe, started by
+    /// plugins/mtx-radio-schafter.asi): a program the mod itself runs, kept in the mod's own folder. Any other .exe is not
+    /// installed by the launcher.
     /// </summary>
     internal static bool IsModHelper(string relative, IEnumerable<string> paths)
     {
-        var bin = relative.StartsWith("bin/", StringComparison.OrdinalIgnoreCase) ? relative[4..] : relative;
-        var parts = bin.Split('/');
-        if (parts.Length < 3 || !parts[0].Equals("plugins", StringComparison.OrdinalIgnoreCase)) return false;
+        static string Unbin(string p) => p.StartsWith("bin/", StringComparison.OrdinalIgnoreCase) ? p[4..] : p;
+        var parts = Unbin(relative).Split('/');
+        if (parts.Length < 3 || parts[0].ToLowerInvariant() is not ("plugins" or "mods")) return false;
         var name = parts[1];
-        return paths.Select(p => p.StartsWith("bin/", StringComparison.OrdinalIgnoreCase) ? p[4..] : p).Any(p =>
-            p.Equals($"plugins/{name}.asi", StringComparison.OrdinalIgnoreCase) || p.Equals($"plugins/{name}.dll", StringComparison.OrdinalIgnoreCase));
+        return paths.Select(Unbin).Any(p => p.Count(c => c == '/') == 1 && Area(p) is "plugins" or "mods"
+            && Path.GetExtension(p).ToLowerInvariant() is ".asi" or ".dll"
+            && Path.GetFileNameWithoutExtension(p) is var stem
+            && (stem.Equals(name, StringComparison.OrdinalIgnoreCase)
+                || name.Length >= 3 && stem.Length > name.Length && stem.StartsWith(name, StringComparison.OrdinalIgnoreCase)
+                   && stem[name.Length] is '-' or '_'));
     }
 
     /// <summary>
@@ -656,6 +682,10 @@ internal sealed class PortwatchPackage : IDisposable
         {
             case ".dll" when IsCompanionPath(relative):
                 break;   // the companion program's runtime (Python's DLLs): loaded by that program, never by the game
+            case ".dll" when InHelper(relative):
+                // A helper program's own runtime (MixSub++'s bundled .NET, partly AnyCPU assemblies): loaded by it, not the game.
+                ModPackage.CheckDll(file, requireDll: false);
+                break;
             case ".dll":
             case ".asi":
                 ModPackage.CheckDll(file, requireX64: true);

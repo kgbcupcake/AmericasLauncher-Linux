@@ -56,13 +56,14 @@ internal static class ModPackage
         }
     }
 
-    internal static void CheckDll(Stream dll, bool requireX64 = false)
+    /// <param name="requireDll">False for a helper program's own .NET assemblies (MixSub++.dll), built as executables.</param>
+    internal static void CheckDll(Stream dll, bool requireX64 = false, bool requireDll = true)
     {
         // An HTTP success may be an HTML error page. Read headers only, never load downloaded code.
         dll.Position = 0;
         using var pe = new PEReader(dll, PEStreamOptions.LeaveOpen);
         var headers = pe.PEHeaders;
-        if ((requireX64 && headers.CoffHeader.Machine != Machine.Amd64) || !headers.IsDll || headers.PEHeader == null || headers.SectionHeaders.Length == 0 ||
+        if ((requireX64 && headers.CoffHeader.Machine != Machine.Amd64) || (requireDll && !headers.IsDll) || headers.PEHeader == null || headers.SectionHeaders.Length == 0 ||
             headers.SectionHeaders.Any(s => s.PointerToRawData < 0 || s.SizeOfRawData < 0 ||
                 (long)s.PointerToRawData + s.SizeOfRawData > dll.Length))
             throw new InvalidDataException("The download is not a complete DLL.");
