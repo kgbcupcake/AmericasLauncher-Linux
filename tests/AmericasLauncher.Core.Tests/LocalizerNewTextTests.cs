@@ -9,6 +9,19 @@ public sealed class LocalizerNewTextTests : IDisposable
 {
     public void Dispose() => Localizer.SetLanguage(Localizer.English);
 
+    [Fact]
+    public void Changing_language_while_translating_does_not_modify_the_pattern_enumerator()
+    {
+        Parallel.For(0, 8, worker =>
+        {
+            for (var i = 0; i < 40; i++)
+            {
+                Localizer.SetLanguage((worker + i) % 2 == 0 ? Localizer.Spanish : Localizer.Arabic);
+                Localizer.T("A message without an exact translation: 42 items\nAnother line: 7 items");
+            }
+        });
+    }
+
     public static TheoryData<string> Languages => new()
     {
         Localizer.Spanish, Localizer.French, Localizer.Portuguese, Localizer.Polish, Localizer.Turkish, Localizer.Russian, Localizer.SimplifiedChinese

@@ -48,6 +48,7 @@ public static partial class Localizer
     private static readonly Dictionary<string, string> Exact = new(StringComparer.OrdinalIgnoreCase);
     private static readonly List<(Regex Pattern, string Target, int Specificity)> Patterns = new();
     private static readonly ConcurrentDictionary<string, string> Cache = new();
+    private static readonly object TranslationLock = new();
     private static readonly Regex Placeholder = new(@"\{(n?)(\d)\}", RegexOptions.CultureInvariant);
     private static string _loadedFor = "";
 
@@ -117,10 +118,13 @@ public static partial class Localizer
     /// <summary>The text in the current language (the text itself when it has no translation or the language is English).</summary>
     public static string T(string text)
     {
-        if (!Translating || string.IsNullOrEmpty(text)) return text;
-        Load();
-        if (Cache.Count > 4000) Cache.Clear();
-        return Cache.GetOrAdd(text, Translate);
+        lock (TranslationLock)
+        {
+            if (!Translating || string.IsNullOrEmpty(text)) return text;
+            Load();
+            if (Cache.Count > 4000) Cache.Clear();
+            return Cache.GetOrAdd(text, Translate);
+        }
     }
 
     private static string Translate(string s)
@@ -193,29 +197,32 @@ public static partial class Localizer
     /// <summary>Sets the language (unknown values mean English) and tells the UI.</summary>
     public static void SetLanguage(string language)
     {
-        Language = language switch
+        lock (TranslationLock)
         {
-            Russian => Russian,
-            Ukrainian or "uk-UA" => Ukrainian,
-            Romanian or "ro-RO" => Romanian,
-            Spanish => Spanish,
-            Thai => Thai,
-            Italian => Italian,
-            French => French,
-            Turkish => Turkish,
-            Polish => Polish,
-            Portuguese => Portuguese,
-            Persian => Persian,
-            Arabic => Arabic,
-            SimplifiedChinese or SimplifiedChineseRegion => SimplifiedChinese,
-            TraditionalChinese or "zh-TW" or "zh-HK" or "zh-MO" => TraditionalChinese,
-            Catalan => Catalan,
-            Galician => Galician,
-            German => German,
-            Dutch => Dutch,
-            _ => English
-        };
-        Cache.Clear();
+            Language = language switch
+            {
+                Russian => Russian,
+                Ukrainian or "uk-UA" => Ukrainian,
+                Romanian or "ro-RO" => Romanian,
+                Spanish => Spanish,
+                Thai => Thai,
+                Italian => Italian,
+                French => French,
+                Turkish => Turkish,
+                Polish => Polish,
+                Portuguese => Portuguese,
+                Persian => Persian,
+                Arabic => Arabic,
+                SimplifiedChinese or SimplifiedChineseRegion => SimplifiedChinese,
+                TraditionalChinese or "zh-TW" or "zh-HK" or "zh-MO" => TraditionalChinese,
+                Catalan => Catalan,
+                Galician => Galician,
+                German => German,
+                Dutch => Dutch,
+                _ => English
+            };
+            Cache.Clear();
+        }
         LanguageChanged?.Invoke();
     }
 
