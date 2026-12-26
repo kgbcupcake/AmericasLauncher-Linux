@@ -80,30 +80,66 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: python3 scripts/verify-release.py "$TAG" . --write-metadata
 
-      - name: Sign release manifest
-        env:
-          RELEASE_SIGNING_KEY: ${{ secrets.RELEASE_SIGNING_KEY }}
-        run: python3 scripts/sign-release.py .
-
-      - name: Verify signed release
-        env:
-          TAG: ${{ github.ref_name }}
-        run: python3 scripts/verify-release.py "$TAG" . --require-signature
-
-      - name: Upload Linux build
+      # Unsigned here: this job runs the tests and packaging tools, so it never gets the signing key.
+      - name: Upload unsigned Linux build
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: linux
+          name: linux-unsigned
           path: |
             AmericasLauncher-${{ github.ref_name }}-linux-x64.tar.gz
             AmericasLauncher-${{ github.ref_name }}-x86_64.AppImage
             SHA256SUMS
             release-manifest.json
-            release-manifest.sig
+
+  # The only job that can read RELEASE_SIGNING_KEY. It runs in the protected "release" environment (Settings >
+  # Environments), which hands out the key only to runs from v* tags (and, if set, after a reviewer approves). Before
+  # signing it runs nothing from the build: it checks the packages' hashes, signs the manifest the build wrote, and
+  # only then verifies everything, including the packages' contents.
+  sign:
+    name: Sign Release
+    needs: [build-linux]
+    runs-on: ubuntu-latest
+    environment: release
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Download unsigned build
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: linux-unsigned
+          path: dist
+
+      # Only reads the files before signing. The full check below unpacks the AppImage, which runs its runtime: that
+      # happens after the key has been used and its temporary file removed.
+      - name: Check package hashes
+        run: cd dist && sha256sum --check --strict SHA256SUMS
+
+      - name: Sign release manifest
+        env:
+          RELEASE_SIGNING_KEY: ${{ secrets.RELEASE_SIGNING_KEY }}
+        run: python3 scripts/sign-release.py dist
+
+      - name: Verify signed release
+        env:
+          TAG: ${{ github.ref_name }}
+        run: python3 scripts/verify-release.py "$TAG" dist --require-signature
+
+      - name: Upload signed Linux build
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: linux
+          path: |
+            dist/AmericasLauncher-${{ github.ref_name }}-linux-x64.tar.gz
+            dist/AmericasLauncher-${{ github.ref_name }}-x86_64.AppImage
+            dist/SHA256SUMS
+            dist/release-manifest.json
+            dist/release-manifest.sig
 
   release:
     name: Create GitHub Release
-    needs: [build-linux]
+    needs: [sign]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -115,8 +151,8 @@ jobs:
       - name: Download builds
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
+          name: linux
           path: dist
-          merge-multiple: true
 
       - name: Verify downloaded release packages
         env:
@@ -156,7 +192,7 @@ jobs:
   # GTAHUB_TOKEN (a gtahub access token with repository read/write); without it the job skips itself.
   mirror-gtahub:
     name: Mirror Release to gtahub
-    needs: [build-linux]
+    needs: [sign]
     runs-on: ubuntu-latest
     env:
       GTAHUB_HOST: git.gtahub.st
@@ -185,8 +221,8 @@ jobs:
         if: steps.token.outputs.ok == 'true'
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
+          name: linux
           path: dist
-          merge-multiple: true
 
       - name: Verify downloaded release packages
         if: steps.token.outputs.ok == 'true'
