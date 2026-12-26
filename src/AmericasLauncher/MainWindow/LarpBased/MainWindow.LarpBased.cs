@@ -74,7 +74,7 @@ public partial class MainWindow
     /// Gimzzy's start: its options.ini, its bin\extra-env.txt (the player's) or else the release's
     /// extra-env.defaults.txt, and whether its keyboard bindings and MFG Unlocker are there (CnfService.PlanGimzzyStart).
     /// </summary>
-    private CnfService.CnfStart GimzzyStart(string folder, string gameExe, bool seriesS)
+    private CnfService.CnfStart GimzzyStart(string folder, string? gameExe, bool seriesS)
     {
         static string? Read(string path) => File.Exists(path) ? File.ReadAllText(path) : null;
         var bin = Path.Combine(folder, "bin");

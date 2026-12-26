@@ -7,6 +7,12 @@ namespace AmericasLauncher.Services;
 public static class FolderSwap
 {
     /// <summary>
+    /// Tests only: called once the old folder has been moved aside and before the new one is moved in, with the target
+    /// path, so a test can make that step fail in a temporary folder. Flows with the calling test only (AsyncLocal).
+    /// </summary>
+    internal static readonly AsyncLocal<Action<string>?> AfterMovedAside = new();
+
+    /// <summary>
     /// Moves <paramref name="ready"/> to <paramref name="target"/>. The folder that is at the target is moved aside first
     /// (to the target's name plus <paramref name="asideSuffix"/>) and moved back when the new one cannot be put there.
     /// With <paramref name="keepAside"/> the old folder stays under that name; otherwise it is deleted at the end.
@@ -36,6 +42,7 @@ public static class FolderSwap
         {
             Directory.Move(target, aside);
             moved = true;
+            AfterMovedAside.Value?.Invoke(target);
             Directory.Move(ready, target);
         }
         catch (Exception error)

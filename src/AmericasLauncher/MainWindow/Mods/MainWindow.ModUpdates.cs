@@ -211,12 +211,12 @@ public partial class MainWindow
     private void ApplyModUpdateMarks()
     {
         if (ModsUpdateText == null || !_modCardsBuilt) return;
-        ModUpdaters();
+        var updaters = ModUpdaters();
         _applyingModMarks = true;
         try
         {
             var behind = ModsBehind();
-            foreach (var mod in _modUpdaters)
+            foreach (var mod in updaters)
             {
                 if (mod.Status() is not { } status) continue;
                 var entry = behind.FirstOrDefault(b => ReferenceEquals(b.Mod, mod));
@@ -232,7 +232,7 @@ public partial class MainWindow
             ModsUpdateAllButton.Content = behind.Count > 0 ? string.Format(Localizer.T("Update all ({0})"), behind.Count) : Localizer.T("Update all");
             ModsCheckUpdatesButton.IsEnabled = !_modUpdatesBusy;
             if (_modUpdatesBusy) return;
-            var installed = _modUpdaters.Count(m => m.Installed().Count > 0);
+            var installed = updaters.Count(m => m.Installed().Count > 0);
             var text = installed == 0 && _modUpdatesCheckedAt == null ? Localizer.T("No mods are installed yet.")
                 : installed == 0 ? string.Format(Localizer.T("No mods are installed yet (checked at {0}). Each card shows its newest version."), _modUpdatesCheckedAt!.Value.ToString("HH:mm"))
                 : _modUpdatesCheckedAt == null ? Localizer.T("Check every installed mod for a newer release.")

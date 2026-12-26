@@ -1153,6 +1153,8 @@ internal sealed class PortwatchBrowser : UserControl
 
     private async Task UpdateInstallsAsync(List<PortwatchInstall> due, string question)
     {
+        // Every caller has a catalog; taken once so the loop below cannot meet a null one.
+        if (_catalog is not { } catalog) return;
         if (await LocBox.Show(TopLevel.GetTopLevel(this) as Window, question, "Portwatch Mods", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
         var results = new List<string>();
         await RunAsync("Updating…", async token =>
@@ -1166,7 +1168,7 @@ internal sealed class PortwatchBrowser : UserControl
                     var name = $"{install.ModName} → {install.RunnerName}";
                     try
                     {
-                        var mod = _catalog.Mods.First(m => m.Id == install.ModId);
+                        var mod = catalog.Mods.First(m => m.Id == install.ModId);
                         var runner = _current(install.Build) ?? throw new IOException(T("The runner is running or the launcher is busy."));
                         var asset = UpdateFile(_latest[install.ModId], install.Asset, install.Version)
                             ?? throw new InvalidDataException(T("several release files: update it on its own page"));

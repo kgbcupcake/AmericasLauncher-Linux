@@ -59,20 +59,57 @@ case "${1:-}" in
     echo "Looking for the newest release of $REPO_SLUG..."
     curl -fsSL -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$REPO_SLUG/releases/latest" > "$WORK/release.json" \
         || { echo "No release found at https://github.com/$REPO_SLUG/releases"; exit 1; }
-    # name, download address and sha256 of the linux-x64 .tar.gz
-    read -r NAME URL SHA < <(python3 -I -c '
+    # Asset details from GitHub; releases v2.2.18 and newer also require our detached Ed25519 signature.
+    read -r NAME URL SHA MANIFEST_URL SIGNATURE_URL TAG < <(python3 -I -c '
 import json, sys
 release = json.load(open(sys.argv[1]))
+assets = {a["name"]: a for a in release.get("assets", [])}
 for a in release.get("assets", []):
     if "linux-x64" in a["name"] and a["name"].endswith(".tar.gz"):
-        print(a["name"], a["browser_download_url"], (a.get("digest") or "").removeprefix("sha256:") or "-")
+        print(a["name"], a["browser_download_url"], (a.get("digest") or "").removeprefix("sha256:") or "-",
+              assets.get("release-manifest.json", {}).get("browser_download_url", "-"),
+              assets.get("release-manifest.sig", {}).get("browser_download_url", "-"), release.get("tag_name", "-"))
         break
 ' "$WORK/release.json")
     [[ -n "${URL:-}" ]] || { echo "The newest release has no Linux build (linux-x64 .tar.gz)."; exit 1; }
+    SIGNED_REQUIRED=$(python3 -I -c '
+import sys
+try: parts = tuple(map(int, sys.argv[1].lstrip("vV").split(".")))
+except ValueError: parts = (999,)
+print("yes" if parts >= (2, 2, 18) else "no")
+' "$TAG")
+    EXPECTED_SHA=""
+    if [[ "$SIGNED_REQUIRED" == yes || "$MANIFEST_URL" != - || "$SIGNATURE_URL" != - ]]; then
+        [[ "$MANIFEST_URL" != - && "$SIGNATURE_URL" != - ]] || { echo "The release is missing its signed manifest or signature."; exit 1; }
+        command -v openssl >/dev/null || { echo "openssl is needed to verify signed releases."; exit 1; }
+        curl -fsSL -o "$WORK/release-manifest.json" "$MANIFEST_URL"
+        curl -fsSL -o "$WORK/release-manifest.sig" "$SIGNATURE_URL"
+        python3 -I -c 'import base64,sys; open(sys.argv[1],"wb").write(base64.b64decode("MCowBQYDK2VwAyEAU95JrEvUHLK4CX2t0DS9oKfgw77axgQqVMaGaGZxyzE="))' "$WORK/release-public.der"
+        [[ $(wc -c < "$WORK/release-manifest.sig") -eq 64 ]] || { echo "Invalid release signature length."; exit 1; }
+        openssl pkeyutl -verify -pubin -keyform DER -inkey "$WORK/release-public.der" -rawin \
+            -in "$WORK/release-manifest.json" -sigfile "$WORK/release-manifest.sig" >/dev/null \
+            || { echo "Invalid release signature."; exit 1; }
+        EXPECTED_SHA=$(python3 -I -c '
+import json,re,sys
+raw = open(sys.argv[1],"rb").read()
+if len(raw) > 65536: sys.exit("Release manifest is too large")
+data = json.loads(raw)
+if data.get("format") != "americas-launcher-release-v1" or data.get("version") != sys.argv[2]:
+    sys.exit("Release manifest has the wrong version or format")
+matches = [a.get("sha256") for a in data.get("assets", [])
+           if a.get("platform") == "linux-x64" and a.get("name") == sys.argv[3]]
+if len(matches) != 1 or not isinstance(matches[0], str) or not re.fullmatch("[a-fA-F0-9]{64}", matches[0]):
+    sys.exit("Release manifest does not list this Linux package")
+print(matches[0])
+' "$WORK/release-manifest.json" "$TAG" "$NAME")
+    fi
     echo "Downloading $NAME..."
     curl -fL --progress-bar -o "$WORK/$NAME" "$URL"
     if [[ "$SHA" != "-" ]]; then
         echo "$SHA  $WORK/$NAME" | sha256sum -c --quiet - || { echo "The download does not match the release checksum."; exit 1; }
+    fi
+    if [[ -n "$EXPECTED_SHA" ]]; then
+        echo "$EXPECTED_SHA  $WORK/$NAME" | sha256sum -c --quiet - || { echo "The download does not match the signed release manifest."; exit 1; }
     fi
     mkdir -p "$WORK/app"
     tar -xzf "$WORK/$NAME" -C "$WORK/app"

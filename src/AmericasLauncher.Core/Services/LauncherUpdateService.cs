@@ -20,7 +20,10 @@ public sealed record LauncherUpdateResult(
     string? ReleaseNotes,
     string Message,
     long AssetSize = 0,
-    string? Sha256 = null);
+    string? Sha256 = null,
+    string? AssetName = null,
+    string? ManifestUrl = null,
+    string? SignatureUrl = null);
 
 /// <summary>
 /// Self-update from the GitHub releases of <see cref="Repository"/>: on Windows the win-x64 zip release.yml publishes
@@ -182,13 +185,19 @@ public sealed class LauncherUpdateService
             ? digest[7..].ToLowerInvariant()
             : null;
 
-        return Compare(tag, url, downloadUrl, notes, size, sha256);
+        string? ReleaseAssetUrl(string name) => root.TryGetProperty("assets", out var assets) && assets.ValueKind == JsonValueKind.Array
+            ? assets.EnumerateArray().Where(a => Str(a, "name") == name).Select(a => Str(a, "browser_download_url")).FirstOrDefault()
+            : null;
+
+        return Compare(tag, url, downloadUrl, notes, size, sha256, asset is { } chosen ? Str(chosen, "name") : null,
+            ReleaseAssetUrl(LauncherReleaseSignature.ManifestName), ReleaseAssetUrl(LauncherReleaseSignature.SignatureName));
     }
 
     /// <summary>
     /// The same check without the API: the tag comes from where the release page redirects to, and the download is the
     /// one release.yml uploads for this system (see AssetName). A HEAD request tells whether it is there
-    /// yet and its size, which the download is checked against. The API's SHA-256 digest is not available here.
+    /// yet and its size. Signed releases also fetch the manifest and signature by their fixed asset names;
+    /// the API's asset digest is not available through this fallback.
     /// </summary>
     private static async Task<LauncherUpdateResult> CheckViaReleasePageAsync(CancellationToken ct)
     {
@@ -224,7 +233,11 @@ public sealed class LauncherUpdateService
             }
         }
 
-        return Compare(tag, page.GetLeftPart(UriPartial.Path), downloadUrl, null, size, null);
+        var assetName = AssetName(escapedTag, OperatingSystem.IsWindows(), AppImagePath != null);
+        var releaseBase = $"https://github.com/{Repository}/releases/download/{escapedTag}/";
+        return Compare(tag, page.GetLeftPart(UriPartial.Path), downloadUrl, null, size, null, assetName,
+            LauncherReleaseSignature.RequiresSignature(tag) ? releaseBase + LauncherReleaseSignature.ManifestName : null,
+            LauncherReleaseSignature.RequiresSignature(tag) ? releaseBase + LauncherReleaseSignature.SignatureName : null);
     }
 
     /// <summary>
@@ -256,10 +269,11 @@ public sealed class LauncherUpdateService
         ReleaseNotes: null,
         Message: $"No releases published yet (current: v{CurrentVersionString}).");
 
-    private static LauncherUpdateResult Compare(string tag, string? url, string? downloadUrl, string? notes, long size, string? sha256)
+    private static LauncherUpdateResult Compare(string tag, string? url, string? downloadUrl, string? notes, long size, string? sha256,
+        string? assetName, string? manifestUrl, string? signatureUrl)
     {
         LauncherUpdateResult Result(bool available, string message) =>
-            new(true, available, tag, url, downloadUrl, notes, message, size, sha256);
+            new(true, available, tag, url, downloadUrl, notes, message, size, sha256, assetName, manifestUrl, signatureUrl);
 
         if (Version.TryParse(tag.TrimStart('v', 'V'), out var remoteVer) &&
             Version.TryParse(CurrentVersionString, out var currentVer))
@@ -330,7 +344,8 @@ public sealed class LauncherUpdateService
     }
 
     /// <summary>
-    /// Downloads the release zip, checks it (size, SHA-256), swaps the files in place and starts the new version.
+    /// Downloads the release package, verifies its signature (for signed releases), size, and SHA-256,
+    /// then swaps the files in place and starts the new version.
     /// The caller shuts the launcher down when this returns. On any failure the old version stays as it was.
     /// </summary>
     /// <param name="beforeInstall">
@@ -360,6 +375,19 @@ public sealed class LauncherUpdateService
     private static async Task DownloadAndApplyAsync(LauncherUpdateResult release, string work, Action<string> onStatus, CancellationToken ct, Func<Task>? beforeInstall = null)
     {
         var zip = Path.Combine(work, OperatingSystem.IsWindows() ? "update.zip" : "update.tar.gz");
+        string? signedHash = null;
+        if (LauncherReleaseSignature.RequiresSignature(release.LatestVersion) ||
+            release.ManifestUrl != null || release.SignatureUrl != null)
+        {
+            if (string.IsNullOrWhiteSpace(release.ManifestUrl) || string.IsNullOrWhiteSpace(release.SignatureUrl) ||
+                string.IsNullOrWhiteSpace(release.AssetName) || string.IsNullOrWhiteSpace(release.LatestVersion))
+                throw new InvalidDataException("This release is missing its signed manifest or signature.");
+            onStatus("Verifying signed release...");
+            var manifest = await DownloadSmallAssetAsync(release.ManifestUrl, 64 * 1024, ct);
+            var signature = await DownloadSmallAssetAsync(release.SignatureUrl, 64, ct);
+            signedHash = LauncherReleaseSignature.Verify(manifest, signature, release.LatestVersion,
+                LauncherReleaseSignature.Platform(OperatingSystem.IsWindows(), AppImagePath != null), release.AssetName);
+        }
 
         onStatus("Downloading update...");
         using (var resp = await Http.GetAsync(release.DownloadUrl, HttpCompletionOption.ResponseHeadersRead, ct))
@@ -394,6 +422,7 @@ public sealed class LauncherUpdateService
             var hash = Convert.ToHexString(await SHA256.HashDataAsync(file, ct)).ToLowerInvariant();
             if (hash != release.Sha256) throw new InvalidDataException("The download does not match the release checksum.");
         }
+        if (signedHash != null) await LauncherReleaseSignature.CheckPackageHashAsync(zip, signedHash, ct);
 
         if (AppImagePath is { } image)
         {
@@ -433,6 +462,24 @@ public sealed class LauncherUpdateService
             UseShellExecute = false,
             WorkingDirectory = installDir,
         });
+    }
+
+    private static async Task<byte[]> DownloadSmallAssetAsync(string url, int limit, CancellationToken ct)
+    {
+        using var response = await Http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, ct);
+        response.EnsureSuccessStatusCode();
+        if (response.Content.Headers.ContentLength > limit)
+            throw new InvalidDataException("The signed release metadata is too large.");
+        await using var source = await response.Content.ReadAsStreamAsync(ct);
+        using var output = new MemoryStream();
+        var buffer = new byte[8192];
+        int count;
+        while ((count = await source.ReadAsync(buffer, ct)) > 0)
+        {
+            if (output.Length + count > limit) throw new InvalidDataException("The signed release metadata is too large.");
+            output.Write(buffer, 0, count);
+        }
+        return output.ToArray();
     }
 
     /// <summary>Unpacks a release download: a .tar.gz (Linux, keeps the file modes) or a zip (Windows).</summary>

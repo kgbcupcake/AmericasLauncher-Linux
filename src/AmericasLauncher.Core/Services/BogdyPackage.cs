@@ -298,6 +298,7 @@ public static partial class BogdyPackage
     }
 
     /// <summary>A zip keeps no Unix permissions: the package's shell scripts are made runnable after unpacking.</summary>
+    [System.Runtime.Versioning.UnsupportedOSPlatform("windows")]
     private static void MakeScriptsRunnable()
     {
         var linux = Path.Combine(Root, "linux");

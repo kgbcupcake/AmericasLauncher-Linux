@@ -86,7 +86,9 @@ public sealed class AmbientBackground : Control
         {
             Center = center,
             GradientOrigin = center,
-            Radius = radius,
+            // The obsolete Radius was always relative; RadiusX/RadiusY in relative units are the same circle.
+            RadiusX = new RelativeScalar(radius, RelativeUnit.Relative),
+            RadiusY = new RelativeScalar(radius, RelativeUnit.Relative),
             GradientStops = { new GradientStop(Faded(color, alpha), 0), new GradientStop(Faded(color, 0), 1) },
         }, null, rect);
     }

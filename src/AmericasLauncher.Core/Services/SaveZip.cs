@@ -105,12 +105,15 @@ public static class SaveZip
 
     /// <summary>
     /// Extracts the "saves" folder of the zip and puts it in place of the given saves folder. The zip is unpacked beside
-    /// it first, so a broken or empty zip leaves the current saves folder as it was.
+    /// it first, so a broken or empty zip leaves the current saves folder as it was. The swap itself goes through
+    /// <see cref="FolderSwap"/>: the current folder is renamed aside (saves.replacing.&lt;id&gt;), the new one renamed in,
+    /// and only then is the old one deleted. If the new folder cannot be put in place the old one is renamed back; if
+    /// even that fails, the IOException names the aside folder, which is left untouched for the player to recover.
     /// </summary>
     public static void ReplaceSavesFolder(string zipPath, string saves)
     {
-        var staging = saves + ".new";
-        if (Directory.Exists(staging)) Directory.Delete(staging, true);
+        // A name of its own each time: a folder left by an earlier failure is never mistaken for this one.
+        var staging = saves + ".new." + Guid.NewGuid().ToString("N");
         Directory.CreateDirectory(staging);
         try
         {
@@ -144,7 +147,17 @@ public static class SaveZip
             if (Directory.Exists(staging)) Directory.Delete(staging, true);
             throw;
         }
-        if (Directory.Exists(saves)) Directory.Delete(saves, true);
-        Directory.Move(staging, saves);
+        try
+        {
+            FolderSwap.Replace(staging, saves, ".replacing", keepAside: false);
+        }
+        catch
+        {
+            // The current saves are back in place (or, if putting them back failed, kept aside under the name the error
+            // gives). The unpacked copy came from the zip and can be made again, so it is not kept.
+            try { if (Directory.Exists(staging)) Directory.Delete(staging, true); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+            throw;
+        }
     }
 }

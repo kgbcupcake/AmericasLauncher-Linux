@@ -111,9 +111,18 @@ public static class ReleaseDownload
             {
                 var inner = Directory.GetDirectories(staging).FirstOrDefault(isRoot)
                             ?? throw new InvalidOperationException(notFound);
-                foreach (var entry in Directory.GetFileSystemEntries(inner))
-                    Directory.Move(entry, Path.Combine(staging, Path.GetFileName(entry)));
-                Directory.Delete(inner);
+                // Renamed first, so an entry with the folder's own name (Larp/Larp/...) has somewhere to go.
+                var payload = Path.Combine(staging, ".payload." + Guid.NewGuid().ToString("N"));
+                Directory.Move(inner, payload);
+                foreach (var entry in Directory.GetFileSystemEntries(payload))
+                {
+                    var target = Path.Combine(staging, Path.GetFileName(entry));
+                    // An entry beside the program folder (README.txt next to vimp-1.2/) gives way to the program's own.
+                    if (Directory.Exists(target)) RunnerService.DeleteDirectorySafe(target);
+                    else if (File.Exists(target)) File.Delete(target);
+                    MoveEntry(entry, target);
+                }
+                Directory.Delete(payload);
             }
 
             if (keepFromOld != null) KeepFromOld(root, staging, keepFromOld, carried);
@@ -124,7 +133,7 @@ public static class ReleaseDownload
             try
             {
                 foreach (var name in carried)
-                    Directory.Move(Path.Combine(staging, name), Path.Combine(root, name));
+                    MoveEntry(Path.Combine(staging, name), Path.Combine(root, name));
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
@@ -139,7 +148,7 @@ public static class ReleaseDownload
 
     /// <summary>
     /// Moves the top-level entries of <paramref name="oldRoot"/> that the new copy lacks into it, adding each name to
-    /// <paramref name="moved"/> as it goes. Directory.Move moves files as well as folders.
+    /// <paramref name="moved"/> as it goes.
     /// </summary>
     private static void KeepFromOld(string oldRoot, string newRoot, Func<string, bool> keep, List<string> moved)
     {
@@ -149,8 +158,18 @@ public static class ReleaseDownload
             var name = Path.GetFileName(entry);
             var target = Path.Combine(newRoot, name);
             if (!keep(name) || File.Exists(target) || Directory.Exists(target)) continue;
-            Directory.Move(entry, target);
+            MoveEntry(entry, target);
             moved.Add(name);
         }
+    }
+
+    /// <summary>
+    /// Renames a file or a folder on the same drive. Directory.Move would take a file too, but saying which one is
+    /// moved keeps that from depending on a detail of one API.
+    /// </summary>
+    private static void MoveEntry(string source, string target)
+    {
+        if (Directory.Exists(source)) Directory.Move(source, target);
+        else File.Move(source, target);
     }
 }

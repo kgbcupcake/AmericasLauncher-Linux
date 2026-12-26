@@ -7,6 +7,9 @@ publish/
 *.log
 HANDOFF.md
 
-# Tests stay local only; they are not published to GitHub.
-tests/
+# Test sources and the test project are tracked; their build output is covered by bin/ and obj/ above.
+TestResults/
+*.trx
+coverage*.xml
+coverage*.json
 docs/upstream-v3.5.1.md
