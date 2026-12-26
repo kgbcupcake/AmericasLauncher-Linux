@@ -41,7 +41,7 @@ public partial class MainWindow
 
         try
         {
-            var res = await _launcherUpdates.CheckForUpdateAsync();
+            var res = await _launcherUpdates.CheckForUpdateAsync(releaseCandidates: WantsLauncherRcs);
             SetUpdateIndicator(res.IsUpdateAvailable);
             LauncherUpdateStatusText.Text = res.Message;
             LauncherUpdateStatusText.Foreground = res.IsUpdateAvailable
@@ -138,7 +138,7 @@ public partial class MainWindow
         {
             try
             {
-                var res = await _launcherUpdates.CheckForUpdateAsync();
+                var res = await _launcherUpdates.CheckForUpdateAsync(releaseCandidates: WantsLauncherRcs);
                 SetUpdateIndicator(res.IsUpdateAvailable);
                 if (res.IsUpdateAvailable) { _latestReleaseUrl = res.ReleaseUrl; _latestUpdate = res; }
                 ShowOutdatedWarning(res.LatestVersion);
@@ -206,6 +206,38 @@ public partial class MainWindow
         AutoUpdateToggle.Content = enabled ? "Auto Update: ON" : "Auto Update: OFF";
         _config.AutoUpdate = enabled;
         _configService.Save(_config);
+    }
+
+    private bool WantsLauncherRcs => LauncherUpdateChannel.WantsReleaseCandidates(_config.LauncherUpdateChannel);
+
+    private bool _channelInit;
+
+    /// <summary>Shows the saved channel in Settings. An unknown saved value shows (and acts) as Stable.</summary>
+    private void ShowLauncherChannel()
+    {
+        _channelInit = true;
+        var tag = WantsLauncherRcs ? LauncherUpdateChannel.ReleaseCandidate : LauncherUpdateChannel.Stable;
+        LauncherChannelBox.SelectedItem = LauncherChannelBox.Items.OfType<ComboBoxItem>().FirstOrDefault(i => i.Tag as string == tag);
+        _channelInit = false;
+        LauncherChannelHint.Text = Localizer.T(WantsLauncherRcs
+            ? "Stable releases and release candidates for testing. Release candidates may contain bugs."
+            : "Stable releases only.");
+    }
+
+    /// <summary>
+    /// Stable or Release candidate for the launcher's own updates. Changing it checks again right away. Going back to
+    /// Stable never installs an older version: a release candidate newer than the newest stable release stays.
+    /// </summary>
+    internal void LauncherChannel_Changed(object? sender, SelectionChangedEventArgs e)
+    {
+        // The page's own SelectedIndex fires this while it is built, before the settings are loaded.
+        if (_channelInit || !IsLoaded || LauncherChannelBox.SelectedItem is not ComboBoxItem { Tag: string tag }) return;
+        if (string.Equals(tag, _config.LauncherUpdateChannel, StringComparison.OrdinalIgnoreCase)) return;
+        _config.LauncherUpdateChannel = tag;
+        _configService.Save(_config);
+        ShowLauncherChannel();
+        _latestUpdate = null;
+        CheckLauncherUpdate_Click(null, new RoutedEventArgs());
     }
 
     internal void ReviewBeforeBuild_Changed(object? sender, RoutedEventArgs e)

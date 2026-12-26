@@ -45,8 +45,19 @@ public sealed class LauncherUpdateService
 
     private static string GetCurrentVersion()
     {
-        var v = typeof(LauncherUpdateService).Assembly.GetName().Version;
-        return v == null ? "0.0.0" : $"{v.Major}.{v.Minor}.{Math.Max(v.Build, 0)}";
+        var assembly = typeof(LauncherUpdateService).Assembly;
+        return CurrentVersionFrom(assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion,
+            assembly.GetName().Version);
+    }
+
+    /// <summary>
+    /// The version a build calls itself. The assembly version has no room for "-rc.1" (2.2.18-rc.1 builds as
+    /// 2.2.18.0), so the informational version, which keeps it, comes first; its "+commit" part is dropped.
+    /// </summary>
+    internal static string CurrentVersionFrom(string? informational, Version? assembly)
+    {
+        if (LauncherVersion.TryParse(informational, out var parsed)) return parsed.ToString();
+        return assembly == null ? "0.0.0" : $"{assembly.Major}.{assembly.Minor}.{Math.Max(assembly.Build, 0)}";
     }
 
     /// <summary>
@@ -61,6 +72,9 @@ public sealed class LauncherUpdateService
     public static string RepositoryUrl => $"https://github.com/{Repository}";
 
     private static string LatestReleaseApi => $"https://api.github.com/repos/{Repository}/releases/latest";
+
+    /// <summary>The newest releases, prereleases included (GitHub lists them newest first; drafts only for its owners).</summary>
+    private static string ReleaseListApi => $"https://api.github.com/repos/{Repository}/releases?per_page=100";
     private static readonly string ExeName = OperatingSystem.IsWindows() ? "AmericasLauncher.exe" : "AmericasLauncher";
 
     /// <summary>
@@ -148,9 +162,15 @@ public sealed class LauncherUpdateService
         }
     }
 
-    public async Task<LauncherUpdateResult> CheckForUpdateAsync(CancellationToken ct = default)
+    /// <summary>
+    /// Looks for a newer launcher. Stable (the default) asks GitHub for its latest release, which is never a draft or a
+    /// prerelease. <paramref name="releaseCandidates"/> also offers release candidates (vX.Y.Z-rc.N): the whole release
+    /// list is read and the highest eligible version is chosen by version order, not by list position. Both channels go
+    /// through the same signature and hash checks when the update is installed.
+    /// </summary>
+    public async Task<LauncherUpdateResult> CheckForUpdateAsync(CancellationToken ct = default, bool releaseCandidates = false)
     {
-        using var resp = await Http.GetAsync(LatestReleaseApi, ct);
+        using var resp = await Http.GetAsync(releaseCandidates ? ReleaseListApi : LatestReleaseApi, ct);
         if (resp.StatusCode == HttpStatusCode.NotFound) return NoRelease();
 
         if (resp.StatusCode is HttpStatusCode.Forbidden or HttpStatusCode.TooManyRequests)
@@ -159,7 +179,11 @@ public sealed class LauncherUpdateService
             LogProblem($"update check: the GitHub API answered {(int)resp.StatusCode}{reset}, using the release page instead");
             try
             {
-                return await CheckViaReleasePageAsync(ct);
+                // The page only names the latest stable release, so the fallback never offers a release candidate.
+                var stable = await CheckViaReleasePageAsync(ct);
+                return releaseCandidates && stable.HasRelease
+                    ? stable with { Message = stable.Message + " Release candidates could not be checked: GitHub's request limit was reached." }
+                    : stable;
             }
             catch (Exception ex) when ((ex is HttpRequestException or TaskCanceledException) && !ct.IsCancellationRequested)
             {
@@ -171,8 +195,44 @@ public sealed class LauncherUpdateService
 
         resp.EnsureSuccessStatusCode();
         using var doc = JsonDocument.Parse(await resp.Content.ReadAsStringAsync(ct));
-        var root = doc.RootElement;
+        if (releaseCandidates)
+        {
+            if (doc.RootElement.ValueKind != JsonValueKind.Array) throw new JsonException("GitHub's release list is not a list.");
+            return PickRelease(doc.RootElement, releaseCandidates: true) is { } picked ? FromRelease(picked) : NoRelease();
+        }
+        // /releases/latest is never a draft or a prerelease; checked again so a stable launcher cannot take one.
+        return PickRelease(doc.RootElement, releaseCandidates: false) is { } latest ? FromRelease(latest) : NoRelease();
+    }
 
+    /// <summary>
+    /// The release a channel takes from one release (/releases/latest) or a list (/releases): never a draft; Stable only
+    /// stable versions the host does not mark as prereleases; Release Candidate also vX.Y.Z-rc.N tags. A prerelease
+    /// with a stable-looking tag, or a tag of another kind (beta, alpha, ...), is not taken by either. The newest by
+    /// version order wins.
+    /// </summary>
+    internal static JsonElement? PickRelease(JsonElement releases, bool releaseCandidates)
+    {
+        var list = releases.ValueKind == JsonValueKind.Array ? releases.EnumerateArray().ToArray() : [releases];
+        JsonElement? best = null;
+        LauncherVersion bestVersion = default;
+        foreach (var release in list)
+        {
+            if (release.ValueKind != JsonValueKind.Object || Flag(release, "draft")) continue;
+            if (!LauncherVersion.TryParse(Str(release, "tag_name"), out var version)) continue;
+            var prerelease = Flag(release, "prerelease");
+            var eligible = version.IsReleaseCandidate ? releaseCandidates : !prerelease;
+            if (!eligible) continue;
+            if (best == null || version > bestVersion) (best, bestVersion) = (release, version);
+        }
+        return best;
+    }
+
+    private static bool Flag(JsonElement e, string name) =>
+        e.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.True;
+
+    /// <summary>The update details of one release from the API: this system's download, its digest, the signed metadata.</summary>
+    private static LauncherUpdateResult FromRelease(JsonElement root)
+    {
         var tag = Str(root, "tag_name")?.Trim() ?? "";
         var url = Str(root, "html_url");
         var notes = Str(root, "body");
@@ -275,16 +335,26 @@ public sealed class LauncherUpdateService
         LauncherUpdateResult Result(bool available, string message) =>
             new(true, available, tag, url, downloadUrl, notes, message, size, sha256, assetName, manifestUrl, signatureUrl);
 
-        if (Version.TryParse(tag.TrimStart('v', 'V'), out var remoteVer) &&
-            Version.TryParse(CurrentVersionString, out var currentVer))
-        {
-            return Norm(remoteVer) > Norm(currentVer)
-                ? Result(true, $"Update available: {tag} (current: v{CurrentVersionString}).")
-                : Result(false, $"You are up to date (v{CurrentVersionString}).");
-        }
-
-        return Result(false, $"Latest release: {tag} (current: v{CurrentVersionString}).");
+        return Result(IsNewer(tag, CurrentVersionString) is { } newer && newer, Describe(tag, CurrentVersionString));
     }
+
+    /// <summary>Whether <paramref name="tag"/> is newer than <paramref name="current"/>; null when either is not a launcher version.</summary>
+    internal static bool? IsNewer(string? tag, string? current) =>
+        LauncherVersion.TryParse(tag, out var remote) && LauncherVersion.TryParse(current, out var mine) ? remote > mine : null;
+
+    /// <summary>
+    /// The status line. Never an offer to go back: a release candidate newer than the newest stable release stays
+    /// installed (after a switch back to Stable) until a stable release passes it.
+    /// </summary>
+    internal static string Describe(string tag, string current) => IsNewer(tag, current) switch
+    {
+        true => $"Update available: {tag} (current: v{current}).",
+        false when LauncherVersion.TryParse(current, out var mine) && mine.IsReleaseCandidate
+                   && LauncherVersion.TryParse(tag, out var remote) && remote < mine
+            => $"You are on release candidate v{current}, newer than {tag}. It stays until a newer release comes out.",
+        false => $"You are up to date (v{current}).",
+        null => $"Latest release: {tag} (current: v{current}).",
+    };
 
     /// <summary>" (resets at 14:05)" from the X-RateLimit-Reset header (Unix seconds), or "" when it is missing.</summary>
     private static string RateLimitResetNote(HttpResponseMessage resp)
@@ -329,8 +399,6 @@ public sealed class LauncherUpdateService
     private static string? Str(JsonElement e, string name) =>
         e.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
 
-    /// <summary>Compares major.minor.build only (assembly versions carry a 4th part, tags don't).</summary>
-    private static Version Norm(Version v) => new(v.Major, Math.Max(0, v.Minor), Math.Max(0, v.Build));
 
     /// <summary>Writes an update problem to %LocalAppData%\AmericasLauncher\update.log. Never throws.</summary>
     public static void LogProblem(string text)

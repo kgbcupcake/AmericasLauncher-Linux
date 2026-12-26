@@ -37,7 +37,8 @@ args = parser.parse_args()
 if args.test_public_key_spki and os.environ.get("GITHUB_ACTIONS") == "true":
     fail("A test public key cannot be used in GitHub Actions")
 
-if not re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+", args.tag):
+# A stable release (v2.2.18) or a release candidate of one (v2.2.18-rc.1). Nothing else is published.
+if not re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+(-rc\.[0-9]+)?", args.tag):
     fail(f"Invalid release tag: {args.tag}")
 version = args.tag[1:]
 props = ET.parse("src/Directory.Build.props").getroot()

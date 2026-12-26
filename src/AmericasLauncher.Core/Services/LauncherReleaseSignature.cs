@@ -18,8 +18,13 @@ public static class LauncherReleaseSignature
     private static readonly Version FirstSignedVersion = new(2, 2, 18);
     private const int MaxManifestBytes = 64 * 1024;
 
+    /// <summary>
+    /// Whether a release must carry a valid signed manifest. Kept apart from version order on purpose: 2.2.18-rc.1
+    /// sorts before 2.2.18 but is still signed, as is every release candidate, and anything that is not a plain
+    /// launcher version. Only stable releases older than <see cref="FirstSignedVersion"/> may be unsigned.
+    /// </summary>
     internal static bool RequiresSignature(string? tag) =>
-        !Version.TryParse(tag?.TrimStart('v', 'V'), out var version) || version >= FirstSignedVersion;
+        !LauncherVersion.TryParse(tag, out var version) || version.IsReleaseCandidate || version.Number >= FirstSignedVersion;
 
     internal static string Platform(bool windows, bool appImage) =>
         windows ? "win-x64" : appImage ? "linux-x64-appimage" : "linux-x64";

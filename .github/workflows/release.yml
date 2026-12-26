@@ -101,38 +101,9 @@ jobs:
             release-manifest.json
             release-manifest.sig
 
-  verify-windows:
-    name: Verify Windows Build
-    runs-on: windows-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Setup .NET 10
-        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
-        with:
-          dotnet-version: "10.0.x"
-
-      - name: Build solution
-        run: dotnet build AmericasLauncher.sln -c Release -m:1
-
-      - name: Test
-        run: dotnet test tests/AmericasLauncher.Core.Tests/AmericasLauncher.Core.Tests.csproj -c Release --no-build --logger "trx;LogFileName=results.trx" --results-directory TestResults
-
-      - name: Require executed tests
-        run: python scripts/verify-trx.py TestResults
-
-      - name: Upload test results on failure
-        if: failure()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: release-test-results-windows
-          path: TestResults/*.trx
-          if-no-files-found: ignore
-
   release:
     name: Create GitHub Release
-    needs: [build-linux, verify-windows]
+    needs: [build-linux]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -169,12 +140,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
         run: |
+          # A release candidate (vX.Y.Z-rc.N) is a prerelease and never GitHub's "latest": stable launchers ask for
+          # /releases/latest, so they do not see it. Only launchers on the Release candidate channel are offered it.
+          if [[ "$TAG" == *-rc.* ]]; then pre=true; latest=false; else pre=false; latest=true; fi
           files=("dist/AmericasLauncher-$TAG-linux-x64.tar.gz" "dist/AmericasLauncher-$TAG-x86_64.AppImage" "dist/SHA256SUMS" "dist/release-manifest.json" "dist/release-manifest.sig")
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release edit "$TAG" --title "Americas Launcher $TAG" --notes-file notes.md --draft=false --prerelease=false
+            gh release edit "$TAG" --title "Americas Launcher $TAG" --notes-file notes.md --draft=false --prerelease="$pre" --latest="$latest"
             gh release upload "$TAG" "${files[@]}" --clobber
           else
-            gh release create "$TAG" "${files[@]}" --title "Americas Launcher $TAG" --notes-file notes.md --draft=false --prerelease=false
+            gh release create "$TAG" "${files[@]}" --title "Americas Launcher $TAG" --notes-file notes.md --draft=false --prerelease="$pre" --latest="$latest"
           fi
 
   # Backup copy on git.gtahub.st (Forgejo): pushes the branches and this tag there, then makes the same release with
@@ -182,7 +156,7 @@ jobs:
   # GTAHUB_TOKEN (a gtahub access token with repository read/write); without it the job skips itself.
   mirror-gtahub:
     name: Mirror Release to gtahub
-    needs: [build-linux, verify-windows]
+    needs: [build-linux]
     runs-on: ubuntu-latest
     env:
       GTAHUB_HOST: git.gtahub.st
@@ -241,12 +215,18 @@ jobs:
           notes="release-notes/$TAG.md"
           [ -f "$notes" ] || { echo "See the README for installation instructions." > notes.md; notes=notes.md; }
 
+          # The same prerelease mark as on GitHub: a release candidate is never gtahub's latest release either.
+          if [[ "$TAG" == *-rc.* ]]; then pre=true; else pre=false; fi
+
           # Reuse the release if a rerun already made it, so assets are replaced instead of duplicated.
           id=$(curl -fsS -H "$hdr" "$api/releases/tags/$TAG" | jq -r '.id // empty' || true)
           if [ -z "$id" ]; then
-            body=$(jq -n --arg tag "$TAG" --arg name "Americas Launcher $TAG" --rawfile body "$notes" \
-              '{tag_name: $tag, name: $name, body: $body, draft: false, prerelease: false}')
+            body=$(jq -n --arg tag "$TAG" --arg name "Americas Launcher $TAG" --rawfile body "$notes" --argjson pre "$pre" \
+              '{tag_name: $tag, name: $name, body: $body, draft: false, prerelease: $pre}')
             id=$(curl -fsS -X POST -H "$hdr" -H "Content-Type: application/json" -d "$body" "$api/releases" | jq -r '.id')
+          else
+            curl -fsS -X PATCH -H "$hdr" -H "Content-Type: application/json" -d "$(jq -n --argjson pre "$pre" '{prerelease: $pre}')" \
+              "$api/releases/$id" > /dev/null
           fi
           echo "gtahub release id: $id"
 

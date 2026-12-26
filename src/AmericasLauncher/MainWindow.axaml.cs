@@ -115,6 +115,7 @@ public partial class MainWindow : Window
         GameFolderBox.Text = Win(_config.GameFolder);
         GameExeBox.Text = Win(_config.GameExe);
         AutoUpdateToggle.IsChecked = _config.AutoUpdate;
+        ShowLauncherChannel();
 
         // Launcher language (English / Russian / Spanish / French / Turkish / Polish / Portuguese / Simplified Chinese).
         _languageInit = true;

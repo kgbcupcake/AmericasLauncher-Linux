@@ -385,6 +385,8 @@ public partial class MainWindow
     // ---- SettingsPage (SettingsView)
     private Button CheckLauncherUpdateButton => SettingsView?.CheckLauncherUpdateButton!;
     private ToggleButton AutoUpdateToggle => SettingsView?.AutoUpdateToggle!;
+    private ComboBox LauncherChannelBox => SettingsView?.LauncherChannelBox!;
+    private TextBlock LauncherChannelHint => SettingsView?.LauncherChannelHint!;
     private TextBlock LauncherUpdateStatusText => SettingsView?.LauncherUpdateStatusText!;
     private Button OpenReleaseButton => SettingsView?.OpenReleaseButton!;
     private Button FindGameButton => SettingsView?.FindGameButton!;

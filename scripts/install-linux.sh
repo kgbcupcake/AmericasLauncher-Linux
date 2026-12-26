@@ -4,6 +4,7 @@
 # After that the launcher updates itself (Settings > Check for Updates / Auto Update).
 #
 #   install-linux.sh --release      download the newest Linux release (no .NET SDK needed)
+#   install-linux.sh --release vX.Y.Z-rc.N   download exactly that release, e.g. a release candidate to test
 #   install-linux.sh                build from this source folder (needs the .NET 10 SDK)
 #   install-linux.sh --uninstall    remove the app and the menu entry (your settings and runners are kept)
 #
@@ -56,9 +57,17 @@ case "${1:-}" in
     done
     WORK="$(mktemp -d)"
     trap 'rm -rf "$WORK"' EXIT
-    echo "Looking for the newest release of $REPO_SLUG..."
-    curl -fsSL -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$REPO_SLUG/releases/latest" > "$WORK/release.json" \
-        || { echo "No release found at https://github.com/$REPO_SLUG/releases"; exit 1; }
+    WANTED="${2:-}"
+    if [[ -n "$WANTED" ]]; then
+        [[ "$WANTED" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-rc\.[0-9]+)?$ ]] || { echo "Not a release tag: $WANTED (expected e.g. v2.2.18 or v2.2.18-rc.1)"; exit 1; }
+        echo "Looking for release $WANTED of $REPO_SLUG..."
+        RELEASE_API="https://api.github.com/repos/$REPO_SLUG/releases/tags/$WANTED"
+    else
+        echo "Looking for the newest release of $REPO_SLUG..."
+        RELEASE_API="https://api.github.com/repos/$REPO_SLUG/releases/latest"
+    fi
+    curl -fsSL -H "Accept: application/vnd.github+json" "$RELEASE_API" > "$WORK/release.json" \
+        || { echo "No such release at https://github.com/$REPO_SLUG/releases"; exit 1; }
     # Asset details from GitHub; releases v2.2.18 and newer also require our detached Ed25519 signature.
     read -r NAME URL SHA MANIFEST_URL SIGNATURE_URL TAG < <(python3 -I -c '
 import json, sys
@@ -71,12 +80,13 @@ for a in release.get("assets", []):
               assets.get("release-manifest.sig", {}).get("browser_download_url", "-"), release.get("tag_name", "-"))
         break
 ' "$WORK/release.json")
-    [[ -n "${URL:-}" ]] || { echo "The newest release has no Linux build (linux-x64 .tar.gz)."; exit 1; }
+    [[ -n "${URL:-}" ]] || { echo "That release has no Linux build (linux-x64 .tar.gz)."; exit 1; }
+    [[ -z "$WANTED" || "$TAG" == "$WANTED" ]] || { echo "GitHub answered with $TAG instead of $WANTED."; exit 1; }
     SIGNED_REQUIRED=$(python3 -I -c '
-import sys
-try: parts = tuple(map(int, sys.argv[1].lstrip("vV").split(".")))
-except ValueError: parts = (999,)
-print("yes" if parts >= (2, 2, 18) else "no")
+import re, sys
+# Every release candidate is signed, and so is anything that is not a plain version (same rule as the launcher).
+m = re.fullmatch(r"[vV]?([0-9]+)\.([0-9]+)\.([0-9]+)", sys.argv[1])
+print("yes" if not m or tuple(map(int, m.groups())) >= (2, 2, 18) else "no")
 ' "$TAG")
     EXPECTED_SHA=""
     if [[ "$SIGNED_REQUIRED" == yes || "$MANIFEST_URL" != - || "$SIGNATURE_URL" != - ]]; then

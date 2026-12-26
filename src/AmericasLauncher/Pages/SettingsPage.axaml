@@ -104,6 +104,18 @@
                     <Border Height="1" Background="{StaticResource BorderBrush}" Margin="0,4"/>
                     <Grid ColumnDefinitions="*,Auto" Margin="0,5">
                         <StackPanel Grid.Column="0" Margin="0,0,16,0">
+                            <TextBlock Text="Launcher update channel" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource TextBrightBrush}"/>
+                            <TextBlock x:Name="LauncherChannelHint" Text="Stable releases only." FontSize="11.5" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                        </StackPanel>
+                        <ComboBox x:Name="LauncherChannelBox" Grid.Column="1" MinWidth="170" VerticalAlignment="Center" SelectedIndex="0"
+                                  AutomationProperties.Name="Launcher update channel" SelectionChanged="LauncherChannel_Changed">
+                            <ComboBoxItem Content="Stable" Tag="stable"/>
+                            <ComboBoxItem Content="Release candidate" Tag="rc"/>
+                        </ComboBox>
+                    </Grid>
+                    <Border Height="1" Background="{StaticResource BorderBrush}" Margin="0,4"/>
+                    <Grid ColumnDefinitions="*,Auto" Margin="0,5">
+                        <StackPanel Grid.Column="0" Margin="0,0,16,0">
                             <TextBlock Text="Review before build" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource TextBrightBrush}"/>
                             <TextBlock Text="Download runner source first, then build when you are ready." FontSize="11.5" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" Margin="0,2,0,0"/>
                         </StackPanel>

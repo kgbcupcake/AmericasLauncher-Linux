@@ -145,6 +145,12 @@ public sealed class AppConfig
     /// <summary>Apply each runner's recommended settings when it starts (your own Launch Options win over them).</summary>
     public bool UseRecommended { get; set; } = true;
     public bool AutoUpdate { get; set; } = false;
+    /// <summary>
+    /// The launcher's own update channel: "stable" (default) or "rc", which also offers release candidates. A string,
+    /// not an enum, so a missing or unknown value loads as Stable instead of failing the whole settings file. Runner
+    /// release candidates are a separate, per-runner choice.
+    /// </summary>
+    public string LauncherUpdateChannel { get; set; } = Services.LauncherUpdateChannel.Stable;
     public bool LimitStartupChecks { get; set; }
     public LauncherCheck? LastLauncherCheck { get; set; }
 
