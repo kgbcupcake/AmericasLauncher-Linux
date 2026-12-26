@@ -240,6 +240,120 @@ public partial class MainWindow
         CheckLauncherUpdate_Click(null, new RoutedEventArgs());
     }
 
+    // ---- Settings > Launcher version: install any released version ----------------------------------------------------
+
+    private IReadOnlyList<LauncherUpdateResult>? _launcherVersions;
+    private bool _launcherVersionsLoading;
+
+    /// <summary>The versions are read from GitHub the first time the list is opened (and again after a failed read).</summary>
+    internal async void LauncherVersionBox_DropDownOpened()
+    {
+        if (_launcherVersions != null || _launcherVersionsLoading) return;
+        _launcherVersionsLoading = true;
+        LauncherVersionBox.ItemsSource = null;
+        LauncherVersionBox.Items.Clear();
+        LauncherVersionBox.Items.Add(new ComboBoxItem { Content = Localizer.T("Loading versions..."), IsEnabled = false });
+        try
+        {
+            var versions = await _launcherUpdates.ListVersionsAsync();
+            LauncherVersionBox.Items.Clear();
+            if (versions.Count == 0)
+            {
+                LauncherVersionBox.Items.Add(new ComboBoxItem { Content = Localizer.T("No versions were found."), IsEnabled = false });
+                return;
+            }
+            _launcherVersions = versions;
+            var newestStable = versions.FirstOrDefault(v => LauncherVersion.TryParse(v.LatestVersion, out var n) && !n.IsReleaseCandidate);
+            foreach (var version in versions)
+                LauncherVersionBox.Items.Add(new ComboBoxItem { Content = VersionLabel(version, version == newestStable), Tag = version });
+        }
+        catch (Exception ex)
+        {
+            LauncherUpdateService.LogProblem("launcher version list: " + ex.Message);
+            LauncherVersionBox.Items.Clear();
+            LauncherVersionBox.Items.Add(new ComboBoxItem { Content = Localizer.T("Could not load versions") + ": " + ex.Message, IsEnabled = false });
+        }
+        finally
+        {
+            _launcherVersionsLoading = false;
+            LauncherVersionBox_SelectionChanged();
+        }
+    }
+
+    /// <summary>"v2.2.18-rc.1 · Release candidate · Installed": the real tag, then what it is.</summary>
+    private static string VersionLabel(LauncherUpdateResult version, bool newestStable)
+    {
+        var label = version.LatestVersion ?? "";
+        var parsed = LauncherVersion.TryParse(label, out var v);
+        var current = LauncherVersion.TryParse(LauncherUpdateService.CurrentVersionString, out var c);
+        if (parsed && v.IsReleaseCandidate) label += " · " + Localizer.T("Release candidate");
+        if (newestStable) label += " · " + Localizer.T("Latest stable");
+        if (parsed && current && v.CompareTo(c) == 0) label += " · " + Localizer.T("Installed");
+        if (string.IsNullOrWhiteSpace(version.DownloadUrl)) label += " · " + Localizer.T("No download for this system");
+        return label;
+    }
+
+    private LauncherUpdateResult? ChosenLauncherVersion =>
+        (LauncherVersionBox.SelectedItem as ComboBoxItem)?.Tag as LauncherUpdateResult;
+
+    /// <summary>Install is on for a chosen version that has a download for this system and is not the one running.</summary>
+    internal void LauncherVersionBox_SelectionChanged()
+    {
+        var chosen = ChosenLauncherVersion;
+        var installed = chosen != null && LauncherVersion.TryParse(chosen.LatestVersion, out var v)
+                        && LauncherVersion.TryParse(LauncherUpdateService.CurrentVersionString, out var c) && v.CompareTo(c) == 0;
+        InstallLauncherVersionButton.IsEnabled = chosen != null && !installed && !string.IsNullOrWhiteSpace(chosen.DownloadUrl)
+                                                 && LauncherUpdateService.CanSelfUpdate && _launcherUpdateTask is not { IsCompleted: false };
+        ToolTip.SetTip(InstallLauncherVersionButton, chosen == null ? Localizer.T("Choose a version first.")
+            : installed ? Localizer.T("This version is already installed.")
+            : string.IsNullOrWhiteSpace(chosen.DownloadUrl) ? Localizer.T("This version has no download for this system.")
+            : !LauncherUpdateService.CanSelfUpdate ? Localizer.T("This copy of the launcher cannot update itself (it runs from its source folder, or its folder cannot be written).")
+            : Localizer.T("Install") + " " + chosen.LatestVersion);
+    }
+
+    /// <summary>
+    /// Installs the chosen version after a confirmation that names it, warns when it is older, and says when an older
+    /// version cannot check signatures. The install itself is the normal update path: signed manifest, hash, swap, restart.
+    /// </summary>
+    internal async void InstallLauncherVersion_Click()
+    {
+        if (ChosenLauncherVersion is not { } chosen || !InstallLauncherVersionButton.IsEnabled) return;
+        var tag = chosen.LatestVersion ?? "";
+        var older = LauncherUpdateService.IsNewer(LauncherUpdateService.CurrentVersionString, tag) == true;
+        var question = string.Format(Localizer.T("Install {0}? The launcher downloads it, checks it, and restarts."), tag);
+        if (LauncherVersion.TryParse(tag, out var v) && v.IsReleaseCandidate)
+            question += "\n\n" + Localizer.T("This is a release candidate for testing and may contain bugs.");
+        if (older)
+            question += "\n\n" + string.Format(Localizer.T("{0} is older than the version you have (v{1}). Settings saved by a newer version may not all work in it."),
+                tag, LauncherUpdateService.CurrentVersionString);
+        if (!LauncherReleaseSignature.RequiresSignature(tag))
+            question += "\n\n" + Localizer.T("Versions before v2.2.18 do not check the signature of their own later updates.");
+        if (await LocBox.Show(question, Localizer.T("Install launcher version"), MessageBoxButton.YesNo,
+                older ? MessageBoxImage.Warning : MessageBoxImage.Question) != MessageBoxResult.Yes)
+            return;
+
+        InstallLauncherVersionButton.IsEnabled = false;
+        LauncherVersionBox.IsEnabled = false;
+        CheckLauncherUpdateButton.IsEnabled = false;
+        OpenReleaseButton.IsEnabled = false;
+        LauncherUpdateStatusText.Foreground = Brushes.LightSlateGray;
+        try
+        {
+            await RunLauncherUpdateAsync(chosen, msg => LauncherUpdateStatusText.Text = msg);
+            ShutdownApp();
+        }
+        catch (Exception ex)
+        {
+            LauncherUpdateService.LogProblem($"install of launcher {tag} failed: " + ex);
+            LauncherUpdateStatusText.Text = Localizer.T("Install failed") + ": " + ex.Message;
+            LauncherUpdateStatusText.Foreground = Brushes.IndianRed;
+            LauncherVersionBox.IsEnabled = true;
+            CheckLauncherUpdateButton.IsEnabled = true;
+            OpenReleaseButton.IsEnabled = true;
+            LauncherVersionBox_SelectionChanged();
+        }
+    }
+
     internal void ReviewBeforeBuild_Changed(object? sender, RoutedEventArgs e)
     {
         var enabled = ReviewBeforeBuildToggle.IsChecked == true;

@@ -227,6 +227,41 @@ public sealed class LauncherUpdateService
         return best;
     }
 
+    /// <summary>
+    /// Every launcher version the repository offers for this system, newest first: stable releases and release
+    /// candidates, never drafts or other prereleases. For Settings > Launcher version, where any of them can be installed
+    /// (an update, a release candidate to test, or an older version to go back to). Installing one goes through
+    /// <see cref="DownloadAndApplyUpdateAsync"/> with the same signature and hash checks as any update.
+    /// </summary>
+    public async Task<IReadOnlyList<LauncherUpdateResult>> ListVersionsAsync(CancellationToken ct = default)
+    {
+        using var resp = await Http.GetAsync(ReleaseListApi, ct);
+        if (resp.StatusCode == HttpStatusCode.NotFound) return [];
+        if (resp.StatusCode is HttpStatusCode.Forbidden or HttpStatusCode.TooManyRequests)
+            throw new HttpRequestException($"GitHub's request limit for this network was reached{RateLimitResetNote(resp)}. Please try again later.",
+                null, resp.StatusCode);
+        resp.EnsureSuccessStatusCode();
+        using var doc = JsonDocument.Parse(await resp.Content.ReadAsStringAsync(ct));
+        if (doc.RootElement.ValueKind != JsonValueKind.Array) throw new JsonException("GitHub's release list is not a list.");
+        return InstallableReleases(doc.RootElement).Select(FromRelease).ToList();
+    }
+
+    /// <summary>The releases <see cref="ListVersionsAsync"/> offers, newest version first (not list order).</summary>
+    internal static IEnumerable<JsonElement> InstallableReleases(JsonElement releases)
+    {
+        var found = new List<(JsonElement Release, LauncherVersion Version)>();
+        foreach (var release in releases.EnumerateArray())
+        {
+            if (release.ValueKind != JsonValueKind.Object || Flag(release, "draft")) continue;
+            if (!LauncherVersion.TryParse(Str(release, "tag_name"), out var version)) continue;
+            // A release candidate, or a stable release the host does not mark as a prerelease. Nothing else.
+            if (!version.IsReleaseCandidate && Flag(release, "prerelease")) continue;
+            if (found.Any(f => f.Version.CompareTo(version) == 0)) continue;
+            found.Add((release, version));
+        }
+        return found.OrderByDescending(f => f.Version).Select(f => f.Release);
+    }
+
     private static bool Flag(JsonElement e, string name) =>
         e.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.True;
 

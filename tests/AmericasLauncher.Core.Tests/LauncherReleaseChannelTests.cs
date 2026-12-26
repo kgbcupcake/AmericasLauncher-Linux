@@ -134,6 +134,27 @@ public sealed class LauncherReleaseChannelTests
         Assert.Null(Picked(Releases(), rc: false));
     }
 
+    // ---- Settings > Launcher version: the list to install from ------------------------------------------------------
+
+    private static string[] Installable(JsonElement releases) =>
+        LauncherUpdateService.InstallableReleases(releases).Select(r => r.GetProperty("tag_name").GetString()!).ToArray();
+
+    [Fact]
+    public void The_version_list_is_newest_first_with_candidates_and_without_drafts_or_other_prereleases()
+    {
+        var list = Releases(("v2.2.16", false, false), ("v2.2.18-rc.1", true, false), ("v2.2.19", false, true),
+            ("v2.2.18-beta.1", true, false), ("v2.2.18-rc.10", true, false), ("v2.2.17", false, false), ("v2.2.18-rc.2", true, false),
+            ("v2.2.20", true, false), ("nightly", false, false));
+        Assert.Equal(["v2.2.18-rc.10", "v2.2.18-rc.2", "v2.2.18-rc.1", "v2.2.17", "v2.2.16"], Installable(list));
+    }
+
+    [Fact]
+    public void The_version_list_shows_a_version_once() =>
+        Assert.Equal(["v2.2.17"], Installable(Releases(("v2.2.17", false, false), ("2.2.17", false, false))));
+
+    [Fact]
+    public void An_empty_repository_lists_no_versions() => Assert.Empty(Installable(Releases()));
+
     // ---- No automatic downgrade -------------------------------------------------------------------------------------
 
     [Fact]

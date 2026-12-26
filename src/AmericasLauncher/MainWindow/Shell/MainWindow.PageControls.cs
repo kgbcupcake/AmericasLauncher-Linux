@@ -387,6 +387,8 @@ public partial class MainWindow
     private ToggleButton AutoUpdateToggle => SettingsView?.AutoUpdateToggle!;
     private ComboBox LauncherChannelBox => SettingsView?.LauncherChannelBox!;
     private TextBlock LauncherChannelHint => SettingsView?.LauncherChannelHint!;
+    private ComboBox LauncherVersionBox => SettingsView?.LauncherVersionBox!;
+    private Button InstallLauncherVersionButton => SettingsView?.InstallLauncherVersionButton!;
     private TextBlock LauncherUpdateStatusText => SettingsView?.LauncherUpdateStatusText!;
     private Button OpenReleaseButton => SettingsView?.OpenReleaseButton!;
     private Button FindGameButton => SettingsView?.FindGameButton!;

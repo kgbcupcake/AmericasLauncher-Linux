@@ -67,6 +67,9 @@ public partial class SettingsPage : UserControl
     private void AddEnvRow_Click(object? sender, RoutedEventArgs e) => Host?.AddEnvRow_Click(sender!, e);
     private void AutoUpdate_Changed(object? sender, RoutedEventArgs e) => Host?.AutoUpdate_Changed(sender!, e);
     private void LauncherChannel_Changed(object? sender, SelectionChangedEventArgs e) => Host?.LauncherChannel_Changed(sender!, e);
+    private void LauncherVersionBox_DropDownOpened(object? sender, EventArgs e) => Host?.LauncherVersionBox_DropDownOpened();
+    private void LauncherVersionBox_SelectionChanged(object? sender, SelectionChangedEventArgs e) => Host?.LauncherVersionBox_SelectionChanged();
+    private void InstallLauncherVersion_Click(object? sender, RoutedEventArgs e) => Host?.InstallLauncherVersion_Click();
     private void BrowseCustomCacheDir_Click(object? sender, RoutedEventArgs e) => Host?.BrowseCustomCacheDir_Click(sender!, e);
     private void BrowseCustomRunnersDir_Click(object? sender, RoutedEventArgs e) => Host?.BrowseCustomRunnersDir_Click(sender!, e);
     private void BrowseDxc_Click(object? sender, RoutedEventArgs e) => Host?.BrowseDxc_Click(sender!, e);
