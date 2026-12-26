@@ -746,7 +746,8 @@ public static partial class CnfService
         new("VSync", "LARP_VSYNC", "1", "", false),
         new("Allow tearing", "LARP_NO_TEARING", "", "1", true),       // "1" when tearing is off
         new("Async compute", "LARP_ASYNC_COMPUTE", "", "0", true),    // "0" when async compute is off
-        new("Rain fix", VodkaRainFixKey, "1", "", false),
+        // On by default in VODKA (it reads anything but 0/off/false as on), so "off" must be said: "0".
+        new("Rain fix", VodkaRainFixKey, "1", "0", true),
         // Upstream v3.4.5: LARP_DSTORAGE_WORKERS=6 when on; left out when off, so the game picks its own worker count.
         new("Fix road loading", "LARP_DSTORAGE_WORKERS", "6", "", false),
     ];
