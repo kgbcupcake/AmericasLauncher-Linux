@@ -79,6 +79,10 @@ public partial class SettingsPage : UserControl
     private void DeleteCnfCache_Click(object? sender, RoutedEventArgs e) => Host?.DeleteCnfCache_Click(sender!, e);
     private void DeletePipelineCache_Click(object? sender, RoutedEventArgs e) => Host?.DeletePipelineCache_Click(sender!, e);
     private void DeleteRunner_Click(object? sender, RoutedEventArgs e) => Host?.DeleteRunner_Click(sender!, e);
+    private void AddToSteam_Click(object? sender, RoutedEventArgs e) => Host?.AddToSteam_Click();
+    private void SteamRunner_Changed(object? sender, SelectionChangedEventArgs e) => Host?.SteamRunner_Changed();
+    private void SteamDirect_Changed(object? sender, RoutedEventArgs e) => Host?.SteamDirect_Changed();
+    private void SteamShowGameName_Changed(object? sender, RoutedEventArgs e) => Host?.SteamShowGameName_Changed();
     private void DownloadDxc_Click(object? sender, RoutedEventArgs e) => Host?.DownloadDxc_Click(sender!, e);
     private void FindGame_Click(object? sender, RoutedEventArgs e) => Host?.FindGame_Click(sender!, e);
     private void GameTool_Changed(object? sender, RoutedEventArgs e) => Host?.GameTool_Changed(sender!, e);

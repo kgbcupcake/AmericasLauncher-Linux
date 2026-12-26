@@ -9,6 +9,8 @@ internal static class Program
     [STAThread]
     public static int Main(string[] args)
     {
+        // From a Steam shortcut: Steam's shader cache settings would hide the caches Play fills (Services/SteamDirect.cs).
+        AmericasLauncher.Services.SteamDirect.DropSteamShaderCache();
         AppDomain.CurrentDomain.UnhandledException += (_, e) => App.ReportCrash(e.ExceptionObject as Exception);
         // Ended by a signal (logout, kill): Avalonia's D-Bus connection still reports its own cancellation then.
         using var sigterm = System.Runtime.InteropServices.PosixSignalRegistration.Create(

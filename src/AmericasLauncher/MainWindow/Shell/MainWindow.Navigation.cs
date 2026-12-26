@@ -96,6 +96,7 @@ public partial class MainWindow
 
         if (SettingsNavButton.IsChecked == true)
         {
+            FillSteamSettings();   // runners installed since the start show in Play in Steam starts
             LoadLaunchOptionsEditor();
             await RefreshStorageAsync();
         }

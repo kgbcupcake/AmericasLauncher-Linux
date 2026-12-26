@@ -61,6 +61,7 @@ public partial class MainWindow
         FrameLimitBox.Text = _config.FrameLimit.ToString(System.Globalization.CultureInfo.InvariantCulture);
         NotifyPortsToggle.IsChecked = _config.NotifyPortChanges;
         NotifyRunnersToggle.IsChecked = _config.NotifyRunnerUpdates;
+        FillSteamSettings();   // MainWindow.Steam.cs
         _linuxLoading = false;
         UpdateLinuxStatus();
         UpdateGameToolsText();

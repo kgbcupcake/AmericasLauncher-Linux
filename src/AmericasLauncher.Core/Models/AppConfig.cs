@@ -156,6 +156,10 @@ public sealed class AppConfig
     public bool ShowPreLaunchTips { get; set; } = true;
     /// <summary>Off: ReShade's DLL next to the game is renamed so the game starts without it (Services/ReShadeService.cs).</summary>
     public bool ReShadeEnabled { get; set; } = true;
+    /// <summary>
+    /// Settings > Steam: the shortcut is named after the game ("GTA VI - (VODKA)"). Off by default, the name is
+    /// "Americas Launcher - (VODKA)": Steam shows a shortcut's name to the player's friends and on their profile.
+    /// </summary>
     public bool SteamShowGameName { get; set; }
     public string SteamGameName { get; set; } = "Grand Theft Auto 6";
     /// <summary>The truekeys release tag the launcher installed (empty when unknown or not installed).</summary>
@@ -317,6 +321,12 @@ public sealed class AppConfig
 
     /// <summary>Port Status: the race shown, "portwatch" (portwatch-vi.xyz player tests) or "gtahub" (gtahub.st, ranked by actiVIty).</summary>
     public string PortStatusSource { get; set; } = "portwatch";
+
+    /// <summary>Settings > Steam: the runner Play in Steam starts ("" = the launcher alone).</summary>
+    public string SteamRunnerId { get; set; } = "";
+
+    /// <summary>Settings > Steam: the shortcut starts the runner itself, not the launcher (upstream #1221, issue #972).</summary>
+    public bool SteamDirect { get; set; }
 
     /// <summary>Runner id ("release:" + key for runners from releases) -> the revision or release tag the user was already told about, so each is said once.</summary>
     public Dictionary<string, string> NotifiedRunnerRevisions { get; set; } = new();

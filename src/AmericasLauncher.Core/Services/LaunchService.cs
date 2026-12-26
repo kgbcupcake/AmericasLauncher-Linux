@@ -27,6 +27,37 @@ public sealed class LaunchService
         RunnerLaunchOptions? options = null, string consoleMode = "x", string gpu = "amd", bool useRecommended = true,
         string resolution = "default", Action<RunProblem>? onProblem = null, string? saveDataRoot = null)
     {
+        var psi = await PrepareStartAsync(p, gameFolder, gameExe, log, ct, options, consoleMode, gpu, useRecommended, resolution, saveDataRoot);
+        Directory.CreateDirectory(Path.GetDirectoryName(GameLogPath)!);
+        try { File.WriteAllText(GameLogPath, ""); } catch { /* the old log is still locked: append to it */ }
+
+        var process = new Process { StartInfo = psi };
+        try
+        {
+            if (!process.Start()) throw new InvalidOperationException("Failed to start the process.");
+        }
+        catch
+        {
+            process.Dispose();
+            throw;
+        }
+
+        // A runner can exit before its first log read. Drain its last error before reporting the exit.
+        var diagnosis = new RunDiagnosis(gameExe);
+        _ = Task.Run(() => FollowGameAsync(process, diagnosis, log, onExited, onProblem, ct));
+        return process;
+    }
+
+    /// <summary>
+    /// Everything Play does before the game process starts (checks, the Wine prefix, recommended settings, the
+    /// player's launch options, the command line and its environment), without starting it: Play starts what this
+    /// returns, and Settings > Steam writes it into a script Steam starts (SteamDirect).
+    /// </summary>
+    public async Task<ProcessStartInfo> PrepareStartAsync(
+        RunnerProfile p, string gameFolder, string gameExe, Action<string> log, CancellationToken ct = default,
+        RunnerLaunchOptions? options = null, string consoleMode = "x", string gpu = "amd", bool useRecommended = true,
+        string resolution = "default", string? saveDataRoot = null)
+    {
         // A Custom Runner that runs its installed release does not use its source folder.
         if (!RunnerService.UsesRelease(p) && await RunnerService.CustomSourceProblemAsync(p, ct) is { } problem)
             throw new InvalidOperationException(problem);
@@ -117,28 +148,10 @@ public sealed class LaunchService
             log($"Console: {(consoleMode == "off" ? "OFF" : consoleMode == "s" ? "Xbox Series S" : "Xbox Series X")}");
         log($"> {args}");
 
-        Directory.CreateDirectory(Path.GetDirectoryName(GameLogPath)!);
-        try { File.WriteAllText(GameLogPath, ""); } catch { /* the old log is still locked: append to it */ }
-
         var psi = platform.GameStartInfo(exe, args, workDir, GameLogPath);
         LaunchOptionsService.Apply(psi.Environment, env);
         if (envConsole != null) psi.Environment["XCL_DEVICE_TYPE"] = envConsole;
-
-        var process = new Process { StartInfo = psi };
-        try
-        {
-            if (!process.Start()) throw new InvalidOperationException("Failed to start the process.");
-        }
-        catch
-        {
-            process.Dispose();
-            throw;
-        }
-
-        // A runner can exit before its first log read. Drain its last error before reporting the exit.
-        var diagnosis = new RunDiagnosis(gameExe);
-        _ = Task.Run(() => FollowGameAsync(process, diagnosis, log, onExited, onProblem, ct));
-        return process;
+        return psi;
     }
 
     public static string GameLogPath => Path.Combine(Paths.Root, "logs", "game.log");

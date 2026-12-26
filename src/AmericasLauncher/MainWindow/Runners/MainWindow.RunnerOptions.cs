@@ -289,18 +289,17 @@ public partial class MainWindow
         }
     }
 
-    private string SelectedConsoleMode
+    private string SelectedConsoleMode => Selected == null ? "x" : ConsoleModeFor(Selected);
+
+    /// <summary>"x", "s" or "off": the console a runner starts as (Play, and Settings > Steam's direct start).</summary>
+    private string ConsoleModeFor(RunnerProfile profile)
     {
-        get
-        {
-            if (Selected == null) return "x";
-            if (_config.ConsoleMode.TryGetValue(Selected.Id, out var m) && (m == "x" || m == "s" || m == "off"))
-                return m;
-            // Every runner starts with the console setting off; a choice the user made (or an old Series S choice) is kept.
-            if (_config.SeriesS.TryGetValue(Selected.Id, out var s) && s)
-                return "s";
-            return "off";
-        }
+        if (_config.ConsoleMode.TryGetValue(profile.Id, out var m) && (m == "x" || m == "s" || m == "off"))
+            return m;
+        // Every runner starts with the console setting off; a choice the user made (or an old Series S choice) is kept.
+        if (_config.SeriesS.TryGetValue(profile.Id, out var s) && s)
+            return "s";
+        return "off";
     }
 
     private void UpdateConsoleState()

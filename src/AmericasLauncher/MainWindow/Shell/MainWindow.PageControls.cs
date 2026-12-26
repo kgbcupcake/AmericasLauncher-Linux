@@ -430,6 +430,12 @@ public partial class MainWindow
     private CheckBox FrameLimitToggle => SettingsView?.FrameLimitToggle!;
     private TextBox FrameLimitBox => SettingsView?.FrameLimitBox!;
     private CheckBox NotifyPortsToggle => SettingsView?.NotifyPortsToggle!;
+    private ComboBox SteamRunnerBox => SettingsView?.SteamRunnerBox!;
+    private ToggleButton SteamDirectToggle => SettingsView?.SteamDirectToggle!;
+    private Grid SteamDirectRow => SettingsView?.SteamDirectRow!;
+    private ToggleButton SteamShowGameNameToggle => SettingsView?.SteamShowGameNameToggle!;
+    private Button AddToSteamButton => SettingsView?.AddToSteamButton!;
+    private TextBlock SteamText => SettingsView?.SteamText!;
     private CheckBox NotifyRunnersToggle => SettingsView?.NotifyRunnersToggle!;
     private TextBlock NotifyText => SettingsView?.NotifyText!;
     private Border CustomRunnerCard => SettingsView?.CustomRunnerCard!;

@@ -20,6 +20,9 @@ public static class SteamShortcuts
 
     public static string? SteamDir()
     {
+        if (!OperatingSystem.IsWindows())
+            return LinuxSteamDirs(Environment.GetEnvironmentVariable, Environment.GetFolderPath(Environment.SpecialFolder.UserProfile))
+                .FirstOrDefault(d => Directory.Exists(Path.Combine(d, "userdata")));
         try
         {
             using var key = Registry.CurrentUser.OpenSubKey(@"Software\Valve\Steam");
@@ -30,9 +33,37 @@ public static class SteamShortcuts
         return null;
     }
 
+    /// <summary>
+    /// Where Steam keeps its files on Linux, most likely first: the native install ($XDG_DATA_HOME/Steam), the older
+    /// ~/.steam links, and the Flatpak. The links are resolved so one install is not listed twice.
+    /// </summary>
+    public static List<string> LinuxSteamDirs(Func<string, string?> env, string home)
+    {
+        var data = env("XDG_DATA_HOME");
+        if (string.IsNullOrEmpty(data) || !Path.IsPathRooted(data)) data = Path.Combine(home, ".local", "share");
+        var candidates = new[]
+        {
+            Path.Combine(data, "Steam"),
+            Path.Combine(home, ".steam", "steam"),
+            Path.Combine(home, ".steam", "root"),
+            Path.Combine(home, ".var", "app", "com.valvesoftware.Steam", ".local", "share", "Steam"),
+            Path.Combine(home, ".var", "app", "com.valvesoftware.Steam", "data", "Steam"),
+        };
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        var dirs = new List<string>();
+        foreach (var dir in candidates)
+        {
+            string real;
+            try { real = new DirectoryInfo(dir).ResolveLinkTarget(returnFinalTarget: true)?.FullName ?? dir; }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { real = dir; }
+            if (seen.Add(Path.TrimEndingDirectorySeparator(real))) dirs.Add(dir);
+        }
+        return dirs;
+    }
+
     public static bool IsRunning()
     {
-        var procs = Process.GetProcessesByName("steam");
+        var procs = Process.GetProcessesByName("steam").Concat(OperatingSystem.IsWindows() ? [] : Process.GetProcessesByName("steamwebhelper")).ToArray();
         try { return procs.Length > 0; }
         finally { foreach (var p in procs) p.Dispose(); }
     }
@@ -64,7 +95,8 @@ public static class SteamShortcuts
     /// <summary>
     /// Adds the shortcut to every account. Earlier shortcuts to the same launcher are replaced, so a changed name is picked up.
     /// </summary>
-    public static AddResult AddShortcut(string steam, string quotedExe, string quotedStartDir, string name, string launchOptions)
+    public static AddResult AddShortcut(string steam, string quotedExe, string quotedStartDir, string name, string launchOptions, string icon = "",
+        IReadOnlyCollection<string>? replacesExes = null)
     {
         int added = 0, updated = 0;
         var errors = new List<string>();
@@ -80,7 +112,8 @@ public static class SteamShortcuts
                     ?? throw new InvalidDataException("no shortcuts section");
 
                 int before = shortcuts.Count;
-                shortcuts.RemoveAll(e => e.Value is List<Node> l && IsSame(l, quotedExe));
+                shortcuts.RemoveAll(e => e.Value is List<Node> l && (IsSame(l, quotedExe, launchOptions)
+                    || (replacesExes?.Any(r => SameExe(l, r)) ?? false)));
                 bool replaced = shortcuts.Count != before;
 
                 var appId = AppId(quotedExe, name);
@@ -90,7 +123,7 @@ public static class SteamShortcuts
                     new(TypeString, "appname", name),
                     new(TypeString, "exe", quotedExe),
                     new(TypeString, "StartDir", quotedStartDir),
-                    new(TypeString, "icon", ""),
+                    new(TypeString, "icon", icon),
                     new(TypeString, "ShortcutPath", ""),
                     new(TypeString, "LaunchOptions", launchOptions),
                     new(TypeInt, "IsHidden", 0),
@@ -130,8 +163,18 @@ public static class SteamShortcuts
         return new AddResult(added, updated, errors);
     }
 
-    private static bool IsSame(List<Node> entry, string quotedExe) =>
-        string.Equals(NormalizeExePath(Str(entry, "exe")), NormalizeExePath(quotedExe), StringComparison.OrdinalIgnoreCase);
+    /// <summary>
+    /// The same shortcut: the same program with the same launch options. The launcher's shortcut for one runner
+    /// ("--launch vodka") and for another are two shortcuts; adding one again replaces only itself.
+    /// </summary>
+    private static bool IsSame(List<Node> entry, string quotedExe, string launchOptions) =>
+        SameExe(entry, quotedExe)
+        && string.Equals((Str(entry, "LaunchOptions") ?? "").Trim(), launchOptions.Trim(), StringComparison.Ordinal);
+
+    /// <summary>The shortcut starts <paramref name="quotedExe"/>, whatever its launch options.</summary>
+    private static bool SameExe(List<Node> entry, string quotedExe) =>
+        string.Equals(NormalizeExePath(Str(entry, "exe")), NormalizeExePath(quotedExe),
+            OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);
 
     private static string NormalizeExePath(string? value)
     {

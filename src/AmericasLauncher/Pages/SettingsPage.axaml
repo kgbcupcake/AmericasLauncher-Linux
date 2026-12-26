@@ -145,6 +145,40 @@
                         <Button x:Name="InstallReShadeButton" Grid.Column="2" Theme="{StaticResource SecondaryButton}" Content="Install ReShade…" Click="InstallReShade_Click"
                                 ToolTip.Tip="Choose ReShade's setup exe (or ReShade64.dll); it is put next to the game as dxgi.dll"/>
                     </Grid>
+                    <!-- Steam: a non-Steam shortcut that starts the launcher or, direct, the runner itself (MainWindow.Steam.cs) -->
+                    <Border Height="1" Background="{StaticResource BorderBrush}" Margin="0,4"/>
+                    <Grid ColumnDefinitions="*,Auto" Margin="0,5">
+                        <StackPanel Grid.Column="0" Margin="0,0,16,0">
+                            <TextBlock Text="Add to Steam" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource TextBrightBrush}"/>
+                            <TextBlock Text="A shortcut in your Steam library. Play in Steam starts the launcher, or a runner right away. Steam shows the shortcut's name to your friends while you play." FontSize="11.5" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                        </StackPanel>
+                        <ComboBox x:Name="SteamRunnerBox" Grid.Column="1" Theme="{StaticResource ModernComboBox}" Width="260" VerticalAlignment="Center"
+                                  AutomationProperties.Name="Play in Steam starts" ToolTip.Tip="What Play in Steam starts" SelectionChanged="SteamRunner_Changed"/>
+                    </Grid>
+                    <Grid ColumnDefinitions="*,Auto" Margin="0,5">
+                        <StackPanel Grid.Column="0" Margin="0,0,16,0">
+                            <TextBlock Text="Show the game's name in Steam" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource TextBrightBrush}"/>
+                            <TextBlock Text="Off: the shortcut is called Americas Launcher - (runner), so your friends and your profile don't show the game. On: it is named after the game." FontSize="11.5" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                        </StackPanel>
+                        <ToggleButton x:Name="SteamShowGameNameToggle" Grid.Column="1" Classes="settings-switch" Theme="{x:Null}" VerticalAlignment="Center"
+                                      AutomationProperties.Name="Show the game's name in Steam" Checked="SteamShowGameName_Changed" Unchecked="SteamShowGameName_Changed"
+                                      ToolTip.Tip="Press Add to Steam again after changing it: the shortcut is renamed, not added twice."/>
+                    </Grid>
+                    <Grid x:Name="SteamDirectRow" ColumnDefinitions="*,Auto" Margin="0,5">
+                        <StackPanel Grid.Column="0" Margin="0,0,16,0">
+                            <TextBlock Text="Steam starts the runner itself" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource TextBrightBrush}"/>
+                            <TextBlock Text="For the Steam overlay and recording. The launcher does not open, so its checks, save protection and play time are skipped." FontSize="11.5" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                        </StackPanel>
+                        <ToggleButton x:Name="SteamDirectToggle" Grid.Column="1" Classes="settings-switch" Theme="{x:Null}" VerticalAlignment="Center"
+                                      AutomationProperties.Name="Steam starts the runner itself" Checked="SteamDirect_Changed" Unchecked="SteamDirect_Changed"
+                                      ToolTip.Tip="Steam starts the runner with the same command line, Wine prefix and settings as Play. Add it to Steam again after you change the runner's settings."/>
+                    </Grid>
+                    <Grid ColumnDefinitions="*,Auto" Margin="0,2,0,5">
+                        <TextBlock x:Name="SteamText" Grid.Column="0" FontSize="11.5" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap"
+                                   VerticalAlignment="Center" Margin="0,0,16,0"/>
+                        <Button x:Name="AddToSteamButton" Grid.Column="1" Theme="{StaticResource SecondaryButton}" Content="Add to Steam" Click="AddToSteam_Click"
+                                ToolTip.Tip="Adds the shortcut to every Steam account on this PC. Close Steam first."/>
+                    </Grid>
                 </StackPanel>
             </Border>
 
@@ -379,6 +413,7 @@
                             <TextBlock TextWrapping="Wrap" FontSize="12.5" Foreground="{StaticResource TextBrush}" Text="Tell me when an installed runner has new commits or a new release. Runners with an update get an Update badge in the sidebar either way."/>
                         </CheckBox>
                         <TextBlock x:Name="NotifyText" FontSize="12" Foreground="{StaticResource TextDimBrush}" Margin="0,8,0,0" TextWrapping="Wrap"/>
+
                     </StackPanel>
                 </Expander>
             </Border>
