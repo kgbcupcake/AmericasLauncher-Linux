@@ -12,17 +12,10 @@ permissions:
   contents: read
 
 jobs:
+  # Linux only: the launcher is released for Linux (AppImage and tar.gz).
   build:
-    name: Build and test (${{ matrix.os }})
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - os: ubuntu-latest
-            rid: linux-x64
-          - os: windows-latest
-            rid: win-x64
+    name: Build and test (Linux)
+    runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -36,34 +29,26 @@ jobs:
         run: dotnet build AmericasLauncher.sln -c Release -m:1
 
       - name: Test
-        if: runner.os == 'Linux'
         run: dotnet test tests/AmericasLauncher.Core.Tests/AmericasLauncher.Core.Tests.csproj -c Release --no-build --logger "trx;LogFileName=results.trx" --results-directory TestResults
 
       - name: Require executed tests
-        if: runner.os == 'Linux'
         run: python scripts/verify-trx.py TestResults
 
       - name: Upload test results on failure
-        if: failure() && runner.os == 'Linux'
+        if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: test-results-${{ matrix.rid }}
+          name: test-results-linux-x64
           path: TestResults/*.trx
           if-no-files-found: ignore
 
       - name: Publish
         if: github.event_name != 'schedule'
-        shell: bash
-        run: |
-          if [[ "$RUNNER_OS" == "Windows" ]]; then
-            dotnet publish src/AmericasLauncher/AmericasLauncher.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish
-          else
-            dotnet publish src/AmericasLauncher/AmericasLauncher.csproj -c Release -r linux-x64 --self-contained true -o publish
-          fi
+        run: dotnet publish src/AmericasLauncher/AmericasLauncher.csproj -c Release -r linux-x64 --self-contained true -o publish
 
       - name: Upload build
         if: github.event_name != 'schedule'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: AmericasLauncher-${{ matrix.rid }}
+          name: AmericasLauncher-linux-x64
           path: publish/
