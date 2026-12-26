@@ -156,7 +156,7 @@ public partial class MainWindow
         }
         if (pengvinInstalled)
             panel.Children.Add(BuildInstalledRunnerCard("PengVIn", "", "Open launcher", OpenPengvinLauncher, null,
-                ArtFor(PortwatchArtCrops["pengvin"], "pengvin")));
+                ArtFor(PortwatchArtCrops["pengvin"], "pengvin"), menu: CardMenu(("Open launcher", OpenPengvinLauncher), null, ("Uninstall runner", () => _ = UninstallPengvinAsync()))));
         foreach (var cnf in installedCnf)
         {
             var running = _cnfRunning && _cnfRunningRunner == cnf;
@@ -166,7 +166,17 @@ public partial class MainWindow
                     if (_cnfRunning && _cnfRunningRunner == cnf) CnfStop_Click(null, new RoutedEventArgs());
                     else { CnfSelectRunner(cnf); CnfQuickPlay_Click(null, new RoutedEventArgs()); }
                 },
-                () => { CnfSelectRunner(cnf); CnfNavButton.IsChecked = true; }, ArtFor(Portraits[cnf], "cnf-" + cnf), running));
+                () => { CnfSelectRunner(cnf); CnfNavButton.IsChecked = true; }, ArtFor(Portraits[cnf], "cnf-" + cnf), running,
+                CardMenu(
+                    (running ? "Stop" : "Play", () =>
+                    {
+                        if (_cnfRunning && _cnfRunningRunner == cnf) CnfStop_Click(null, new RoutedEventArgs());
+                        else { CnfSelectRunner(cnf); CnfQuickPlay_Click(null, new RoutedEventArgs()); }
+                    }),
+                    ("Update runner", () => { CnfSelectRunner(cnf); CnfInstallLast_Click(null, new RoutedEventArgs()); }),
+                    ("Settings", () => { CnfSelectRunner(cnf); CnfNavButton.IsChecked = true; }),
+                    null,
+                    ("Uninstall runner", () => UninstallCnfRunner(cnf)))));
         }
         foreach (var profile in installedProfiles.Concat(custom))
         {
@@ -282,14 +292,55 @@ public partial class MainWindow
                 Width = 286, Margin = new Thickness(0, 0, 12, 12),
                 Background = ThemeBrush("CardBrush"), BorderBrush = ThemeBrush("CardBorderBrush"),
                 BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(12),
-                ClipToBounds = true, Child = content
+                ClipToBounds = true, Child = content, ContextMenu = ProfileCardMenu(profile)
             });
         }
     }
 
+    /// <summary>
+    /// The right-click menu of one of Your runners: Play or Install, Update, its settings, Uninstall (its files) and Remove
+    /// (off the launcher; a built-in runner comes back from the Runners page).
+    /// </summary>
+    private ContextMenu ProfileCardMenu(RunnerProfile profile)
+    {
+        var installed = RunnerInstalled(profile);
+        void Select() => RunnerBox.SelectedItem = profile;
+        return CardMenu(
+            (installed ? "Play" : "Install runner", () => { Select(); if (RunnerInstalled(profile)) Launch_Click(null, new RoutedEventArgs()); else Install_Click(null, new RoutedEventArgs()); }),
+            installed ? ("Update runner", () => { Select(); Install_Click(null, new RoutedEventArgs()); }) : null,
+            (profile.IsCustom ? "Edit" : "Settings", () =>
+            {
+                if (!profile.IsCustom) { OpenRunnerSettings_Click(new Button { Tag = profile }, new RoutedEventArgs()); return; }
+                RunnersNavButton.IsChecked = true;
+                EditRunner_Click(new Button { Tag = profile }, new RoutedEventArgs());
+            }),
+            null,
+            installed ? ("Uninstall runner", () => _ = UninstallProfileRunnerAsync(profile)) : null,
+            (profile.IsCustom ? "Remove from my runners" : "Remove from the launcher", () => RemoveRunner_Click(new Button { Tag = profile }, new RoutedEventArgs())));
+    }
+
+    /// <summary>A right-click menu of a card; a null item is a separator (two in a row, or one at an end, are left out).</summary>
+    private ContextMenu CardMenu(params (string Name, Action Action)?[] items)
+    {
+        var menu = new ContextMenu();
+        foreach (var item in items)
+        {
+            if (item is not { } entry)
+            {
+                if (menu.Items.Count > 0 && menu.Items[^1] is not Separator) menu.Items.Add(new Separator());
+                continue;
+            }
+            var menuItem = new MenuItem { Header = entry.Name };
+            menuItem.Click += (_, _) => entry.Action();
+            menu.Items.Add(menuItem);
+        }
+        if (menu.Items.Count > 0 && menu.Items[^1] is Separator) menu.Items.RemoveAt(menu.Items.Count - 1);
+        return menu;
+    }
+
     /// <summary>A card in Your runners for a runner found installed in its folder: its name, Settings (its page) and Play.</summary>
     private Control BuildInstalledRunnerCard(string name, string version, string playLabel, Action play, Action? settings, IBrush? art,
-        bool running = false)
+        bool running = false, ContextMenu? menu = null)
     {
         var cover = new Grid { Height = 110, ClipToBounds = true, Background = art ?? ThemeBrush("AccentSubtleBrush") };
         if (art == null) cover.Children.Add(new Image { Source = Pages.RunnersPage.FallbackFor(name), Stretch = Stretch.UniformToFill, Opacity = 0.7 });
@@ -326,7 +377,8 @@ public partial class MainWindow
         {
             Width = 286, Margin = new Thickness(0, 0, 12, 12),
             Background = ThemeBrush("CardBrush"), BorderBrush = ThemeBrush("CardBorderBrush"),
-            BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(12), ClipToBounds = true, Child = content
+            BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(12), ClipToBounds = true, Child = content,
+            ContextMenu = menu
         };
     }
 
@@ -389,11 +441,14 @@ public partial class MainWindow
         UpdateOneClickState();
     }
 
-    internal async void AddCustomRunner_Click(object? sender, RoutedEventArgs e)
+    internal async void AddCustomRunner_Click(object? sender, RoutedEventArgs e) => await AddCustomRunnerAsync();
+
+    /// <summary>Add runner, filled in with a community runner's name and repository when one is given.</summary>
+    private async Task AddCustomRunnerAsync(string name = "", string url = "")
     {
         var template = _profiles.FirstOrDefault(p => p.Id == "custom");
         if (template == null) return;
-        var answer = await AskCustomRunner(null, template);
+        var answer = await AskCustomRunner(null, template, name, url);
         if (answer is not { } details) return;
         var profile = new RunnerProfile
         {
@@ -478,7 +533,7 @@ public partial class MainWindow
 
     private sealed record CustomRunnerDetails(string Name, string Url, string IconUrl, List<string> BuildCommands, string Exe, string LaunchArgs, string BasedOn, string? Branch);
 
-    private async Task<CustomRunnerDetails?> AskCustomRunner(RunnerProfile? existing, RunnerProfile template)
+    private async Task<CustomRunnerDetails?> AskCustomRunner(RunnerProfile? existing, RunnerProfile template, string name = "", string url = "")
     {
         TextBox Box(string value, string watermark, int max) => new()
         {
@@ -486,8 +541,8 @@ public partial class MainWindow
             CaretBrush = Hex("#F8FAFC"), BorderBrush = Hex("#2E3A52"), Padding = new Thickness(10, 8), FontSize = 13,
             Margin = new Thickness(0, 0, 0, 10)
         };
-        var nameBox = Box(existing?.Name ?? "", "Runner name", 60);
-        var urlBox = Box(existing?.GitUrl ?? "", "https://github.com/owner/repository", 400);
+        var nameBox = Box(existing?.Name ?? name, "Runner name", 60);
+        var urlBox = Box(existing?.GitUrl ?? url, "https://github.com/owner/repository", 400);
         var branchBox = Box(existing?.Branch ?? "", "Optional: a branch, such as test/v0.9.0-rc.4 (empty: the default branch)", 200);
         var iconBox = Box(existing?.IconUrl ?? "", "Optional direct image URL", 500);
         var commandsBox = Box(string.Join(Environment.NewLine, existing?.BuildCommands ?? template.BuildCommands), "One build command per line", 4000);

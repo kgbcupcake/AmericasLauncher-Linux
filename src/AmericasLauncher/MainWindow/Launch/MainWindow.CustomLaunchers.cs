@@ -111,7 +111,17 @@ public partial class MainWindow
         var panel = new Panel();
         panel.Children.Add(art);
         panel.Children.Add(content);
-        var card = new Border { Child = panel };
+        // Right-click anywhere on the card: Open, Arguments, Rename, Remove.
+        var card = new Border
+        {
+            Child = panel,
+            ContextMenu = CardMenu(
+                ("Open launcher", () => _ = OpenCustomLauncherAsync(launcher)),
+                ("Arguments", () => _ = EditCustomLauncherArgumentsAsync(launcher)),
+                ("Rename", () => _ = RenameCustomLauncherAsync(launcher)),
+                null,
+                ("Remove from Launchers", () => _ = RemoveCustomLauncherAsync(launcher)))
+        };
         card.Classes.Add("LauncherCard");
         return card;
     }

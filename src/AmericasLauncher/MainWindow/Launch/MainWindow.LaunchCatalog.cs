@@ -494,6 +494,8 @@ public partial class MainWindow
             BorderBrush = new SolidColorBrush(Color.Parse("#39253E")), BorderThickness = new Thickness(1),
             CornerRadius = new CornerRadius(12), ClipToBounds = true, Child = card
         };
+        // Right-click anywhere on the card: the same menu as ···, so the player installs, updates or removes it themselves.
+        cardBorder.ContextMenu = BuildLaunchCatalogMenu(entry);
         if (entry.Supported)
         {
             cardBorder.Cursor = new Cursor(StandardCursorType.Hand);
@@ -509,26 +511,74 @@ public partial class MainWindow
         return cardBorder;
     }
 
+    /// <summary>
+    /// The menu of a community card (its ··· and a right-click): Install, or Play / Update / Settings / Uninstall once it is
+    /// installed; a runner this launcher does not know yet can be added to Your runners from its repository.
+    /// </summary>
     private ContextMenu BuildLaunchCatalogMenu(LaunchCatalogEntry entry)
     {
         var menu = new ContextMenu();
         void Add(string name, Action action)
         {
-            var item = new MenuItem { Header = name };
+            var item = new MenuItem { Header = name, IsEnabled = !_cnfBusy || entry.Pengvin };
             item.Click += (_, _) => action();
             menu.Items.Add(item);
         }
+        var asButton = new Button { Tag = entry };
 
-        if (IsLaunchCatalogInstalled(entry))
+        if (entry.Pengvin)
         {
-            if (entry.Cnf is { } cnf)
-                Add("Uninstall runner", () => { CnfSelectRunner(cnf); CnfUninstall_Click(null, new RoutedEventArgs()); });
-            else if (entry.Profile is { } profile)
-                Add("Uninstall runner", () => DeleteRunner_Click(new Button { Tag = profile }, new RoutedEventArgs()));
+            if (IsLaunchCatalogInstalled(entry))
+            {
+                Add("Open launcher", OpenPengvinLauncher);
+                Add("Uninstall runner", () => _ = UninstallPengvinAsync());
+            }
+            else Add("Install runner", () => PortwatchLaunchInstall_Click(asButton, new RoutedEventArgs()));
         }
+        else if (entry.Supported)
+        {
+            if (IsLaunchCatalogInstalled(entry))
+            {
+                Add(IsLaunchCatalogRunning(entry) ? "Stop" : "Play", () => PortwatchLaunchPlay_Click(asButton, new RoutedEventArgs()));
+                Add("Update runner", () => PortwatchLaunchInstall_Click(asButton, new RoutedEventArgs()));
+                Add("Settings", () => OpenLaunchRunnerSettings(entry));
+                if (entry.Cnf is { } cnf)
+                    Add("Uninstall runner", () => UninstallCnfRunner(cnf));
+                else if (entry.Profile is { } profile)
+                    Add("Uninstall runner", () => _ = UninstallProfileRunnerAsync(profile));
+            }
+            else Add("Install runner", () => PortwatchLaunchInstall_Click(asButton, new RoutedEventArgs()));
+        }
+        else if (LaunchCardRepoUrl(entry.Build) is { } repoUrl)
+            Add("Add to my runners…", () => _ = AddCustomRunnerAsync(entry.Build.Name, repoUrl));
+
+        if (menu.Items.Count > 0) menu.Items.Add(new Separator());
         Add("Update repository…", () => UpdateLaunchRepository(entry));
         Add("Remove from Launch page", () => RemovePortwatchLaunchRunner(entry.Build.Id));
         return menu;
+    }
+
+    /// <summary>Uninstalls a Larp Based runner (its page asks first and keeps saves, settings and mods).</summary>
+    private void UninstallCnfRunner(CnfRunner cnf)
+    {
+        CnfSelectRunner(cnf);
+        CnfUninstall_Click(null, new RoutedEventArgs());
+    }
+
+    /// <summary>Deletes a runner's downloaded and built files after asking; it stays listed and can be installed again.</summary>
+    private async Task UninstallProfileRunnerAsync(RunnerProfile profile)
+    {
+        if (_launchProfile?.Id == profile.Id && _launchCts != null)
+        {
+            await LocBox.Show($"{profile.Name} is running. Stop it first.", "Runners", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+        var answer = await LocBox.Show(
+            $"Uninstall {profile.Name}? Its downloaded and built files are deleted:\n\n{Win(RunnerService.SourceDir(profile))}\n\n" +
+            "It stays on the Launch page, so you can install it again at any time.",
+            "Uninstall this runner", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+        if (answer != MessageBoxResult.Yes) return;
+        DeleteRunner_Click(new Button { Tag = profile }, new RoutedEventArgs());
     }
 
     private void OpenLaunchRunnerSettings(LaunchCatalogEntry entry)

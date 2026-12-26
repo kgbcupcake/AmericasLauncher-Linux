@@ -25,7 +25,11 @@ public partial class MainWindow
 
     internal void UpdatePengvinTile()
     {
-        if (PengvinLauncherTile is { } tile) tile.IsVisible = PengvinService.InstalledExe() != null;
+        if (PengvinLauncherTile is { } tile)
+        {
+            tile.IsVisible = PengvinService.InstalledExe() != null;
+            tile.ContextMenu ??= CardMenu(("Open launcher", OpenPengvinLauncher), null, ("Uninstall runner", () => _ = UninstallPengvinAsync()));
+        }
         UpdateLaunchersEmptyText();   // MainWindow.CustomLaunchers.cs
     }
 
@@ -47,6 +51,49 @@ public partial class MainWindow
         {
             CnfLog("Could not start PengVIn: " + ex.Message);
         }
+    }
+
+    /// <summary>
+    /// Uninstall runner for PengVIn, which has no uninstall of its own: its builds, sources, menu entries and cache go
+    /// (PengvinService.UninstallTargets). Saves, mods and settings stay unless the player asks for them to go too.
+    /// </summary>
+    internal async Task UninstallPengvinAsync()
+    {
+        if (_pengvinStage != null || !PengvinService.Available) return;
+        if (System.Diagnostics.Process.GetProcessesByName("pengvin").Length > 0)
+        {
+            await PengvinTell("PengVIn is running. Close it (and its game) first, then uninstall it.");
+            return;
+        }
+        var data = PengvinService.DataDir(Environment.GetEnvironmentVariable, Home);
+        if (await PengvinAsk(
+                $"Uninstall PengVIn? Its builds, sources and versions are deleted from {data}, with its cache and its entries " +
+                "in your application menu.\n\nRadicle stays installed.") != MessageBoxResult.Yes)
+            return;
+        var keep = await LocBox.Show("Keep PengVIn's saves, mods and settings, in case you install it again?\n\n" +
+                                     "Yes keeps them. No deletes them too.",
+            "PengVIn", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes;
+
+        SetPengvinStage("Uninstalling…");
+        List<string> failed;
+        try
+        {
+            failed = await Task.Run(() =>
+                PengvinService.Uninstall(PengvinService.UninstallTargets(Environment.GetEnvironmentVariable, Home, keep), Home));
+        }
+        finally { SetPengvinStage(null); }
+        RenderPortwatchRunnerCards();
+        UpdatePengvinTile();
+        _ = RefreshStorageAsync();
+        if (failed.Count > 0)
+        {
+            CnfLog("PengVIn could not be uninstalled completely:\n" + string.Join("\n", failed));
+            await PengvinTell("Some of PengVIn could not be removed:\n\n" + string.Join("\n", failed.Take(6)), MessageBoxImage.Warning);
+            return;
+        }
+        CnfLog(keep ? $"PengVIn uninstalled. Its saves and mods are still in {data}, its settings in ~/.config/PengVIn."
+                    : "PengVIn uninstalled, with its saves, mods and settings.");
+        await PengvinTell(keep ? "PengVIn is uninstalled. Its saves, mods and settings are kept." : "PengVIn is uninstalled.");
     }
 
     private void SetPengvinStage(string? stage)

@@ -150,4 +150,110 @@ public static class PengvinService
 
     /// <summary>The first build needs room for PengVIn's sources, its Rust build and the installed copy.</summary>
     public const long RecommendedFreeBytes = 40L << 30;
+
+    // ---- Uninstall -------------------------------------------------------------------------------------------------
+
+    /// <summary>The folders in PengVIn's data folder that hold the player's own things: kept unless they say otherwise.</summary>
+    private static readonly string[] PlayerFolders = ["saves", "mods"];
+
+    /// <summary>
+    /// What uninstalling PengVIn removes. PengVIn has no uninstall of its own: its installer writes its data folder
+    /// ($XDG_DATA_HOME/PengVIn: builds, sources, versions, saves, mods), and `pengvin install` adds the menu entries
+    /// (applications/pengvin*.desktop) and their icons; PengVIn itself keeps settings in $XDG_CONFIG_HOME/PengVIn and a
+    /// cache in $XDG_CACHE_HOME/PengVIn. A folder may be a link to another drive: its target goes with it.
+    /// With <paramref name="keepPlayerData"/>, saves, mods and settings stay (the data folder keeps only those).
+    /// Radicle, and PengVIn's copy in Radicle's storage, are left: Radicle is a tool of its own.
+    /// </summary>
+    public static List<string> UninstallTargets(Func<string, string?> env, string home, bool keepPlayerData)
+    {
+        var targets = new List<string>();
+        var dataHome = DataHome(env, home);
+        var data = DataDir(env, home);
+        if (keepPlayerData)
+        {
+            var real = RealFolder(data);
+            if (real != null)
+                foreach (var entry in Directory.EnumerateFileSystemEntries(real))
+                    if (!PlayerFolders.Contains(Path.GetFileName(entry), StringComparer.Ordinal)) targets.Add(entry);
+        }
+        else
+        {
+            targets.Add(data);
+            targets.Add(XdgFolder(env, home, "XDG_CONFIG_HOME", ".config", "PengVIn"));
+        }
+        targets.Add(XdgFolder(env, home, "XDG_CACHE_HOME", ".cache", "PengVIn"));
+
+        foreach (var name in new[] { "pengvin.desktop", "pengvin-title.desktop" })
+            targets.Add(Path.Combine(dataHome, "applications", name));
+        var icons = Path.Combine(dataHome, "icons", "hicolor");
+        if (Directory.Exists(icons))
+            foreach (var size in Directory.EnumerateDirectories(icons))
+                foreach (var name in new[] { "pengvin.png", "pengvin-title.png", "pengvin.svg", "pengvin-title.svg" })
+                    targets.Add(Path.Combine(size, "apps", name));
+        return targets.Where(t => File.Exists(t) || Directory.Exists(t) || IsLink(t)).ToList();
+    }
+
+    /// <summary>
+    /// Removes each target. A link to a folder elsewhere (~/.local/share/PengVIn → /mnt/storage/PengVIn) has that
+    /// folder removed too, unless it is a folder no uninstall may touch (/, a drive's top, the home folder or one above
+    /// it). Links inside a removed folder are removed, never followed. Returns what could not be removed.
+    /// </summary>
+    public static List<string> Uninstall(IEnumerable<string> targets, string home)
+    {
+        var failed = new List<string>();
+        foreach (var target in targets)
+        {
+            try
+            {
+                if (IsLink(target))
+                {
+                    var linked = new FileInfo(target).ResolveLinkTarget(returnFinalTarget: true)?.FullName;
+                    File.Delete(target);   // the link itself
+                    if (linked != null && Directory.Exists(linked) && SafeToRemove(linked, home)) Directory.Delete(linked, recursive: true);
+                }
+                else if (Directory.Exists(target)) Directory.Delete(target, recursive: true);
+                else if (File.Exists(target)) File.Delete(target);
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                failed.Add($"{target}: {e.Message}");
+            }
+        }
+        return failed;
+    }
+
+    /// <summary>A folder deep enough that removing it cannot take a drive or the home folder with it.</summary>
+    internal static bool SafeToRemove(string folder, string home)
+    {
+        var full = Path.TrimEndingDirectorySeparator(Path.GetFullPath(folder));
+        var homeFull = Path.TrimEndingDirectorySeparator(Path.GetFullPath(home));
+        if (full.Split('/', StringSplitOptions.RemoveEmptyEntries).Length < 2) return false;   // / and /mnt
+        if (homeFull == full || homeFull.StartsWith(full + "/", StringComparison.Ordinal)) return false;
+        try
+        {
+            // A drive's own top folder (/mnt/storage): its parent is on another device.
+            if (DriveInfo.GetDrives().Any(d => Path.TrimEndingDirectorySeparator(d.RootDirectory.FullName) == full)) return false;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return false; }
+        return true;
+    }
+
+    private static string XdgFolder(Func<string, string?> env, string home, string variable, string fallback, string name)
+    {
+        var root = env(variable);
+        return Path.Combine(string.IsNullOrEmpty(root) || !Path.IsPathRooted(root) ? Path.Combine(home, fallback) : root, name);
+    }
+
+    private static bool IsLink(string path)
+    {
+        try { return new FileInfo(path).LinkTarget != null; }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return false; }
+    }
+
+    /// <summary>The folder itself, or where its link points; null when neither is a folder.</summary>
+    private static string? RealFolder(string folder)
+    {
+        if (IsLink(folder)) return new DirectoryInfo(folder).ResolveLinkTarget(returnFinalTarget: true)?.FullName is { } t && Directory.Exists(t) ? t : null;
+        return Directory.Exists(folder) ? folder : null;
+    }
 }
