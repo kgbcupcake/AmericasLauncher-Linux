@@ -5,7 +5,7 @@
     <Grid RowDefinitions="*,Auto" Margin="0,0,0,14">
         <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto">
             <StackPanel MaxWidth="1500" HorizontalAlignment="Left" Margin="0,0,0,16" Spacing="12">
-                <Grid ColumnDefinitions="*,Auto,Auto" Margin="0,0,12,0">
+                <Grid ColumnDefinitions="*,Auto,Auto,Auto" Margin="0,0,12,0">
                     <StackPanel VerticalAlignment="Center">
                         <!-- Play > Runners, MP and Launchers are this one page; ShowSection (LaunchPage.axaml.cs) sets the title and what shows. -->
                         <TextBlock x:Name="LaunchTitleText" Text="RUNNERS" FontSize="26" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}"/>
@@ -16,6 +16,10 @@
                             VerticalAlignment="Center" Margin="0,0,8,0" Click="RunnerCatalogManage_Click"/>
                     <Button Grid.Column="2" x:Name="RunnerCatalogRefresh" Theme="{StaticResource SecondaryButton}" Content="Refresh" Padding="14,7"
                             VerticalAlignment="Center" Click="RunnerCatalogRefresh_Click"/>
+                    <!-- Launchers: a launcher of the player's own (MainWindow.CustomLaunchers.cs) -->
+                    <Button Grid.Column="3" x:Name="AddLauncherButton" Theme="{StaticResource PatriotBlueButton}" Content="+ Add launcher" Padding="14,7"
+                            VerticalAlignment="Center" IsVisible="False" Click="AddLauncher_Click" AutomationProperties.Name="Add launcher"
+                            ToolTip.Tip="Experimental: put any program on its own card here."/>
                 </Grid>
 
                 <!-- MP: the multiplayer launchers. Cards as on Mod Folders: icon, picture (set in LaunchPage.axaml.cs), Open and Setup. -->
@@ -104,6 +108,10 @@
                 </UniformGrid>
 
                 <!-- Launchers: the runners' own launchers (PengVIn once it is installed). VODKA's launcher was dropped: its dev stopped working on it. -->
+                <!-- The player's own launchers follow PengVIn in LauncherTiles (MainWindow.CustomLaunchers.cs). -->
+                <StackPanel x:Name="LaunchersArea" Spacing="8">
+                <TextBlock x:Name="LaunchersEmptyText" IsVisible="False" FontSize="12.5" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap"
+                           Text="No launchers yet. Press Add launcher and select a program: a runner's own launcher, a tool or a script. A Windows .exe runs through Proton. Your own launchers are experimental."/>
                 <UniformGrid x:Name="LauncherTiles" Columns="3" Margin="0,4,0,6">
                     <Border Classes="LauncherCard" x:Name="PengvinLauncherTile" IsVisible="False">
                         <Panel>
@@ -129,6 +137,7 @@
                         </Panel>
                     </Border>
                 </UniformGrid>
+                </StackPanel>
 
                 <!-- Runners: your runners and the community's -->
                 <StackPanel x:Name="RunnersArea" Spacing="12">

@@ -30,7 +30,7 @@ public partial class LaunchPage : UserControl
     public enum Section { Runners, Mp, Launchers }
 
     /// <summary>
-    /// Play > Runners (your runners and the community's), MP (SixM, AmericasM, VI:MP) or Launchers (PengVIn):
+    /// Play > Runners (your runners and the community's), MP (SixM, AmericasM, VI:MP) or Launchers (PengVIn and the player's own):
     /// one page, so every runner action keeps its controls; only the title and the parts shown change.
     /// </summary>
     public void ShowSection(Section section)
@@ -39,12 +39,12 @@ public partial class LaunchPage : UserControl
         LaunchSubtitleText.Text = section switch
         {
             Section.Mp => "Multiplayer launchers. Open one, or use Setup for its install and options.",
-            Section.Launchers => "The runners' own launchers. Open one, or use Setup for its options.",
+            Section.Launchers => "The runners' own launchers, and any you add yourself. Open one, or use Setup for its options.",
             _ => "Choose a runner to install and play, or one of the community's.",
         };
         RunnersArea.IsVisible = RunnerCatalogManage.IsVisible = RunnerCatalogRefresh.IsVisible = section == Section.Runners;
         MpTiles.IsVisible = section == Section.Mp;
-        LauncherTiles.IsVisible = section == Section.Launchers;
+        LaunchersArea.IsVisible = AddLauncherButton.IsVisible = section == Section.Launchers;
         // The multiplayer launchers run in their own windows; the runner console belongs to the runners.
         LaunchConsoleExpander.IsVisible = section != Section.Mp;
     }
@@ -82,6 +82,7 @@ public partial class LaunchPage : UserControl
     }
 
     private void PengvinLauncher_Click(object? sender, RoutedEventArgs e) => Host?.OpenPengvinLauncher();
+    private void AddLauncher_Click(object? sender, RoutedEventArgs e) => Host?.AddCustomLauncher_Click();
 
     private void RunnerCatalogSearch_Changed(object? sender, TextChangedEventArgs e) => Host?.PortwatchLaunchSearchChanged();
     private void RunnerCatalogRefresh_Click(object? sender, RoutedEventArgs e) => Host?.RefreshPortwatchLaunchCatalog();

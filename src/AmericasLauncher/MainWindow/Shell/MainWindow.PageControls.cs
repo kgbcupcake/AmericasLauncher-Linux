@@ -49,6 +49,8 @@ public partial class MainWindow
     private Button RunnerCatalogManage => LaunchView?.RunnerCatalogManage!;
     private WrapPanel RunnerCatalogCards => LaunchView?.RunnerCatalogCards!;
     private Border PengvinLauncherTile => LaunchView?.PengvinLauncherTile!;
+    private UniformGrid LauncherTiles => LaunchView?.LauncherTiles!;
+    private TextBlock LaunchersEmptyText => LaunchView?.LaunchersEmptyText!;
     private Expander LaunchConsoleExpander => LaunchView?.LaunchConsoleExpander!;
 
     // ---- HomePage (HomeView)

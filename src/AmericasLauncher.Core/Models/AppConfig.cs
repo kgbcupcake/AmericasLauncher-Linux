@@ -135,6 +135,9 @@ public sealed class AppConfig
     /// <summary>The games the player added, each with its runner (GameEntry). The game above becomes the first one.</summary>
     public List<GameEntry> Games { get; set; } = new();
 
+    /// <summary>The launchers the player added to Play > Launchers (CustomLauncher), in the order of their cards.</summary>
+    public List<CustomLauncher> Launchers { get; set; } = new();
+
     public string SelectedRunnerId { get; set; } = "sandbar";
 
     /// <summary>The first-start search found the game and the player answered: it does not run by itself again.</summary>

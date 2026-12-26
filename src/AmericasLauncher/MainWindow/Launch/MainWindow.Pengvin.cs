@@ -26,6 +26,7 @@ public partial class MainWindow
     internal void UpdatePengvinTile()
     {
         if (PengvinLauncherTile is { } tile) tile.IsVisible = PengvinService.InstalledExe() != null;
+        UpdateLaunchersEmptyText();   // MainWindow.CustomLaunchers.cs
     }
 
     internal void OpenPengvinLauncher()

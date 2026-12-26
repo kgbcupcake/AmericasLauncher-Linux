@@ -62,6 +62,7 @@ public partial class MainWindow
             UpdateSixMPage();
             UpdateAmericasMPage();
             UpdatePengvinTile();
+            RenderCustomLauncherCards();   // MainWindow.CustomLaunchers.cs
             _ = RefreshPortwatchLaunchCatalogAsync();
         }
         NvidiaView.IsVisible = NvidiaNavButton.IsChecked == true;
