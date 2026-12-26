@@ -72,6 +72,7 @@ public partial class MainWindow
                 host == "github.com" && parsed.AbsolutePath.StartsWith("/user-attachments/assets/", StringComparison.Ordinal) ||
                 host.EndsWith(".githubusercontent.com", StringComparison.Ordinal) ||
                 host == "git.gtahub.st" && parsed.AbsolutePath == "/seven/homestead/raw/branch/main/assets/homestead-light.png" ||
+                host == "gtahub.st" && parsed.AbsolutePath.StartsWith("/_gt/avatar/", StringComparison.Ordinal) ||
                 host == "img.gta6-mods.fr" && parsed.AbsolutePath.StartsWith("/images-mods/", StringComparison.Ordinal))
             {
                 uri = parsed;

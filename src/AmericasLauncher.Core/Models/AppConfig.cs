@@ -315,6 +315,9 @@ public sealed class AppConfig
     /// <summary>Port Status: the keys of the builds that are followed (e.g. "victory-xmem").</summary>
     public List<string> FollowedPorts { get; set; } = new();
 
+    /// <summary>Port Status: the race shown, "portwatch" (portwatch-vi.xyz player tests) or "gtahub" (gtahub.st, ranked by actiVIty).</summary>
+    public string PortStatusSource { get; set; } = "portwatch";
+
     /// <summary>Runner id ("release:" + key for runners from releases) -> the revision or release tag the user was already told about, so each is said once.</summary>
     public Dictionary<string, string> NotifiedRunnerRevisions { get; set; } = new();
 

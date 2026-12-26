@@ -45,6 +45,22 @@
         </ControlTheme>
     </UserControl.Resources>
     <UserControl.Styles>
+        <!-- Portwatch / GTAHub: the same pills as Mods (ModsPage.axaml) -->
+        <Style Selector="Button.PortSource">
+            <Setter Property="Padding" Value="22,0"/>
+            <Setter Property="Height" Value="44"/>
+            <Setter Property="MinWidth" Value="112"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="#3A5361"/>
+            <Setter Property="Foreground" Value="{StaticResource TextBrightBrush}"/>
+        </Style>
+        <Style Selector="Button.PortSource.Active">
+            <Setter Property="Background" Value="{StaticResource AccentBrush}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+            <Setter Property="Foreground" Value="{StaticResource OnAccentBrush}"/>
+        </Style>
         <Style Selector="TextBlock.raceMuted">
             <Setter Property="Foreground" Value="#969AAA"/>
             <Setter Property="FontSize" Value="11"/>
@@ -85,13 +101,14 @@
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="Auto"/>
                 <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
             <StackPanel Grid.Column="0" VerticalAlignment="Center">
                 <TextBlock Text="Port Status" FontSize="22" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}"/>
                 <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
-                    <TextBlock FontSize="12.5" Foreground="{StaticResource TextDimBrush}" Text="Top 10 of The race, from "/>
-                    <Button Theme="{StaticResource LinkButton}" FontSize="12.5" Tag="https://portwatch-vi.xyz/" Click="Link_Click">
-                        <TextBlock Text="portwatch-vi.xyz"/>
+                    <TextBlock x:Name="PortSourceText" FontSize="12.5" Foreground="{StaticResource TextDimBrush}" Text="Top 10 of The race, from "/>
+                    <Button x:Name="PortSourceLink" Theme="{StaticResource LinkButton}" FontSize="12.5" Tag="https://portwatch-vi.xyz/" Click="Link_Click">
+                        <TextBlock x:Name="PortSourceLinkText" Text="portwatch-vi.xyz"/>
                     </Button>
                     <TextBlock FontSize="12.5" Foreground="{StaticResource TextDimBrush}">
                         <Run Text=" · "/>
@@ -99,10 +116,17 @@
                     </TextBlock>
                 </StackPanel>
             </StackPanel>
-            <Button x:Name="PortReportButton" Grid.Column="1" Theme="{StaticResource SecondaryButton}"
+            <!-- Which race: portwatch-vi.xyz's player tests, or gtahub.st's (ranked by actiVIty's fair runs). MainWindow.PortStatus.cs -->
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" Margin="20,0,16,0" VerticalAlignment="Center">
+                <Button x:Name="PortwatchRaceButton" Classes="PortSource Active" Theme="{StaticResource SecondaryButton}" Content="Portwatch"
+                        ToolTip.Tip="The race from portwatch-vi.xyz: community player tests." Click="PortwatchRace_Click"/>
+                <Button x:Name="GtaHubRaceButton" Classes="PortSource" Theme="{StaticResource SecondaryButton}" Content="GTAHub"
+                        ToolTip.Tip="The race from gtahub.st: ranked by actiVIty's own benchmark runs." Click="GtaHubRace_Click"/>
+            </StackPanel>
+            <Button x:Name="PortReportButton" Grid.Column="2" Theme="{StaticResource SecondaryButton}"
                     Content="Report a test" Margin="0,0,10,0" VerticalAlignment="Center"
                     ToolTip.Tip="Opens portwatch-vi.xyz in your browser to report a test." Click="PortReport_Click"/>
-            <Button x:Name="PortRefreshButton" Grid.Column="2" Theme="{StaticResource SecondaryButton}"
+            <Button x:Name="PortRefreshButton" Grid.Column="3" Theme="{StaticResource SecondaryButton}"
                     Content="Refresh" VerticalAlignment="Center" Click="PortRefresh_Click"/>
         </Grid>
 
@@ -126,6 +150,7 @@
         </Border>
 
         <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel>
             <ItemsControl x:Name="PortRaceList" Margin="0,0,8,0">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
@@ -247,6 +272,61 @@
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
+            <!-- GTAHub: The race on gtahub.st, as the site shows it (Services/GtaHubRace.cs) -->
+            <ItemsControl x:Name="PortHubList" Margin="0,0,8,0" IsVisible="False">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Background="#191B24" BorderBrush="#303342" BorderThickness="1"
+                                CornerRadius="22" Padding="24" Margin="0,0,0,16">
+                            <Grid ColumnDefinitions="48,*">
+                                <TextBlock Text="{Binding Rank}" FontSize="34" FontWeight="Bold" Foreground="#328BFF" Margin="0,0,10,0"/>
+                                <StackPanel Grid.Column="1">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <Grid ColumnDefinitions="44,*" Margin="0,4,16,0">
+                                            <Border Background="#272934" CornerRadius="13" Width="44" Height="44" VerticalAlignment="Top" ClipToBounds="True">
+                                                <Image Source="avares://AmericasLauncher/assets/port-status/palms.png" Stretch="UniformToFill"
+                                                       Tag="{Binding}" Loaded="HubIcon_Loaded" ToolTip.Tip="Creator icon"/>
+                                            </Border>
+                                            <StackPanel Grid.Column="1" Margin="14,0,0,0">
+                                                <TextBlock Text="{Binding Name}" Foreground="#ECEEF5" FontSize="22" FontWeight="Bold" TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock Text="{Binding MetaText}" Classes="raceMuted" FontSize="12" Margin="0,3,0,0" TextTrimming="CharacterEllipsis"/>
+                                            </StackPanel>
+                                        </Grid>
+                                        <StackPanel Grid.Column="1" HorizontalAlignment="Right">
+                                            <TextBlock Text="{Binding ScoreText}" FontSize="34" FontWeight="Bold" Foreground="#ECEEF5" HorizontalAlignment="Right"/>
+                                            <TextBlock Text="{Binding MirrorLabel}" Classes="raceMuted" HorizontalAlignment="Right" Margin="0,0,0,4"/>
+                                        </StackPanel>
+                                    </Grid>
+                                    <ProgressBar Classes="raceBar" Height="14" Value="{Binding Score}" Margin="0,14,0,10" ToolTip.Tip="actiVIty score"/>
+                                    <TextBlock Text="{Binding Summary}" Foreground="#CED2DE" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,10"/>
+                                    <WrapPanel Margin="0,0,0,12">
+                                        <Border Background="#22252F" CornerRadius="14" Padding="10,4" Margin="0,0,6,6" ToolTip.Tip="Average frame rate in actiVIty's benchmark">
+                                            <TextBlock Text="{Binding FpsText}" Foreground="#C9CDDA" FontSize="11" FontWeight="SemiBold"/>
+                                        </Border>
+                                        <Border Background="#22252F" CornerRadius="14" Padding="10,4" Margin="0,0,6,6">
+                                            <TextBlock Text="{Binding StabilityText}" Foreground="#C9CDDA" FontSize="11" FontWeight="SemiBold"/>
+                                        </Border>
+                                        <Border Background="#22252F" CornerRadius="14" Padding="10,4" Margin="0,0,6,6">
+                                            <TextBlock Text="{Binding GraphicsText}" Foreground="#C9CDDA" FontSize="11" FontWeight="SemiBold"/>
+                                        </Border>
+                                    </WrapPanel>
+                                    <WrapPanel>
+                                        <Button Theme="{StaticResource RaceButton}" Content="GTA HUB ↗" Background="{StaticResource RaceGradient}" Foreground="White" BorderThickness="0"
+                                                Margin="0,0,12,6" Tag="{Binding MirrorUrl}" IsVisible="{Binding HasMirror}" Click="PortRepo_Click"
+                                                ToolTip.Tip="Its repository on git.gtahub.st"/>
+                                        <Button Theme="{StaticResource RaceButton}" Content="GitHub ↗" Margin="0,0,12,6"
+                                                Tag="{Binding GitHubUrl}" IsVisible="{Binding HasGitHub}" Click="PortRepo_Click"/>
+                                        <Button Theme="{StaticResource RaceButton}" Content="actiVIty ↗" Margin="0,0,0,6"
+                                                Tag="{Binding ActivityUrl}" IsVisible="{Binding HasActivity}" Click="PortRepo_Click"
+                                                ToolTip.Tip="Its page on activity.wtf: the benchmark runs behind the score"/>
+                                    </WrapPanel>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            </StackPanel>
         </ScrollViewer>
     </Grid>
 </UserControl>

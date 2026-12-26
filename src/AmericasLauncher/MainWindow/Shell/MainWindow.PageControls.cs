@@ -137,6 +137,12 @@ public partial class MainWindow
     private TextBlock PortOverallScoreText => PortStatusView?.PortOverallScoreText!;
     private TextBlock PortTop3Text => PortStatusView?.PortTop3Text!;
     private ItemsControl PortRaceList => PortStatusView?.PortRaceList!;
+    private ItemsControl PortHubList => PortStatusView?.PortHubList!;
+    private TextBlock PortSourceText => PortStatusView?.PortSourceText!;
+    private Button PortSourceLink => PortStatusView?.PortSourceLink!;
+    private TextBlock PortSourceLinkText => PortStatusView?.PortSourceLinkText!;
+    private Button PortwatchRaceButton => PortStatusView?.PortwatchRaceButton!;
+    private Button GtaHubRaceButton => PortStatusView?.GtaHubRaceButton!;
 
     // ---- RunnersPage (RunnersView)
     // (its lists are filled in MainWindow.RunnerDirectory.cs)

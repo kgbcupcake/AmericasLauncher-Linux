@@ -67,7 +67,7 @@ public partial class MainWindow
         var changes = PortWatch.Changes(seen, report.Race, _config.FollowedPorts);
         PortWatch.Save(PortWatch.Merge(seen, report.Race));
         if (changes.Count > 0) Notify("Port Status", string.Join("\n", changes));
-        if (PortStatusView.IsVisible) ShowPortReport(report);
+        if (PortStatusView.IsVisible && !PortShowsGtaHub) ShowPortReport(report);
     }
 
     private async Task WatchRunnersAsync()
@@ -100,6 +100,7 @@ public partial class MainWindow
     private void ShowPortReport(PortStatusReport report)
     {
         _portReport = report;
+        if (PortShowsGtaHub) return;   // GTAHub's race is on screen (MainWindow.PortStatus.cs)
         var leader = report.Leader;
         PortUpdatedText.Text = string.IsNullOrWhiteSpace(report.UpdatedAt) ? "Updated" : $"Updated: {report.UpdatedAt}";
         PortLeaderNameText.Text = leader?.Name ?? "-";

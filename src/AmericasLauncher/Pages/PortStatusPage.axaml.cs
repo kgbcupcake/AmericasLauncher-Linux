@@ -42,6 +42,21 @@ public partial class PortStatusPage : UserControl
         }
     }
 
+    private async void HubIcon_Loaded(object? sender, RoutedEventArgs e)
+    {
+        if (sender is not Image { Tag: HubBuild build } image) return;
+        uint hash = 0;
+        foreach (var c in build.Key) hash = unchecked(hash * 31 + c);
+        image.Source = FallbackIcons.Value[hash % (uint)FallbackIcons.Value.Length];
+        if (Host is { } host)
+        {
+            try { await host.LoadPortwatchImageAsync(image, build.AvatarUrl); }
+            catch (OperationCanceledException) { /* Keep the bundled icon when the request times out. */ }
+        }
+    }
+
+    private void PortwatchRace_Click(object? sender, RoutedEventArgs e) => Host?.PortRaceSource_Click(gtaHub: false);
+    private void GtaHubRace_Click(object? sender, RoutedEventArgs e) => Host?.PortRaceSource_Click(gtaHub: true);
     private void Link_Click(object? sender, RoutedEventArgs e) => Host?.Link_Click(sender!, e);
     private void PortFollow_Click(object? sender, RoutedEventArgs e) => Host?.PortFollow_Click(sender!, e);
     private void PortRefresh_Click(object? sender, RoutedEventArgs e) => Host?.PortRefresh_Click(sender!, e);
