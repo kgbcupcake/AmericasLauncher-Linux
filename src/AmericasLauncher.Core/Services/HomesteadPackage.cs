@@ -302,6 +302,9 @@ internal static class HomesteadPackage
             var root = FixedRuntimeRoot(prefix);
             if (!Directory.Exists(root)) return null;
             return Directory.EnumerateFiles(root, "msedgewebview2.exe", SearchOption.AllDirectories)
+                // A failed/interrupted extraction must not count as an installed runtime on the next launch.
+                .Where(file => !Path.GetRelativePath(root, file).Split(Path.DirectorySeparatorChar)
+                    .Any(part => part.EndsWith(".part", StringComparison.OrdinalIgnoreCase)))
                 .Select(Path.GetDirectoryName).OfType<string>()
                 .OrderByDescending(d => d, StringComparer.Ordinal).FirstOrDefault();
         }
@@ -339,6 +342,8 @@ internal static class HomesteadPackage
         // Refuse anything that is not plain files and folders (a link could point outside the prefix).
         foreach (var e in new DirectoryInfo(staging).EnumerateFileSystemInfos("*", SearchOption.AllDirectories))
             if (e.LinkTarget != null) throw new InvalidDataException("The WebView2 archive contains a link.");
+        if (!Directory.EnumerateFiles(staging, "msedgewebview2.exe", SearchOption.AllDirectories).Any())
+            throw new InvalidDataException("The WebView2 archive has no msedgewebview2.exe.");
         if (Directory.Exists(target)) Directory.Delete(target, recursive: true);
         Directory.Move(staging, target);
         return FixedRuntimeFolder(prefix) ?? throw new InvalidDataException("The WebView2 archive has no msedgewebview2.exe.");

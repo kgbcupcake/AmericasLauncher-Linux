@@ -275,12 +275,12 @@ public partial class MainWindow
         }));
 
     /// <summary>
-    /// Asks <paramref name="ask"/> and, on yes, puts Microsoft's WebView2 Fixed Version runtime into the prefix (as
-    /// above), with its progress to <paramref name="note"/>. Homestead's setup and SixM both need it.
+    /// Puts Microsoft's WebView2 Fixed Version runtime into the prefix, with progress to <paramref name="note"/>.
+    /// When <paramref name="ask"/> is supplied, asks first; custom launcher prerequisites are automatic.
     /// </summary>
-    private async Task<string?> WebView2IntoPrefixAsync(string prefix, string title, string ask, Action<string> note)
+    private async Task<string?> WebView2IntoPrefixAsync(string prefix, string title, string? ask, Action<string> note)
     {
-        if (await LocBox.Show(ask, title, MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return null;
+        if (ask != null && await LocBox.Show(ask, title, MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return null;
         var work = Directory.CreateTempSubdirectory("AmericasLauncher-webview2-").FullName;
         void Note(string text) => note(text);
         try

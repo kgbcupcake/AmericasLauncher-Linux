@@ -23,6 +23,9 @@ public partial class MainWindow
 
     /// <summary>The cards of the player's launchers in LauncherTiles, so they can be built again without touching PengVIn's.</summary>
     private readonly List<Control> _customLauncherCards = new();
+    private readonly Dictionary<string, TextBlock> _customLauncherStatusLabels = new();
+    private string? _openingCustomLauncher;
+    private string _customLauncherStatus = "";
 
     internal void RenderCustomLauncherCards()
     {
@@ -30,6 +33,7 @@ public partial class MainWindow
         _config.Launchers ??= new();
         foreach (var card in _customLauncherCards) tiles.Children.Remove(card);
         _customLauncherCards.Clear();
+        _customLauncherStatusLabels.Clear();
         foreach (var launcher in _config.Launchers)
         {
             var card = CustomLauncherCard(launcher);
@@ -79,7 +83,7 @@ public partial class MainWindow
 
         var open = new Button
         {
-            Theme = Dialogs.Theme("PatriotBlueButton"), IsEnabled = !missing,
+            Theme = Dialogs.Theme("PatriotBlueButton"), IsEnabled = !missing && _openingCustomLauncher == null,
             Content = IconLabel("", "Open launcher")
         };
         open.Classes.Add("CardPrimary");
@@ -107,6 +111,10 @@ public partial class MainWindow
         var content = new StackPanel();
         content.Children.Add(head);
         content.Children.Add(description);
+        var status = new TextBlock { Text = _openingCustomLauncher == launcher.Id ? _customLauncherStatus : "",
+            IsVisible = _openingCustomLauncher == launcher.Id, TextWrapping = TextWrapping.Wrap };
+        _customLauncherStatusLabels[launcher.Id] = status;
+        content.Children.Add(status);
         content.Children.Add(actions);
         var panel = new Panel();
         panel.Children.Add(art);
@@ -143,22 +151,54 @@ public partial class MainWindow
 
     private async Task OpenCustomLauncherAsync(CustomLauncher launcher)
     {
-        var psi = CustomLaunchers.StartInfo(launcher, OperatingSystem.IsWindows(), LinuxPlatform.FindTool,
-            (exe, args, folder) => Platforms.Current.ExeStartInfo(exe, args, folder), out var problem);
-        if (psi == null)
+        // Covers both buttons and context menus; only one prefix/runtime setup may run at a time.
+        if (_openingCustomLauncher != null) return;
+        _openingCustomLauncher = launcher.Id;
+        _customLauncherStatus = "Preparing launcher...";
+        RenderCustomLauncherCards();
+        void Note(string message) => Avalonia.Threading.Dispatcher.UIThread.Post(() =>
         {
-            await LocBox.Show(problem, LaunchersCaption, MessageBoxButton.OK, MessageBoxImage.Warning);
-            RenderCustomLauncherCards();
-            return;
-        }
+            if (_openingCustomLauncher != launcher.Id) return;
+            _customLauncherStatus = message;
+            if (_customLauncherStatusLabels.TryGetValue(launcher.Id, out var label)) label.Text = message;
+        });
         try
         {
+            var psi = CustomLaunchers.StartInfo(launcher, OperatingSystem.IsWindows(), LinuxPlatform.FindTool,
+                (exe, args, folder) => Platforms.Current.ExeStartInfo(exe, args, folder), out var problem);
+            if (psi == null)
+            {
+                await LocBox.Show(problem, LaunchersCaption, MessageBoxButton.OK, MessageBoxImage.Warning);
+                RenderCustomLauncherCards();
+                return;
+            }
+            if (CustomLaunchers.IsWindowsProgram(launcher.Path))
+            {
+                if (Platforms.Current is LinuxPlatform linux)
+                {
+                    if (!await linux.PrepareAsync(CnfLog, CancellationToken.None))
+                        throw new InvalidOperationException("Could not prepare the Wine prefix. Check Settings > Linux > Proton.");
+                    if (!await CustomLauncherWebView2.PrepareWineAsync(psi, linux.Prefix,
+                        () => WebView2IntoPrefixAsync(linux.Prefix, LaunchersCaption, null, Note), linux.ToRunnerPath)) return;
+                    await HomesteadWine7Async(psi.WorkingDirectory);
+                }
+                else if (OperatingSystem.IsWindows())
+                    await CustomLauncherWebView2.EnsureWindowsAsync(NvidiaHttp, Note);
+            }
             using var _ = Process.Start(psi);
             CnfLog($"{launcher.Name} started: {launcher.Path}");
         }
-        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException or IOException)
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException or IOException
+            or UnauthorizedAccessException or System.Net.Http.HttpRequestException or OperationCanceledException
+            or System.Security.SecurityException)
         {
             await LocBox.Show($"Could not start {launcher.Name}: {ex.Message}", LaunchersCaption, MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+        finally
+        {
+            _openingCustomLauncher = null;
+            _customLauncherStatus = "";
+            RenderCustomLauncherCards();
         }
     }
 

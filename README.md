@@ -187,7 +187,9 @@ Runner builds use Git, Rust, Clang, LLD, and umu-launcher. The launcher adds Rus
 | Clang and LLD | `sudo dnf install clang lld` | `sudo apt install clang lld` | `sudo pacman -S clang lld` |
 | umu-launcher | `sudo dnf install umu-launcher` | [umu-launcher](https://github.com/Open-Wine-Components/umu-launcher) | `sudo pacman -S umu-launcher` |
 
-GameMode, gamescope, and lsfg-vk are optional. Building Rust-only mods also needs Rust's Windows GNU target and MinGW-w64. Installing VISE for VISE mods needs `python3`. Larp More Better builds started through `bin/launch.ps1` need PowerShell 7 (`pwsh`). Homestead's and SixM's WebView2 setup needs `cabextract` or 7-Zip. The launcher reports optional tools when a feature needs them.
+GameMode, gamescope, and lsfg-vk are optional. Building Rust-only mods also needs Rust's Windows GNU target and MinGW-w64. Installing VISE for VISE mods needs `python3`. Larp More Better builds started through `bin/launch.ps1` need PowerShell 7 (`pwsh`). WebView2 setup for Homestead, SixM, and custom Windows launchers needs `cabextract`, 7-Zip, or `bsdtar`. The launcher reports optional tools when a feature needs them.
+
+Opening a custom Windows launcher from Play > Launchers automatically prepares Microsoft WebView2 if it is missing. On Linux, it downloads the Fixed Version runtime into the selected Wine prefix and passes its location to the launcher; on Windows, it runs Microsoft's Evergreen installer silently. The first setup needs internet access (the Linux runtime is about 450 MB); subsequent launches reuse the runtime. Download or installation failures stop the launch and allow another attempt with Open launcher.
 
 ## First start
 
