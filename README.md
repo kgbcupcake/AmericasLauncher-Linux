@@ -54,7 +54,7 @@ Americas Launcher sets up, builds, and starts Xbox Series X|S (GDK) compatibilit
 
 [Features](#features)<br>
 [Screenshots](#screenshots)<br>
-[Install](#install)<br>
+[Install](#install) · [Download safely](#download-safely)<br>
 [What you need](#what-you-need)<br>
 [First start](#first-start)
 
@@ -127,6 +127,19 @@ Americas Launcher sets up, builds, and starts Xbox Series X|S (GDK) compatibilit
 
 ## Install
 
+### Download safely
+
+Americas Launcher Linux is published in **two places only**:
+
+- **GitHub:** [github.com/kgbcupcake/AmericasLauncher-Linux/releases](https://github.com/kgbcupcake/AmericasLauncher-Linux/releases)
+- **GTAHub mirror:** [git.gtahub.st/googlebing/AmericasLauncher_Linux/releases](https://git.gtahub.st/googlebing/AmericasLauncher_Linux/releases)
+
+There is **no website** for this launcher. A site, search result, video link or Discord post that offers it anywhere else is not from us, even if it looks the same. Fake launcher downloads that steal passwords are going around (see [this report](https://github.com/isaac-btw/AmericasLauncher/issues/1279)).
+
+From v2.2.18, every release is signed with the project's key, and the launcher checks that signature before it installs an update. To check your first download as well, use the install script below: it verifies the signature before installing anything. Each release also lists the SHA-256 of its files in `SHA256SUMS`.
+
+Never run commands that someone posts in an issue or a chat as a "fix". Only run the commands in this README.
+
 There are two recommended ways to install the launcher.
 
 ### AppImage
@@ -139,7 +152,7 @@ The AppImage updates itself when the folder containing it is writable. It does n
 
 ### Install script
 
-The install script downloads the latest release, checks its GitHub checksum, installs it under `~/.local/opt/americas-launcher`, and adds **Americas Launcher** to your application menu. It needs no `sudo` and no .NET SDK.
+The install script downloads the latest release, checks its signature and checksum, installs it under `~/.local/opt/americas-launcher`, and adds **Americas Launcher** to your application menu. It needs no `sudo` and no .NET SDK.
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/kgbcupcake/AmericasLauncher-Linux/avalonia-port/scripts/install-linux.sh | bash -s -- --release
