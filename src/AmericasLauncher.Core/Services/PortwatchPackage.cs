@@ -197,6 +197,14 @@ internal sealed class PortwatchPackage : IDisposable
                 using var converted = tarball ? TarballAsZip(file, token) : null;
                 using var zip = new ZipArchive(converted ?? file, ZipArchiveMode.Read, leaveOpen: true);
                 var entries = SelectFiles(zip, assetName, out var needsCreatorFollowup, out var binMods);
+                // Marina's native DLL carries its phone icon. The copy in scripts is only for older VISE;
+                // without VISE it is unnecessary and must not cause a loader installation prompt.
+                string runnerBin = Path.GetDirectoryName(runner.Exe)!;
+                if (!File.Exists(Path.Combine(runnerBin, "vise.ini")) || !File.Exists(Path.Combine(runnerBin, "vise_core.dll")))
+                {
+                    var paths = entries.Select(e => e.Relative).ToArray();
+                    entries.RemoveAll(e => IsMarinaLegacyIcon(e.Relative, paths));
+                }
                 package.NeedsCreatorFollowup = needsCreatorFollowup;
                 // bin/mods/… (SUBWOOFER++'s mods/mtx-radio/MixSub++.exe, found by its plugin beside the exe) is the mods
                 // folder beside the runner's exe: a runner whose mods folder is elsewhere would leave the plugin without it.
@@ -243,7 +251,8 @@ internal sealed class PortwatchPackage : IDisposable
                      && placed.Where(p => Area(p.Relative) == area).All(p => package.InHelper(p.Relative) || !IsCode(p.Relative)))
                 // Only the settings of a plugin elsewhere in the package (ViceDealerships: plugins/ViceDealerships.asi
                 // reads mods/ViceDealerships_stands.ini).
-                && !placed.Where(p => Area(p.Relative) == area).All(p => IsSettingsOf(p.Relative, placed.Select(q => q.Relative))));
+                && !placed.Where(p => Area(p.Relative) == area).All(p => IsSettingsOf(p.Relative, placed.Select(q => q.Relative))
+                    || IsMarinaLegacyIcon(p.Relative, placed.Select(q => q.Relative))));
             if (lone != null) throw PortwatchRunner.Manual(placed.First(p => Area(p.Relative) == lone).Relative);
             token.ThrowIfCancellationRequested();
             return package;
@@ -275,6 +284,13 @@ internal sealed class PortwatchPackage : IDisposable
         int slash = path.IndexOf('/');
         return slash < 0 ? "" : path[..slash].ToLowerInvariant();
     }
+
+    // This documented compatibility asset has no script entry point of its own. Require the native
+    // mod and its primary icon so arbitrary files in scripts still need their own entry point.
+    private static bool IsMarinaLegacyIcon(string relative, IEnumerable<string> paths) =>
+        relative.Equals("scripts/nmvi_app_personal_vessel.png", StringComparison.OrdinalIgnoreCase)
+        && paths.Contains("mods/BriansMarina.dll", IgnoreCase)
+        && paths.Contains("mods/BriansMarina/nmvi_app_personal_vessel.png", IgnoreCase);
 
     /// <summary>
     /// A data file directly in an install folder (mods/ViceDealerships_stands.ini) named after a plugin or script of the

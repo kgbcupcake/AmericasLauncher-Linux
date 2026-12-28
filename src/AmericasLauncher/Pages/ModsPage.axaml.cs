@@ -2,6 +2,7 @@
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Threading;
 using AmericasLauncher.Controls;
 
 namespace AmericasLauncher.Pages;
@@ -68,7 +69,13 @@ public partial class ModsPage : UserControl
     private void ModsVicOpen_Click(object? sender, RoutedEventArgs e) => Host?.ModsVicOpen_Click(sender!, e);
     private void BogdyAddMod_Click(object? sender, RoutedEventArgs e) => Host?.BogdyAddMod_Click(sender, e);
     private void RunWindowsProgram_Click(object? sender, RoutedEventArgs e) => Host?.RunWindowsProgram_Click(sender, e);
-    private void LocalModInstall_Click(object? sender, RoutedEventArgs e) => Host?.LocalModInstall_Click(sender, e);
+    private void LocalModInstall_Click(object? sender, RoutedEventArgs e)
+    {
+        // The import action lives in a menu; the runner picker needs the persistent button as its anchor.
+        // Let the import menu finish closing before opening the runner picker.
+        ImportModButton.Flyout?.Hide();
+        Dispatcher.UIThread.Post(() => Host?.LocalModInstall_Click(ImportModButton, e));
+    }
     private void LocalModBuild_Click(object? sender, RoutedEventArgs e) => Host?.LocalModBuild_Click(sender, e);
     private void BogdyModsOpen_Click(object? sender, RoutedEventArgs e) => Host?.BogdyModsOpen_Click(sender, e);
     private void ModsVicRefresh_Click(object? sender, RoutedEventArgs e) => Host?.ModsVicRefresh_Click(sender!, e);

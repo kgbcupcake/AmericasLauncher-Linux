@@ -83,6 +83,37 @@ public sealed class PortwatchInstallerScriptTests : IDisposable
         }, installed);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Marina_native_package_installs_with_optional_legacy_vise_icon(bool vise)
+    {
+        var runner = Runner();
+        if (!vise)
+        {
+            File.Delete(Path.Combine(_root, "vise.ini"));
+            File.Delete(Path.Combine(_root, "vise_core.dll"));
+        }
+        using var zip = Zip("mods/BriansMarina.dll", "mods/BriansMarina/nmvi_app_personal_vessel.png",
+            "scripts/nmvi_app_personal_vessel.png");
+        using var package = PortwatchPackage.Prepare(zip, "Marina.zip", runner, CancellationToken.None);
+        package.Install(() => runner, CancellationToken.None);
+
+        Assert.True(File.Exists(Path.Combine(_root, "mods/BriansMarina.dll")));
+        Assert.True(File.Exists(Path.Combine(_root, "mods/BriansMarina/nmvi_app_personal_vessel.png")));
+        Assert.Equal(vise, File.Exists(Path.Combine(_root, "scripts/nmvi_app_personal_vessel.png")));
+    }
+
+    [Theory]
+    [InlineData("mods/Other.dll", "mods/BriansMarina/nmvi_app_personal_vessel.png", "scripts/nmvi_app_personal_vessel.png")]
+    [InlineData("mods/BriansMarina.dll", "mods/BriansMarina/other.png", "scripts/nmvi_app_personal_vessel.png")]
+    [InlineData("mods/BriansMarina.dll", "mods/BriansMarina/nmvi_app_personal_vessel.png", "scripts/other.png")]
+    public void Unrelated_script_assets_still_require_an_entry_point(string plugin, string primary, string legacy)
+    {
+        using var zip = Zip(plugin, primary, legacy);
+        Assert.Throws<InvalidDataException>(() => PortwatchPackage.Prepare(zip, "mod.zip", Runner(), CancellationToken.None));
+    }
+
     [Fact]
     public void Vice_living_bank_link_source_is_left_for_the_creators_installer()
     {
