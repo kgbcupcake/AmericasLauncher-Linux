@@ -19,34 +19,16 @@ namespace AmericasLauncher;
 /// </summary>
 public partial class MainWindow
 {
-    /// <summary>Darner is one of the runners shown (not removed on the Runners page).</summary>
-    private bool _darnerShown;
-
-    private bool IsRunnerHidden(RunnerProfile p) =>
-        p.IsCustom ? !IsCustomSlotUsed(p.Id) : _config.HiddenRunnerIds.Contains(p.Id, StringComparer.OrdinalIgnoreCase);
-
-    /// <summary>A custom runner is shown once it was added or got a repository URL.</summary>
-    private bool IsCustomSlotUsed(string id) =>
-        _config.AddedCustomRunners.Contains(id, StringComparer.OrdinalIgnoreCase) || !string.IsNullOrWhiteSpace(CustomUrl(id));
-
     /// <summary>Builds the Launch list and the Runners page sections again from the config. Keeps the selection when it can.</summary>
     private void RefreshRunnerLists()
     {
         var selectedId = Selected?.Id ?? _config.SelectedRunnerId;
-        var visible = _profiles.Where(p => !IsRunnerHidden(p)).ToList();
-
         _launchProfiles.Clear();
-        _launchProfiles.AddRange(visible.Where(p => !IsNvidiaProfile(p)));
+        _launchProfiles.AddRange(_profiles);
         RunnerBox.ItemsSource = null;
         RunnerBox.ItemsSource = _launchProfiles;
         RunnerBox.SelectedItem = _launchProfiles.FirstOrDefault(p => p.Id == selectedId) ?? _launchProfiles.FirstOrDefault();
         RenderPortwatchRunnerCards();
-
-        var nvidiaShown = visible.Any(IsNvidiaProfile);
-        _darnerShown = nvidiaShown;
-        // No Darner entry in the sidebar: its page opens from its card on Launch (and the page's own links).
-        NvidiaNavButton.IsVisible = false;
-        if (!nvidiaShown && NvidiaNavButton.IsChecked == true) RunnersNavButton.IsChecked = true;   // its page was open
 
         RenderRunnersDirectory();
     }
@@ -61,27 +43,14 @@ public partial class MainWindow
         var query = (page.RunnersSearchBox.Text ?? "").Trim();
         bool Matches(RunnerProfile p) => query.Length == 0 || p.Name.Contains(query, StringComparison.OrdinalIgnoreCase)
             || p.RepoLabel.Contains(query, StringComparison.OrdinalIgnoreCase);
-        var visible = _profiles.Where(p => !IsRunnerHidden(p) && Matches(p)).ToList();
-        // A custom runner for a listed repository (VODKA Linux) is shown with the built-in runners, with the listed
-        // description. Display only: the runner, its id, folders and settings stay the user's own.
+        var visible = _profiles.Where(Matches).ToList();
+        // A runner of a listed repository (VODKA Linux) shows the listed description. Display only: the runner, its id,
+        // folders and settings stay the user's own.
         foreach (var p in _profiles) p.ListedDescription = null;
-        var listedOwn = new HashSet<RunnerProfile>();
         foreach (var r in ListedRunners.All.Where(r => !r.LinuxOnly || OperatingSystem.IsLinux()))
             if (ListedRunners.Existing(r, visible) is { } mine)
-            {
                 mine.ListedDescription = r.Description;
-                listedOwn.Add(mine);
-            }
-        var builtIn = visible.Where(p => !p.IsCustom || listedOwn.Contains(p)).ToList();
-        page.RunnersBuiltInList.ItemsSource = builtIn;
-        page.BuiltInRunnersEmptyText.IsVisible = builtIn.Count == 0;
-        page.BuiltInRunnersEmptyText.Text = query.Length > 0 ? "No built-in runners match this search." :
-            "No built-in runners are active. Restore one below or add your own repository.";
-        var own = visible.Where(p => p.IsCustom && !listedOwn.Contains(p)).ToList();
-        page.RunnersCustomList.ItemsSource = own;
-        var removed = _profiles.Where(p => !p.IsCustom && IsRunnerHidden(p) && Matches(p)).ToList();
-        page.RunnersRemovedList.ItemsSource = removed;
-        page.RunnersRemovedSection.IsVisible = removed.Count > 0;
+        page.RunnersCustomList.ItemsSource = visible;
         // Listed runners (VODKA Linux): offered until the user has a runner for that repository, which is then the one entry.
         var listed = ListedRunners.Offered(_profiles, OperatingSystem.IsLinux())
             .Where(r => query.Length == 0 || r.Name.Contains(query, StringComparison.OrdinalIgnoreCase)
@@ -89,9 +58,9 @@ public partial class MainWindow
         page.RunnersListedList.ItemsSource = listed;
         page.RunnersListedSection.IsVisible = listed.Count > 0;
         page.AddCustomRunnerButton.IsVisible = true;
-        page.CustomRunnersEmptyText.IsVisible = own.Count == 0;
-        page.CustomRunnersEmptyText.Text = query.Length > 0 ? "No custom runners match this search." :
-            "No custom runners yet. Add a repository above to make it available in the launcher.";
+        page.CustomRunnersEmptyText.IsVisible = visible.Count == 0;
+        page.CustomRunnersEmptyText.Text = query.Length > 0 ? "No runners match this search." :
+            "No runners yet. Install one from Community runners on Play, or add a repository above.";
         page.RunnersCountsText.Text = $"{visible.Count} runners shown";
     }
 
@@ -137,11 +106,10 @@ public partial class MainWindow
         // Your runners: what is installed on this PC, read from each runner's own folder (CNF-Vodka\vodka.exe and the
         // like), whatever PortWatch lists. Then the built-in profiles that are built, then the runners the player added.
         var installedCnf = Enum.GetValues<CnfRunner>().Where(CnfInstalledFor).ToList();
-        var pengvinInstalled = PengvinService.Available && PengvinService.InstalledExe() != null;
         var installedProfiles = _launchProfiles.Where(p => !p.IsCustom && RunnerInstalled(p)).ToList();
         var custom = _launchProfiles.Where(p => p.IsCustom).ToList();
         LaunchView.YourRunnersSection.IsVisible =
-            installedCnf.Count + (pengvinInstalled ? 1 : 0) + installedProfiles.Count + custom.Count > 0;
+            installedCnf.Count + installedProfiles.Count + custom.Count > 0;
         // Each card its own picture from the Larp Based cover: the runner's portrait (as on its page and its Community card),
         // or, when another card already has that one (VODKA Linux beside VODKA), the next picture no card in the row uses.
         var usedArt = new HashSet<(double, double, double)>();
@@ -154,9 +122,6 @@ public partial class MainWindow
             usedArt.Add(at);
             return HeroPortrait(coverArt, at);
         }
-        if (pengvinInstalled)
-            panel.Children.Add(BuildInstalledRunnerCard("PengVIn", "", "Open launcher", OpenPengvinLauncher, null,
-                ArtFor(PortwatchArtCrops["pengvin"], "pengvin"), menu: CardMenu(("Open launcher", OpenPengvinLauncher), null, ("Uninstall runner", () => _ = UninstallPengvinAsync()))));
         foreach (var cnf in installedCnf)
         {
             var running = _cnfRunning && _cnfRunningRunner == cnf;
@@ -177,6 +142,18 @@ public partial class MainWindow
                     ("Settings", () => { CnfSelectRunner(cnf); CnfNavButton.IsChecked = true; }),
                     null,
                     ("Uninstall runner", () => UninstallCnfRunner(cnf)))));
+        }
+        // VODKA (or Vodka-RDNA) not installed while a runner of the player's is based on it (VODKA Linux): that runner
+        // takes its mods, VISE and runtimes from VODKA's folder, so VODKA's card stays here with Install. PortWatch no
+        // longer lists VODKA, so without this card its page could not be reached once it was uninstalled.
+        foreach (var cnf in new[] { CnfRunner.Vodka, CnfRunner.VodkaRdna })
+        {
+            if (installedCnf.Contains(cnf)) continue;
+            if (custom.FirstOrDefault(p => RunnerBase.RunnerOf(p) == cnf) is not { } fork) continue;
+            void Install() { CnfSelectRunner(cnf); CnfNavButton.IsChecked = true; CnfInstallLast_Click(null, new RoutedEventArgs()); }
+            void Open() { CnfSelectRunner(cnf); CnfNavButton.IsChecked = true; }
+            panel.Children.Add(BuildInstalledRunnerCard(CnfDisplayName(cnf), $"Not installed · {fork.Name} uses its folder", "Install",
+                Install, Open, ArtFor(Portraits[cnf], "cnf-" + cnf), menu: CardMenu(("Install", Install), ("Settings", Open))));
         }
         foreach (var profile in installedProfiles.Concat(custom))
         {
@@ -393,52 +370,17 @@ public partial class MainWindow
         e.Handled = true;   // not a click on the card
         if (sender is not Button { Tag: RunnerProfile profile }) return;
 
-        if (profile.IsCustom)
-        {
-            var question = profile.Id.StartsWith("custom-", StringComparison.OrdinalIgnoreCase)
-                ? $"Remove \"{profile.Name}\" from the launcher? Its downloaded and built files stay on disk."
-                : string.Format(Localizer.T("Remove the Custom Runner \"{0}\"? Its GitHub URL and name are cleared and the slot is free again. Files it downloaded or built stay on disk."), profile.Name);
-            if (await LocBox.Show(question, "Runners", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
-            _config.AddedCustomRunners.RemoveAll(id => string.Equals(id, profile.Id, StringComparison.OrdinalIgnoreCase));
-            _config.CustomRunnerNames.Remove(profile.Id);
-            if (profile.Id.StartsWith("custom-", StringComparison.OrdinalIgnoreCase))
-            {
-                _config.CustomRunners.RemoveAll(p => p.Id.Equals(profile.Id, StringComparison.OrdinalIgnoreCase));
-                _profiles.Remove(profile);
-                // Its run folder (a copy of its exe and links into its base runner's folder) goes with it.
-                try { ForkRunFolder.Remove(CustomRunFolder(profile)); }
-                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Log("Could not remove its run folder: " + ex.Message); }
-            }
-            else
-            {
-                SetCustomUrl(profile.Id, "");
-                profile.GitUrl = "";
-                profile.Name = DefaultCustomName(profile.Id);
-                var (box, status) = CustomUi(profile.Id);
-                if (box != null) box.Text = "";
-                if (status != null) status.Text = "";
-            }
-        }
-        else
-        {
-            var question = string.Format(Localizer.T("Remove \"{0}\" from the launcher? It leaves the Launch list. Files it downloaded or built stay on disk, and you can restore it on this page."), profile.Name);
-            if (await LocBox.Show(question, "Runners", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
-            if (!_config.HiddenRunnerIds.Contains(profile.Id, StringComparer.OrdinalIgnoreCase))
-                _config.HiddenRunnerIds.Add(profile.Id);
-        }
+        if (await LocBox.Show($"Remove \"{profile.Name}\" from the launcher? Its downloaded and built files stay on disk.",
+                "Runners", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+        _config.CustomRunnerNames.Remove(profile.Id);
+        _config.CustomRunners.RemoveAll(p => p.Id.Equals(profile.Id, StringComparison.OrdinalIgnoreCase));
+        _profiles.Remove(profile);
+        // Its run folder (a copy of its exe and links into its base runner's folder) goes with it.
+        try { ForkRunFolder.Remove(CustomRunFolder(profile)); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Log("Could not remove its run folder: " + ex.Message); }
         _configService.Save(_config);
         RefreshRunnerLists();
-        UpdateOneClickState();
-    }
-
-    internal void RestoreRunner_Click(object? sender, RoutedEventArgs e)
-    {
-        e.Handled = true;
-        if (sender is not Button { Tag: RunnerProfile profile }) return;
-        _config.HiddenRunnerIds.RemoveAll(id => string.Equals(id, profile.Id, StringComparison.OrdinalIgnoreCase));
-        _configService.Save(_config);
-        RefreshRunnerLists();
-        UpdateOneClickState();
+        ApplyPlayLock();
     }
 
     internal async void AddCustomRunner_Click(object? sender, RoutedEventArgs e) => await AddCustomRunnerAsync();
@@ -446,8 +388,7 @@ public partial class MainWindow
     /// <summary>Add runner, filled in with a community runner's name and repository when one is given.</summary>
     private async Task AddCustomRunnerAsync(string name = "", string url = "")
     {
-        var template = _profiles.FirstOrDefault(p => p.Id == "custom");
-        if (template == null) return;
+        var template = CustomRunnerDefaults.Template();
         var answer = await AskCustomRunner(null, template, name, url);
         if (answer is not { } details) return;
         var profile = new RunnerProfile
@@ -462,7 +403,7 @@ public partial class MainWindow
         _profiles.Add(profile);
         _configService.Save(_config);
         RefreshRunnerLists();
-        UpdateOneClickState();
+        ApplyPlayLock();
     }
 
     /// <summary>
@@ -472,8 +413,8 @@ public partial class MainWindow
     /// </summary>
     internal async Task AddAndInstallRunnerAsync(string name, string url)
     {
-        var template = _profiles.FirstOrDefault(p => p.Id == "custom");
-        if (template == null || string.IsNullOrWhiteSpace(url)) return;
+        var template = CustomRunnerDefaults.Template();
+        if (string.IsNullOrWhiteSpace(url)) return;
         var question = $"Add {name} to Your runners and install it?\n\n{url}\n\n" +
                        "The launcher installs its newest published release. If the repository publishes none, it downloads the source and builds it, which takes a while. " +
                        "Runners are made by their own developers: only install the ones you trust.";
@@ -491,7 +432,7 @@ public partial class MainWindow
         _configService.Save(_config);
         Log($"[Runners] Added {name} ({url}). Installing it…");
         RefreshRunnerLists();
-        UpdateOneClickState();
+        ApplyPlayLock();
         RunnerBox.SelectedItem = profile;
         if (Selected?.Id == profile.Id) Install_Click(null, new RoutedEventArgs());
     }
@@ -513,14 +454,13 @@ public partial class MainWindow
         var question = $"Add {listed.Name} to Your runners?\n\n{listed.Description}\n\nIt uses VODKA's saves, mods and settings page. " +
                        "Nothing is downloaded until you click Install, and your selected runner stays as it is.";
         if (await LocBox.Show(question, "Runners", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
-        var template = _profiles.FirstOrDefault(p => p.Id == "custom");
-        var profile = ListedRunners.CreateProfile(listed, template?.Dependencies ?? []);
+        var profile = ListedRunners.CreateProfile(listed, CustomRunnerDefaults.Dependencies());
         _config.CustomRunners.Add(profile);
         _profiles.Add(profile);
         _configService.Save(_config);
         Log($"[Runners] Added {listed.Name} ({listed.RepoLabel}). Install it from Launch or its card when you want it.");
         RefreshRunnerLists();
-        UpdateOneClickState();
+        ApplyPlayLock();
     }
 
     internal void OpenListedRunnerRepo_Click(object? sender, RoutedEventArgs e)
@@ -552,15 +492,8 @@ public partial class MainWindow
         profile.Branch = details.Branch;
         _configService.Save(_config);
         RefreshRunnerLists();
-        UpdateOneClickState();
+        ApplyPlayLock();
     }
-
-    private static string DefaultCustomName(string id) => id.ToLowerInvariant() switch
-    {
-        "custom2" => "Custom Runner 2",
-        "custom3" => "Custom Runner 3",
-        _ => "Custom Runner 1"
-    };
 
     private sealed record CustomRunnerDetails(string Name, string Url, string IconUrl, List<string> BuildCommands, string Exe, string LaunchArgs, string BasedOn, string? Branch);
 

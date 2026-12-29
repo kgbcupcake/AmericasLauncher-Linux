@@ -19,7 +19,6 @@
             </StackPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" Margin="20,0,16,0" VerticalAlignment="Center">
                 <Button x:Name="PortwatchSourceButton" Classes="ModSource Active" Theme="{StaticResource SecondaryButton}" Content="Portwatch" Click="PortwatchSource_Click"/>
-                <Button x:Name="Gta6ModsSourceButton" Classes="ModSource" Theme="{StaticResource SecondaryButton}" Content="GTA6 Mods" Click="Gta6ModsSource_Click"/>
             </StackPanel>
             <Border Grid.Column="2" Classes="ModSearch" MaxWidth="360" MinWidth="150" Height="44" Margin="0,0,16,0"
                     HorizontalAlignment="Right" VerticalAlignment="Center">
@@ -51,8 +50,6 @@
             </Button>
         </Grid>
         <ContentControl x:Name="PortwatchBrowserHost" Grid.Row="2" Margin="0,18,12,16" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/>
-        <ContentControl x:Name="Gta6ModsHost" Grid.Row="2" IsVisible="False" Margin="0,18,12,16"
-                        HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/>
         <!-- Retained controls back the dedicated installers and update status. -->
         <StackPanel IsVisible="False">
 

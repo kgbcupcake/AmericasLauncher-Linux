@@ -148,7 +148,7 @@ public partial class MainWindow
                 SuspectNote(null);
                 return;
             }
-            await SuspectPackage.InstallAsync(NvidiaHttp, release, CnfLog, note => Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+            await SuspectPackage.InstallAsync(SharedHttp, release, CnfLog, note => Avalonia.Threading.Dispatcher.UIThread.Post(() =>
                 SuspectNote(Localizer.T("Downloading VIctory Suspect...") + "  " + note)));
             SuspectNote(null);
             if (await LocBox.Show(Localizer.T("VIctory Suspect's launcher is installed. Open it now?"), SuspectTitle, MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)

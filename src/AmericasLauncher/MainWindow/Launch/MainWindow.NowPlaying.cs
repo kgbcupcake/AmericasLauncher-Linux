@@ -58,9 +58,6 @@ public partial class MainWindow
                 () => _cnfCts?.Cancel(), () => { CnfNavButton.IsChecked = true; CnfSelectRunner(runner); },
                 Portraits.TryGetValue(runner, out var at) ? at : null);
         }
-        if (_nvidiaRunning && !_nvQueueRunning)
-            return new PlayingGame("darner", "Darner", string.IsNullOrEmpty(_config.NvidiaTag) ? null : _config.NvidiaTag, NvidiaExe,
-                _config.NvidiaFolder, AutoSaveSavesFolder(AutoSaveDarner), () => _nvidiaCts?.Cancel(), () => NvidiaNavButton.IsChecked = true, DarnerPortrait);
         if (_launchCts != null)
         {
             var profile = _launchProfile ?? Selected;
@@ -97,8 +94,6 @@ public partial class MainWindow
         Lock(CnfPlayProButton);
         Lock(CnfPlayLowSpecButton);
         Lock(CnfPlayHighEndButton);
-        Lock(NvidiaFramegenButton);
-        Lock(OneClickPlayButton);
         Lock(FoxHoundOpenButton);
         if (_launchCts == null) Lock(LaunchButton);
     }
@@ -109,8 +104,7 @@ public partial class MainWindow
         if (_nowTicks % 3 == 0) await DetectFoundGameAsync();
         var game = CurrentGame();
         // Installed mods' companion programs (a Discord bridge) run while their runner's game does, however it started.
-        // Darner's preload is not a game a mod's companion follows.
-        CompanionPrograms.Sync(game?.Kind == "darner" ? null : game?.Exe, Log);
+        CompanionPrograms.Sync(game?.Exe, Log);
         var key = game == null ? null : game.Kind + ":" + game.Name;
         if (key != _nowKey)
         {
@@ -124,9 +118,8 @@ public partial class MainWindow
                 // The game has ended: the pages put their own buttons back.
                 GameScreen.IsVisible = false;
                 UpdateCnfState();
-                UpdateNvidiaState();
                 UpdateFoxHoundState();
-                UpdateOneClickState();
+                ApplyPlayLock();
                 UpdateRunnerLegendAndButtons(Selected);
             }
             else
@@ -158,7 +151,7 @@ public partial class MainWindow
     /// <summary>The log box of the page whose game runs, so its lines also go to the game screen.</summary>
     private AnsiLogBox? GameLogSource => CurrentGame()?.Kind switch
     {
-        "cnf" => CnfLogBox, "darner" => NvidiaLogBox, "launch" => LogBox, _ => null,
+        "cnf" => CnfLogBox, "launch" => LogBox, _ => null,
     };
 
     // ---- The bar and the game screen -------------------------------------------------------------------------------
@@ -201,7 +194,7 @@ public partial class MainWindow
         GameScreenArt.Background = game.Portrait is { } at ? HeroPortrait(cover, at) : new ImageBrush(cover) { Stretch = Stretch.UniformToFill };
         if (_gameScreenArtPlaced) return;
         _gameScreenArtPlaced = true;
-        HeroArt(GameScreenHero, GameScreenArt, GameScreenHeroText, cover, DarnerPortrait);
+        HeroArt(GameScreenHero, GameScreenArt, GameScreenHeroText, cover, BoatPortrait);
         // HeroArt sets the Darner picture: put the running game's back.
         GameScreenArt.Background = game.Portrait is { } again ? HeroPortrait(cover, again) : new ImageBrush(cover) { Stretch = Stretch.UniformToFill };
     }
@@ -276,7 +269,6 @@ public partial class MainWindow
             var folder = CnfFolderFor(runner);
             known.Add(new KnownGame(CnfDisplayName(runner), CnfExeFor(runner), folder, CnfSavesIn(folder), Portraits.TryGetValue(runner, out var at) ? at : null));
         }
-        if (NvidiaExe.Length > 0) known.Add(new KnownGame("Darner", NvidiaExe, _config.NvidiaFolder, AutoSaveSavesFolder(AutoSaveDarner), DarnerPortrait));
         foreach (var profile in _launchProfiles)
         {
             try
@@ -301,7 +293,7 @@ public partial class MainWindow
                 return;
             }
             // A game of the launcher's own is followed already; one that just ended takes a moment to go.
-            if (_found != null || _cnfRunning || _launchCts != null || (_nvidiaRunning && !_nvQueueRunning)
+            if (_found != null || _cnfRunning || _launchCts != null
                 || DateTime.UtcNow - _ownGameEndedUtc < TimeSpan.FromSeconds(10)) return;
             var known = KnownGames();
             // Proton's start.exe wrappers left behind by games that ended: Discord reads their command lines and shows

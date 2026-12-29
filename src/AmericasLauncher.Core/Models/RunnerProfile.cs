@@ -130,21 +130,6 @@ public sealed class RunnerProfile : INotifyPropertyChanged
         }
     }
 
-    /// <summary>The "Add Custom Runner" entry at the end of the Launch list: not a runner, never selected.</summary>
-    public const string AddCustomItemId = "__add_custom";
-
-    [JsonIgnore] public bool IsAddItem => Id == AddCustomItemId;
-
-    /// <summary>
-    /// Darner, FoxHound and ReVIctory: they come as a release, so the generic runner code (git, build, launch) skips
-    /// them. Darner is installed, started and set up by its own page (Launch > Darner) and is listed on Launch too;
-    /// FoxHound and ReVIctory have no page and are handled on the Launch page alone.
-    /// </summary>
-    [JsonIgnore] public bool IsPageRunner => Id.Equals("nvidia", StringComparison.OrdinalIgnoreCase)
-        || Id.Equals("foxhound", StringComparison.OrdinalIgnoreCase)
-        || Id.Equals("revictory", StringComparison.OrdinalIgnoreCase)
-        || Id.Equals("minixs", StringComparison.OrdinalIgnoreCase);
-
     /// <summary>Who made it, shown after the name on the Launch page ("  by ..."). Empty for most runners.</summary>
     [JsonIgnore] public string Author { get; set; } = "";
 
@@ -202,9 +187,6 @@ public sealed class RunnerProfile : INotifyPropertyChanged
     public RecommendedPreset? PresetFor(string gpu) =>
         Recommended.TryGetValue(gpu, out var p) ? p : Recommended.TryGetValue("both", out var b) ? b : null;
 
-    /// <summary>The card the runner is best with, from its "Best with ..." note; AMD when unknown.</summary>
-    [JsonIgnore] public string DefaultGpu =>
-        (Notes ?? "").Contains("Nvidia", StringComparison.OrdinalIgnoreCase) ? "nvidia" : "amd";
    
     /// <summary>Arguments for the built executable. Supports {gameFolder} and {gameExe}.</summary>
     [JsonPropertyName("launchArgs")] public string LaunchArgs { get; set; } = "";

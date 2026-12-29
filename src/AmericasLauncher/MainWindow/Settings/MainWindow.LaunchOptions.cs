@@ -23,7 +23,7 @@ public partial class MainWindow
     /// <summary>
     /// Fills the runner dropdown with every runner and shows one runner's settings: the one already shown, else
     /// the runner selected on the Launch page, else the first one. The list is read each time Settings opens:
-    /// the Launch page's runners, every Darner build this PC keeps, FoxHound and the Custom Runners.
+    /// the Launch page's runners and FoxHound.
     /// A runner that is not installed yet is listed too: its options are kept for when it is.
     /// </summary>
     private void LoadLaunchOptionsEditor()
@@ -31,11 +31,7 @@ public partial class MainWindow
         FlushLaunchOptionsSave();
         LaunchEnvRows.ItemsSource = _envRows;
 
-        var installed = _launchProfiles.Where(p => !IsCustomId(p.Id))
-            .Concat(DarnerLaunchEntries())
-            .Append(_foxHoundEntry)
-            .Concat(_launchProfiles.Where(p => IsCustomId(p.Id)))
-            .ToList();
+        var installed = _launchProfiles.Append(_foxHoundEntry).ToList();
         var requested = _launchOptionsTarget;
         _launchOptionsTarget = null;
         var target = installed.FirstOrDefault(p => p.Id == requested?.Id)
@@ -68,32 +64,10 @@ public partial class MainWindow
         ShowLaunchOptions(target);
     }
 
-    /// <summary>Launch options are kept under this id for FoxHound (it is a program of its own, not in runners.json).</summary>
+    /// <summary>Launch options are kept under this id for FoxHound (it is a program of its own, not one of the runners).</summary>
     private const string FoxHoundOptionsId = "foxhound";
 
     private readonly RunnerProfile _foxHoundEntry = new() { Id = FoxHoundOptionsId, Name = "FoxHound" };
-
-    /// <summary>The id a Darner build's launch options are kept under: each build has its own.</summary>
-    private static string DarnerOptionsId(RunnerBuild? build) => build == null ? "nvidia" : "nvidia:" + build.Sha256;
-
-    private static bool IsDarnerOptionsId(string? id) =>
-        id != null && (id.Equals("nvidia", StringComparison.OrdinalIgnoreCase) || id.StartsWith("nvidia:", StringComparison.OrdinalIgnoreCase));
-
-    /// <summary>
-    /// One dropdown entry for each Darner build the launcher keeps (read from the build list, in the Darner page's
-    /// order: the build in use first), or a single "Darner" entry while there is no build yet.
-    /// </summary>
-    private List<RunnerProfile> DarnerLaunchEntries()
-    {
-        var active = NvActiveBuild();
-        var entries = NvBuilds.Builds
-            .OrderByDescending(b => b == active)
-            .ThenByDescending(b => NvSortKey(b.Name), StringComparer.OrdinalIgnoreCase)
-            .Select(b => new RunnerProfile { Id = DarnerOptionsId(b), Name = "Darner: " + b.Name })
-            .ToList();
-        if (entries.Count == 0) entries.Add(new RunnerProfile { Id = DarnerOptionsId(null), Name = "Darner" });
-        return entries;
-    }
 
     /// <summary>Loads one runner's saved launch options into the editor.</summary>
     private void ShowLaunchOptions(RunnerProfile profile)
@@ -124,14 +98,6 @@ public partial class MainWindow
 
         // A fork of VODKA (or Vodka-RDNA) has its own runner page, shaped like that runner's.
         if (CnfSelectCustom(profile)) return;
-
-        if (IsCustomId(profile.Id))
-        {
-            if (SettingsNavButton.IsChecked != true) SettingsNavButton.IsChecked = true;
-            CustomRunnersExpander.IsExpanded = true;
-            Dispatcher.UIThread.Post(() => CustomRunnerCard.BringIntoView(), DispatcherPriority.Loaded);
-            return;
-        }
 
         FlushLaunchOptionsSave();
         _launchOptionsTarget = profile;   // the editor switches to it when it next loads

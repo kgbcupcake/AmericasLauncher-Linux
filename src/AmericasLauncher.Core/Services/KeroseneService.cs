@@ -39,9 +39,6 @@ public static class KeroseneService
     /// <summary>Where the downloaded packages are kept, one folder per release tag and zip.</summary>
     public static string Root => Path.Combine(LocalApp, "AmericasLauncher", "kerosene");
 
-    /// <summary>Kerosene's own list of every folder it is installed in (written by its installer).</summary>
-    public static string InstallsFile => Path.Combine(LocalApp, "Kerosene", "installs.txt");
-
     public enum Kind { Victory, Larp }
 
     public sealed record Release(string Tag, string VictoryUrl, string LarpUrl, string SumsUrl);
@@ -116,18 +113,6 @@ public static class KeroseneService
 
         return FindInstallerFolder(pkg)
             ?? throw new InvalidOperationException("install.bat was not found in the Kerosene zip.");
-    }
-
-    /// <summary>The copies Kerosene's installer has recorded (one line each). Empty when there are none.</summary>
-    public static List<string> InstalledEntries()
-    {
-        try
-        {
-            return File.Exists(InstallsFile)
-                ? File.ReadAllLines(InstallsFile).Select(l => l.Trim()).Where(l => l.Length > 0).ToList()
-                : new List<string>();
-        }
-        catch (IOException) { return new List<string>(); }
     }
 
     /// <summary>The line in a sha256sum-style list ("hash  name" or "hash *name") for the given file name.</summary>

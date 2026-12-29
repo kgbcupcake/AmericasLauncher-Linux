@@ -9,12 +9,8 @@
  </UserControl.Styles>
  <ScrollViewer VerticalScrollBarVisibility="Auto">
   <StackPanel Spacing="20" Margin="0,4,0,12" MaxWidth="1680" HorizontalAlignment="Stretch">
-            <!-- Kept for existing setup/profile workflows that still store their state in MainWindow. -->
+            <!-- The play profiles' list: saved profiles still start from the command line (the profile option). -->
             <StackPanel IsVisible="False">
-                <TextBlock x:Name="OneClickInfoText"/><TextBlock x:Name="OneClickStatusText"/>
-                <Button x:Name="OneClickSetupButton"/><Button x:Name="OneClickCheckButton"/><Button x:Name="OneClickBuildButton"/><Button x:Name="OneClickPlayButton"/>
-                <Button x:Name="OneClickGearButton"/><Button x:Name="OneClickChangeButton"/><Button x:Name="OneClickNewButton"/><Button x:Name="OneClickDeleteButton"/>
-                <Popup x:Name="OneClickMenu"/>
                 <StackPanel x:Name="ProfilesPanel"/><TextBlock x:Name="ProfilesEmptyText"/><Button x:Name="ProfileSaveButton"/>
             </StackPanel>
 

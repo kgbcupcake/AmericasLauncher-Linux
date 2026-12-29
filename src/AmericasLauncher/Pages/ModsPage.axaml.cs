@@ -14,7 +14,6 @@ namespace AmericasLauncher.Pages;
 /// </summary>
 public partial class ModsPage : UserControl
 {
-    private Gta6ModsBrowser? _gta6ModsBrowser;
     public ModsPage()
     {
         InitializeComponent();
@@ -37,35 +36,20 @@ public partial class ModsPage : UserControl
     {
         var text = ModSearchBox?.Text ?? "";
         if (PortwatchBrowserHost.IsVisible && PortwatchBrowserHost.Content is PortwatchBrowser portwatch) portwatch.SetSearch(text);
-        if (Gta6ModsHost.IsVisible) _gta6ModsBrowser?.SetSearch(text);
     }
 
     private static MainWindow? Host => MainWindow.Current;
 
-    private void PortwatchSource_Click(object? sender, RoutedEventArgs e) => ShowSource(showPortwatch: true);
-    private void Gta6ModsSource_Click(object? sender, RoutedEventArgs e) => ShowSource(showPortwatch: false);
-
-    private void ShowSource(bool showPortwatch)
+    // GTA6 Mods' tab is gone: gta6-mods.fr closed its catalog to apps (12/29/2026). PortWatch is the one catalog.
+    private void PortwatchSource_Click(object? sender, RoutedEventArgs e)
     {
-        PortwatchBrowserHost.IsVisible = showPortwatch;
-        Gta6ModsHost.IsVisible = !showPortwatch;
-        PortwatchSourceButton.Classes.Set("Active", showPortwatch);
-        Gta6ModsSourceButton.Classes.Set("Active", !showPortwatch);
-        if (!showPortwatch && _gta6ModsBrowser == null)
-        {
-            _gta6ModsBrowser = new Gta6ModsBrowser(
-                () => Host?.Gta6ModsRunners() ?? [],
-                (mod, build, path) => Host?.InstallGta6ModsFileAsync(mod, build, path) ?? Task.CompletedTask);
-            Gta6ModsHost.Content = _gta6ModsBrowser;
-            _ = _gta6ModsBrowser.InitializeAsync();
-        }
+        PortwatchBrowserHost.IsVisible = true;
+        PortwatchSourceButton.Classes.Set("Active", true);
         PushSearch();
     }
 
     private void CnfModsOpen_Click(object? sender, RoutedEventArgs e) => Host?.CnfModsOpen_Click(sender!, e);
     private void CnfCommunityModsOpen_Click(object? sender, RoutedEventArgs e) => Host?.CnfCommunityModsOpen_Click(sender!, e);
-    private void ModsOpen_Click(object? sender, RoutedEventArgs e) => Host?.ModsOpen_Click(sender!, e);
-    private void ModsRefresh_Click(object? sender, RoutedEventArgs e) => Host?.ModsRefresh_Click(sender!, e);
     private void ModsVicOpen_Click(object? sender, RoutedEventArgs e) => Host?.ModsVicOpen_Click(sender!, e);
     private void BogdyAddMod_Click(object? sender, RoutedEventArgs e) => Host?.BogdyAddMod_Click(sender, e);
     private void RunWindowsProgram_Click(object? sender, RoutedEventArgs e) => Host?.RunWindowsProgram_Click(sender, e);

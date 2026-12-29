@@ -6,7 +6,7 @@ using AmericasLauncher.Services;
 namespace AmericasLauncher;
 
 /// <summary>
-/// Update badges for the runners. The runners installed from a release (Darner, FoxHound, Original CNF, Larpcity) are
+/// Update badges for the runners. The runners installed from a release (FoxHound, Original CNF, Larpcity) are
 /// looked up with the other watches (<see cref="WatchAsync"/>: shortly after the start, then every 30 minutes). When one
 /// is behind its newest release, an "Update" badge shows beside its page in the sidebar (and on its CNF card), and a
 /// desktop notification says so once per release. The VIctory-based runners get their badge on Launch from their
@@ -15,7 +15,6 @@ namespace AmericasLauncher;
 /// </summary>
 public partial class MainWindow
 {
-    private const string DarnerReleaseKey = "darner";
     private const string FoxHoundReleaseKey = "foxhound";
     private const string CnfReleaseKey = "cnf";
     private const string CnfCommunityReleaseKey = "cnf-community";
@@ -31,7 +30,6 @@ public partial class MainWindow
 
     private (string Key, string Name, string Installed)[] ReleaseRunners() =>
     [
-        (DarnerReleaseKey, "Darner", _config.NvidiaTag),
         (FoxHoundReleaseKey, "FoxHound", _config.FoxHoundTag),
         (CnfReleaseKey, "Original CNF", _config.CnfTag),
         (CnfCommunityReleaseKey, "Larpcity (Community)", _config.CnfCommunityTag),
@@ -53,7 +51,6 @@ public partial class MainWindow
 
     private async Task<string> LatestReleaseTagAsync(string key) => key switch
     {
-        DarnerReleaseKey => (await GetLatestNvidiaAsync()).Tag,
         FoxHoundReleaseKey => (await GetLatestFoxHoundAsync()).Tag,
         CnfReleaseKey => JsonText(await GetCnfApiAsync("releases/latest"), "tag_name"),
         CnfVodkaReleaseKey => JsonText(await GetVodkaAsync("releases/latest", "releases/latest"), "tag_name"),
@@ -102,8 +99,7 @@ public partial class MainWindow
     private void RefreshUpdateBadges()
     {
         RefreshHomeUpdates();
-        if (DarnerUpdateBadge == null) return;
-        var darner = NewerRelease(DarnerReleaseKey, _config.NvidiaTag);
+        if (FoxHoundUpdateBadge == null) return;
         var fox = NewerRelease(FoxHoundReleaseKey, _config.FoxHoundTag);
         var cnf = NewerRelease(CnfReleaseKey, _config.CnfTag);
         var community = NewerRelease(CnfCommunityReleaseKey, _config.CnfCommunityTag);
@@ -114,7 +110,6 @@ public partial class MainWindow
         var miniXs = NewerRelease(CnfMiniXsReleaseKey, _config.CnfMiniXsTag);
         var lmb = NewerRelease(CnfLmbReleaseKey, _config.CnfLmbTag);
 
-        SetUpdateBadge(DarnerUpdateBadge, darner == null ? null : $"Darner: {_config.NvidiaTag} -> {darner}");
         SetUpdateBadge(FoxHoundUpdateBadge, fox == null ? null : $"FoxHound: {_config.FoxHoundTag} -> {fox}");
         var cnfLines = new List<string>();
         if (cnf != null) cnfLines.Add($"Original CNF: {_config.CnfTag} -> {cnf}");

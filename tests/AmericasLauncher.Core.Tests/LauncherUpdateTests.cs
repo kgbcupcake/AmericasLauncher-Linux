@@ -50,7 +50,7 @@ public sealed class LauncherUpdateTests : IDisposable
         var exe = Path.Combine(publish, "AmericasLauncher");
         File.WriteAllText(exe, "#!/bin/sh\n");
         File.SetUnixFileMode(exe, (UnixFileMode)0b111_101_101);
-        File.WriteAllText(Path.Combine(publish, "Data", "runners.json"), "[]");
+        File.WriteAllText(Path.Combine(publish, "Data", "notes.txt"), "data");
         var package = Path.Combine(_root, "AmericasLauncher-v2.2.0-linux-x64.tar.gz");
         using (var file = File.Create(package))
         using (var gzip = new GZipStream(file, CompressionLevel.Fastest))
@@ -61,7 +61,7 @@ public sealed class LauncherUpdateTests : IDisposable
         var root = LauncherUpdateService.FindAppRoot(staging);
         Assert.Equal(staging, root);
         Assert.True(File.GetUnixFileMode(Path.Combine(staging, "AmericasLauncher")).HasFlag(UnixFileMode.UserExecute));
-        Assert.True(File.Exists(Path.Combine(staging, "Data", "runners.json")));
+        Assert.True(File.Exists(Path.Combine(staging, "Data", "notes.txt")));
     }
 
     [Fact]
@@ -73,13 +73,13 @@ public sealed class LauncherUpdateTests : IDisposable
         Directory.CreateDirectory(Path.Combine(update, "Data"));
         File.WriteAllText(Path.Combine(install, "AmericasLauncher.dll"), "old");
         File.WriteAllText(Path.Combine(update, "AmericasLauncher.dll"), "new");
-        File.Copy(Path.Combine(AppContext.BaseDirectory, "Data", "runners.json"), Path.Combine(update, "Data", "runners.json"));
+        File.WriteAllText(Path.Combine(update, "Data", "notes.txt"), "data");
 
         LauncherUpdateService.Apply(update, install);
 
         Assert.Equal("new", File.ReadAllText(Path.Combine(install, "AmericasLauncher.dll")));
         Assert.Equal("old", File.ReadAllText(Path.Combine(install, "AmericasLauncher.dll.update-old")));
-        Assert.True(File.Exists(Path.Combine(install, "Data", "runners.json")));
+        Assert.Equal("data", File.ReadAllText(Path.Combine(install, "Data", "notes.txt")));
     }
 
     [Fact]

@@ -15,10 +15,9 @@ namespace AmericasLauncher;
 /// <summary>PortWatch's ten currently tested builds, shown as cards on Launch.</summary>
 public partial class MainWindow
 {
-    /// <param name="Pengvin">PengVIn's card: installed by its own signed installer and opened in its own launcher.</param>
-    private sealed record LaunchCatalogEntry(PortwatchLeaderboardBuild Build, RunnerProfile? Profile, CnfRunner? Cnf, bool Pengvin = false)
+    private sealed record LaunchCatalogEntry(PortwatchLeaderboardBuild Build, RunnerProfile? Profile, CnfRunner? Cnf)
     {
-        public bool Supported => Profile != null || Cnf != null || Pengvin;
+        public bool Supported => Profile != null || Cnf != null;
     }
 
     private IReadOnlyList<PortwatchLeaderboardBuild> _launchCatalog = [];
@@ -48,7 +47,9 @@ public partial class MainWindow
         RunnerCatalogCount.Text = "";
         try
         {
-            _launchCatalog = await new PortwatchClient().FetchLeaderboardAsync(CancellationToken.None);
+            // Runners shared over Radicle (PengVIn) are not offered: the launcher no longer works with Radicle at all.
+            _launchCatalog = (await new PortwatchClient().FetchLeaderboardAsync(CancellationToken.None))
+                .Where(b => !IsRadicleRunner(b)).ToList();
             RunnerCatalogStatus.Text = "PortWatch Popular runners · Install and play are available where this launcher has a supported setup.";
         }
         catch (Exception ex) when (ex is IOException or HttpRequestException or InvalidDataException or System.Text.Json.JsonException)
@@ -120,12 +121,11 @@ public partial class MainWindow
             ? $"RECOMMENDED FOR {_launchCatalogFilter.ToUpperInvariant()}  ·  " : "";
 
     private static readonly string[] DefaultPortwatchLaunchIds =
-    ["pengvin", "vodka", "victory-bogdy", "larp-more-better", "vodka-rdna", "darlinglucia", "larp-amd", "victoryx", "cnf", "kelvaroq"];
+    ["vodka", "victory-bogdy", "larp-more-better", "vodka-rdna", "darlinglucia", "larp-amd", "victoryx", "cnf", "kelvaroq"];
 
     // Distinct crops from the Larp Based cover, used when PortWatch has no runner icon.
     private static readonly Dictionary<string, (double X, double Y, double Side)> PortwatchArtCrops = new(StringComparer.OrdinalIgnoreCase)
     {
-        ["pengvin"] = (990, 155, 300),
         ["vodka"] = Portraits[CnfRunner.Vodka],
         ["victory-bogdy"] = Portraits[CnfRunner.Bogdy],
         ["larp-more-better"] = Portraits[CnfRunner.Original],
@@ -334,7 +334,6 @@ public partial class MainWindow
         if (string.Equals(build.Id, "victory-bogdy", StringComparison.OrdinalIgnoreCase)
             && string.IsNullOrWhiteSpace(build.Repo))
             build = build with { Repo = BogdyPackage.PageUrl };
-        if (PengvinService.Available && PengvinService.IsPengvin(build.Id, build.Repo)) return new(build, null, null, Pengvin: true);
         var cnf = CnfRunnerFor(build);
         if (cnf is { } knownCnf) return new(build, null, knownCnf);
         var profile = _launchProfiles.FirstOrDefault(p => p.HasGitUrl && string.Equals(
@@ -369,7 +368,6 @@ public partial class MainWindow
 
     private bool IsLaunchCatalogInstalled(LaunchCatalogEntry entry)
     {
-        if (entry.Pengvin) return PengvinService.InstalledExe() != null;
         if (entry.Profile is { } profile) return RunnerInstalled(profile);
         if (entry.Cnf is not { } runner) return false;
         var previous = CnfActive;
@@ -377,7 +375,7 @@ public partial class MainWindow
         finally { CnfActive = previous; }
     }
 
-    private bool IsLaunchCatalogRunning(LaunchCatalogEntry entry) => !entry.Pengvin && entry.Profile is { } profile
+    private bool IsLaunchCatalogRunning(LaunchCatalogEntry entry) => entry.Profile is { } profile
         ? _launchProfile?.Id == profile.Id && _launchCts != null
         : entry.Cnf is { } cnf && _cnfRunning && _cnfRunningRunner == cnf;
 
@@ -457,18 +455,13 @@ public partial class MainWindow
 
         if (entry.Supported)
         {
-            var installing = entry.Pengvin ? _pengvinStage : null;
             var primary = new Button
             {
-                Content = installing ?? (IsLaunchCatalogRunning(entry) ? "Stop" : IsLaunchCatalogInstalled(entry) ? "Play" : "Install / Update"),
+                Content = IsLaunchCatalogRunning(entry) ? "Stop" : IsLaunchCatalogInstalled(entry) ? "Play" : "Install / Update",
                 Theme = Dialogs.Theme(IsLaunchCatalogRunning(entry) ? "PatriotRedButton" : IsLaunchCatalogInstalled(entry) ? "PlayButton" : "PatriotBlueButton"),
                 Padding = new Thickness(10, 5), Tag = entry, Margin = new Thickness(6, 0, 0, 0),
-                IsEnabled = entry.Pengvin ? installing == null : !_cnfBusy
+                IsEnabled = !_cnfBusy
             };
-            if (entry.Pengvin)
-                ToolTip.SetTip(primary, IsLaunchCatalogInstalled(entry)
-                    ? "Opens PengVIn's own launcher. It keeps PengVIn up to date."
-                    : "Installs PengVIn with its signed installer. It builds from source, which takes a while.");
             if (IsInstallingRunner(entry.Profile))
             {
                 // Its Install / Update is running: the button stops it (the download, or the build).
@@ -532,22 +525,13 @@ public partial class MainWindow
         var menu = new ContextMenu();
         void Add(string name, Action action)
         {
-            var item = new MenuItem { Header = name, IsEnabled = !_cnfBusy || entry.Pengvin };
+            var item = new MenuItem { Header = name, IsEnabled = !_cnfBusy };
             item.Click += (_, _) => action();
             menu.Items.Add(item);
         }
         var asButton = new Button { Tag = entry };
 
-        if (entry.Pengvin)
-        {
-            if (IsLaunchCatalogInstalled(entry))
-            {
-                Add("Open launcher", OpenPengvinLauncher);
-                Add("Uninstall runner", () => _ = UninstallPengvinAsync());
-            }
-            else Add("Install runner", () => PortwatchLaunchInstall_Click(asButton, new RoutedEventArgs()));
-        }
-        else if (entry.Supported)
+        if (entry.Supported)
         {
             if (IsLaunchCatalogInstalled(entry))
             {
@@ -598,11 +582,7 @@ public partial class MainWindow
 
     private void OpenLaunchRunnerSettings(LaunchCatalogEntry entry)
     {
-        if (entry.Pengvin)
-        {
-            if (PengvinService.InstalledExe() != null) OpenPengvinLauncher();
-        }
-        else if (entry.Cnf is { } cnf)
+        if (entry.Cnf is { } cnf)
         {
             CnfSelectRunner(cnf);
             CnfNavButton.IsChecked = true;
@@ -632,7 +612,7 @@ public partial class MainWindow
             new TextBlock
             {
                 Text = "The repository this card links to and matches your runners by. " +
-                       "GitHub, Codeberg, Codefloe, GTAHub, LarpCity, VIctory - Bogdy and Radicle (rad:…@iris.radicle.network) repositories are accepted.",
+                       "GitHub, Codeberg, Codefloe, GTAHub, LarpCity and VIctory - Bogdy repositories are accepted.",
                 FontSize = 12.5, Foreground = Dialogs.Hex("#94A3B8"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 0)
             },
             box,
@@ -663,7 +643,7 @@ public partial class MainWindow
                 error.IsVisible = true;
                 return;
             }
-            // owner/name and Radicle ids stay as typed; any other address is kept as its full https link.
+            // owner/name stays as typed; any other address is kept as its full https link.
             result = BuildLaunchRepoUrl(value) != null ? value : url;
             dialog.Close();
         }
@@ -714,11 +694,6 @@ public partial class MainWindow
     internal void PortwatchLaunchInstall_Click(object? sender, RoutedEventArgs e)
     {
         if (sender is not Button { Tag: LaunchCatalogEntry entry } || !entry.Supported) return;
-        if (entry.Pengvin)
-        {
-            _ = InstallPengvinAsync();
-            return;
-        }
         if (entry.Profile is { } profile)
         {
             RunnerBox.SelectedItem = profile;
@@ -734,11 +709,6 @@ public partial class MainWindow
     internal void PortwatchLaunchPlay_Click(object? sender, RoutedEventArgs e)
     {
         if (sender is not Button { Tag: LaunchCatalogEntry entry }) return;
-        if (entry.Pengvin)
-        {
-            OpenPengvinLauncher();
-            return;
-        }
         if (entry.Profile is { } profile)
         {
             RunnerBox.SelectedItem = profile;
@@ -776,7 +746,8 @@ public partial class MainWindow
         if (!value.Contains("://", StringComparison.Ordinal)) value = "https://" + value;
         if (!Uri.TryCreate(value, UriKind.Absolute, out var uri) || uri.Scheme != Uri.UriSchemeHttps
             || uri.UserInfo.Length > 0 || uri.HostNameType != UriHostNameType.Dns || !uri.Host.Contains('.')
-            || uri.Host.EndsWith(".local", StringComparison.OrdinalIgnoreCase) || uri.Host.EndsWith(".localhost", StringComparison.OrdinalIgnoreCase))
+            || uri.Host.EndsWith(".local", StringComparison.OrdinalIgnoreCase) || uri.Host.EndsWith(".localhost", StringComparison.OrdinalIgnoreCase)
+            || IsRadicleHost(uri.Host))
             return null;
         return uri.GetLeftPart(UriPartial.Path).TrimEnd('/');
     }
@@ -795,10 +766,23 @@ public partial class MainWindow
             return uri.GetLeftPart(UriPartial.Path).TrimEnd('/');
         if (System.Text.RegularExpressions.Regex.IsMatch(value, @"\A(?:github\.com|codefloe\.com|codeberg\.org|git\.gtahub\.st|git\.larpcity\.xyz|git\.victorybogdy\.com)/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+\z", System.Text.RegularExpressions.RegexOptions.IgnoreCase))
             return "https://" + value;
-        if (System.Text.RegularExpressions.Regex.IsMatch(value, @"\Arad:[z1-9A-HJ-NP-Za-km-z]{10,80}@iris\.radicle\.network\z", System.Text.RegularExpressions.RegexOptions.IgnoreCase))
-            return "https://radicle.network/nodes/iris.radicle.network/" + value.Split('@')[0];
         return null;
     }
+
+    /// <summary>A runner shared over Radicle (PengVIn): its id, a rad: repository or a Radicle website.</summary>
+    private static bool IsRadicleRunner(PortwatchLeaderboardBuild build)
+    {
+        if (string.Equals(build.Id, "pengvin", StringComparison.OrdinalIgnoreCase)) return true;
+        var repo = (build.Repo ?? "").Trim();
+        if (repo.StartsWith("rad:", StringComparison.OrdinalIgnoreCase)) return true;
+        return Uri.TryCreate(repo.Contains("://", StringComparison.Ordinal) ? repo : "https://" + repo, UriKind.Absolute, out var uri)
+               && IsRadicleHost(uri.Host);
+    }
+
+    private static bool IsRadicleHost(string host) =>
+        host.Equals("radicle.network", StringComparison.OrdinalIgnoreCase) || host.EndsWith(".radicle.network", StringComparison.OrdinalIgnoreCase)
+        || host.Equals("radicle.xyz", StringComparison.OrdinalIgnoreCase) || host.EndsWith(".radicle.xyz", StringComparison.OrdinalIgnoreCase)
+        || host.Equals("radicle.dev", StringComparison.OrdinalIgnoreCase) || host.EndsWith(".radicle.dev", StringComparison.OrdinalIgnoreCase);
 
     private static string LaunchCreator(PortwatchLeaderboardBuild build)
     {

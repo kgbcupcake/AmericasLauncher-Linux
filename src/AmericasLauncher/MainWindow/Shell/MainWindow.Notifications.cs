@@ -74,7 +74,7 @@ public partial class MainWindow
     {
         if (LinuxPlatform.FindTool("git") == null) return;
         var updated = new List<string>();
-        foreach (var runner in _launchProfiles.Where(p => !IsLeila(p)))
+        foreach (var runner in _launchProfiles)
         {
             var remote = await _runners.NewRemoteRevisionAsync(runner);
             if (remote.Length == 0) continue;

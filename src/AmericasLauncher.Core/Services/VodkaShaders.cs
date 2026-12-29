@@ -18,9 +18,13 @@ public static class VodkaShaders
 {
     public const string Folder = "shader-replace";
     public const string ManifestFile = "shader-pack-manifest.json";
-    /// <summary>Where VODKA's newest release is asked for, in order: its home on git.gtahub.st, then GitHub.</summary>
+    /// <summary>Where VODKA's newest release is asked for, in order: its home on git.gtahub.st, then GitHub, then VODKA
+    /// Linux's releases (the same vodka-win64.zip and SHA256SUMS.txt) now that VODKA's own repository is gone.</summary>
     private static readonly string[] LatestApis =
-        ["https://git.gtahub.st/api/v1/repos/skuza/vodka/releases/latest", "https://api.github.com/repos/skuza-oss/vodka/releases/latest"];
+    [
+        "https://git.gtahub.st/api/v1/repos/skuza/vodka/releases/latest", "https://api.github.com/repos/skuza-oss/vodka/releases/latest",
+        "https://git.gtahub.st/api/v1/repos/googlebing/Vodka_Linux/releases/latest",
+    ];
     private static readonly string[] TrustedHosts =
         ["git.gtahub.st", "github.com", "api.github.com", "objects.githubusercontent.com", "release-assets.githubusercontent.com", "codeload.github.com"];
 

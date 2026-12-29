@@ -134,9 +134,9 @@ public sealed class PreflightTests : IDisposable
     [Fact]
     public void MangoHud_is_not_turned_on_by_the_launcher()
     {
-        // Settings > Linux has no MangoHud switch since the Sessions page went: an old config's UseMangoHud does nothing,
-        // and the frame log does not load it either (it crashes Proton's Python start script as it is unloaded there).
-        foreach (var config in new[] { new AppConfig { UseMangoHud = true }, new AppConfig(), new AppConfig { RecordFrames = false } })
+        // MangoHud crashes Proton's Python start script as it is unloaded there, so the game never starts: no setting,
+        // and no frame log, may load it.
+        foreach (var config in new[] { new AppConfig(), new AppConfig { RecordFrames = false } })
         {
             var (words, env) = Wrap(config, All);
             Assert.Empty(words);
@@ -152,7 +152,7 @@ public sealed class PreflightTests : IDisposable
     [Fact]
     public void Gamescope_wraps_everything()
     {
-        var config = new AppConfig { UseGamescope = true, UseMangoHud = true, UseGameMode = true, GamescopeArgs = "-f -W 2560 -H 1440 --" };
+        var config = new AppConfig { UseGamescope = true, UseGameMode = true, GamescopeArgs = "-f -W 2560 -H 1440 --" };
         var (words, env) = Wrap(config, All);
         Assert.Equal(["/usr/bin/gamescope", "-f", "-W", "2560", "-H", "1440", "--", .. GameMode], words);
         Assert.DoesNotContain("--mangoapp", words);

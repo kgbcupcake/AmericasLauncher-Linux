@@ -5,15 +5,6 @@ namespace AmericasLauncher.Models;
 
 internal sealed record LarpCityShaderHeap(string? Profile, int? SizeMiB)
 {
-    private const string LarpProfile = "Larp (shader heap)";
-
-    public string ApplyScope => Profile switch
-    {
-        null => $"Apply assigns larp.exe to “{LarpProfile}” and changes the heap for every application using that profile.",
-        LarpProfile => $"NVIDIA profile “{LarpProfile}”. Changes apply to every application using this profile.",
-        _ => $"Apply updates both “{Profile}” and “{LarpProfile}”. Changes apply to every application using either profile."
-    };
-
     public static LarpCityShaderHeap? Parse(string report)
     {
         // A full path as the row label means the runner could not verify that

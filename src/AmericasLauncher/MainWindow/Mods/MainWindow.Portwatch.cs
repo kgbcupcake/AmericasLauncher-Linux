@@ -155,9 +155,10 @@ public partial class MainWindow
             guarded.Any(g => !string.IsNullOrWhiteSpace(g) && (PwAtOrUnder(target, g) || PwAtOrUnder(g, target)))
             || (PwAtOrUnder(target, AppContext.BaseDirectory) && !(Paths.IsPortable && PwAtOrUnder(target, Paths.DataHome)));
 
-        void Add(string build, string name, string exe, string? folder)
+        // installed: the runner is there although its exe may not be (VODKA's folder, used by VODKA Linux).
+        void Add(string build, string name, string exe, string? folder, bool installed = false)
         {
-            if (!Path.IsPathFullyQualified(exe) || !Path.GetExtension(exe).Equals(".exe", StringComparison.OrdinalIgnoreCase) || !File.Exists(exe)) return;
+            if (!Path.IsPathFullyQualified(exe) || !Path.GetExtension(exe).Equals(".exe", StringComparison.OrdinalIgnoreCase) || !(installed || File.Exists(exe))) return;
             exe = Path.GetFullPath(exe);
             var bin = Path.GetDirectoryName(exe)!;
             // Plugins load from beside the executable; they need VISE there.
@@ -165,7 +166,7 @@ public partial class MainWindow
             if (folder != null && Protected(folder)) folder = null;
             // A runner without VISE is listed too: a mod that needs VISE offers to install it there first.
             if (folder == null && !plugins) return;
-            runners.Add(new(build, name, exe, folder, plugins));
+            runners.Add(new(build, name, exe, folder, plugins, UsedByFork: installed && !File.Exists(exe)));
         }
 
         // Portwatch calls LarpCity "cnf"; its "larp" entry is Smoothlarp, not Original CNF.
@@ -176,13 +177,12 @@ public partial class MainWindow
             {
                 case "Larpcity (Community)": Add("cnf", "LarpCity (Community)", exe, t.ModsDir); break;
                 case "Larp More Better": Add("lmb", t.Name, exe, t.ModsDir); break;
-                case "VODKA": Add("vodka", t.Name, exe, t.ModsDir); break;
-                case "Vodka-RDNA": Add("vodka-rdna", t.Name, exe, t.ModsDir); break;
+                case "VODKA": Add("vodka", t.Name, exe, t.ModsDir, t.UsedByFork); break;
+                case "Vodka-RDNA": Add("vodka-rdna", t.Name, exe, t.ModsDir, t.UsedByFork); break;
                 // Portwatch spells Gimzzy's build "gimmzy".
                 case "Gimzzy": Add("gimmzy", t.Name, exe, t.ModsDir); break;
                 case "VIctory - Bogdy": Add("victory-bogdy", t.Name, exe, t.ModsDir); break;
                 case "MiniXS": Add("minixs", t.Name, exe, t.ModsDir); break;
-                case "Darner": Add("darner", t.Name, exe, t.ModsDir); break;
                 // Original CNF does not load a generic mods folder: it needs a working plugin loader.
                 case "Original CNF": Add("cnf-original", t.Name, exe, null); break;
             }

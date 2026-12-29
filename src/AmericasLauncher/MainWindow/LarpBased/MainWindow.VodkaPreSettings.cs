@@ -93,12 +93,12 @@ public partial class MainWindow
             if (!shaders)
             {
                 Status("Setting up Pre-Settings. Downloading VODKA's replacement shaders...");
-                await VodkaShaders.SyncAsync(NvidiaHttp, folder, CnfLog);
+                await VodkaShaders.SyncAsync(SharedHttp, folder, CnfLog);
             }
             foreach (var c in missing)
             {
                 Status($"Setting up Pre-Settings. Downloading {c.Label}...");
-                await RuntimeInstaller.InstallAsync(c, folder, RuntimeInstaller.HttpDownload(NvidiaHttp), CnfLog);
+                await RuntimeInstaller.InstallAsync(c, folder, RuntimeInstaller.HttpDownload(SharedHttp), CnfLog);
             }
 
             // 2. VODKA's options on, and Skip intro.

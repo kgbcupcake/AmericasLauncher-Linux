@@ -50,7 +50,7 @@ public partial class MainWindow
     /// <summary>The newest release's tag and the download address of the Windows zip (empty when the release has none).</summary>
     private static async Task<(string Tag, string Url)> GetLatestFoxHoundAsync()
     {
-        using var resp = await NvidiaHttp.GetAsync($"https://api.github.com/repos/{FoxHoundRepo}/releases/latest");
+        using var resp = await SharedHttp.GetAsync($"https://api.github.com/repos/{FoxHoundRepo}/releases/latest");
         resp.EnsureSuccessStatusCode();
         using var doc = System.Text.Json.JsonDocument.Parse(await resp.Content.ReadAsStringAsync());
         var root = doc.RootElement;
@@ -67,7 +67,7 @@ public partial class MainWindow
     private static async Task<List<(string Tag, string Url, bool Prerelease)>> FoxHoundReleasesAsync()
     {
         var list = new List<(string Tag, string Url, bool Prerelease)>();
-        using var resp = await NvidiaHttp.GetAsync($"https://api.github.com/repos/{FoxHoundRepo}/releases?per_page=30");
+        using var resp = await SharedHttp.GetAsync($"https://api.github.com/repos/{FoxHoundRepo}/releases?per_page=30");
         resp.EnsureSuccessStatusCode();
         using var doc = System.Text.Json.JsonDocument.Parse(await resp.Content.ReadAsStringAsync());
         foreach (var rel in doc.RootElement.EnumerateArray())
@@ -169,7 +169,7 @@ public partial class MainWindow
             if (url.Length == 0)
                 throw new InvalidOperationException($"the latest release has no {FoxHoundZipName}. Use the Releases page.");
 
-            using (var resp = await NvidiaHttp.GetAsync(url, System.Net.Http.HttpCompletionOption.ResponseHeadersRead))
+            using (var resp = await SharedHttp.GetAsync(url, System.Net.Http.HttpCompletionOption.ResponseHeadersRead))
             {
                 resp.EnsureSuccessStatusCode();
                 await using var input = await resp.Content.ReadAsStreamAsync();
@@ -345,7 +345,7 @@ public partial class MainWindow
         string.IsNullOrWhiteSpace(typed) ? "" : Platforms.Current.ToRunnerPath(Platforms.Current.FromUserPath(typed));
 
     private static void FoxSelect(ComboBox box, string? value, string fallback) =>
-        NvSelectTag(box, value ?? fallback, fallback);
+        SelectTag(box, value ?? fallback, fallback);
 
     internal void FoxSave_Click(object? sender, RoutedEventArgs e)
     {
@@ -359,14 +359,14 @@ public partial class MainWindow
             var lines = File.ReadAllLines(FoxIniPath).ToList();
             FoxSet(lines, "game_exe", FoxRunnerPath(FoxGameExeBox.Text));
             FoxSet(lines, "streamline_dir", FoxRunnerPath(FoxStreamlineBox.Text));
-            FoxSet(lines, "resolution", NvSelectedTag(FoxResBox));
-            FoxSet(lines, "dlss", NvSelectedTag(FoxDlssBox));
-            FoxSet(lines, "framegen", NvSelectedTag(FoxFramegenBox));
-            FoxSet(lines, "display", NvSelectedTag(FoxDisplayBox));
-            FoxSet(lines, "fps", NvSelectedTag(FoxFpsBox));
-            FoxSet(lines, "textures", NvSelectedTag(FoxTexBox));
-            FoxSet(lines, "priority", NvSelectedTag(FoxPriorityBox));
-            FoxSet(lines, "profile", NvSelectedTag(FoxProfileBox));
+            FoxSet(lines, "resolution", SelectedTag(FoxResBox));
+            FoxSet(lines, "dlss", SelectedTag(FoxDlssBox));
+            FoxSet(lines, "framegen", SelectedTag(FoxFramegenBox));
+            FoxSet(lines, "display", SelectedTag(FoxDisplayBox));
+            FoxSet(lines, "fps", SelectedTag(FoxFpsBox));
+            FoxSet(lines, "textures", SelectedTag(FoxTexBox));
+            FoxSet(lines, "priority", SelectedTag(FoxPriorityBox));
+            FoxSet(lines, "profile", SelectedTag(FoxProfileBox));
             FoxSet(lines, "vram", (FoxVramBox.Text ?? "").Trim());
             FoxSet(lines, "ambient", (FoxAmbientBox.Text ?? "").Trim());
             FoxSet(lines, "log", (FoxLogBox.Text ?? "").Trim());

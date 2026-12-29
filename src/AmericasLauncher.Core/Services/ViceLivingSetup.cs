@@ -17,8 +17,7 @@ internal static class ViceLivingSetup
     internal static async Task<(List<PortwatchInstalledFile> Files, List<string> Folders)> InstallAsync(
         Stream download, PortwatchRunner runner, Action<string> log, CancellationToken token)
     {
-        if (!File.Exists(runner.Exe) || !Path.IsPathFullyQualified(runner.Exe))
-            throw new IOException("The selected runner is no longer installed.");
+        if (!runner.Installed) throw new IOException("The selected runner is no longer installed.");
         var root = Path.GetDirectoryName(runner.Exe)!;
         // Since v1.16 the phone apps are Vice Living's own, run by VISE: phone-kit is no longer needed.
         if (!File.Exists(Path.Combine(root, "vise_core.dll")))
@@ -49,10 +48,17 @@ internal static class ViceLivingSetup
         }
     }
 
+    /// <summary>
+    /// The most files and bytes a Vice Living release may unpack to: a guard against a broken or hostile zip, well above
+    /// the real ones (v1.25: 18,300 files, 334 MB; it grows with each release, 16,384 files were too few).
+    /// </summary>
+    internal const int MaxEntries = 65536;
+    internal const long MaxUnpackedBytes = 2L * 1024 * 1024 * 1024;
+
     internal static List<string> Extract(Stream download, string work, CancellationToken token)
     {
         using var zip = new ZipArchive(download, ZipArchiveMode.Read, leaveOpen: true);
-        if (zip.Entries.Count > 8192 * 2) throw new InvalidDataException("Too many files in Vice Living's release.");
+        if (zip.Entries.Count > MaxEntries) throw new InvalidDataException("Too many files in Vice Living's release.");
         var names = new List<string>();
         long total = 0;
         var buffer = new byte[81920];
@@ -70,7 +76,7 @@ internal static class ViceLivingSetup
             int type = (entry.ExternalAttributes >> 16) & 0xf000;
             if ((entry.ExternalAttributes & (int)FileAttributes.ReparsePoint) != 0 || type is not (0 or 0x8000))
                 throw new InvalidDataException("Vice Living's release contains a link or special file.");
-            if (entry.Length > 512L * 1024 * 1024 - total) throw new InvalidDataException("Vice Living's release is too large after extraction.");
+            if (entry.Length > MaxUnpackedBytes - total) throw new InvalidDataException("Vice Living's release is too large after extraction.");
             total += entry.Length;
             var destination = Path.GetFullPath(Path.Combine(work, name));
             if (!destination.StartsWith(work + Path.DirectorySeparatorChar, StringComparison.Ordinal))

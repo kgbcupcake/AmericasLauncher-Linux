@@ -64,29 +64,4 @@ public class RepoAddressTests
         Assert.Equal(fallback, RepoAddress.OrDefault("not a repo", fallback));
         Assert.Equal(new RepoAddress("git.gtahub.st", "Vonsek", "AmericasM"), RepoAddress.OrDefault("git.gtahub.st/Vonsek/AmericasM", fallback));
     }
-
-    [Fact]
-    public void AForgejoReleaseIsAccepted()
-    {
-        // The shape git.gtahub.st/api/v1/repos/Vonsek/AmericasM/releases/latest returns (v5.1.1, trimmed).
-        var saved = AmericasMPackage.Repo;
-        try
-        {
-            AmericasMPackage.Repo = RepoAddress.Parse("https://git.gtahub.st/Vonsek/AmericasM")!;
-            const string dl = "https://git.gtahub.st/Vonsek/AmericasM/releases/download/v5.1.1/";
-            using var doc = System.Text.Json.JsonDocument.Parse($$"""
-                {"tag_name":"v5.1.1","assets":[
-                  {"name":"AmericasM-Setup.exe","size":9671168,"browser_download_url":"{{dl}}AmericasM-Setup.exe"},
-                  {"name":"SHA256SUMS.txt","size":95,"browser_download_url":"{{dl}}SHA256SUMS.txt"}]}
-                """);
-            var release = AmericasMPackage.FromLatest(doc.RootElement);
-            Assert.NotNull(release);
-            Assert.Equal("v5.1.1", release!.Tag);
-        }
-        finally { AmericasMPackage.Repo = saved; }
-    }
-
-    [Fact]
-    public void AmericasM_defaults_to_gtahub() =>
-        Assert.Equal("https://git.gtahub.st/api/v1/repos/Vonsek/AmericasM/releases/latest", AmericasMPackage.DefaultRepo.LatestApi);
 }

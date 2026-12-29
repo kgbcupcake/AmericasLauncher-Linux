@@ -18,12 +18,12 @@ public sealed class LinuxMenuEntryTests
         """;
 
     [Fact]
-    public void An_entry_of_an_older_version_gets_the_two_actions()
+    public void An_entry_of_an_older_version_gets_the_action()
     {
         var updated = LinuxMenuEntry.Updated(Old, Exe)!;
         var lines = updated.Split('\n');
-        Assert.Equal("Actions=PlayDarner;PlaySelected;", lines[Array.IndexOf(lines, "StartupWMClass=AmericasLauncher") + 1]);
-        Assert.Contains("[Desktop Action PlayDarner]\nName=Play with Darner\nExec=\"" + Exe + "\" --launch darner\n", updated);
+        Assert.Equal("Actions=PlaySelected;", lines[Array.IndexOf(lines, "StartupWMClass=AmericasLauncher") + 1]);
+        Assert.DoesNotContain("Darner", updated);
         Assert.EndsWith("[Desktop Action PlaySelected]\nName=Play with the runner chosen on the Launch page\nExec=\"" + Exe + "\" --launch\n", updated);
         Assert.StartsWith(Old.TrimEnd('\n'), updated);
     }
@@ -56,7 +56,7 @@ public sealed class LinuxMenuEntryTests
     {
         var updated = LinuxMenuEntry.Updated(Old, Exe, Starter)!;
         Assert.Contains("\nExec=\"" + Starter + "\"\n", updated);
-        Assert.Contains("Exec=\"" + Starter + "\" --launch darner\n", updated);
+        Assert.Contains("Exec=\"" + Starter + "\" --launch\n", updated);
         Assert.DoesNotContain(Exe, updated);
         // The entry v2.2.3 and v2.2.4 wrote: it has the actions, started with the program itself.
         var withActions = LinuxMenuEntry.Updated(Old, Exe)!;
@@ -79,16 +79,16 @@ public sealed class LinuxMenuEntryTests
     {
         var entry = LinuxMenuEntry.Updated(Old, Exe, Starter)!;
         var two = LinuxMenuEntry.WithProfiles(entry, Starter, ["Evening", "Bench \"1440p\" 100% $HOME"]);
-        Assert.Contains("\nActions=PlayDarner;PlaySelected;Profile1;Profile2;\n", two);
+        Assert.Contains("\nActions=PlaySelected;Profile1;Profile2;\n", two);
         Assert.Contains("[Desktop Action Profile1]\nName=Play: Evening\nExec=\"" + Starter + "\" --profile \"Evening\"\n", two);
         Assert.EndsWith("Exec=\"" + Starter + "\" --profile \"Bench \\\"1440p\\\" 100%% \\$HOME\"\n", two);
 
         var one = LinuxMenuEntry.WithProfiles(two, Starter, ["Night"]);
-        Assert.Contains("\nActions=PlayDarner;PlaySelected;Profile1;\n", one);
+        Assert.Contains("\nActions=PlaySelected;Profile1;\n", one);
         Assert.Contains("Name=Play: Night", one);
         Assert.DoesNotContain("Evening", one);
         Assert.DoesNotContain("Profile2", one);
-        Assert.Contains("[Desktop Action PlayDarner]", one);
+        Assert.Contains("[Desktop Action PlaySelected]", one);
 
         // No profiles: the entry is as it was before any were added, and adding the same again changes nothing.
         Assert.Equal(entry, LinuxMenuEntry.WithProfiles(one, Starter, []));
@@ -98,9 +98,9 @@ public sealed class LinuxMenuEntryTests
     [Fact]
     public void The_menu_lists_eight_profiles_at_most_and_keeps_the_users_own_actions()
     {
-        var mine = LinuxMenuEntry.Updated(Old, Exe, Starter)!.Replace("Actions=PlayDarner;", "Actions=Mine;PlayDarner;") + "\n[Desktop Action Mine]\nName=Mine\nExec=true\n";
+        var mine = LinuxMenuEntry.Updated(Old, Exe, Starter)!.Replace("Actions=PlaySelected;", "Actions=Mine;PlaySelected;") + "\n[Desktop Action Mine]\nName=Mine\nExec=true\n";
         var many = LinuxMenuEntry.WithProfiles(mine, Starter, Enumerable.Range(1, 12).Select(n => "P" + n).ToList());
-        Assert.Contains("Actions=Mine;PlayDarner;PlaySelected;Profile1;Profile2;Profile3;Profile4;Profile5;Profile6;Profile7;Profile8;\n", many);
+        Assert.Contains("Actions=Mine;PlaySelected;Profile1;Profile2;Profile3;Profile4;Profile5;Profile6;Profile7;Profile8;\n", many);
         Assert.DoesNotContain("Profile9", many);
         Assert.Contains("[Desktop Action Mine]\nName=Mine\nExec=true\n", many);
     }
@@ -112,5 +112,25 @@ public sealed class LinuxMenuEntryTests
         Assert.True(LinuxMenuEntry.IsOwn(LinuxMenuEntry.Updated(Old, Exe, Starter)!, Exe, Starter));
         Assert.False(LinuxMenuEntry.IsOwn(Old, "/opt/al/AmericasLauncher", "/opt/al/start.sh"));
         Assert.False(LinuxMenuEntry.IsOwn("Exec=\"" + Exe + "\"\n", Exe, null));
+    }
+
+    /// <summary>The "Play with Darner" action of older versions goes; the user's own actions stay.</summary>
+    [Fact]
+    public void The_old_darner_action_is_taken_out()
+    {
+        const string withDarner = Old + "Actions=PlayDarner;PlaySelected;Mine;\n\n[Desktop Action PlayDarner]\nName=Play with Darner\n" +
+            "Exec=\"" + Exe + "\" --launch darner\n\n[Desktop Action PlaySelected]\nName=Play with the runner chosen on the Launch page\n" +
+            "Exec=\"" + Exe + "\" --launch\n\n[Desktop Action Mine]\nName=Mine\nExec=true\n";
+        var updated = LinuxMenuEntry.Updated(withDarner.Replace(Old + "Actions", Old.TrimEnd('\n') + "\nActions"), Exe)!;
+        Assert.DoesNotContain("Darner", updated);
+        Assert.Contains("\nActions=PlaySelected;Mine;\n", updated);
+        Assert.Contains("[Desktop Action Mine]\nName=Mine\nExec=true\n", updated);
+        Assert.Null(LinuxMenuEntry.Updated(updated, Exe));   // nothing more to do
+
+        // An entry whose only action was Darner's gets the launcher's own instead of an empty list.
+        var only = Old.TrimEnd('\n') + "\nActions=PlayDarner;\n\n[Desktop Action PlayDarner]\nName=Play with Darner\nExec=\"" + Exe + "\" --launch darner\n";
+        var fixedUp = LinuxMenuEntry.Updated(only, Exe)!;
+        Assert.DoesNotContain("Darner", fixedUp);
+        Assert.Contains("\nActions=PlaySelected;\n", fixedUp);
     }
 }

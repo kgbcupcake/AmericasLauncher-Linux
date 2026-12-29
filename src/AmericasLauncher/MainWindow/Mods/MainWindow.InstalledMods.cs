@@ -571,7 +571,7 @@ public partial class MainWindow
         try
         {
             InstalledModsStatus.Text = "Checking the latest VISE release…";
-            var release = await ViseBundle.LatestAsync(NvidiaHttp);
+            var release = await ViseBundle.LatestAsync(SharedHttp);
             var current = ViseBundle.InstalledVersion(Path.GetDirectoryName(runner.Exe)!);
             if (current != null && LeonidaPackage.HasViseLoader(Path.GetDirectoryName(runner.Exe)!)
                 && Version.TryParse(release.Tag.TrimStart('v', 'V'), out var latest) && current >= latest)

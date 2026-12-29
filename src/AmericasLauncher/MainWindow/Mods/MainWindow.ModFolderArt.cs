@@ -11,7 +11,7 @@ namespace AmericasLauncher;
 
 /// <summary>
 /// Library > Mods > Folders: each card's runner icon and picture. The icon is the runner's own app icon when it is
-/// bundled (assets/launchers: Darner, VODKA), else its portrait from the Larp Based cover, as on the Larp Based and
+/// bundled (assets/launchers: VODKA), else its portrait from the Larp Based cover, as on the Larp Based and
 /// Backups pages. The picture is a wider cut of the same cover around that runner, faded into the card's top-right corner.
 /// Without the cover a card keeps its letter tile and no picture.
 /// </summary>
@@ -22,7 +22,7 @@ public partial class MainWindow
 
     /// <summary>The XAML cards of FoldersPage: name prefix of their icon and art, and the runner each one is for.</summary>
     private static readonly (string Name, string Build)[] FolderPageCards =
-        [("Darner", "darner"), ("Vic", "victory"), ("Bogdy", "victory-bogdy"), ("Cnf", "cnf-original"), ("Larpcity", "cnf")];
+        [("Vic", "victory"), ("Bogdy", "victory-bogdy"), ("Cnf", "cnf-original"), ("Larpcity", "cnf")];
 
     /// <summary>The XAML cards' icons and pictures, once.</summary>
     private void ApplyModFolderArt()
@@ -76,35 +76,6 @@ public partial class MainWindow
     }
 
     /// <summary>
-    /// The picture of a card on Play > MP or Launchers: the bundled Port Status art for SixM (night drive), AmericasM
-    /// (sunset coast), VI:MP (neon skyline) and PengVIn (palms); a runner's cover portrait for VODKA.
-    /// </summary>
-    internal static void ApplyLauncherCardArt(Border? art, string key)
-    {
-        if (art == null) return;
-        var file = key switch
-        {
-            "sixm" => "night-drive", "americasm" => "sunset-coast", "vimp" => "neon-skyline", "pengvin" => "palms", _ => null,
-        };
-        if (file == null)
-        {
-            SetModFolderArt(null, art, key);
-            return;
-        }
-        if (!ModFolderIcons.TryGetValue("art:" + file, out var bitmap))
-        {
-            try
-            {
-                using var stream = AssetLoader.Open(new Uri($"avares://AmericasLauncher/assets/port-status/{file}.png"));
-                bitmap = Bitmap.DecodeToWidth(stream, 520);
-            }
-            catch (Exception e) when (e is IOException or FileNotFoundException or InvalidOperationException or ArgumentException) { }
-            ModFolderIcons["art:" + file] = bitmap;
-        }
-        if (bitmap != null) CornerArt(art, new ImageBrush(bitmap) { Stretch = Stretch.UniformToFill });
-    }
-
-    /// <summary>
     /// A cut of the cover around a subject: <paramref name="wide"/> and <paramref name="tall"/> times the subject's side,
     /// kept inside the 1672x941 collage.
     /// </summary>
@@ -124,7 +95,6 @@ public partial class MainWindow
     /// <summary>The subject of the cover for a runner's card. The shared VIctory folder takes ReVIctory's picture.</summary>
     private static (double X, double Y, double Side)? ModFolderPortrait(string build)
     {
-        if (build == "darner") return DarnerPortrait;
         CnfRunner? runner = build switch
         {
             "cnf-original" => CnfRunner.Original,
@@ -145,7 +115,6 @@ public partial class MainWindow
     {
         var file = build switch
         {
-            "darner" => "darner",
             "vodka" or "vodka-rdna" => "vodka",
             _ => null,
         };

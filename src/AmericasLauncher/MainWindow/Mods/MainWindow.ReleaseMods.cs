@@ -70,11 +70,11 @@ public partial class MainWindow
                 var ini = Path.Combine(dir, VarIableIni);
                 if (File.Exists(ini)) return;
                 if (AssetNamed(release, n => n.Equals(VarIableIni, StringComparison.OrdinalIgnoreCase)) is { } iniUrl)
-                    await File.WriteAllBytesAsync(ini, await NvidiaHttp.GetByteArrayAsync(iniUrl));
+                    await File.WriteAllBytesAsync(ini, await SharedHttp.GetByteArrayAsync(iniUrl));
                 else if (AssetNamed(release, n => n.EndsWith(".zip", StringComparison.OrdinalIgnoreCase)) is { } zipUrl)
                 {
                     var zip = Path.Combine(Path.GetDirectoryName(file)!, "package.zip");
-                    await File.WriteAllBytesAsync(zip, await NvidiaHttp.GetByteArrayAsync(zipUrl));
+                    await File.WriteAllBytesAsync(zip, await SharedHttp.GetByteArrayAsync(zipUrl));
                     await CheckReleaseSumAsync(release, zip, Path.GetFileName(new Uri(zipUrl).LocalPath));
                     using var archive = ZipFile.OpenRead(zip);
                     archive.Entries.FirstOrDefault(e => e.Name.Equals(VarIableIni, StringComparison.OrdinalIgnoreCase))?.ExtractToFile(ini);
@@ -192,7 +192,7 @@ public partial class MainWindow
             s.Latest = JsonText(release, "tag_name");
             var url = mod.Asset(release) ?? throw new InvalidOperationException($"the newest release ({s.Latest}) has no file to install.");
             var file = Path.Combine(work, Path.GetFileName(new Uri(url).LocalPath));
-            await File.WriteAllBytesAsync(file, await NvidiaHttp.GetByteArrayAsync(url));
+            await File.WriteAllBytesAsync(file, await SharedHttp.GetByteArrayAsync(url));
             await CheckReleaseSumAsync(release, file, Path.GetFileName(file));
             foreach (var t in targets)
             {
@@ -249,7 +249,7 @@ public partial class MainWindow
     private static async Task CheckReleaseSumAsync(JsonElement release, string file, string name)
     {
         if (AssetNamed(release, n => n.Equals("SHA256SUMS.txt", StringComparison.OrdinalIgnoreCase)) is not { } sumsUrl) return;
-        if (VodkaShaders.ShaFor(await NvidiaHttp.GetStringAsync(sumsUrl), name) is not { } expected) return;
+        if (VodkaShaders.ShaFor(await SharedHttp.GetStringAsync(sumsUrl), name) is not { } expected) return;
         await using var stream = File.OpenRead(file);
         var actual = Convert.ToHexString(await System.Security.Cryptography.SHA256.HashDataAsync(stream)).ToLowerInvariant();
         if (actual != expected) throw new InvalidDataException($"{name} does not match the release's SHA256SUMS.txt.");

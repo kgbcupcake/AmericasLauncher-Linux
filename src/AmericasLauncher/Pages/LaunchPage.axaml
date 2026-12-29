@@ -19,124 +19,23 @@
                     <!-- Launchers: a launcher of the player's own (MainWindow.CustomLaunchers.cs) -->
                     <Button Grid.Column="3" x:Name="AddLauncherButton" Theme="{StaticResource PatriotBlueButton}" Content="+ Add launcher" Padding="14,7"
                             VerticalAlignment="Center" IsVisible="False" Click="AddLauncher_Click" AutomationProperties.Name="Add launcher"
-                            ToolTip.Tip="Experimental: put any program on its own card here."/>
+                            ToolTip.Tip="Install a launcher from its GitHub repository, or put any program on its own card here."/>
                 </Grid>
 
-                <!-- MP: the multiplayer launchers. Cards as on Mod Folders: icon, picture (set in LaunchPage.axaml.cs), Open and Setup. -->
-                <UniformGrid x:Name="MpTiles" Columns="3" Margin="0,4,0,6">
-                    <Border Classes="LauncherCard">
-                        <Panel>
-                            <Border x:Name="SixMCardArt" Classes="CardArt"/>
-                            <StackPanel>
-                                <Grid Classes="CardHead" ColumnDefinitions="Auto,*">
-                                    <Border Classes="CardIcon">
-                                        <Border.Background><ImageBrush Source="/assets/launchers/sixm.png" Stretch="UniformToFill"/></Border.Background>
-                                    </Border>
-                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                        <TextBlock Classes="CardTitle" Text="SixM"/>
-                                        <TextBlock Classes="CardKind" Text="Multiplayer launcher"/>
-                                    </StackPanel>
-                                </Grid>
-                                <TextBlock Classes="CardDescription" Text="Multiplayer free roam by PlaySixM. Sign in, pick your runner and join SixM Online."/>
-                                <StackPanel Classes="CardActions">
-                                    <Button Classes="CardPrimary" Theme="{StaticResource PatriotBlueButton}" Click="SixMLauncher_Click"
-                                            AutomationProperties.Name="Open SixM launcher">
-                                        <StackPanel Orientation="Horizontal" Spacing="8"><TextBlock Classes="Fa" Text="&#xF04B;"/><TextBlock Text="Open launcher"/></StackPanel>
-                                    </Button>
-                                    <Button Classes="CardSecondary" Theme="{StaticResource SecondaryButton}" Click="SixMSetup_Click"
-                                            ToolTip.Tip="SixM setup and options" AutomationProperties.Name="SixM setup and options">
-                                        <StackPanel Orientation="Horizontal" Spacing="8"><TextBlock Classes="Fa" Text="&#xF013;"/><TextBlock Text="Setup"/></StackPanel>
-                                    </Button>
-                                </StackPanel>
-                            </StackPanel>
-                        </Panel>
-                    </Border>
-                    <Border Classes="LauncherCard">
-                        <Panel>
-                            <Border x:Name="AmericasMCardArt" Classes="CardArt"/>
-                            <StackPanel>
-                                <Grid Classes="CardHead" ColumnDefinitions="Auto,*">
-                                    <Border Classes="CardIcon">
-                                        <Border.Background><ImageBrush Source="/assets/launchers/americasm.png" Stretch="UniformToFill"/></Border.Background>
-                                    </Border>
-                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                        <TextBlock Classes="CardTitle" Text="AmericasM"/>
-                                        <TextBlock Classes="CardKind" Text="Multiplayer launcher"/>
-                                    </StackPanel>
-                                </Grid>
-                                <TextBlock Classes="CardDescription" Text="Open-source multiplayer with its own server browser (Quick Play). Choose your game and runner in its setup."/>
-                                <StackPanel Classes="CardActions">
-                                    <Button Classes="CardPrimary" Theme="{StaticResource PatriotBlueButton}" Click="AmericasMLauncher_Click"
-                                            AutomationProperties.Name="Open AmericasM launcher">
-                                        <StackPanel Orientation="Horizontal" Spacing="8"><TextBlock Classes="Fa" Text="&#xF04B;"/><TextBlock Text="Open launcher"/></StackPanel>
-                                    </Button>
-                                    <Button Classes="CardSecondary" Theme="{StaticResource SecondaryButton}" Click="AmericasMSetup_Click"
-                                            ToolTip.Tip="AmericasM setup and options" AutomationProperties.Name="AmericasM setup and options">
-                                        <StackPanel Orientation="Horizontal" Spacing="8"><TextBlock Classes="Fa" Text="&#xF013;"/><TextBlock Text="Setup"/></StackPanel>
-                                    </Button>
-                                </StackPanel>
-                            </StackPanel>
-                        </Panel>
-                    </Border>
-                    <Border Classes="LauncherCard">
-                        <Panel>
-                            <Border x:Name="VimpCardArt" Classes="CardArt"/>
-                            <StackPanel>
-                                <Grid Classes="CardHead" ColumnDefinitions="Auto,*">
-                                    <Border Classes="CardIcon">
-                                        <Border.Background><ImageBrush Source="/assets/launchers/vimp.png" Stretch="UniformToFill"/></Border.Background>
-                                    </Border>
-                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                        <TextBlock Classes="CardTitle" Text="VI:MP"/>
-                                        <TextBlock Classes="CardKind" Text="Multiplayer launcher"/>
-                                    </StackPanel>
-                                </Grid>
-                                <TextBlock Classes="CardDescription" Text="Multiplayer for larp and its forks, with a server list. Join starts the game through your runner."/>
-                                <StackPanel Classes="CardActions">
-                                    <Button Classes="CardPrimary" Theme="{StaticResource PatriotBlueButton}" Click="VimpLauncher_Click"
-                                            AutomationProperties.Name="Open VI:MP launcher">
-                                        <StackPanel Orientation="Horizontal" Spacing="8"><TextBlock Classes="Fa" Text="&#xF04B;"/><TextBlock Text="Open launcher"/></StackPanel>
-                                    </Button>
-                                    <Button Classes="CardSecondary" Theme="{StaticResource SecondaryButton}" Click="VimpSetup_Click"
-                                            ToolTip.Tip="VI:MP setup and options" AutomationProperties.Name="VI:MP setup and options">
-                                        <StackPanel Orientation="Horizontal" Spacing="8"><TextBlock Classes="Fa" Text="&#xF013;"/><TextBlock Text="Setup"/></StackPanel>
-                                    </Button>
-                                </StackPanel>
-                            </StackPanel>
-                        </Panel>
-                    </Border>
-                </UniformGrid>
+                <!-- MP: only the multiplayer launchers the player adds, from a repository's releases or a program on this PC
+                     (MainWindow.CustomLaunchers.cs, CustomLauncher.Multiplayer). None is built in: SixM, AmericasM and VI:MP were dropped. -->
+                <StackPanel x:Name="MpArea" Spacing="8">
+                <TextBlock x:Name="MpEmptyText" IsVisible="False" FontSize="12.5" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap"
+                           Text="No multiplayer launchers yet. Press Add MP launcher: paste the GitHub repository of the multiplayer project and the launcher installs its release after checking it, or pick a program on this PC. A Windows .exe runs through Proton."/>
+                <UniformGrid x:Name="MpTiles" Columns="3" Margin="0,4,0,6"/>
+                </StackPanel>
 
-                <!-- Launchers: the runners' own launchers, PengVIn (Linux) and Tequila, each installed from its card. VODKA's launcher was dropped: its dev stopped working on it. -->
-                <!-- Tequila's card and the player's own launchers follow PengVIn in LauncherTiles (MainWindow.CustomLaunchers.cs, MainWindow.TequilaLauncher.cs). -->
+                <!-- Launchers: only the ones the player adds, from a repository's releases or a program on this PC (MainWindow.CustomLaunchers.cs).
+                     None is built in: PengVIn and Tequila were dropped, and VODKA's launcher before them. -->
                 <StackPanel x:Name="LaunchersArea" Spacing="8">
                 <TextBlock x:Name="LaunchersEmptyText" IsVisible="False" FontSize="12.5" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap"
-                           Text="No launchers yet. Press Add launcher and select a program: a runner's own launcher, a tool or a script. A Windows .exe runs through Proton. Your own launchers are experimental."/>
+                           Text="No launchers yet. Press Add launcher: paste the GitHub repository of a runner's own launcher and the launcher installs its release after checking it, or pick a program on this PC. A Windows .exe runs through Proton. Your own launchers are experimental."/>
                 <UniformGrid x:Name="LauncherTiles" Columns="3" Margin="0,4,0,6">
-                    <Border Classes="LauncherCard" x:Name="PengvinLauncherTile" IsVisible="False">
-                        <Panel>
-                            <Border x:Name="PengvinCardArt" Classes="CardArt"/>
-                            <StackPanel>
-                                <Grid Classes="CardHead" ColumnDefinitions="Auto,*">
-                                    <Border Classes="CardIcon">
-                                        <Border.Background><ImageBrush Source="/assets/launchers/pengvin.png" Stretch="UniformToFill"/></Border.Background>
-                                    </Border>
-                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                        <TextBlock Classes="CardTitle" Text="PengVIn"/>
-                                        <TextBlock Classes="CardKind" Text="Runner launcher"/>
-                                    </StackPanel>
-                                </Grid>
-                                <TextBlock Classes="CardDescription" Text="Runs natively on Linux, with a launcher of its own. NVIDIA support is experimental."/>
-                                <StackPanel Classes="CardActions">
-                                    <!-- Install until PengVIn is installed (its signed installer), then Open launcher (MainWindow.Pengvin.cs) -->
-                                    <Button x:Name="PengvinLauncherButton" Classes="CardPrimary" Theme="{StaticResource PatriotBlueButton}" Click="PengvinLauncher_Click"
-                                            AutomationProperties.Name="Open PengVIn launcher" ToolTip.Tip="PengVIn runs natively on Linux. NVIDIA support is experimental.">
-                                        <StackPanel Orientation="Horizontal" Spacing="8"><TextBlock Classes="Fa" Text="&#xF04B;"/><TextBlock x:Name="PengvinLauncherButtonText" Text="Open launcher"/></StackPanel>
-                                    </Button>
-                                </StackPanel>
-                            </StackPanel>
-                        </Panel>
-                    </Border>
                 </UniformGrid>
                 </StackPanel>
 
@@ -269,10 +168,6 @@
                         <Button x:Name="UpdateSourceButton" Theme="{StaticResource PatriotBlueButton}" Content="↻  Update Source" Margin="0,0,8,8" IsVisible="False"
                                 ToolTip.Tip="Download or update the runner's source with git. Nothing is built or run." Click="UpdateSource_Click"/>
                         <Button x:Name="InstallButton" Theme="{StaticResource PatriotBlueButton}" Content="Install / Update" Margin="0,0,8,8" Click="Install_Click"/>
-                        <Button x:Name="LeilaInstallLastButton" Theme="{StaticResource PatriotBlueButton}" Content="Install last" Margin="0,0,8,8"
-                                IsVisible="False" ToolTip.Tip="Downloads the newest leila.exe into the folder you choose." Click="LeilaInstallLast_Click"/>
-                        <Button x:Name="LeilaInstallOldButton" Theme="{StaticResource SecondaryButton}" Content="Install old" Margin="0,0,8,8"
-                                IsVisible="False" ToolTip.Tip="Pick an earlier release of leila.exe." Click="LeilaInstallOld_Click"/>
                         <Button x:Name="LaunchButton" Theme="{StaticResource PlayButton}" Content="▶  Launch Game" Margin="0,0,8,8" Click="Launch_Click"/>
                         <Button x:Name="LaunchChecksButton" Theme="{StaticResource SecondaryButton}" Content="Checks" Margin="0,0,8,8" IsVisible="False"
                                 ToolTip.Tip="What the launcher checks before a start: graphics driver, Direct3D 12, DXC, graphics memory, other runners." Click="Checks_Click"/>

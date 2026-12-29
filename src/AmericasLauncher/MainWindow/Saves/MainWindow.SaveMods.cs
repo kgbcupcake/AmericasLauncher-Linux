@@ -14,18 +14,10 @@ using AmericasLauncher.Services;
 
 namespace AmericasLauncher;
 
-// Save and Mods pages (Darner, and the Victory based runners): they only show a folder and open it. Nothing is changed.
+// Save and Mods pages (the Victory based runners): they only show a folder and open it. Nothing is changed.
 public partial class MainWindow
 {
     private const int MaxListedFiles = 500;
-
-    /// <summary>The runner's home folder: VICTORY_HOME if set, else %LOCALAPPDATA%\victory.</summary>
-    private static string VictoryHome()
-    {
-        var overrideHome = Environment.GetEnvironmentVariable("VICTORY_HOME");
-        if (!string.IsNullOrWhiteSpace(overrideHome)) return overrideHome;
-        return Path.Combine(Platforms.Current.RunnerLocalAppData, "darner");
-    }
 
     /// <summary>The Victory based runners' home: %LOCALAPPDATA%\victory (their saves and mods live here).</summary>
     private static string VictoryBasedHome() =>
@@ -47,22 +39,6 @@ public partial class MainWindow
                 .FirstOrDefault();
         }
         catch { return null; }
-    }
-
-    private static string? FindDefaultSavesFolder()
-    {
-        var dataOverride = Environment.GetEnvironmentVariable("VICTORY_DATA_DIR");
-        return FindSavesFolderIn(string.IsNullOrWhiteSpace(dataOverride) ? Path.Combine(VictoryHome(), "data") : dataOverride);
-    }
-
-    private string? FindSavesFolder()
-    {
-        try
-        {
-            return SaveProfilePaths.SelectedDataRoot(_config, "darner") is { } data
-                ? FindSavesFolderIn(data) : FindDefaultSavesFolder();
-        }
-        catch (Exception ex) when (ex is InvalidDataException or IOException) { return null; }
     }
 
     private static string FileListText(string root, out int count, bool filesOnly)
@@ -89,62 +65,6 @@ public partial class MainWindow
     {
         try { Platforms.Current.OpenFolder(path); }
         catch (Exception ex) { await LocBox.Show("Could not open the folder: " + ex.Message, "Open folder", MessageBoxButton.OK, MessageBoxImage.Warning); }
-    }
-
-    private string? _savesFolder;
-
-    private void RefreshSavePage()
-    {
-        if (SavePathBox == null) return;
-        _savesFolder = FindSavesFolder();
-        SaveOpenButton.IsEnabled = _savesFolder != null;
-        if (_savesFolder == null)
-        {
-            SavePathBox.Text = Win(Path.Combine(VictoryHome(), "data", "<TITLE_ID>", "saves"));
-            SaveInfoText.Text = "No save folder yet. Install the Darner runner and run the game once; the folder is created automatically.";
-            SaveInfoText.IsVisible = true;
-            return;
-        }
-        SavePathBox.Text = Win(_savesFolder);
-        SaveInfoText.IsVisible = false;
-    }
-
-    internal void SaveRefresh_Click(object? sender, RoutedEventArgs e) => RefreshSavePage();
-
-    internal void SaveOpen_Click(object? sender, RoutedEventArgs e)
-    {
-        if (_savesFolder != null && Directory.Exists(_savesFolder)) OpenFolder(_savesFolder);
-    }
-
-    private string? _modsFolder;
-
-    private void RefreshModsPage()
-    {
-        if (ModsPathBox == null) return;
-        _modsFolder = Path.Combine(VictoryHome(), "mods");
-        try { Directory.CreateDirectory(_modsFolder); }
-        catch (Exception ex)
-        {
-            ModsOpenButton.IsEnabled = false;
-            ModsPathBox.Text = Win(_modsFolder);
-            ModsInfoText.Text = "The mods folder could not be created: " + ex.Message;
-            ModsInfoText.IsVisible = true;
-            ModsListBox.Text = "";
-            ModsCountBadge.IsVisible = false;
-            return;
-        }
-        ModsOpenButton.IsEnabled = true;
-        ModsPathBox.Text = Win(_modsFolder);
-        var text = FileListText(_modsFolder, out var count, filesOnly: false);
-        ModsInfoText.IsVisible = false;
-        SetFolderCount(ModsCountBadge, ModsCountText, ModsListBox, count, text);
-    }
-
-    internal void ModsRefresh_Click(object? sender, RoutedEventArgs e) => RefreshModsPage();
-
-    internal void ModsOpen_Click(object? sender, RoutedEventArgs e)
-    {
-        if (_modsFolder != null && Directory.Exists(_modsFolder)) OpenFolder(_modsFolder);
     }
 
     // ---- Victory based runners: %LOCALAPPDATA%\victory\data\<TITLE_ID>\saves and %LOCALAPPDATA%\victory\mods ----

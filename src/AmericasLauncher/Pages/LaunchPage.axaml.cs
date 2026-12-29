@@ -15,9 +15,7 @@ public partial class LaunchPage : UserControl
     public LaunchPage()
     {
         InitializeComponent();
-        // The MP and Launchers cards: their pictures, and three cards a row on a wide window (two, one when narrower).
-        foreach (var (art, key) in new[] { (SixMCardArt, "sixm"), (AmericasMCardArt, "americasm"), (VimpCardArt, "vimp"), (PengvinCardArt, "pengvin") })
-            MainWindow.ApplyLauncherCardArt(art, key);
+        // The MP and Launchers cards: three a row on a wide window (two, one when narrower).
         foreach (var grid in new[] { MpTiles, LauncherTiles })
             grid.SizeChanged += (_, e) =>
             {
@@ -30,7 +28,7 @@ public partial class LaunchPage : UserControl
     public enum Section { Runners, Mp, Launchers }
 
     /// <summary>
-    /// Play > Runners (your runners and the community's), MP (SixM, AmericasM, VI:MP) or Launchers (PengVIn and the player's own):
+    /// Play > Runners (your runners and the community's), MP or Launchers (both only the ones the player added):
     /// one page, so every runner action keeps its controls; only the title and the parts shown change.
     /// </summary>
     public void ShowSection(Section section)
@@ -38,51 +36,27 @@ public partial class LaunchPage : UserControl
         LaunchTitleText.Text = section switch { Section.Mp => "MP", Section.Launchers => "LAUNCHERS", _ => "RUNNERS" };
         LaunchSubtitleText.Text = section switch
         {
-            Section.Mp => "Multiplayer launchers. Open one, or use Setup for its install and options.",
-            Section.Launchers => "The runners' own launchers, and any you add yourself. Open one, or use Setup for its options.",
+            Section.Mp => "Multiplayer launchers you add yourself, from their official repository or a program on this PC.",
+            Section.Launchers => "Runner launchers you add yourself, from their official repository or a program on this PC.",
             _ => "Choose a runner to install and play, or one of the community's.",
         };
         RunnersArea.IsVisible = RunnerCatalogManage.IsVisible = RunnerCatalogRefresh.IsVisible = section == Section.Runners;
-        MpTiles.IsVisible = section == Section.Mp;
-        LaunchersArea.IsVisible = AddLauncherButton.IsVisible = section == Section.Launchers;
+        _section = section;
+        MpArea.IsVisible = section == Section.Mp;
+        LaunchersArea.IsVisible = section == Section.Launchers;
+        AddLauncherButton.IsVisible = section is Section.Mp or Section.Launchers;
+        AddLauncherButton.Content = section == Section.Mp ? "+ Add MP launcher" : "+ Add launcher";
+        Avalonia.Automation.AutomationProperties.SetName(AddLauncherButton, section == Section.Mp ? "Add multiplayer launcher" : "Add launcher");
         // The multiplayer launchers run in their own windows; the runner console belongs to the runners.
         LaunchConsoleExpander.IsVisible = section != Section.Mp;
     }
 
     private static MainWindow? Host => MainWindow.Current;
 
-    private async void SixMLauncher_Click(object? sender, RoutedEventArgs e)
-    {
-        if (Host is { } host) await host.OpenExternalLauncherAsync(sixM: true);
-    }
+    private Section _section = Section.Runners;
 
-    private async void AmericasMLauncher_Click(object? sender, RoutedEventArgs e)
-    {
-        if (Host is { } host) await host.OpenExternalLauncherAsync(sixM: false);
-    }
-
-    private async void SixMSetup_Click(object? sender, RoutedEventArgs e)
-    {
-        if (Host is { } host) await host.OpenExternalLauncherAsync(sixM: true, setup: true);
-    }
-
-    private async void AmericasMSetup_Click(object? sender, RoutedEventArgs e)
-    {
-        if (Host is { } host) await host.OpenExternalLauncherAsync(sixM: false, setup: true);
-    }
-
-    private async void VimpLauncher_Click(object? sender, RoutedEventArgs e)
-    {
-        if (Host is { } host) await host.OpenVimpCardAsync();
-    }
-
-    private async void VimpSetup_Click(object? sender, RoutedEventArgs e)
-    {
-        if (Host is { } host) await host.OpenVimpCardAsync(setup: true);
-    }
-
-    private void PengvinLauncher_Click(object? sender, RoutedEventArgs e) => Host?.PengvinTile_Click();
-    private void AddLauncher_Click(object? sender, RoutedEventArgs e) => Host?.AddCustomLauncher_Click();
+    /// <summary>Add launcher on Launchers, Add MP launcher on MP: the new card goes to the section it was added from.</summary>
+    private void AddLauncher_Click(object? sender, RoutedEventArgs e) => Host?.AddCustomLauncher_Click(multiplayer: _section == Section.Mp);
 
     private void RunnerCatalogSearch_Changed(object? sender, TextChangedEventArgs e) => Host?.PortwatchLaunchSearchChanged();
     private void RunnerCatalogRefresh_Click(object? sender, RoutedEventArgs e) => Host?.RefreshPortwatchLaunchCatalog();
@@ -93,8 +67,6 @@ public partial class LaunchPage : UserControl
     private void Gpu_Click(object? sender, RoutedEventArgs e) => Host?.Gpu_Click(sender!, e);
     private void Install_Click(object? sender, RoutedEventArgs e) => Host?.Install_Click(sender!, e);
     private void Launch_Click(object? sender, RoutedEventArgs e) => Host?.Launch_Click(sender!, e);
-    private void LeilaInstallLast_Click(object? sender, RoutedEventArgs e) => Host?.LeilaInstallLast_Click(sender!, e);
-    private void LeilaInstallOld_Click(object? sender, RoutedEventArgs e) => Host?.LeilaInstallOld_Click(sender!, e);
     private void LogInputBox_KeyDown(object? sender, KeyEventArgs e) => Host?.LogInputBox_KeyDown(sender!, e);
     private void LogInputSend_Click(object? sender, RoutedEventArgs e) => Host?.LogInputSend_Click(sender!, e);
     private void LogStop_Click(object? sender, RoutedEventArgs e) => Host?.StopRunnerInstall();

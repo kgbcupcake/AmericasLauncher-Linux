@@ -127,6 +127,8 @@ internal sealed class PortwatchClient
     internal async Task<IReadOnlyList<PortwatchAsset>> ReleasesAsync(PortwatchMod mod, CancellationToken token)
     {
         if (!mod.CanCheckRelease || !Repository.IsMatch(mod.Repo)) return [];
+        // FasterMP's GitHub repository is blocked: its client comes from its own site, checked against its SHA256SUMS.txt.
+        if (FasterMpSource.IsFasterMp(mod.Id, mod.Repo)) return await FasterMpSource.ReleasesAsync(_http, mod.Repo, token).ConfigureAwait(false);
         JsonElement release;
         try
         {
@@ -263,7 +265,10 @@ internal sealed class PortwatchClient
         if (!Repository.IsMatch(asset.Repo) || !SafeSegment(asset.Tag) || !SupportedName(asset.Name) ||
             asset.Size is <= 0 or > MaxBytes || !ValidDigest("sha256:" + asset.Sha256))
             throw new InvalidDataException("Invalid release file.");
-        var url = new Uri($"https://github.com/{asset.Repo}/releases/download/{Uri.EscapeDataString(asset.Tag)}/{Uri.EscapeDataString(asset.Name)}");
+        // FasterMP's client file comes from fastermp.app (FasterMpSource), never from a link in a mod description.
+        var url = FasterMpSource.IsFasterMp(null, asset.Repo)
+            ? FasterMpSource.DownloadUrl(asset.Name) ?? throw new InvalidDataException("Invalid release file.")
+            : new Uri($"https://github.com/{asset.Repo}/releases/download/{Uri.EscapeDataString(asset.Tag)}/{Uri.EscapeDataString(asset.Name)}");
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
         timeout.CancelAfter(TimeSpan.FromMinutes(10));
         using var response = await AssetResponseAsync(url, timeout.Token).ConfigureAwait(false);
@@ -278,7 +283,9 @@ internal sealed class PortwatchClient
             file.Position = 0;
             var hash = await SHA256.HashDataAsync(file, timeout.Token).ConfigureAwait(false);
             if (file.Length != asset.Size || !Convert.ToHexString(hash).Equals(asset.Sha256, StringComparison.OrdinalIgnoreCase))
-                throw new InvalidDataException("The download does not match GitHub’s SHA-256. No files were installed.");
+                throw new InvalidDataException(FasterMpSource.IsFasterMp(null, asset.Repo)
+                    ? "The download does not match the SHA-256 in fastermp.app's SHA256SUMS.txt. No files were installed."
+                    : "The download does not match GitHub’s SHA-256. No files were installed.");
             file.Position = 0;
             return file;
         }

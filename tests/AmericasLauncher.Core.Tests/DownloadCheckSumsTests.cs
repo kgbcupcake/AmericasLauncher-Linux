@@ -8,7 +8,7 @@ using Xunit;
 namespace AmericasLauncher.Core.Tests;
 
 /// <summary>
-/// Tequila's install refused tequila-win64.zip ("could not be checked") when GitHub's API, which allows 60 requests an
+/// A runner's release install (tequila from its repository) refused tequila-win64.zip ("could not be checked") when GitHub's API, which allows 60 requests an
 /// hour without a sign-in, did not answer: the release's SHA256SUMS.txt beside the download checks it without the API.
 /// </summary>
 public sealed class DownloadCheckSumsTests

@@ -32,8 +32,8 @@ public partial class MainWindow
     private void UpdateGpuState()
     {
         if (GpuButton == null) return;
-        // XCL and Leila have no AMD / Nvidia setting of their own: the button shows N/A and cannot be clicked.
-        var noGpu = Selected != null && (IsLeila(Selected) || IsXcl(Selected));
+        // XCL has no AMD / Nvidia setting of its own: the button shows N/A and cannot be clicked.
+        var noGpu = Selected != null && IsXcl(Selected);
         GpuButton.IsEnabled = Selected != null && !noGpu;
         GpuButton.Content = noGpu ? "GPU: N/A" : SelectedGpu switch
         {
@@ -82,14 +82,9 @@ public partial class MainWindow
 
         var gpu = GpuFor(profile);
         var gpuLabel = gpu switch { "nvidia" => "Nvidia", "off" => "Off", _ => "AMD" };
-        // Darner builds and FoxHound have no GPU choice on the Launch page.
-        var ownPage = IsDarnerOptionsId(profile.Id) || profile.Id == FoxHoundOptionsId;
+        // FoxHound has no GPU choice on the Launch page.
+        var ownPage = profile.Id == FoxHoundOptionsId;
         RecommendedTitleText.Text = ownPage ? profile.Name : $"{profile.Name} — {gpuLabel}";
-        if (IsDarnerOptionsId(profile.Id))
-        {
-            RecommendedBodyText.Text = "Recommended settings are disabled for Darner (the runner manages its own settings).";
-            return;
-        }
         if (gpu == "off" && !ownPage)
         {
             RecommendedBodyText.Text = "GPU is set to Off — recommended settings are disabled.";
@@ -116,70 +111,6 @@ public partial class MainWindow
                 sb.AppendLine($"  {e.Name} = {e.Value}").AppendLine($"      {e.Description}");
         }
         RecommendedBodyText.Text = sb.ToString().TrimEnd();
-    }
-
-    /// <summary>The three Custom Runners (Settings has one section for each).</summary>
-    private static readonly string[] CustomIds = { "custom", "custom2", "custom3" };
-
-    private static bool IsCustomId(string? id) =>
-        CustomIds.Any(c => string.Equals(c, id, StringComparison.OrdinalIgnoreCase));
-
-    private string CustomUrl(string id) => id.ToLowerInvariant() switch
-    {
-        "custom2" => _config.CustomRunner2GitUrl,
-        "custom3" => _config.CustomRunner3GitUrl,
-        "custom" => _config.CustomRunnerGitUrl,
-        _ => _config.CustomRunners.FirstOrDefault(p => p.Id.Equals(id, StringComparison.OrdinalIgnoreCase))?.GitUrl ?? ""
-    };
-
-    private void SetCustomUrl(string id, string url)
-    {
-        switch (id.ToLowerInvariant())
-        {
-            case "custom2": _config.CustomRunner2GitUrl = url; break;
-            case "custom3": _config.CustomRunner3GitUrl = url; break;
-            case "custom": _config.CustomRunnerGitUrl = url; break;
-            default:
-                if (_config.CustomRunners.FirstOrDefault(p => p.Id.Equals(id, StringComparison.OrdinalIgnoreCase)) is { } profile)
-                    profile.GitUrl = url;
-                break;
-        }
-    }
-
-    private (TextBox? Box, TextBlock? Status) CustomUi(string id) => id.ToLowerInvariant() switch
-    {
-        "custom2" => (CustomRunner2UrlBox, CustomRunner2UrlStatusText),
-        "custom3" => (CustomRunner3UrlBox, CustomRunner3UrlStatusText),
-        "custom" => (CustomRunnerUrlBox, CustomRunnerUrlStatusText),
-        _ => (null, null)
-    };
-
-    internal void CustomRunnerUrlSave_Click(object? sender, RoutedEventArgs e) =>
-        SaveCustomUrl((sender as Control)?.Tag as string ?? "custom");
-
-    private void SaveCustomUrl(string id)
-    {
-        var (box, status) = CustomUi(id);
-        var url = (box?.Text ?? "").Trim().TrimEnd('/');
-        if (url.EndsWith(".git", StringComparison.OrdinalIgnoreCase))
-            url = url[..^4];
-
-        SetCustomUrl(id, url);
-        _configService.Save(_config);
-
-        var custom = _profiles.FirstOrDefault(p => string.Equals(p.Id, id, StringComparison.OrdinalIgnoreCase));
-        if (custom != null) custom.GitUrl = url;
-
-        if (status != null)
-        {
-            status.Text = string.IsNullOrWhiteSpace(url)
-                ? "Cleared. This Custom Runner's buttons are disabled until a GitHub URL is set."
-                : $"Saved: {url}";
-            status.Foreground = string.IsNullOrWhiteSpace(url) ? Brushes.Orange : Brushes.LimeGreen;
-        }
-
-        RefreshRunnerLists();   // a Custom Runner slot that got a URL shows up on Launch and Runners
-        UpdateRunnerLegendAndButtons(Selected);
     }
 
     private void UpdateCustomDirBoxes()
@@ -306,7 +237,7 @@ public partial class MainWindow
     {
         if (ConsoleButton == null) return;
         var supported = Selected is { SupportsConsole: true };
-        ConsoleButton.IsEnabled = supported && !IsLeila(Selected!);
+        ConsoleButton.IsEnabled = supported;
         ConsoleButton.Content = !supported ? "Console: N/A" : SelectedConsoleMode switch
         {
             "s" => "Xbox Series S",

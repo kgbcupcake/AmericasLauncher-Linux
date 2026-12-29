@@ -25,11 +25,10 @@ public partial class MainWindow
         _config.SaveProfiles ??= new();
         _config.SelectedSaveProfiles ??= new();
         var box = SaveProfilesView.SaveProfileRunnerBox;
-        var selected = CurrentSaveProfileRunner ?? "darner";
+        var selected = CurrentSaveProfileRunner;
         _loadingSaveProfiles = true;
         box.Items.Clear();
-        var all = new List<(string Tag, string Name, bool Installed)> { ("darner", "Darner", NvidiaInstalled) };
-        all.AddRange(_launchProfiles.Select(r => (r.Id, r.Name + " (Launch)", RunnerInstalled(r))));
+        var all = _launchProfiles.Select(r => (Tag: r.Id, Name: r.Name + " (Launch)", Installed: RunnerInstalled(r))).ToList();
         foreach (var (id, name) in new[]
         {
             ("original", "Original CNF"), ("community", "Larpcity"), ("vodka", "VODKA"),

@@ -27,7 +27,7 @@ public partial class MainWindow
         foreach (var (key, name, installed) in ReleaseRunners())
         {
             if (!ReleaseTags.CanCompare(installed) || NewerRelease(key, installed) is not { } latest) continue;
-            var page = key switch { DarnerReleaseKey => "NvidiaNavButton", FoxHoundReleaseKey => "FoxHoundNavButton", _ => "CnfNavButton" };
+            var page = key == FoxHoundReleaseKey ? "FoxHoundNavButton" : "CnfNavButton";
             Add(name, $"Runner · {installed} → {latest}", page);
         }
         foreach (var runner in (_launchProfiles ?? []).Where(p => p.HealthState == RunnerHealthState.UpdateAvailable && RunnerInstalled(p)))

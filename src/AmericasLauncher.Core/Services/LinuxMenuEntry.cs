@@ -20,7 +20,8 @@ public static class LinuxMenuEntry
     /// another install (its Exec is neither <paramref name="exe"/> nor <paramref name="starter"/>). Two things are
     /// done: every Exec that starts <paramref name="exe"/> starts <paramref name="starter"/> instead (start.sh,
     /// which says so when a library the launcher needs is missing; null: there is none), and an entry without
-    /// right-click actions gets them (one that has actions keeps its own, the user's too).
+    /// right-click actions gets them (one that has actions keeps its own, the user's too). The "Play with Darner"
+    /// action of older versions goes: Darner is no longer a runner of the launcher's own.
     /// </summary>
     internal static string? Updated(string desktop, string exe, string? starter = null)
     {
@@ -45,6 +46,13 @@ public static class LinuxMenuEntry
             }
         }
 
+        if (RemoveAction(lines, "PlayDarner"))
+        {
+            changed = true;
+            end = lines.FindIndex(start + 1, l => l.TrimStart().StartsWith('['));
+            if (end < 0) end = lines.Count;
+        }
+
         var entry = lines.GetRange(start + 1, end - start - 1);
         if (!entry.Any(l => l.StartsWith("Actions", StringComparison.Ordinal)) &&
             !lines.Any(l => l.TrimStart().StartsWith("[Desktop Action ", StringComparison.Ordinal)))
@@ -52,13 +60,9 @@ public static class LinuxMenuEntry
             // After the last key of [Desktop Entry], not after the empty lines that end it.
             var at = end;
             while (at > start + 1 && lines[at - 1].Trim().Length == 0) at--;
-            lines.Insert(at, "Actions=PlayDarner;PlaySelected;");
+            lines.Insert(at, "Actions=PlaySelected;");
             lines.AddRange(
             [
-                "",
-                "[Desktop Action PlayDarner]",
-                "Name=Play with Darner",
-                $"Exec=\"{run}\" --launch darner",
                 "",
                 "[Desktop Action PlaySelected]",
                 "Name=Play with the runner chosen on the Launch page",
@@ -67,6 +71,29 @@ public static class LinuxMenuEntry
             changed = true;
         }
         return changed ? string.Join("\n", lines) + "\n" : null;
+    }
+
+    /// <summary>Takes one action out: its group (and the empty line before it), and its id in "Actions=".</summary>
+    private static bool RemoveAction(List<string> lines, string id)
+    {
+        var changed = false;
+        var group = lines.FindIndex(l => l.Trim() == $"[Desktop Action {id}]");
+        if (group >= 0)
+        {
+            var next = lines.FindIndex(group + 1, l => l.TrimStart().StartsWith('['));
+            if (next < 0) next = lines.Count;
+            var from = group > 0 && lines[group - 1].Trim().Length == 0 ? group - 1 : group;
+            lines.RemoveRange(from, next - from);
+            changed = true;
+        }
+        var actions = lines.FindIndex(l => l.StartsWith("Actions=", StringComparison.Ordinal));
+        if (actions < 0) return changed;
+        var ids = lines[actions]["Actions=".Length..].Split(';', StringSplitOptions.RemoveEmptyEntries).ToList();
+        if (!ids.Remove(id)) return changed;
+        // An entry whose only action this was has none left: it gets the launcher's own again.
+        if (ids.Count == 0) lines.RemoveAt(actions);
+        else lines[actions] = "Actions=" + string.Join(";", ids) + ";";
+        return true;
     }
 
     /// <summary>The most profiles the menu entry lists: a right-click menu is not a place for a long list.</summary>

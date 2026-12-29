@@ -7,6 +7,9 @@ namespace AmericasLauncher.Services;
 /// <summary>Prepares WebView2 before custom Windows launchers (including their setup apps) start.</summary>
 internal static class CustomLauncherWebView2
 {
+    /// <summary>The WebView2 runtime's id, under which installers look for its version ("pv") in EdgeUpdate\Clients.</summary>
+    internal const string WebView2ClientKey = @"Software\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}";
+
     internal const string BootstrapperUrl = "https://go.microsoft.com/fwlink/p/?LinkId=2124703";
 
     internal static async Task<bool> PrepareWineAsync(ProcessStartInfo start, string prefix,
@@ -33,7 +36,7 @@ internal static class CustomLauncherWebView2
         foreach (var hive in new[] { RegistryHive.LocalMachine, RegistryHive.CurrentUser })
         {
             using var root = RegistryKey.OpenBaseKey(hive, RegistryView.Registry32);
-            using var key = root.OpenSubKey(SixMPackage.WebView2ClientKey);
+            using var key = root.OpenSubKey(WebView2ClientKey);
             if (IsInstalledVersion(key?.GetValue("pv") as string)) return true;
         }
         return false;

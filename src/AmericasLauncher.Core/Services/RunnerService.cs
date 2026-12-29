@@ -17,43 +17,12 @@ public sealed class RunnerService
     public static string CustomRunnersRoot { get; set; } = "";
     public static string CustomCacheRoot { get; set; } = "";
 
-    /// <summary>Vodka's folder: the chosen one, or %LOCALAPPDATA%\larp. Its cache is root\cache, its data root\data.</summary>
-    public static string VodkaRoot { get; set; } = "";
-    public static string DefaultVodkaRoot => Path.Combine(Paths.DataHome, "larp");
-    public static string VodkaRootDirectory => string.IsNullOrWhiteSpace(VodkaRoot) ? DefaultVodkaRoot : VodkaRoot;
-
-    /// <summary>Vodka's mods folder: root\mods. Vodka is started with LARP_MODS_DIR set to it (LaunchService).</summary>
-    public static string VodkaModsDirectory => Path.Combine(VodkaRootDirectory, "mods");
-
     public static string EffectiveRunnersRoot =>
         !string.IsNullOrWhiteSpace(CustomRunnersRoot) ? CustomRunnersRoot : Paths.Root;
 
     public static string SourceDir(RunnerProfile p) => Path.Combine(EffectiveRunnersRoot, "sources", p.Id);
 
-    /// <summary>
-    /// Copies the player already had: runner id to its exe. They are only run. Building, updating and deleting stay
-    /// with the launcher's own SourceDir, so nothing in the player's folder is ever touched by those.
-    /// </summary>
-    public static Dictionary<string, string> Linked { get; } = new(StringComparer.OrdinalIgnoreCase);
-    public static string? LinkedExe(RunnerProfile p) => Linked.TryGetValue(p.Id, out var exe) ? exe : null;
-
-    /// <summary>
-    /// The folder the runner runs from ({sourceDir} in launch options): the player's copy, else the installed release
-    /// (<see cref="UsesRelease"/>), else the launcher's source folder.
-    /// </summary>
-    public static string RunDir(RunnerProfile p) =>
-        LinkedExe(p) is { } exe ? InstallFinder.RootOf(exe) : UsesRelease(p) ? ReleaseDir(p) : SourceDir(p);
-
-    private static bool RefuseLinked(RunnerProfile p, Action<string> log)
-    {
-        if (LinkedExe(p) is not { } exe) return false;
-        log($"[!!] {p.Name} runs from your own copy ({exe}), which the launcher does not build or update. " +
-            "Choose Manage, then Stop using this copy, to install it here.");
-        return true;
-    }
-
-    /// <summary>The runner's exe: the player's copy, else the installed release's when that is in use
-    /// (<see cref="UsesRelease"/>), else the built one (<see cref="SourceExePath"/> returns the player's copy first).</summary>
+    /// <summary>The runner's exe: the installed release's when that is in use (<see cref="UsesRelease"/>), else the built one.</summary>
     public static string ExePath(RunnerProfile p) =>
         UsesRelease(p) ? Path.Combine(ReleaseDir(p), ReadRelease(p)!.Exe) : SourceExePath(p);
 
@@ -63,7 +32,6 @@ public sealed class RunnerService
     /// </summary>
     public static string SourceExePath(RunnerProfile p)
     {
-        if (LinkedExe(p) is { } linked) return linked;
         var rel = Platform.ExeRelativePath(p);
         try
         {
@@ -195,7 +163,7 @@ public sealed class RunnerService
     /// <summary>Where a runner's release is unpacked: beside the source folder, under "releases".</summary>
     public static string ReleaseDir(RunnerProfile p) => Path.Combine(EffectiveRunnersRoot, "releases", p.Id);
 
-    private const string ReleaseStateFile = ".al-release.txt";
+    internal const string ReleaseStateFile = ".al-release.txt";
 
     /// <summary>
     /// The installed release: its tag, the exe (relative to <see cref="ReleaseDir"/>), the file it came from, whether it
@@ -238,7 +206,7 @@ public sealed class RunnerService
 
     /// <summary>True when Launch Game starts the installed release (not a build from source).</summary>
     public static bool UsesRelease(RunnerProfile p) =>
-        LinkedExe(p) == null && ReadRelease(p) is { Active: true } r && File.Exists(Path.Combine(ReleaseDir(p), r.Exe));
+        ReadRelease(p) is { Active: true } r && File.Exists(Path.Combine(ReleaseDir(p), r.Exe));
 
     /// <summary>
     /// Downloads a release file and installs it into <see cref="ReleaseDir"/>: a zip is unpacked (one wrapping folder
@@ -246,10 +214,12 @@ public sealed class RunnerService
     /// (its cache, data, logs ...) are kept. Afterwards Launch Game starts this release. Nothing is built.
     /// Returns true when the runner is ready to launch.
     /// </summary>
+    /// <param name="verify">Checks the downloaded file and throws when it may not be installed; by default
+    /// DownloadCheck.EnsureFileAsync. A launcher added from its repository passes its stricter check (RepoLauncherRelease).</param>
     public async Task<bool> InstallReleaseAsync(RunnerProfile p, GitHubReleases.Release release,
-        System.Net.Http.HttpClient http, Action<string> log, CancellationToken ct = default)
+        System.Net.Http.HttpClient http, Action<string> log, CancellationToken ct = default,
+        Func<string, CancellationToken, Task>? verify = null)
     {
-        if (RefuseLinked(p, log)) return false;
         if (release.Usable is not { } asset)
         {
             log($"[!!] Release {release.Tag} has no Windows zip or exe to install.");
@@ -275,7 +245,8 @@ public sealed class RunnerService
                 lastStep = step;
                 log($"    {step * 10} %  ({FormatBytes(read)} of {FormatBytes(total.Value)})");
             }, ct);
-            await DownloadCheck.EnsureFileAsync(http, asset.Url, download, ct);
+            if (verify != null) await verify(download, ct);
+            else await DownloadCheck.EnsureFileAsync(http, asset.Url, download, ct);
 
             string exe;
             if (zip)
@@ -355,7 +326,7 @@ public sealed class RunnerService
         CancellationToken ct = default)
     {
         // VODKA and VIctory - Bogdy have release channels of their own (UpdateVodkaSourceAsync).
-        if (IsChannelRunner(p) || LinkedExe(p) != null || string.IsNullOrWhiteSpace(p.GitUrl)) return null;
+        if (IsChannelRunner(p) || string.IsNullOrWhiteSpace(p.GitUrl)) return null;
         IReadOnlyList<GitHubReleases.Release> releases;
         try
         {
@@ -410,7 +381,7 @@ public sealed class RunnerService
     {
         var exes = Directory.GetFiles(root, "*.exe", SearchOption.AllDirectories)
             .Select(f => new FileInfo(f))
-            .Where(f => !InstallFinder.IsHelperExe(f.Name))
+            .Where(f => !HelperPrograms.IsHelperExe(f.Name))
             .OrderBy(f => Path.GetRelativePath(root, f.FullName).Count(c => c == Path.DirectorySeparatorChar))   // shallowest first
             .ToList();
         if (exes.Count == 0) return null;
@@ -460,28 +431,6 @@ public sealed class RunnerService
         return killed;
     }
 
-    /// <summary>
-    /// Total CPU time used so far by the running processes of this runner's own exe,
-    /// and how many such processes there are. Used to show how busy the runner is.
-    /// </summary>
-    public static (TimeSpan Cpu, int Count) GetRunnerCpuTime(RunnerProfile p)
-    {
-        var total = TimeSpan.Zero;
-        var count = 0;
-        foreach (var proc in FindRunnerProcesses(p))
-        {
-            try
-            {
-                total += proc.TotalProcessorTime;
-                count++;
-            }
-            catch { /* the process exited while we were reading it */ }
-            finally { proc.Dispose(); }
-        }
-
-        return (total, count);
-    }
-
     /// <summary>Running processes that were started from this runner's own built exe. The caller disposes them.</summary>
     private static List<Process> FindRunnerProcesses(RunnerProfile p) => Platform.FindRunnerProcesses(ExePath(p));
 
@@ -492,7 +441,6 @@ public sealed class RunnerService
     /// <summary>Compares the installed revision with the remote default branch (needs internet).</summary>
     public async Task<UpdateStatus> CheckForUpdateAsync(RunnerProfile p, CancellationToken ct = default, bool sourceOnly = false)
     {
-        if (LinkedExe(p) != null) return IsInstalled(p) ? UpdateStatus.NotChecked : UpdateStatus.NotInstalled;
         if (IsChannelRunner(p))
         {
             try { return await CheckVodkaAsync(p, ct); }
@@ -575,7 +523,6 @@ public sealed class RunnerService
 
     public async Task<RunnerHealthState> CheckHealthAsync(RunnerProfile p, CancellationToken ct = default)
     {
-        if (LinkedExe(p) != null) return IsInstalled(p) ? RunnerHealthState.Installed : RunnerHealthState.NotInstalled;
         if (!UsesRelease(p) && await CustomSourceProblemAsync(p, ct) != null) return RunnerHealthState.NotInstalled;
         try
         {
@@ -659,7 +606,6 @@ public sealed class RunnerService
     public async Task<bool> UpdateVodkaSourceAsync(
         RunnerProfile p, string channel, Action<string> log, CancellationToken ct = default, string? version = null)
     {
-        if (RefuseLinked(p, log)) return false;
         log($"=== {p.Name}: checking git ===");
         if (!await Platform.EnsureBuildRequirementsAsync(p, log, ct)) return false;
 
@@ -766,7 +712,7 @@ public sealed class RunnerService
     // next repository assigned to that slot. Ask Git locally and keep remote URLs out of logs.
     internal static async Task<string?> CustomSourceProblemAsync(RunnerProfile p, CancellationToken ct = default)
     {
-        if (!p.IsCustom || LinkedExe(p) != null) return null;
+        if (!p.IsCustom) return null;
         var url = p.GitUrl;
         if (string.IsNullOrWhiteSpace(url)) return "Set this Custom Runner's GitHub URL in Settings first.";
         var dir = SourceDir(p);
@@ -927,7 +873,6 @@ public sealed class RunnerService
     public async Task<bool> UpdateSourceAsync(
         RunnerProfile p, Action<string> log, bool reviewStep = true, CancellationToken ct = default)
     {
-        if (RefuseLinked(p, log)) return false;
         // With Review Before Build off this is only the first half of Install / Update: say nothing about reviewing.
         var notBuilt = reviewStep ? " Nothing was built." : "";
         // Only git is needed here; the build tools are installed by BuildAsync.
@@ -1026,7 +971,6 @@ public sealed class RunnerService
     public async Task<bool> BuildAsync(
         RunnerProfile p, AppConfig config, Action<string> log, CancellationToken ct = default)
     {
-        if (RefuseLinked(p, log)) return false;
         if (!HasSource(p))
         {
             log($"[!!] {p.Name} has no source yet. Click 'Update Source' first.");

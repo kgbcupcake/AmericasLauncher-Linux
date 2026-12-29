@@ -38,7 +38,7 @@ public partial class MainWindow
 
     private static string RunnerTitle(string build) => build switch
     {
-        "darner" => "Darner", "victory-bogdy" => "VIctory - Bogdy", "cnf-original" => "Original CNF", "cnf" => "LarpCity (Community)",
+        "victory-bogdy" => "VIctory - Bogdy", "cnf-original" => "Original CNF", "cnf" => "LarpCity (Community)",
         _ => CodeRunnerCards.FirstOrDefault(c => c.Build == build).Title ?? build
     };
 
@@ -255,33 +255,6 @@ public partial class MainWindow
         });
     }
 
-    internal IReadOnlyList<PortwatchRunner> Gta6ModsRunners() => PortwatchRunners();
-
-    internal async Task InstallGta6ModsFileAsync(Gta6ModsItem mod, string build, string path)
-    {
-        if (_localModBusy.Contains(build)) return;
-        if (PortwatchInstalls.Load().Any(i => i.ModId == "gta6-mods:" + mod.Id && i.Build == build))
-        {
-            await LocBox.Show("This mod is already installed for the selected runner. Remove it from Installed Mods before installing another version.",
-                mod.Name, MessageBoxButton.OK, MessageBoxImage.Information);
-            return;
-        }
-        await RunLocalModAsync(build, null, null, async runner =>
-        {
-            var fileName = Path.GetFileName(path);
-            if (Path.GetExtension(fileName).ToLowerInvariant() is not (".zip" or ".dll" or ".asi" or ".luau"))
-                throw new InvalidDataException(Localizer.T("Choose a .zip, .dll, .asi or .luau file."));
-            var package = await Task.Run(() =>
-            {
-                using var file = File.OpenRead(path);
-                if (file.Length is <= 0 or > 128L * 1024 * 1024)
-                    throw new InvalidDataException(Localizer.T("The file is empty or too large."));
-                return PortwatchPackage.Prepare(file, fileName, runner, CancellationToken.None);
-            });
-            return (package, mod.Name, "gta6-mods.fr", $"File: {fileName}\nSource: {mod.PageUrl}\n\n");
-        }, "gta6-mods:" + mod.Id, mod.ImageUrl.Length > 0 ? mod.ImageUrl : null);
-    }
-
     // ---- Build from source ----------------------------------------------------------------------------------------
 
     internal void LocalModBuild_Click(object? sender, RoutedEventArgs e)
@@ -414,7 +387,6 @@ public partial class MainWindow
                 button.IsEnabled = true;
             }
             RefreshRunnerModCards();
-            RefreshModsPage();
         }
     }
 
@@ -476,7 +448,6 @@ public partial class MainWindow
         CnfLog($"Running {exe}" + (runnerName != null ? $" for {runnerName}" : ""));
         await RunModScriptAsync(Path.GetFileNameWithoutExtension(exe), new ModScript(exe, [], folder ?? Path.GetDirectoryName(exe)!));
         RefreshRunnerModCards();
-        RefreshModsPage();
         foreach (var refresh in _modRefreshers) refresh();
     }
 }

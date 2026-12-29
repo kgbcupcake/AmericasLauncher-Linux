@@ -57,4 +57,41 @@ public sealed class ViceLivingSetupTests
         try { Assert.Throws<InvalidDataException>(() => ViceLivingSetup.Extract(bytes, folder, CancellationToken.None)); }
         finally { Directory.Delete(folder, recursive: true); }
     }
+
+    private static MemoryStream Release(int extraFiles)
+    {
+        var bytes = new MemoryStream();
+        using (var zip = new ZipArchive(bytes, ZipArchiveMode.Create, leaveOpen: true))
+        {
+            foreach (var name in new[] { "install.ps1", "mods/ViceLiving.asi", "plugins/ViceLivingLink.asi", "scripts/vice_living_phone.luau" })
+                using (var writer = new StreamWriter(zip.CreateEntry(name).Open())) writer.Write("ok");
+            for (var i = 0; i < extraFiles; i++)
+                zip.CreateEntry($"mods/ViceLiving/data/{i}.txt", CompressionLevel.NoCompression);
+        }
+        bytes.Position = 0;
+        return bytes;
+    }
+
+    /// <summary>v1.25 has 18,300 files: more than the old limit of 16,384, which refused it.</summary>
+    [Fact]
+    public void A_release_as_big_as_v1_25_installs()
+    {
+        using var bytes = Release(18_300);
+        var folder = Directory.CreateTempSubdirectory("al-vl-big-").FullName;
+        try { Assert.True(ViceLivingSetup.Extract(bytes, folder, CancellationToken.None).Count >= 18_300); }
+        finally { Directory.Delete(folder, recursive: true); }
+    }
+
+    [Fact]
+    public void A_release_with_too_many_files_is_still_refused()
+    {
+        using var bytes = Release(ViceLivingSetup.MaxEntries);
+        var folder = Directory.CreateTempSubdirectory("al-vl-huge-").FullName;
+        try
+        {
+            var error = Assert.Throws<InvalidDataException>(() => ViceLivingSetup.Extract(bytes, folder, CancellationToken.None));
+            Assert.Contains("Too many files", error.Message);
+        }
+        finally { Directory.Delete(folder, recursive: true); }
+    }
 }

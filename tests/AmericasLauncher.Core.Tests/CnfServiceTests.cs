@@ -328,6 +328,55 @@ public sealed class CnfServiceTests : IDisposable
         finally { Directory.Delete(root, recursive: true); }
     }
 
+    /// <summary>
+    /// What VODKA's folder held when an uninstall deleted the mod setup VODKA Linux runs with: VISE and its loader,
+    /// plugins, scripts, Leonida Exchange, key bindings, a mod's file beside the exe, and the runtimes.
+    /// </summary>
+    private static string VodkaFolderWithMods()
+    {
+        var root = Directory.CreateTempSubdirectory("cnf-uninstall-mods-").FullName;
+        foreach (var dir in new[] { "plugins", "scripts/phone_kit", "packages", "profiles", "LeonidaExchange", "Leonida-backups",
+                     "companion-gta6_rpc", "vise-backup-0.8.0", "D3D12", "dlss", "fsr", "cache", "linux", "data", "mods" })
+            Directory.CreateDirectory(Path.Combine(root, dir));
+        foreach (var file in new[] { "vodka.exe", "vodka-launcher.exe", "README.md", "vise_core.dll", "vise.ini", ".vise-manage-manifest.json",
+                     "xinput1_4.dll", "xinput1_4.dll.pre-vise.bak", "bindings.ini", "RTX40MFG-UI.ini", "LeonidaExchange.history",
+                     "SDL3.dll", "unlocker_original.dll", "plugins/drug-inv.asi", "scripts/drug_phone.luau" })
+            File.WriteAllText(Path.Combine(root, file), "x");
+        return root;
+    }
+
+    [Fact]
+    public void Uninstall_keeps_the_mod_setup_and_the_files_mods_installed()
+    {
+        var root = VodkaFolderWithMods();
+        try
+        {
+            // unlocker_original.dll was put beside the exe by a mod: the install record says so.
+            var modFiles = new[] { Path.Combine(root, "unlocker_original.dll"), Path.Combine(root, "plugins", "drug-inv.asi"), "/elsewhere/x.dll" };
+            var removed = CnfService.UninstallEntries(root, modFiles).Select(Path.GetFileName).ToArray();
+            Assert.Equal(new[] { "D3D12", "README.md", "SDL3.dll", "cache", "dlss", "fsr", "linux", "vodka-launcher.exe", "vodka.exe" }, removed);
+
+            CnfService.Uninstall(root, modFiles);
+            foreach (var kept in new[] { "vise_core.dll", "vise.ini", "xinput1_4.dll", "bindings.ini", "RTX40MFG-UI.ini",
+                         "unlocker_original.dll", "plugins/drug-inv.asi", "scripts/drug_phone.luau", "LeonidaExchange.history" })
+                Assert.True(File.Exists(Path.Combine(root, kept)), kept);
+            Assert.False(File.Exists(Path.Combine(root, "vodka.exe")));
+        }
+        finally { Directory.Delete(root, recursive: true); }
+    }
+
+    [Fact]
+    public void A_folder_another_runner_runs_from_keeps_its_runtimes_too()
+    {
+        var root = VodkaFolderWithMods();
+        try
+        {
+            var removed = CnfService.UninstallEntries(root, usedByFork: true).Select(Path.GetFileName).ToArray();
+            Assert.Equal(new[] { "README.md", "cache", "linux", "unlocker_original.dll", "vodka-launcher.exe", "vodka.exe" }, removed);
+        }
+        finally { Directory.Delete(root, recursive: true); }
+    }
+
     [Fact]
     public void Vodka_options_not_chosen_are_left_to_vodka()
     {
@@ -397,16 +446,6 @@ public sealed class CnfServiceTests : IDisposable
         Assert.All(CnfService.VodkaPerformanceOptions.Where(o => o.Key != "LARP_LAZY_PIPELINES"), o => Assert.False(none.ContainsKey(o.Key)));
         Assert.Equal("0", none["LARP_LAZY_PIPELINES"]);
     }
-
-    [Fact]
-    public void Vodka_profiles_are_recognised_from_the_choices()
-    {
-        Assert.Equal("default", CnfService.MatchingVodkaProfile(null)?.Id);
-        foreach (var p in CnfService.VodkaProfiles) Assert.Equal(p.Id, CnfService.MatchingVodkaProfile(p.Choices)?.Id);
-        Assert.Null(CnfService.MatchingVodkaProfile(new Dictionary<string, bool> { ["LARP_LAZY_PIPELINES"] = true }));
-        Assert.Equal(CnfService.VodkaProfiles.Length, CnfService.VodkaProfiles.Select(p => p.Id).Distinct().Count());
-    }
-
     [Fact]
     public void Gimzzy_starts_as_its_launch_script_does()
     {

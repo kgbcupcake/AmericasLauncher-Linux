@@ -154,7 +154,7 @@ public partial class MainWindow
                 () => _trueKeys?.Status),
             new(LeonidaTitle,
                 () => LeonidaInstalled().Select(m => (m.Runner, (string?)m.Tag)).ToList(),
-                async () => _leonidaLatest = (await LeonidaPackage.LatestAsync(NvidiaHttp)).Tag,
+                async () => _leonidaLatest = (await LeonidaPackage.LatestAsync(SharedHttp)).Tag,
                 () => _leonidaLatest,
                 () => LeonidaInstallAsync(LeonidaInstalled().Select(m => m.Runner).ToList()),
                 () => _leonida?.Status),

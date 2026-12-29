@@ -59,7 +59,7 @@ public partial class MainWindow
     private readonly Dictionary<string, SaveScanner.Fingerprint> _saveBackupSeen = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>True while a game started from this launcher runs: a save cannot be restored then.</summary>
-    private bool SaveBackupGameRunning => _cnfRunning || _nvidiaRunning || _runningProcess is { HasExited: false };
+    private bool SaveBackupGameRunning => _cnfRunning || _runningProcess is { HasExited: false };
 
     // ---- Sources ------------------------------------------------------------------------------------------------
 
@@ -67,7 +67,6 @@ public partial class MainWindow
     {
         var list = new List<BackupSource>
         {
-            new("Darner", FindDefaultSavesFolder(), Path.Combine(VictoryHome(), "data"), false, AutoSaveDarner),
             new("VIctory Based Runners", FindSavesFolderIn(Path.Combine(VictoryBasedHome(), "data")), Path.Combine(VictoryBasedHome(), "data"), false, AutoSaveVictory),
             new("Original CNF", CnfDefaultSavesIn(CnfOriginalFolder), Path.Combine(CnfOriginalFolder, "data"), false, AutoSaveCnf),
             new("Larpcity (Community)", CnfDefaultSavesIn(CnfCommunityFolder), Path.Combine(CnfCommunityFolder, "data"), false, AutoSaveCommunity),
@@ -786,7 +785,6 @@ public partial class MainWindow
         var file = label switch
         {
             "VODKA" or "Vodka-RDNA" => "vodka",
-            "Darner" => "darner",
             _ => null,
         };
         if (file == null) return null;
@@ -851,8 +849,6 @@ public partial class MainWindow
 
         var aliases = source.Label switch
         {
-            "Darner" => new[] { "nvidia" },
-            "VIctory Based Runners" => new[] { "revictory" },
             "Original CNF" => new[] { "cnf-original" },
             "Larpcity (Community)" => new[] { "cnf-community" },
             "VODKA" => new[] { "cnf-vodka" },

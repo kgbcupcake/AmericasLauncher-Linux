@@ -13,45 +13,104 @@ using AmericasLauncher.Services;
 namespace AmericasLauncher;
 
 /// <summary>
-/// Play > Launchers: the launchers the player added (AppConfig.Launchers), each a card after PengVIn's and Tequila's with Open
-/// launcher and a ··· menu (Arguments, Rename, Remove). How each one starts: Services/CustomLaunchers.cs.
+/// Play > Launchers: the launchers the player added (AppConfig.Launchers), each a card with Open launcher and a ··· menu
+/// (Arguments, Rename, Remove; Update, Open folder and Releases page for one installed from its repository,
+/// MainWindow.RepoLaunchers.cs). None is built in. How each one starts: Services/CustomLaunchers.cs.
 /// Experimental: added after VODKA's own launcher could no longer be offered, so players can add such a launcher themselves.
 /// </summary>
 public partial class MainWindow
 {
     private const string LaunchersCaption = "Launchers";
 
-    /// <summary>The cards of the player's launchers in LauncherTiles, so they can be built again without touching PengVIn's.</summary>
+    /// <summary>The cards of the player's launchers in LauncherTiles, so they can be built again.</summary>
     private readonly List<Control> _customLauncherCards = new();
     private readonly Dictionary<string, TextBlock> _customLauncherStatusLabels = new();
     private string? _openingCustomLauncher;
     private string _customLauncherStatus = "";
 
+    /// <summary>The player's launchers: multiplayer ones on Play > MP (MpTiles), the others on Play > Launchers (LauncherTiles).</summary>
     internal void RenderCustomLauncherCards()
     {
-        if (LaunchView?.LauncherTiles is not { } tiles) return;
+        if (LaunchView is not { LauncherTiles: { } tiles, MpTiles: { } mpTiles }) return;
         _config.Launchers ??= new();
-        foreach (var card in _customLauncherCards) tiles.Children.Remove(card);
+        foreach (var card in _customLauncherCards)
+        {
+            tiles.Children.Remove(card);
+            mpTiles.Children.Remove(card);
+        }
         _customLauncherCards.Clear();
         _customLauncherStatusLabels.Clear();
-        // Tequila's card first, after PengVIn's (MainWindow.TequilaLauncher.cs): one of the launcher's own.
-        var tequila = TequilaLauncherCard();
-        _customLauncherCards.Add(tequila);
-        tiles.Children.Add(tequila);
         foreach (var launcher in _config.Launchers)
         {
             var card = CustomLauncherCard(launcher);
             _customLauncherCards.Add(card);
-            tiles.Children.Add(card);
+            (launcher.Multiplayer ? mpTiles : tiles).Children.Add(card);
         }
+        // Suggestions after the player's own (Services/LauncherSuggestions.cs), until they add them.
+        foreach (var multiplayer in new[] { true, false })
+            foreach (var suggestion in LauncherSuggestions.Offered(_config.Launchers, multiplayer))
+            {
+                var card = SuggestionCard(suggestion);
+                _customLauncherCards.Add(card);
+                (multiplayer ? mpTiles : tiles).Children.Add(card);
+            }
         UpdateLaunchersEmptyText();
+    }
+
+    /// <summary>A suggested project: its name, repository and what it is, and Add, which installs it from that repository.</summary>
+    private Control SuggestionCard(LauncherSuggestion suggestion)
+    {
+        var picture = new ImageBrush(Pages.RunnersPage.FallbackFor(suggestion.Repo)) { Stretch = Stretch.UniformToFill };
+        var art = new Border();
+        art.Classes.Add("CardArt");
+        CornerArt(art, picture);
+        var icon = new Border { Background = picture };
+        icon.Classes.Add("CardIcon");
+        var title = new TextBlock { Text = suggestion.Name };
+        title.Classes.Add("CardTitle");
+        var kind = new TextBlock { Text = "Suggested · github.com/" + suggestion.Repo };
+        kind.Classes.Add("CardKind");
+        var names = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+        names.Children.Add(title);
+        names.Children.Add(kind);
+        Grid.SetColumn(names, 1);
+        var head = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*") };
+        head.Classes.Add("CardHead");
+        head.Children.Add(icon);
+        head.Children.Add(names);
+        var description = new TextBlock { Text = suggestion.Description };
+        description.Classes.Add("CardDescription");
+
+        var add = new Button { Theme = Dialogs.Theme("PatriotBlueButton"), Content = IconLabel("", "Add") };
+        add.Classes.Add("CardPrimary");
+        AutomationPropertiesName(add, "Add " + suggestion.Name);
+        ToolTip.SetTip(add, $"Installs {suggestion.Name}'s newest release from github.com/{suggestion.Repo}, after showing who published it and checking its SHA-256.");
+        add.Click += async (_, _) => await AddRepoLauncherAsync(suggestion.Multiplayer, suggestion.Repo, suggestion.Name);
+        var page = new Button { Theme = Dialogs.Theme("SecondaryButton"), Content = "Repository ↗" };
+        page.Classes.Add("CardSecondary");
+        page.Click += (_, _) => Platforms.Current.OpenUrl("https://github.com/" + suggestion.Repo);
+        var actions = new StackPanel();
+        actions.Classes.Add("CardActions");
+        actions.Children.Add(add);
+        actions.Children.Add(page);
+
+        var content = new StackPanel();
+        content.Children.Add(head);
+        content.Children.Add(description);
+        content.Children.Add(actions);
+        var panel = new Panel();
+        panel.Children.Add(art);
+        panel.Children.Add(content);
+        var card = new Border { Child = panel, Opacity = 0.92 };
+        card.Classes.Add("LauncherCard");
+        return card;
     }
 
     private void UpdateLaunchersEmptyText()
     {
-        if (LaunchView?.LaunchersEmptyText is not { } text) return;
-        // Tequila's card is always there, so this only shows a hint about Add launcher when nothing of the player's is.
-        text.IsVisible = false;
+        if (LaunchView is not { LaunchersEmptyText: { } text, MpEmptyText: { } mpText }) return;
+        text.IsVisible = !_config.Launchers.Any(l => !l.Multiplayer);
+        mpText.IsVisible = !_config.Launchers.Any(l => l.Multiplayer);
     }
 
     private Control CustomLauncherCard(CustomLauncher launcher)
@@ -65,8 +124,9 @@ public partial class MainWindow
         icon.Classes.Add("CardIcon");
         var title = new TextBlock { Text = launcher.Name };
         title.Classes.Add("CardTitle");
-        var kind = new TextBlock { Text = CustomLaunchers.IsWindowsProgram(launcher.Path) && !OperatingSystem.IsWindows()
-            ? "Your launcher · experimental · through Proton" : "Your launcher · experimental" };
+        var kind = new TextBlock { Text = (launcher.FromRepo ? "From " + launcher.Repo + (RepoLauncherVersion(launcher) is { Length: > 0 } tag ? " · " + tag : "")
+                                                              : launcher.Multiplayer ? "Your MP launcher · experimental" : "Your launcher · experimental")
+                                          + (CustomLaunchers.IsWindowsProgram(launcher.Path) && !OperatingSystem.IsWindows() ? " · through Proton" : "") };
         kind.Classes.Add("CardKind");
         var names = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
         names.Children.Add(title);
@@ -80,32 +140,43 @@ public partial class MainWindow
         var missing = !File.Exists(launcher.Path);
         var description = new TextBlock
         {
-            Text = (missing ? "Not found: " : "") + Win(launcher.Path)
-                   + (string.IsNullOrWhiteSpace(launcher.Arguments) ? "" : "  " + launcher.Arguments)
+            Text = launcher.FromRepo && _repoLauncherStage.TryGetValue(launcher.Id, out var stage) ? stage
+                : launcher.FromRepo && missing ? "Not installed yet. Update installs its newest release."
+                : launcher.FromRepo ? "Published by " + string.Join(", ", launcher.Publishers) + ", checked against its SHA-256."
+                : (missing ? "Not found: " : "") + Win(launcher.Path)
+                  + (string.IsNullOrWhiteSpace(launcher.Arguments) ? "" : "  " + launcher.Arguments)
         };
         description.Classes.Add("CardDescription");
         ToolTip.SetTip(description, Win(launcher.Path));
 
+        // A launcher from a repository that is not installed (yet, or any more) offers Install instead.
+        var install = launcher.FromRepo && missing;
         var open = new Button
         {
-            Theme = Dialogs.Theme("PatriotBlueButton"), IsEnabled = !missing && _openingCustomLauncher == null,
-            Content = IconLabel("", "Open launcher")
+            Theme = Dialogs.Theme("PatriotBlueButton"),
+            IsEnabled = (install || !missing) && _openingCustomLauncher == null && !_repoLauncherStage.ContainsKey(launcher.Id),
+            Content = IconLabel("", install ? "Install" : "Open launcher")
         };
         open.Classes.Add("CardPrimary");
-        AutomationPropertiesName(open, "Open " + launcher.Name);
-        open.Click += async (_, _) => await OpenCustomLauncherAsync(launcher);
+        AutomationPropertiesName(open, (install ? "Install " : "Open ") + launcher.Name);
+        open.Click += async (_, _) =>
+        {
+            if (install) await InstallRepoLauncherAsync(launcher);
+            else await OpenCustomLauncherAsync(launcher);
+        };
 
-        var arguments = new MenuItem { Header = "Arguments" };
-        arguments.Click += async (_, _) => await EditCustomLauncherArgumentsAsync(launcher);
-        var rename = new MenuItem { Header = "Rename" };
-        rename.Click += async (_, _) => await RenameCustomLauncherAsync(launcher);
-        var remove = new MenuItem { Header = "Remove from Launchers" };
-        remove.Click += async (_, _) => await RemoveCustomLauncherAsync(launcher);
+        var items = CustomLauncherMenuItems(launcher);
         var menu = new MenuFlyout { Placement = PlacementMode.BottomEdgeAlignedLeft };
-        foreach (var item in new[] { arguments, rename, remove }) menu.Items.Add(item);
+        foreach (var item in items)
+        {
+            if (item is not { } entry) { menu.Items.Add(new Separator()); continue; }
+            var menuItem = new MenuItem { Header = entry.Name };
+            menuItem.Click += (_, _) => entry.Action();
+            menu.Items.Add(menuItem);
+        }
         var more = new Button { Theme = Dialogs.Theme("SecondaryButton"), Content = "···", Flyout = menu };
         more.Classes.Add("CardSecondary");
-        ToolTip.SetTip(more, "Arguments, rename or remove");
+        ToolTip.SetTip(more, launcher.FromRepo ? "Update, arguments, rename or remove" : "Arguments, rename or remove");
         AutomationPropertiesName(more, launcher.Name + " options");
 
         var actions = new StackPanel();
@@ -124,16 +195,11 @@ public partial class MainWindow
         var panel = new Panel();
         panel.Children.Add(art);
         panel.Children.Add(content);
-        // Right-click anywhere on the card: Open, Arguments, Rename, Remove.
+        // Right-click anywhere on the card: Open and the same entries as ···.
         var card = new Border
         {
             Child = panel,
-            ContextMenu = CardMenu(
-                ("Open launcher", () => _ = OpenCustomLauncherAsync(launcher)),
-                ("Arguments", () => _ = EditCustomLauncherArgumentsAsync(launcher)),
-                ("Rename", () => _ = RenameCustomLauncherAsync(launcher)),
-                null,
-                ("Remove from Launchers", () => _ = RemoveCustomLauncherAsync(launcher)))
+            ContextMenu = CardMenu([("Open launcher", () => _ = OpenCustomLauncherAsync(launcher)), .. items])
         };
         card.Classes.Add("LauncherCard");
         return card;
@@ -188,7 +254,7 @@ public partial class MainWindow
                     await HomesteadWine7Async(psi.WorkingDirectory);
                 }
                 else if (OperatingSystem.IsWindows())
-                    await CustomLauncherWebView2.EnsureWindowsAsync(NvidiaHttp, Note);
+                    await CustomLauncherWebView2.EnsureWindowsAsync(SharedHttp, Note);
             }
             using var _ = Process.Start(psi);
             CnfLog($"{launcher.Name} started: {launcher.Path}");
@@ -209,8 +275,49 @@ public partial class MainWindow
 
     // ---- Add, arguments, rename, remove --------------------------------------------------------------------------------
 
-    internal async void AddCustomLauncher_Click()
+    /// <summary>The ··· entries of a launcher's card: repository ones first for a launcher installed from its releases.</summary>
+    private (string Name, Action Action)?[] CustomLauncherMenuItems(CustomLauncher launcher)
     {
+        var common = new (string Name, Action Action)?[]
+        {
+            ("Arguments", () => _ = EditCustomLauncherArgumentsAsync(launcher)),
+            ("Rename", () => _ = RenameCustomLauncherAsync(launcher)),
+            null,
+            ("Remove from Launchers", () => _ = RemoveCustomLauncherAsync(launcher)),
+        };
+        // Linux: a Windows launcher whose steps are PowerShell scripts (some multiplayer launchers) needs it in the prefix.
+        if (!OperatingSystem.IsWindows() && CustomLaunchers.IsWindowsProgram(launcher.Path))
+            common = [("Set up PowerShell in Wine", () => _ = SetUpWinePowerShellAsync(launcher)), .. common];
+        if (!launcher.FromRepo) return common;
+        return [("Update", () => _ = InstallRepoLauncherAsync(launcher)),
+                ("Open folder", () => OpenFolder(RepoLauncherFolder(launcher))),
+                ("Releases page", () => Platforms.Current.OpenUrl($"https://github.com/{launcher.Repo}/releases")),
+                null, .. common];
+    }
+
+    private async Task SetUpWinePowerShellAsync(CustomLauncher launcher)
+    {
+        if (Platforms.Current is not LinuxPlatform linux) return;
+        if (!await linux.PrepareAsync(CnfLog, CancellationToken.None))
+        {
+            await LocBox.Show("Could not prepare the Wine prefix. Check Settings > Linux > Proton.", launcher.Name, MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+        if (WinePowerShell.Ready(linux.Prefix))
+        {
+            await LocBox.Show("PowerShell is already set up in the Wine prefix.", launcher.Name, MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+        if (await WinePowerShellAsync(linux.Prefix, launcher.Name, note => { if (note.Length > 0) CnfLog(note); }))
+            await LocBox.Show("PowerShell is ready in the Wine prefix.", launcher.Name, MessageBoxButton.OK, MessageBoxImage.Information);
+    }
+
+    /// <summary>Add launcher: from a GitHub repository's releases (checked, MainWindow.RepoLaunchers.cs) or a program on this PC.</summary>
+    internal async void AddCustomLauncher_Click(bool multiplayer = false)
+    {
+        var choice = await AskLauncherSourceAsync(multiplayer);
+        if (choice == true) { await AddRepoLauncherAsync(multiplayer); return; }
+        if (choice == null) return;
         var path = await Dialogs.PickFileAsync(this, "Select the launcher", "Programs and scripts",
             OperatingSystem.IsWindows() ? ["*.exe", "*.bat", "*.cmd"] : ["*.exe", "*.EXE", "*.AppImage", "*.appimage", "*.sh", "*.py", "*.bat"]);
         if (path == null || !File.Exists(path)) return;
@@ -229,10 +336,10 @@ public partial class MainWindow
             }
         }
 
-        var name = (await AskText("Add launcher", "Name on its card:", Path.GetFileNameWithoutExtension(path)))?.Trim();
+        var name = (await AskText(multiplayer ? "Add MP launcher" : "Add launcher", "Name on its card:", Path.GetFileNameWithoutExtension(path)))?.Trim();
         if (string.IsNullOrEmpty(name)) return;
         _config.Launchers ??= new();
-        _config.Launchers.Add(new CustomLauncher { Id = CustomLauncher.NewId(), Name = name, Path = path });
+        _config.Launchers.Add(new CustomLauncher { Id = CustomLauncher.NewId(), Name = name, Path = path, Multiplayer = multiplayer });
         _configService.Save(_config);
         RenderCustomLauncherCards();
     }
@@ -255,12 +362,24 @@ public partial class MainWindow
         RenderCustomLauncherCards();
     }
 
-    /// <summary>Takes the card off Launchers. The program itself stays where it is.</summary>
+    /// <summary>Takes the card off Launchers. A program the player picked stays where it is; one installed from its
+    /// repository is uninstalled with it (its own release folder).</summary>
     private async Task RemoveCustomLauncherAsync(CustomLauncher launcher)
     {
-        var answer = await LocBox.Show($"Remove {launcher.Name} from Launchers? Only the card goes: the program stays where it is.",
-            LaunchersCaption, MessageBoxButton.OKCancel, MessageBoxImage.Question);
+        var answer = await LocBox.Show(launcher.FromRepo
+                ? $"Remove {launcher.Name} from Launchers? Its folder is deleted, with everything {launcher.Name} keeps in it:\n\n{RepoLauncherFolder(launcher)}\n\nThe game's own files are not touched."
+                : $"Remove {launcher.Name} from Launchers? Only the card goes: the program stays where it is.",
+            LaunchersCaption, MessageBoxButton.OKCancel, launcher.FromRepo ? MessageBoxImage.Warning : MessageBoxImage.Question);
         if (answer != MessageBoxResult.OK) return;
+        if (launcher.FromRepo && Directory.Exists(RepoLauncherFolder(launcher)))
+        {
+            try { RunnerService.RemoveRunnerFolder(RepoLauncherFolder(launcher)); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                await LocBox.Show($"{launcher.Name} could not be uninstalled: {ex.Message}", LaunchersCaption, MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+        }
         _config.Launchers.Remove(launcher);
         _configService.Save(_config);
         RenderCustomLauncherCards();

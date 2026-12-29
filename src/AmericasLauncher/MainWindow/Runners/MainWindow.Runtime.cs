@@ -243,7 +243,7 @@ public partial class MainWindow
                 {
                     _cnfNote = "Downloading DLSS 5 Neural Rendering (about 745 MB)...";
                     UpdateCnfState();
-                    await DlssNeuralRendering.InstallAsync(NvidiaHttp, folder, nrBuilds, CnfLog);
+                    await DlssNeuralRendering.InstallAsync(SharedHttp, folder, nrBuilds, CnfLog);
                 }
                 if (shaderBox.IsChecked == true)
                 {
@@ -255,13 +255,13 @@ public partial class MainWindow
                         if (!await VodkaShaderPack.InstallRdnaAsync(source, folder, CnfLog, CancellationToken.None))
                             throw new IOException("Vodka-RDNA's shader pack was not installed. The previous pack and manifest were kept.");
                     }
-                    else await VodkaShaders.SyncAsync(NvidiaHttp, folder, CnfLog);
+                    else await VodkaShaders.SyncAsync(SharedHttp, folder, CnfLog);
                 }
                 foreach (var (component, box) in boxes.Where(b => b.Box.IsChecked == true))
                 {
                     _cnfNote = $"Downloading {component.Label}...";
                     UpdateCnfState();
-                    await RuntimeInstaller.InstallAsync(component, folder, RuntimeInstaller.HttpDownload(NvidiaHttp), CnfLog);
+                    await RuntimeInstaller.InstallAsync(component, folder, RuntimeInstaller.HttpDownload(SharedHttp), CnfLog);
                 }
                 _cnfNote = "The runtime files are installed.";
             }

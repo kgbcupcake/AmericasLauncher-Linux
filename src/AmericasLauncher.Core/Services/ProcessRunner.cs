@@ -88,10 +88,6 @@ public static class ProcessRunner
     public static string CleanPathValue(string path) =>
         string.Join(';', path.Split(';').Select(entry => entry.Replace("\"", "").Trim()).Where(entry => entry.Length > 0));
 
-    /// <summary>How many PATH entries of this process have a quote mark (0 when PATH is fine).</summary>
-    public static int QuotedPathEntries() =>
-        (Environment.GetEnvironmentVariable("PATH") ?? "").Split(';').Count(entry => entry.Contains('"'));
-
     /// <summary>
     /// Runs a console process hidden and forwards every output line to <paramref name="log"/>.
     /// <paramref name="log"/> may be called from background threads.

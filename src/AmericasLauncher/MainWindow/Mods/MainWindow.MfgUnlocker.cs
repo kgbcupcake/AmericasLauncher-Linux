@@ -18,10 +18,9 @@ namespace AmericasLauncher;
 public partial class MainWindow
 {
     private const string MfgTitle = "MFG Unlocker for Nvidia";
-    private const string MfgKeyDarner = "darner";
     private const string MfgKeyVictory = "victory";
     private const string MfgKeyCommunity = "community";
-    private static readonly string[] MfgKeys = [MfgKeyDarner, MfgKeyVictory, MfgKeyCommunity];
+    private static readonly string[] MfgKeys = [MfgKeyVictory, MfgKeyCommunity];
 
     private string? _mfgLatestTag;   // null until "Check for updates" (or Install) has read the release
     private string? _mfgLatestUrl;
@@ -29,14 +28,12 @@ public partial class MainWindow
 
     private static string MfgRunnerName(string key) => key switch
     {
-        MfgKeyDarner => "Darner",
         MfgKeyVictory => "VIctory Based Runners",
         _ => "Larpcity (Community)"
     };
 
     private static string MfgModsFolder(string key) => key switch
     {
-        MfgKeyDarner => Path.Combine(VictoryHome(), "mods"),
         MfgKeyVictory => Path.Combine(VictoryBasedHome(), "mods"),
         _ => Path.Combine(CnfCommunityFolder, "mods")
     };
@@ -78,7 +75,7 @@ public partial class MainWindow
     {
         try
         {
-            using var resp = await NvidiaHttp.GetAsync(MfgUnlocker.LatestApi);
+            using var resp = await SharedHttp.GetAsync(MfgUnlocker.LatestApi);
             resp.EnsureSuccessStatusCode();
             using var doc = System.Text.Json.JsonDocument.Parse(await resp.Content.ReadAsStringAsync());
             var (tag, url) = MfgUnlocker.ReadRelease(doc.RootElement);
@@ -131,7 +128,6 @@ public partial class MainWindow
         }
         _configService.Save(_config);
         RefreshMfgPanel();
-        RefreshModsPage();
         RefreshVictoryModsPage();
         if (errors.Count > 0)
             await LocBox.Show(string.Format(Localizer.T("Could not delete everything: {0}"), string.Join("; ", errors)), MfgTitle, MessageBoxButton.OK, MessageBoxImage.Error);
@@ -142,7 +138,7 @@ public partial class MainWindow
     {
         var boxes = MfgKeys.Select(key => (Key: key, Box: new CheckBox
         {
-            Content = MfgRunnerName(key), IsChecked = preselected.Count == 0 ? key == MfgKeyDarner : preselected.Contains(key),
+            Content = MfgRunnerName(key), IsChecked = preselected.Count == 0 ? key == MfgKeyVictory : preselected.Contains(key),
             Margin = new Thickness(0, 0, 0, 8), FontSize = 13
         })).ToList();
         var ok = Dialogs.NewButton("Install", primary: true);
@@ -206,7 +202,7 @@ public partial class MainWindow
         List<(string Tag, string Url)> releases;
         try
         {
-            using var resp = await NvidiaHttp.GetAsync(MfgUnlocker.ReleasesApi);
+            using var resp = await SharedHttp.GetAsync(MfgUnlocker.ReleasesApi);
             resp.EnsureSuccessStatusCode();
             using var doc = System.Text.Json.JsonDocument.Parse(await resp.Content.ReadAsStringAsync());
             releases = MfgUnlocker.ReadReleases(doc.RootElement);
@@ -262,7 +258,7 @@ public partial class MainWindow
         var errors = new List<string>();
         try
         {
-            using (var resp = await NvidiaHttp.GetAsync(url, System.Net.Http.HttpCompletionOption.ResponseHeadersRead))
+            using (var resp = await SharedHttp.GetAsync(url, System.Net.Http.HttpCompletionOption.ResponseHeadersRead))
             {
                 resp.EnsureSuccessStatusCode();
                 await using var fs = File.Create(zipPath);
@@ -292,7 +288,6 @@ public partial class MainWindow
             try { Directory.Delete(temp, recursive: true); } catch { /* a temp folder */ }
         }
         RefreshMfgPanel();
-        RefreshModsPage();
         RefreshVictoryModsPage();
         if (errors.Count > 0)
             await LocBox.Show(string.Format(Localizer.T("Could not install MFG Unlocker: {0}"), string.Join("; ", errors)), MfgTitle, MessageBoxButton.OK, MessageBoxImage.Error);

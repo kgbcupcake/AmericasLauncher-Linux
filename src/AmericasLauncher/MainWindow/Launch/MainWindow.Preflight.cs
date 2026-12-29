@@ -13,7 +13,7 @@ using AmericasLauncher.Services;
 namespace AmericasLauncher;
 
 /// <summary>
-/// The checks before a start (Linux): a button on the Launch and Darner pages that says how they stand and opens
+/// The checks before a start (Linux): a button on the Launch page that says how they stand and opens
 /// their list with a fix for each one the launcher can fix, and the question at a start that has a problem.
 /// Also: starting a runner right away from the command line (--launch).
 /// </summary>
@@ -24,11 +24,10 @@ public partial class MainWindow
     /// <summary>The exe names of every runner, to see whether one is still open.</summary>
     private IReadOnlyCollection<string> RunnerExeNames() =>
         _profiles.Select(p => Path.GetFileName((p.Exe ?? "").Replace('\\', '/')))
-            .Append("darner.exe").Append("leila.exe")
             .Where(n => n.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
             .Distinct(StringComparer.OrdinalIgnoreCase).ToList();
 
-    private bool GameRunningHere => _nvidiaRunning || _launchCts != null;
+    private bool GameRunningHere => _launchCts != null;
 
     /// <summary>Runs the checks and shows how they stand on the two buttons. Empty on Windows.</summary>
     private async Task<List<PreflightCheck>> RefreshChecksAsync()
@@ -46,20 +45,16 @@ public partial class MainWindow
         var (text, color) = problems > 0 ? ($"✕  Checks: {problems} problem" + (problems == 1 ? "" : "s"), "#F87171")
             : warnings > 0 ? ($"!  Checks: {warnings} to know", "#FBBF24")
             : ("✓  Checks passed", "#86EFAC");
-        foreach (var button in new[] { LaunchChecksButton, NvChecksButton })
-        {
-            button.IsVisible = true;
-            button.Content = text;
-            button.Foreground = Dialogs.Hex(color);
-        }
+        LaunchChecksButton.IsVisible = true;
+        LaunchChecksButton.Content = text;
+        LaunchChecksButton.Foreground = Dialogs.Hex(color);
         UpdateHomePlayTime();   // Home's "Launcher health" shows these checks: never an older run of them
         return checks;
     }
 
     internal async void Checks_Click(object? sender, RoutedEventArgs e)
     {
-        Action<string> log = ReferenceEquals(sender, NvChecksButton) ? NvidiaLog : Log;
-        await ShowChecksAsync(log);
+        await ShowChecksAsync(Log);
     }
 
     private async Task ShowChecksAsync(Action<string> log)
@@ -219,7 +214,7 @@ public partial class MainWindow
     // ---- --launch: start a runner right away ------------------------------------------------------------------
 
     /// <summary>
-    /// "--launch darner" or "--launch RUNNER-ID" (revictory, sandbar, ...; no id: the runner chosen on the Launch page):
+    /// "--launch RUNNER-ID" (a larp runner such as vodka, or one of Your runners; no id: the runner chosen on the Launch page):
     /// the launcher opens on that runner's page and starts the game at once, steps out of the way while it runs,
     /// and closes when the game ended well. For a desktop shortcut or a Steam entry.
     /// </summary>
@@ -242,7 +237,7 @@ public partial class MainWindow
             var saved = PlayProfile.Find(_config.Profiles, wanted);
             var problem = saved == null
                 ? "There is no profile with this name. The profiles are: " + string.Join(", ", _config.Profiles.Select(p => p.Name)) + "."
-                : await ApplyProfileAsync(saved);
+                : ApplyProfile(saved);
             if (saved == null || problem != null)
             {
                 _autoLaunch = null;
@@ -251,18 +246,6 @@ public partial class MainWindow
                 return;
             }
             StartProfile(saved);
-            return;
-        }
-        if (id is "darner" or "nvidia")
-        {
-            NvidiaNavButton.IsChecked = true;
-            if (!NvidiaInstalled)
-            {
-                _autoLaunch = null;
-                NvidiaLog("--launch darner: darner.exe is not installed yet. Click Install.");
-                return;
-            }
-            NvidiaFramegen_Click(this, new RoutedEventArgs());
             return;
         }
         if (LarpLaunchRunner(id) is { } larp)
@@ -275,7 +258,7 @@ public partial class MainWindow
         if (profile == null)
         {
             _autoLaunch = null;
-            Log($"--launch {id}: there is no runner with this id. The ids are: darner, " + string.Join(", ", _launchProfiles.Select(p => p.Id)) + ".");
+            Log($"--launch {id}: there is no runner with this id. The ids are: " + string.Join(", ", _launchProfiles.Select(p => p.Id)) + ".");
             return;
         }
         RunnerBox.SelectedItem = profile;

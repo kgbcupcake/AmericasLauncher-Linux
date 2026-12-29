@@ -19,5 +19,22 @@ public sealed class CustomLauncher
     /// <summary>What is passed to it, split as a command line ("--flag \"two words\"").</summary>
     public string Arguments { get; set; } = "";
 
+    /// <summary>
+    /// "owner/name" on GitHub for a launcher installed from its repository's releases (Services/RepoLauncherRelease.cs);
+    /// empty for a program the player picked on this PC.
+    /// </summary>
+    public string Repo { get; set; } = "";
+
+    /// <summary>
+    /// The GitHub accounts that published the release the player accepted when adding it. Updates published by anyone
+    /// else are refused.
+    /// </summary>
+    public List<string> Publishers { get; set; } = new();
+
+    public bool FromRepo => Repo.Length > 0;
+
+    /// <summary>A multiplayer launcher: its card is on Play > MP instead of Play > Launchers.</summary>
+    public bool Multiplayer { get; set; }
+
     public static string NewId() => Guid.NewGuid().ToString("N");
 }

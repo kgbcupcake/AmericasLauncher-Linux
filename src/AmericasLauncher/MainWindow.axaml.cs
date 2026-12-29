@@ -62,7 +62,6 @@ public partial class MainWindow : Window
         {
             CaptionButtons.IsVisible = false;
         }
-        BuildNvOtherSettings();
 
         // The version always comes from the assembly (csproj / release tag), never from hard-coded text.
         var version = LauncherUpdateService.CurrentVersionString;
@@ -82,32 +81,28 @@ public partial class MainWindow : Window
         }
         // The game set in Settings becomes the first of Your games, once (MainWindow.Games.cs).
         if (GameList.AddConfiguredGame(_config)) _configService.Save(_config);
-        ApplyMultiplayerRepos();
         Platforms.Configure(() => _config);   // Linux reads Proton, prefix and DXC from the settings
         LinuxPlatform.Notice = Log;           // e.g. a full NVIDIA shader cache removed before a start
         LocalizerScreen.Attach();
-        _profiles = ConfigService.LoadProfiles();
-        _config.CustomRunners ??= new();
-        foreach (var custom in _config.CustomRunners.Where(p => p != null && p.Id.StartsWith("custom-", StringComparison.OrdinalIgnoreCase) &&
-                     Guid.TryParseExact(p.Id[7..], "N", out _) && !string.IsNullOrWhiteSpace(p.GitUrl) &&
-                     !_profiles.Any(b => b.Id.Equals(p.Id, StringComparison.OrdinalIgnoreCase))))
-            _profiles.Add(custom);
-        foreach (var id in CustomIds)
-        {
-            var customProfile = _profiles.FirstOrDefault(p => string.Equals(p.Id, id, StringComparison.OrdinalIgnoreCase));
-            var url = CustomUrl(id);
-            if (customProfile != null && !string.IsNullOrWhiteSpace(url))
-                customProfile.GitUrl = url;
-            var (box, _) = CustomUi(id);
-            if (box != null) box.Text = url;
-        }
-        _launchStore = LaunchOptionsStore.Load();   // never throws; an unreadable file is set aside
-        if (_launchStore.LoadProblem != null) Log("[!] " + _launchStore.LoadProblem);
-
-        // Darner has its own page (Launch > Darner), not a card.
-        ApplyCustomRunnerNames();
         RunnerService.CustomRunnersRoot = _config.CustomRunnersDir;
         RunnerService.CustomCacheRoot = _config.CustomCacheDir;
+        _launchStore = LaunchOptionsStore.Load();   // never throws; an unreadable file is set aside
+        if (_launchStore.LoadProblem != null) Log("[!] " + _launchStore.LoadProblem);
+        _config.CustomRunners ??= new();
+        // Once: the runners this launcher used to list itself become the player's own when they are installed.
+        if (!_config.RetiredRunnersMigrated)
+        {
+            foreach (var line in RetiredRunners.Migrate(_config, RunnerService.EffectiveRunnersRoot,
+                         p => RunnerService.ExePath(p) is { } exe && File.Exists(exe) ? exe : null, _launchStore))
+                Log("[Runners] " + line);
+            _configService.Save(_config);
+            if (_launchStore.Save() is { } problem) Log("[!] " + problem);
+        }
+        // Runners are the player's own: added with Add runner, or from PortWatch's list. None are built in.
+        _profiles = _config.CustomRunners.Where(p => p != null && p.Id.StartsWith("custom-", StringComparison.OrdinalIgnoreCase) &&
+                Guid.TryParseExact(p.Id[7..], "N", out _) && !string.IsNullOrWhiteSpace(p.GitUrl))
+            .DistinctBy(p => p.Id, StringComparer.OrdinalIgnoreCase).ToList();
+        ApplyCustomRunnerNames();
         _launchProfiles = new List<RunnerProfile>();
         RefreshRunnerLists();   // the Launch list and the Runners page, without removed runners
 
@@ -144,21 +139,21 @@ public partial class MainWindow : Window
             var nav = page switch
             {
                 "games" => GamesNavButton, "launch" => LaunchNavButton, "mp" => MpNavButton, "launchers" => LaunchersNavButton, "settings" => SettingsNavButton, "port" => PortStatusNavButton,
-                "runners" => RunnersNavButton, "darner" => NvidiaNavButton, "checks" => LaunchNavButton, "report" => NvidiaNavButton, "compare" => NvidiaNavButton,
+                "runners" => RunnersNavButton, "checks" => LaunchNavButton, "report" => LaunchNavButton,
                 "home" => HomeNavButton, "foxhound" => FoxHoundNavButton, "cnf" => CnfNavButton, "save" => SaveNavButton, "profiles" => SaveProfilesNavButton, "mods" => ModsNavButton, "installed" => InstalledModsNavButton, "folders" => FoldersNavButton, "gtahub" => GtaHubNavButton,
                 "suspect" => CnfNavButton, _ => null
             };
             if (nav != null) nav.IsChecked = true;
             if (page == "suspect") Dispatcher.UIThread.Post(() => CnfCardSuspect_Click(null, new RoutedEventArgs()), DispatcherPriority.Background);
             if (page == "checks") Dispatcher.UIThread.Post(() => Checks_Click(LaunchChecksButton, new RoutedEventArgs()), DispatcherPriority.Background);
-            if (page == "report") Dispatcher.UIThread.Post(() => Report_Click(NvReportButton, new RoutedEventArgs()), DispatcherPriority.Background);
+            if (page == "report") Dispatcher.UIThread.Post(() => Report_Click(LaunchReportButton, new RoutedEventArgs()), DispatcherPriority.Background);
             // --launch: once the window is up and its first checks are under way.
             Dispatcher.UIThread.Post(async () => await StartAutoLaunchAsync(), DispatcherPriority.Background);
         };
         EnsureLogTimer();
 
 
-        Loaded += (_, _) => { SetRepositoryLinks(); UpdateOneClickState(); UpdateHomePlayTime(); _ = RefreshHomeChecksAsync(); RefreshProfiles(); RefreshProfileMenu(); NvPreloadNewCheck.IsChecked = _config.PreloadNewBuilds; LocalizerScreen.ApplyAll(); };   // the launcher opens on Home
+        Loaded += (_, _) => { SetRepositoryLinks(); ApplyPlayLock(); UpdateHomePlayTime(); _ = RefreshHomeChecksAsync(); RefreshProfiles(); RefreshProfileMenu(); LocalizerScreen.ApplyAll(); };   // the launcher opens on Home
         Loaded += async (_, _) => await AutoCheckUpdateAsync();
 
         Loaded += async (_, _) => await CheckAllRunnersHealthAsync();
@@ -179,13 +174,10 @@ public partial class MainWindow : Window
             UpdateConsoleState();
             UpdateGpuState();
             UpdateRunnerLegendAndButtons(Selected);
-            UpdateLeilaButtons();
             await RefreshVersionAsync();
         };
         Loaded += async (_, _) => await RefreshVersionAsync();
         Closing += (_, _) => FlushLaunchOptionsSave();   // a launch-options edit made just before closing is saved
-        Closing += ClosingDuringPreload;
-        Loaded += (_, _) => NvPutBackAfterInterruptedPreload();
 #if DEBUG
         // Development only: AL_DEBUG_PAGE=larp (or launch, save, mods, settings) opens that page at start, for screenshots.
         Loaded += (_, _) =>
@@ -193,7 +185,7 @@ public partial class MainWindow : Window
             var page = Environment.GetEnvironmentVariable("AL_DEBUG_PAGE") switch
             {
                 "larp" => CnfNavButton, "launch" => LaunchNavButton, "mp" => MpNavButton, "launchers" => LaunchersNavButton, "save" => SaveNavButton, "mods" => ModsNavButton, "installed" => InstalledModsNavButton, "folders" => FoldersNavButton,
-                "settings" => SettingsNavButton, "darner" => NvidiaNavButton, "foxhound" => FoxHoundNavButton, _ => null,
+                "settings" => SettingsNavButton, "foxhound" => FoxHoundNavButton, _ => null,
             };
             if (page != null) page.IsChecked = true;
         };
@@ -229,7 +221,6 @@ public partial class MainWindow : Window
 
     // Queue both logs so runner output can be received independently of UI rendering.
     private readonly ConcurrentQueue<string> _logQueue = new();
-    private readonly ConcurrentQueue<string> _nvidiaLogQueue = new();
     private DispatcherTimer? _logTimer;
 
     private void Log(string msg)
@@ -248,10 +239,7 @@ public partial class MainWindow : Window
         _logTimer.Tick += (_, _) =>
         {
             FlushLog(_logQueue, LogBox);
-            FlushLog(_nvidiaLogQueue, NvidiaLogBox);
             FlushLog(_cnfLogQueue, CnfLogBox);
-            NvPreloadTick();
-            NvQueueTick();
         };
         _logTimer.Start();
         Closed += (_, _) => { _logTimer!.Stop(); GtaHubView.Deactivate(); DiscordRpcService.Shutdown(); CompanionPrograms.StopAll(); };

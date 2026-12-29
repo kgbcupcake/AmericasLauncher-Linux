@@ -5,7 +5,7 @@ using AmericasLauncher.Services;
 
 namespace AmericasLauncher.Core.Tests;
 
-/// <summary>Upstream v3.4.9 to v3.5.3: Larp More Better 0.8, VI:MP and the annotated settings.ini.</summary>
+/// <summary>Upstream v3.4.9 to v3.5.3: Larp More Better 0.8 and the annotated settings.ini.</summary>
 public sealed class Upstream353Tests : IDisposable
 {
     private readonly string _root = Directory.CreateTempSubdirectory("upstream353-").FullName;
@@ -59,33 +59,6 @@ public sealed class Upstream353Tests : IDisposable
         Directory.CreateDirectory(Path.Combine(_root, "bin"));
         File.WriteAllText(Path.Combine(_root, "bin", "larp.exe"), "");
         Assert.True(LmbPackage.HasLauncher(_root));
-    }
-
-    [Fact]
-    public void Vimp_takes_only_the_windows_zip()
-    {
-        var r = VimpPackage.FromRelease(JsonDocument.Parse("""
-            {"tag_name":"v0.3.5","assets":[
-              {"name":"VI-MP-Setup-v0.3.5-windows-x64.exe","size":1,"browser_download_url":"https://x/setup.exe"},
-              {"name":"VI-MP-server-v0.3.5-linux-x64.tar.gz","size":1,"browser_download_url":"https://x/server.tgz"},
-              {"name":"VI-MP-runtimes-v0.3.5-x64.zip","size":1,"browser_download_url":"https://x/rt.zip"},
-              {"name":"VI-MP-v0.3.5-windows-x64.zip","size":42,"browser_download_url":"https://x/client.zip"}]}
-            """).RootElement);
-        Assert.NotNull(r);
-        Assert.Equal(("v0.3.5", "https://x/client.zip", 42L), (r!.Tag, r.Url, r.Size));
-    }
-
-    [Fact]
-    public void Vimp_client_is_found_in_the_mods_folder()
-    {
-        var exeDir = Path.Combine(_root, "runner", "bin");
-        Directory.CreateDirectory(exeDir);
-        var mods = Path.Combine(_root, "runner", "mods");
-        Assert.False(VimpPackage.InstalledFor(mods, exeDir));
-        Directory.CreateDirectory(mods);
-        File.WriteAllText(Path.Combine(mods, "vimp.asi"), "");
-        Assert.True(VimpPackage.InstalledFor("", exeDir));
-        Assert.Equal("bad runner", VimpPackage.LastLines("one\nvimp: bad runner\n", 1));
     }
 
     [Fact]

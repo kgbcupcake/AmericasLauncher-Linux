@@ -30,16 +30,6 @@ internal sealed record LarpCityDisplay(string Id, string Device, string Name, bo
         return new(target, runner, fallback);
     }
 
-    /// <summary>Moving the game window to a monitor is Windows only.</summary>
-    public bool PlaceWindow(IntPtr handle) => false;
 }
 
-internal sealed record LarpCityMonitorSelection(LarpCityDisplay? Target, LarpCityDisplay? RunnerDefault, string? FallbackNotice)
-{
-    public LarpCityDisplay? Effective => Target ?? RunnerDefault;
-
-    // v1.3.0 checks adapter 0, output 0 before it considers the luminance overrides.
-    public string? HdrNotice => Target is { Active: true } && RunnerDefault is { Active: false }
-        ? $"LarpCity v1.3.0 falls back to SDR while Windows HDR is off on its first output ({RunnerDefault.Name})."
-        : null;
-}
+internal sealed record LarpCityMonitorSelection(LarpCityDisplay? Target, LarpCityDisplay? RunnerDefault, string? FallbackNotice);

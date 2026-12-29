@@ -43,8 +43,7 @@ public partial class MainWindow
     /// (CNF-RUNNER\cache), which a LaunchService start does not use, so every pipeline would be built again.
     /// </summary>
     private static bool CanStartDirect(RunnerProfile? profile) =>
-        profile != null && !IsLeila(profile) && !string.Equals(profile.Id, "nvidia", StringComparison.OrdinalIgnoreCase)
-        && RunnerBase.RunnerOf(profile) == null;
+        profile != null && RunnerBase.RunnerOf(profile) == null;
 
     private List<SteamChoice> SteamChoices()
     {

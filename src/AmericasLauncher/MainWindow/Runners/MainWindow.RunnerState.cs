@@ -159,23 +159,16 @@ public partial class MainWindow
     private string? BuiltVersion(RunnerProfile profile) =>
         _config.InstalledVersions.TryGetValue(profile.Id, out var v) && !string.IsNullOrWhiteSpace(v) ? v : null;
 
-    private bool IsMissingCustomUrl(RunnerProfile? profile) =>
-        profile != null &&
-        IsCustomId(profile.Id) &&
-        string.IsNullOrWhiteSpace(CustomUrl(profile.Id));
-
     private void SetBusy(bool busy)
     {
         if (busy && LaunchNavButton.IsChecked == true) LaunchConsoleExpander.IsExpanded = true;
         var isBroken = Selected?.HealthState == RunnerHealthState.Broken;
-        var missingCustom = IsMissingCustomUrl(Selected);
-        UpdateSourceButton.IsEnabled = !busy && !isBroken && !missingCustom;
-        InstallButton.IsEnabled = !busy && !isBroken && !missingCustom;
-        LaunchButton.IsEnabled = !busy && !missingCustom;
+        UpdateSourceButton.IsEnabled = !busy && !isBroken;
+        InstallButton.IsEnabled = !busy && !isBroken;
+        LaunchButton.IsEnabled = !busy;
         RunnerBox.IsEnabled = !busy;
         Progress.IsIndeterminate = busy;
         if (LaunchView is { } launch) launch.LogStopButton.IsVisible = busy && _installCts != null;
-        UpdateLeilaButtons();
         ApplyPlayLock();
         RenderPortwatchRunnerCards();
     }
@@ -184,14 +177,12 @@ public partial class MainWindow
     private void SetLaunchUi(bool active)
     {
         var isBroken = Selected?.HealthState == RunnerHealthState.Broken;
-        var missingCustom = IsMissingCustomUrl(Selected);
         LaunchButton.Content = active ? "■  Stop Game" : "▶  Launch Game";
-        LaunchButton.IsEnabled = active || !missingCustom;   // while active this is the Stop button, so it must stay clickable
-        UpdateSourceButton.IsEnabled = !active && !isBroken && !missingCustom;
-        InstallButton.IsEnabled = !active && !isBroken && !missingCustom;
+        LaunchButton.IsEnabled = true;   // while active this is the Stop button, so it must stay clickable
+        UpdateSourceButton.IsEnabled = !active && !isBroken;
+        InstallButton.IsEnabled = !active && !isBroken;
         RunnerBox.IsEnabled = !active;
         Progress.IsIndeterminate = active;
-        UpdateLeilaButtons();
         ApplyPlayLock();
         RenderPortwatchRunnerCards();
     }
@@ -206,7 +197,6 @@ public partial class MainWindow
         cts.Dispose();
         SetLaunchUi(false);
         DiscordRpcService.ClearBuild();
-        NvStartPreloadQueue();   // builds that waited for the game to end
     }
 
     /// <summary>
@@ -285,11 +275,10 @@ public partial class MainWindow
             _ => review ? "Black: Runner is not built yet." : "Black: Runner is not installed yet."
         };
 
-        var missingCustom = IsMissingCustomUrl(profile);
-        var enabled = profile.HealthState != RunnerHealthState.Broken && !Progress.IsIndeterminate && !missingCustom;
+        var enabled = profile.HealthState != RunnerHealthState.Broken && !Progress.IsIndeterminate;
         UpdateSourceButton.IsEnabled = enabled;
         InstallButton.IsEnabled = enabled;
-        LaunchButton.IsEnabled = !Progress.IsIndeterminate && !missingCustom;
+        LaunchButton.IsEnabled = !Progress.IsIndeterminate;
         RenderPortwatchRunnerCards();
     }
 }

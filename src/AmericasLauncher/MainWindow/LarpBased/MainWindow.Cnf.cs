@@ -33,6 +33,11 @@ public partial class MainWindow
     /// <summary>VODKA lives on git.gtahub.st (Gitea's API); GitHub (skuza-oss/vodka, now answering 451) is only a fallback.</summary>
     private const string VodkaRepo = "skuza/vodka";
     private const string VodkaApi = "https://api.github.com/repos/skuza-oss/vodka";
+    /// <summary>
+    /// VODKA Linux (git.gtahub.st): VODKA's own repository is gone (git.gtahub.st answers 404, GitHub 451), and VODKA Linux
+    /// publishes the same vodka-win64.zip with a SHA256SUMS.txt. VODKA is installed from it when VODKA's own cannot answer.
+    /// </summary>
+    private const string VodkaLinuxRepo = "googlebing/Vodka_Linux";
     private const string VodkaPageUrl = CnfSite + "/" + VodkaRepo;
     private const string GimzzyRepo = "gimzzy/GimzzyLarp";
     private const string GimzzyPageUrl = CnfSite + "/" + GimzzyRepo;
@@ -357,7 +362,7 @@ public partial class MainWindow
 
     private static async Task<JsonElement> GetJsonAsync(string url)
     {
-        using var resp = await NvidiaHttp.GetAsync(url);
+        using var resp = await SharedHttp.GetAsync(url);
         if (resp.StatusCode is System.Net.HttpStatusCode.Forbidden or System.Net.HttpStatusCode.TooManyRequests
             && resp.Headers.TryGetValues("x-ratelimit-remaining", out var left) && left.FirstOrDefault() == "0")
         {
@@ -385,11 +390,43 @@ public partial class MainWindow
     private static Task<JsonElement> GetGiteaAsync(string repo, string path) => GetJsonAsync($"{CnfSite}/api/v1/repos/{repo}/{path}");
 
     /// <summary>
-    /// A VODKA release request: git.gtahub.st first, then GitHub when gtahub cannot answer (its error is the one kept
-    /// when both fail). <paramref name="giteaPath"/> and <paramref name="gitHubPath"/> differ only in the paging query.
+    /// A VODKA release request: git.gtahub.st first, then GitHub when gtahub cannot answer, then VODKA Linux's releases
+    /// (<see cref="VodkaLinuxRepo"/>) when neither has VODKA any more. The first error is the one kept when all fail.
+    /// <paramref name="giteaPath"/> and <paramref name="gitHubPath"/> differ only in the paging query.
     /// </summary>
-    private static Task<JsonElement> GetVodkaAsync(string giteaPath, string gitHubPath) =>
-        GetMirroredAsync(VodkaRepo, VodkaApi, giteaPath, gitHubPath);
+    private static async Task<JsonElement> GetVodkaAsync(string giteaPath, string gitHubPath)
+    {
+        try { return await GetMirroredAsync(VodkaRepo, VodkaApi, giteaPath, gitHubPath); }
+        catch (Exception first) when (first is System.Net.Http.HttpRequestException or TaskCanceledException or JsonException)
+        {
+            try { return await GetGiteaAsync(VodkaLinuxRepo, giteaPath); }
+            catch (Exception) { throw first; }
+        }
+    }
+
+    /// <summary>
+    /// A VODKA zip is checked against the SHA256SUMS.txt beside it in its release, when the release has one (VODKA
+    /// Linux's always does): a zip that does not match is not installed. A release without the file is not checked.
+    /// </summary>
+    private async Task VodkaCheckDownloadAsync(string url, string zip)
+    {
+        var slash = url.LastIndexOf('/');
+        if (slash < 0) return;
+        string sums;
+        try { sums = await SharedHttp.GetStringAsync(url[..(slash + 1)] + "SHA256SUMS.txt"); }
+        catch (Exception ex) when (ex is System.Net.Http.HttpRequestException or TaskCanceledException)
+        {
+            CnfLog("This release has no SHA256SUMS.txt, so the download was not checked.");
+            return;
+        }
+        var name = Uri.UnescapeDataString(url[(slash + 1)..]);
+        var expected = VodkaShaders.ShaFor(sums.Replace("\r", ""), name)
+                       ?? throw new InvalidDataException($"The release's SHA256SUMS.txt does not list {name}. Nothing was installed.");
+        await using var stream = File.OpenRead(zip);
+        var actual = Convert.ToHexString(await System.Security.Cryptography.SHA256.HashDataAsync(stream)).ToLowerInvariant();
+        if (actual != expected) throw new InvalidDataException("The download does not match the SHA-256 in its release's SHA256SUMS.txt. Nothing was installed.");
+        CnfLog($"Checked against the release's SHA256SUMS.txt ({name}: {expected}).");
+    }
 
     /// <summary>A Vodka-RDNA release request: its git.gtahub.st mirror first, then GitHub, like <see cref="GetVodkaAsync"/>.</summary>
     private static Task<JsonElement> GetVodkaRdnaAsync(string giteaPath, string gitHubPath) =>
@@ -650,7 +687,7 @@ public partial class MainWindow
             // upstream v3.4.8: percentage, downloaded and total size and the speed, twice a second at most.
             var shown = progress == null ? null
                 : new DownloadProgress(text => progress(Localizer.RightToLeft ? DownloadProgress.KeepLeftToRight(text) : text));
-            await ReleaseDownload.DownloadAsync(NvidiaHttp, url, path, shown == null ? null : shown.Report);
+            await ReleaseDownload.DownloadAsync(SharedHttp, url, path, shown == null ? null : shown.Report);
             return path;
         }
         catch
@@ -702,6 +739,9 @@ public partial class MainWindow
                 throw;
             }
             if (CnfIsLmb) await LmbCheckDownloadAsync(url, zipPath);
+            if (CnfIsVodka) await VodkaCheckDownloadAsync(url, zipPath);
+            if (CnfIsVodka && url.Contains("/" + VodkaLinuxRepo + "/", StringComparison.OrdinalIgnoreCase))
+                CnfLog("VODKA's own download is gone, so this is VODKA Linux's release of VODKA (git.gtahub.st/" + VodkaLinuxRepo + ").");
             _cnfNote = Localizer.T("Unpacking...");
             UpdateCnfState();
             if (CnfIsMiniXs) await CnfPlaceMiniXsAsync(zipPath, tag, url);
@@ -779,7 +819,7 @@ public partial class MainWindow
             _cnfNote = "Checking the download...";
             UpdateCnfState();
             string expected;
-            try { expected = CnfService.ParseSha256(await NvidiaHttp.GetStringAsync(url + ".sha256")); }
+            try { expected = CnfService.ParseSha256(await SharedHttp.GetStringAsync(url + ".sha256")); }
             catch (Exception ex) when (ex is System.Net.Http.HttpRequestException or TaskCanceledException) { expected = ""; CnfLog("MiniXS.exe.sha256 could not be read, so the download was not checked: " + ex.Message); }
             if (expected.Length > 0)
             {
@@ -926,7 +966,11 @@ public partial class MainWindow
         }
         var folder = CnfFolderPath;
         var name = CnfRunnerName;
-        var entries = CnfService.UninstallEntries(folder);
+        // A runner of the player's based on this one (VODKA Linux on VODKA) runs from this folder: it keeps working.
+        var forks = _profiles.Where(p => RunnerBase.RunnerOf(p) == CnfActive).Select(p => p.Name).ToList();
+        var usedByFork = forks.Count > 0;
+        var modFiles = PortwatchInstalls.Load().SelectMany(i => i.Files.Select(f => f.Path)).ToList();
+        var entries = CnfService.UninstallEntries(folder, modFiles, usedByFork);
         if (entries.Count == 0 && string.IsNullOrEmpty(CnfActiveTag))
         {
             await LocBox.Show($"{name} is not installed.", "CNF", MessageBoxButton.OK, MessageBoxImage.Information);
@@ -934,17 +978,20 @@ public partial class MainWindow
         }
         var shown = string.Join("\n", entries.Take(12).Select(p => "  " + Path.GetFileName(p) + (Directory.Exists(p) ? "/" : "")));
         if (entries.Count > 12) shown += "\n  ...";
+        var forkNote = usedByFork
+            ? $"{string.Join(" and ", forks)} {(forks.Count == 1 ? "runs" : "run")} from this folder and keeps working: its runtimes stay too.\n\n"
+            : "";
         var answer = await LocBox.Show(
-            $"Uninstall {name}? These are removed from {Win(folder)}:\n\n{shown}\n\n" +
-            "Your saves and settings (data), mods, options.ini, controls.ini and game-dir.txt stay, so installing it again finds them.",
+            $"Uninstall {name}? These are removed from {Win(folder)}:\n\n{shown}\n\n{forkNote}" +
+            "Your saves and settings (data), mods, VISE, plugins, scripts, key bindings and the mods' settings stay, so installing it again finds them.",
             "Uninstall this runner", MessageBoxButton.YesNo, MessageBoxImage.Warning);
         if (answer != MessageBoxResult.Yes) return;
         try
         {
-            await Task.Run(() => CnfService.Uninstall(folder));
+            await Task.Run(() => CnfService.Uninstall(folder, modFiles, usedByFork));
             CnfActiveTag = "";
             _configService.Save(_config);
-            CnfLog($"{name} uninstalled. Your saves, settings and mods are still in {Win(folder)}.");
+            CnfLog($"{name} uninstalled. Your saves, settings, mods and mod setup are still in {Win(folder)}.");
         }
         catch (Exception ex)
         {

@@ -38,9 +38,9 @@ public partial class MainWindow
         var work = Directory.CreateTempSubdirectory("al-vise-").FullName;
         try
         {
-            var release = selectedRelease ?? await ViseBundle.LatestAsync(NvidiaHttp);
+            var release = selectedRelease ?? await ViseBundle.LatestAsync(SharedHttp);
             log($"Downloading VISE {release.Tag} (official Windows runner bundle, for Proton)...");
-            var bundle = await ViseBundle.DownloadAsync(NvidiaHttp, release, work);
+            var bundle = await ViseBundle.DownloadAsync(SharedHttp, release, work);
             log("Checked against the SHA-256 GitHub gives for it.");
             var bogdyMenu = ViseBundle.HasBundledViceHook(exeDir);
             if (bogdyMenu) log("Bogdy Menu's own ViceHook takes F4 and Insert from VISE: VISE's installer moves it into mods_disabled_external.");

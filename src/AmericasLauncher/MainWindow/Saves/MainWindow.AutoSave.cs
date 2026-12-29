@@ -20,7 +20,6 @@ namespace AmericasLauncher;
 public partial class MainWindow
 {
     private const string AutoSaveListUrl = "https://api.github.com/repos/isaac-btw/AmericasLauncher/contents/saves";
-    private const string AutoSaveDarner = "Darner";
     private const string AutoSaveVictory = "VIctory";
     private const string AutoSaveCnf = "CNF";
     private const string AutoSaveCommunity = "Community CNF-Larp";
@@ -30,7 +29,7 @@ public partial class MainWindow
     private const string AutoSaveBogdy = "VIctory - Bogdy";
     private const string AutoSaveMiniXs = "MiniXS";
     private const string AutoSaveLmb = "Larp More Better";
-    private static readonly string[] AutoSaveAllLabels = [AutoSaveDarner, AutoSaveVictory, AutoSaveCnf, AutoSaveCommunity, AutoSaveVodka, AutoSaveVodkaRdna, AutoSaveMiniXs, AutoSaveGimzzy, AutoSaveBogdy, AutoSaveLmb];
+    private static readonly string[] AutoSaveAllLabels = [AutoSaveVictory, AutoSaveCnf, AutoSaveCommunity, AutoSaveVodka, AutoSaveVodkaRdna, AutoSaveMiniXs, AutoSaveGimzzy, AutoSaveBogdy, AutoSaveLmb];
     private IEnumerable<string> AutoSaveLabels => AutoSaveAllLabels.Concat(
         _launchProfiles.Where(p => _config.SelectedSaveProfiles.TryGetValue(p.Id, out var selected) &&
             _config.SaveProfiles.Any(s => s.RunnerId == p.Id && s.Id == selected)).Select(p => "Launch:" + p.Id));
@@ -41,7 +40,7 @@ public partial class MainWindow
     /// <summary>The save-profile runner id behind an Auto Save label ("" for the shared Victory-based folder).</summary>
     private static string AutoSaveRunnerId(string label) => label switch
     {
-        AutoSaveDarner => "darner", AutoSaveCnf => "cnf-original", AutoSaveCommunity => "cnf-community",
+        AutoSaveCnf => "cnf-original", AutoSaveCommunity => "cnf-community",
         AutoSaveVodka => "cnf-vodka", AutoSaveVodkaRdna => "cnf-vodka-rdna", AutoSaveMiniXs => "cnf-minixs",
         AutoSaveGimzzy => "cnf-gimzzy", AutoSaveBogdy => "cnf-victory-bogdy", AutoSaveLmb => "cnf-lmb",
         var launch when launch.StartsWith("Launch:", StringComparison.Ordinal) => launch[7..], _ => ""
@@ -112,7 +111,6 @@ public partial class MainWindow
     /// <summary>The runner's own data folder, used when its Default profile is selected.</summary>
     private string AutoSaveDefaultData(string label) => label switch
     {
-        AutoSaveDarner => Environment.GetEnvironmentVariable("VICTORY_DATA_DIR") ?? Path.Combine(VictoryHome(), "data"),
         AutoSaveCnf => Path.Combine(CnfOriginalFolder, "data"),
         AutoSaveCommunity => Path.Combine(CnfCommunityFolder, "data"),
         AutoSaveVodka => Path.Combine(CnfVodkaFolder, "data"),
@@ -165,7 +163,7 @@ public partial class MainWindow
         AutoSaveInfoText.Text = "Loading saves...";
         try
         {
-            using var resp = await NvidiaHttp.GetAsync(AutoSaveListUrl);
+            using var resp = await SharedHttp.GetAsync(AutoSaveListUrl);
             resp.EnsureSuccessStatusCode();
             using var doc = System.Text.Json.JsonDocument.Parse(await resp.Content.ReadAsStringAsync());
             var list = new List<(string Name, string Url)>();
@@ -356,7 +354,7 @@ public partial class MainWindow
             }
             else
             {
-                using var resp = await NvidiaHttp.GetAsync(saveUrl, System.Net.Http.HttpCompletionOption.ResponseHeadersRead);
+                using var resp = await SharedHttp.GetAsync(saveUrl, System.Net.Http.HttpCompletionOption.ResponseHeadersRead);
                 resp.EnsureSuccessStatusCode();
                 await using var file = File.Create(zipPath);
                 await resp.Content.CopyToAsync(file);
@@ -413,7 +411,6 @@ public partial class MainWindow
             if (done.Count > 0) _configService.Save(_config);
             _autoSaveBusy = false;
             RebuildAutoSaveList();
-            RefreshSavePage();
             RefreshVictorySavePage();
             RefreshCnfPaths();
             if (SaveProfilesView != null && CurrentSaveProfileRunner != null) ShowSaveProfilePath();

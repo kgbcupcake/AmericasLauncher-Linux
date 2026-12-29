@@ -98,14 +98,6 @@ public sealed class ForkRunFolderTests : IDisposable
         Assert.True(File.Exists(Path.Combine(Base, "xinput1_4.dll")));
         Assert.True(File.Exists(Path.Combine(Shaders, "..", "release", "vodka.exe")));
     }
-
-    [Fact]
-    public void Run_folders_are_not_installs_of_their_own()
-    {
-        Assert.True(ForkRunFolder.IsRunFolder(ForkRunFolder.FolderName("custom-a604d617578e49c599ab3ddd4823d40f")));
-        Assert.False(ForkRunFolder.IsRunFolder("CNF-Vodka"));
-    }
-
     [Fact]
     public void Lua_module_folders_are_real_folders_of_hard_links_so_VISE_can_require_from_them()
     {

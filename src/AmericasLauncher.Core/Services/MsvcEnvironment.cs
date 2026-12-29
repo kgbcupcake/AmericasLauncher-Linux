@@ -44,35 +44,4 @@ internal sealed record MsvcEnvironment(string Bin, string Lib, string Include)
         return null;
     }
 
-    public static void AppendSetup(List<string> lines, string? vcvars, MsvcEnvironment? fallback, bool required)
-    {
-        if (vcvars != null)
-        {
-            lines.Add("set \"VSCMD_SKIP_SENDTELEMETRY=1\"");
-            lines.Add($"call \"{vcvars}\" >NUL 2>&1");
-        }
-        // Check in the child shell, after vcvars has run. A stale, non-empty LIB can fail in exactly the
-        // same way as an empty one. Use cmd's search in the named variable, not the current directory.
-        if (vcvars != null || fallback == null)
-        {
-            lines.Add("for %%L in (msvcrt.lib kernel32.lib ucrt.lib) do if \"%%~$LIB:L\"==\"\" goto al_msvc_fallback");
-            lines.Add("for %%H in (vcruntime.h Windows.h stdio.h) do if \"%%~$INCLUDE:H\"==\"\" goto al_msvc_fallback");
-            lines.Add("goto al_msvc_ready");
-            lines.Add(":al_msvc_fallback");
-        }
-        if (fallback != null)
-        {
-            lines.Add("echo [..] Using the x64 C++ tools and Windows SDK folders directly for this build.");
-            // Percent signs in a literal folder name must survive batch expansion.
-            lines.Add($"set \"PATH={fallback.Bin.Replace("%", "%%")};%PATH%\"");
-            lines.Add($"set \"LIB={fallback.Lib.Replace("%", "%%")};%LIB%\"");
-            lines.Add($"set \"INCLUDE={fallback.Include.Replace("%", "%%")};%INCLUDE%\"");
-        }
-        else if (required)
-        {
-            lines.Add("echo [!!] Missing C++ libraries or headers. Open Visual Studio Installer, choose Modify and install the x64 C++ tools and Windows 10 or 11 SDK. Then click Build again.");
-            lines.Add("exit /b 1");
-        }
-        lines.Add(":al_msvc_ready");
-    }
 }

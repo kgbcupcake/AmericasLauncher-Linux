@@ -23,7 +23,7 @@ public partial class MainWindow
                               .FirstOrDefault(r => string.Equals(r.Tag, tag, StringComparison.OrdinalIgnoreCase))
                           ?? throw new InvalidOperationException($"release {tag} has no zip.");
             CnfLog($"=== VIctory - Bogdy {release.Tag}: installing ===");
-            await BogdyPackage.InstallAsync(NvidiaHttp, release, _config.GameFolder, CnfLog, note =>
+            await BogdyPackage.InstallAsync(SharedHttp, release, _config.GameFolder, CnfLog, note =>
             {
                 _cnfNote = note;
                 UpdateCnfState();

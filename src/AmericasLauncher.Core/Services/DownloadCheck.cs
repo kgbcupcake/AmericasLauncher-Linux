@@ -171,7 +171,7 @@ internal static class DownloadCheck
             var json = await response.Content.ReadAsStringAsync(ct);
             var hashes = PublishedHashes(json, file);
             if (hashes.Length > 0 || SumsAsset(json) is not { } sums) return hashes;
-            // A SHA256SUMS file beside it in the same release (tequila, VODKA Linux on git.gtahub.st, whose server
+            // A SHA256SUMS file beside it in the same release (VODKA Linux on git.gtahub.st, whose server
             // lists no digest of its own). Only from the release's own address, and small.
             if (!Uri.TryCreate(sums, UriKind.Absolute, out var sumsUri) || !Uri.TryCreate(api, UriKind.Absolute, out var apiUri)
                 || !string.Equals(sumsUri.Host, apiUri.Host.Replace("api.github.com", "github.com"), StringComparison.OrdinalIgnoreCase)

@@ -22,14 +22,13 @@ public partial class MainWindow
     private const string WorldSmithPage = "https://git.gtahub.st/WorldSmith/WorldSmithTrainerVI";
     private const string WorldSmithFile = "worldsmith.dll";
     private const string WsTitle = "World Smith Trainer VI";
-    private const string WsKeyDarner = "darner";
     private const string WsKeyVictory = "victory";
     private const string WsKeyCommunity = "community";
     private const string WsKeyVodka = "vodka";
     private const string WsKeyVodkaRdna = "vodka-rdna";
     private const string WsKeyBogdy = "victory-bogdy";   // upstream v3.4.8
     private const string WsKeyLmb = "lmb";
-    private static readonly string[] WsKeys = [WsKeyDarner, WsKeyVictory, WsKeyBogdy, WsKeyVodka, WsKeyVodkaRdna, WsKeyCommunity, WsKeyLmb];
+    private static readonly string[] WsKeys = [WsKeyVictory, WsKeyBogdy, WsKeyVodka, WsKeyVodkaRdna, WsKeyCommunity, WsKeyLmb];
 
     private string? _wsLatestTag;   // null until "Check for updates" (or Install) has read the release
     private string? _wsLatestUrl;
@@ -37,7 +36,6 @@ public partial class MainWindow
 
     private static string WsRunnerName(string key) => key switch
     {
-        WsKeyDarner => "Darner",
         WsKeyVictory => "VIctory Based Runners",
         WsKeyVodka => "VODKA",
         WsKeyVodkaRdna => "Vodka-RDNA",
@@ -48,7 +46,6 @@ public partial class MainWindow
 
     private static string WsModsFolder(string key) => key switch
     {
-        WsKeyDarner => Path.Combine(VictoryHome(), "mods"),
         WsKeyVictory => Path.Combine(VictoryBasedHome(), "mods"),
         // upstream v3.4.5: each VODKA-family runner's own mods folder
         WsKeyVodka => Path.Combine(CnfVodkaFolder, "mods"),
@@ -119,7 +116,7 @@ public partial class MainWindow
     {
         try
         {
-            using var resp = await NvidiaHttp.GetAsync(WorldSmithApi);
+            using var resp = await SharedHttp.GetAsync(WorldSmithApi);
             resp.EnsureSuccessStatusCode();
             using var doc = System.Text.Json.JsonDocument.Parse(await resp.Content.ReadAsStringAsync());
             var (tag, url) = WorldSmithReadRelease(doc.RootElement);
@@ -172,7 +169,6 @@ public partial class MainWindow
         }
         _configService.Save(_config);
         RefreshWsPanel();
-        RefreshModsPage();
         RefreshVictoryModsPage();
         if (errors.Count > 0)
             await LocBox.Show(string.Format(Localizer.T("Could not delete everything: {0}"), string.Join("; ", errors)), WsTitle, MessageBoxButton.OK, MessageBoxImage.Error);
@@ -188,8 +184,7 @@ public partial class MainWindow
             WsKeyVodka => File.Exists(CnfExeFor(CnfRunner.Vodka)),
             WsKeyVodkaRdna => File.Exists(CnfExeFor(CnfRunner.VodkaRdna)),
             WsKeyBogdy => File.Exists(BogdyPackage.ExePath),
-            WsKeyDarner => File.Exists(Path.Combine(_config.NvidiaFolder, "darner.exe")),
-            _ => _profiles.Any(p => !p.IsPageRunner && RunnerInstalled(p) &&
+            _ => _profiles.Any(p => RunnerInstalled(p) &&
                 Path.GetFileName(RunnerService.ExePath(p)).Equals("victory.exe", StringComparison.OrdinalIgnoreCase))
         }).ToList();
         if (available.Count == 0)
@@ -199,7 +194,7 @@ public partial class MainWindow
         }
         var boxes = available.Select(key => (Key: key, Box: new CheckBox
         {
-            Content = WsRunnerName(key), IsChecked = preselected.Count == 0 ? key == WsKeyDarner : preselected.Contains(key),
+            Content = WsRunnerName(key), IsChecked = preselected.Count == 0 || preselected.Contains(key),
             Margin = new Thickness(0, 0, 0, 8), FontSize = 13
         })).ToList();
         var ok = Dialogs.NewButton("Install", primary: true);
@@ -263,7 +258,7 @@ public partial class MainWindow
         List<(string Tag, string Url)> releases;
         try
         {
-            using var resp = await NvidiaHttp.GetAsync(WorldSmithReleasesApi);
+            using var resp = await SharedHttp.GetAsync(WorldSmithReleasesApi);
             resp.EnsureSuccessStatusCode();
             using var doc = System.Text.Json.JsonDocument.Parse(await resp.Content.ReadAsStringAsync());
             releases = WorldSmithReadReleases(doc.RootElement);
@@ -319,7 +314,7 @@ public partial class MainWindow
         var errors = new List<string>();
         try
         {
-            using (var resp = await NvidiaHttp.GetAsync(url, System.Net.Http.HttpCompletionOption.ResponseHeadersRead))
+            using (var resp = await SharedHttp.GetAsync(url, System.Net.Http.HttpCompletionOption.ResponseHeadersRead))
             {
                 resp.EnsureSuccessStatusCode();
                 await using var fs = File.Create(dllPath);
@@ -351,7 +346,6 @@ public partial class MainWindow
             try { Directory.Delete(temp, recursive: true); } catch { /* a temp folder */ }
         }
         RefreshWsPanel();
-        RefreshModsPage();
         RefreshVictoryModsPage();
         if (errors.Count > 0)
             await LocBox.Show(string.Format(Localizer.T("Could not install World Smith Trainer VI: {0}"), string.Join("; ", errors)), WsTitle, MessageBoxButton.OK, MessageBoxImage.Error);

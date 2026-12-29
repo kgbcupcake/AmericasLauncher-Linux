@@ -26,11 +26,26 @@ public partial class MainWindow
 
     /// <summary>
     /// A runner a mod can be installed into. ExeDir holds the runner's exe (larp keeps it in bin), RootDir is the folder
-    /// the installers are given for it, ModsDir is the runner's mods folder.
+    /// the installers are given for it, ModsDir is the runner's mods folder. <paramref name="UsedByFork"/>: one of the
+    /// player's runners based on this one (VODKA Linux on VODKA) is installed. It runs from a folder that links to this
+    /// runner's, so its mods and the files beside its exe are this folder's, even when this runner's own exe is not there.
     /// </summary>
-    private sealed record ModTarget(string Name, string RootDir, string ExeDir, string Exe, string ModsDir, bool Larp, bool ByName)
+    private sealed record ModTarget(string Name, string RootDir, string ExeDir, string Exe, string ModsDir, bool Larp, bool ByName,
+        bool UsedByFork = false)
     {
-        public bool HasExe => Directory.Exists(ExeDir) && File.Exists(Path.Combine(ExeDir, Exe));
+        public bool HasExe => UsedByFork || (Directory.Exists(ExeDir) && File.Exists(Path.Combine(ExeDir, Exe)));
+    }
+
+    /// <summary>
+    /// True when one of the player's runners based on <paramref name="runner"/> is installed. The base runner's folder,
+    /// which that runner's mods go into, is made when it is not there yet (its own install was removed, or never made).
+    /// </summary>
+    private bool UsedByFork(CnfRunner runner, string folder)
+    {
+        if (!_profiles.Any(p => RunnerBase.RunnerOf(p) == runner && RunnerInstalled(p))) return false;
+        try { Directory.CreateDirectory(folder); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return false; }
+        return true;
     }
 
     private List<ModTarget> ModTargets()
@@ -39,8 +54,10 @@ public partial class MainWindow
             new(name, root, Path.Combine(root, "bin"), "larp.exe", Path.Combine(root, "mods"), true, false);
         var targets = new List<ModTarget>
         {
-            new("VODKA", CnfVodkaFolder, CnfVodkaFolder, CnfService.VodkaExe, Path.Combine(CnfVodkaFolder, "mods"), true, false),
-            new("Vodka-RDNA", CnfVodkaRdnaFolder, CnfVodkaRdnaFolder, CnfService.VodkaExe, Path.Combine(CnfVodkaRdnaFolder, "mods"), true, false),
+            new("VODKA", CnfVodkaFolder, CnfVodkaFolder, CnfService.VodkaExe, Path.Combine(CnfVodkaFolder, "mods"), true, false,
+                UsedByFork(CnfRunner.Vodka, CnfVodkaFolder)),
+            new("Vodka-RDNA", CnfVodkaRdnaFolder, CnfVodkaRdnaFolder, CnfService.VodkaExe, Path.Combine(CnfVodkaRdnaFolder, "mods"), true, false,
+                UsedByFork(CnfRunner.VodkaRdna, CnfVodkaRdnaFolder)),
             Larp("Larpcity (Community)", CnfCommunityFolder),
             Larp("Larp More Better", CnfLmbFolder),
             Larp("Original CNF", CnfOriginalFolder),
@@ -48,8 +65,6 @@ public partial class MainWindow
             new("VIctory - Bogdy", BogdyPackage.Root, BogdyPackage.Root, BogdyPackage.Exe, Path.Combine(BogdyPackage.Root, "mods"), false, false),
             new("MiniXS", CnfMiniXsFolder, CnfMiniXsFolder, CnfService.MiniXsExe, Path.Combine(CnfMiniXsFolder, "mods"), true, true),
         };
-        if (!string.IsNullOrWhiteSpace(_config.NvidiaFolder))
-            targets.Add(new("Darner", _config.NvidiaFolder, _config.NvidiaFolder, "darner.exe", Path.Combine(VictoryHome(), "mods"), false, false));
         return targets;
     }
 
@@ -629,7 +644,7 @@ public partial class MainWindow
     private string? _radioLatest;
     private ModCardHandles? _radio;
 
-    /// <summary>The larp runners and VODKA (the author's installer does not know MiniXS or Darner).</summary>
+    /// <summary>The larp runners and VODKA (the author's installer does not know MiniXS).</summary>
     private List<ModTarget> RadioTargets() => ModTargetsWithExe().Where(t => t.Larp && !t.ByName).ToList();
 
     private List<ModTarget> RadioInstalled() => RadioTargets().Where(t => File.Exists(Path.Combine(t.ExeDir, "plugins", RadioAsi))).ToList();
@@ -698,7 +713,7 @@ public partial class MainWindow
         var zipUrl = CnfService.NamedAssetUrl(release, "GTA6-Custom-Radio.zip");
         if (zipUrl.Length == 0) throw new InvalidOperationException("the newest release has no GTA6-Custom-Radio.zip.");
         var zip = Path.Combine(work, "GTA6-Custom-Radio.zip");
-        await DownloadCheck.EnsureFileAsync(NvidiaHttp, zipUrl, zip);
+        await DownloadCheck.EnsureFileAsync(SharedHttp, zipUrl, zip);
         var extracted = Path.Combine(work, "package");
         await Task.Run(() =>
         {
@@ -750,7 +765,7 @@ public partial class MainWindow
                 var url = CnfService.NamedAssetUrl(release, RadioInstallerName);
                 if (url.Length == 0) throw new InvalidOperationException("the newest release has no " + RadioInstallerName + ".");
                 cmd = Path.Combine(dir, RadioInstallerName);
-                await DownloadCheck.EnsureFileAsync(NvidiaHttp, url, cmd);
+                await DownloadCheck.EnsureFileAsync(SharedHttp, url, cmd);
             }
             else Log("[Radio] PowerShell (pwsh) was not found: copying the files next to the runner's exe instead, as the author's guide describes.");
             foreach (var t in targets)

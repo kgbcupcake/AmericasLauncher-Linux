@@ -39,53 +39,6 @@
                 <TextBlock x:Name="RunnersCountsText" Grid.Column="1" FontSize="11.5" Foreground="{StaticResource TextDimBrush}"
                            VerticalAlignment="Center" Margin="14,0,0,0"/>
             </Grid>
-            <StackPanel Spacing="8">
-                <TextBlock Classes="RunnerSection" Text="Built-in runners"/>
-                <TextBlock x:Name="BuiltInRunnersEmptyText" Text="No built-in runners are active. Restore one below or add your own repository."
-                           FontSize="12" Foreground="{StaticResource TextDimBrush}" IsVisible="False" Margin="0,0,0,8"/>
-                <ItemsControl x:Name="RunnersBuiltInList">
-                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate>
-                            <Border Classes="RunnerTile">
-                                <StackPanel>
-                                    <Grid Height="128" Background="{StaticResource AccentSubtleBrush}" ClipToBounds="True">
-                                        <Image Tag="{Binding}" Loaded="RunnerIcon_Loaded" Stretch="UniformToFill" Opacity="0.7"/>
-                                        <Border Background="#7608121C"/>
-                                        <TextBlock Text="{Binding Name}" FontSize="19" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}"
-                                                   TextTrimming="CharacterEllipsis" VerticalAlignment="Bottom" Margin="12,0,12,12"/>
-                                    </Grid>
-                                    <StackPanel Margin="12,10,12,12" Spacing="7">
-                                        <StackPanel Orientation="Horizontal" Spacing="6">
-                                            <Ellipse Width="7" Height="7" Fill="{Binding BadgeColor}" VerticalAlignment="Center"/>
-                                            <TextBlock Text="{Binding StatusLabel}" FontSize="10.5" Foreground="{StaticResource AccentBrush}"/>
-                                        </StackPanel>
-                                        <TextBlock Text="{Binding CardNotes}" ToolTip.Tip="{Binding CardNotes}" FontSize="11.5" Foreground="{StaticResource TextDimBrush}"
-                                                   TextTrimming="CharacterEllipsis" MaxLines="2" Height="31"/>
-                                        <TextBlock Text="{Binding RepoLabel}" FontSize="10.5" Foreground="{StaticResource TextDimBrush}"
-                                                   TextTrimming="CharacterEllipsis"/>
-                                        <Grid ColumnDefinitions="*,Auto,Auto,Auto" Margin="0,4,0,0">
-                                            <Button Theme="{StaticResource SecondaryButton}" Content="View repository ↗" Tag="{Binding}"
-                                                    Click="OpenRunnerGithub_Click" Padding="8,5" IsEnabled="{Binding HasGitUrl}"
-                                                    IsVisible="{Binding !IsCustom}"/>
-                                            <Button Theme="{StaticResource SecondaryButton}" Content="Repo ↗" Tag="{Binding}"
-                                                    Click="OpenRunnerGithub_Click" Padding="8,5" IsEnabled="{Binding HasGitUrl}"
-                                                    IsVisible="{Binding IsCustom}" ToolTip.Tip="View repository"/>
-                                            <Button Grid.Column="1" Theme="{StaticResource SecondaryButton}" Content="Settings" Tag="{Binding}"
-                                                    Click="OpenRunnerPage_Click" Padding="8,5" Margin="6,0,0,0" IsVisible="{Binding IsCustom}"
-                                                    ToolTip.Tip="Its own page: Play, game options, performance, presets and resolution."/>
-                                            <Button Grid.Column="2" Theme="{StaticResource SecondaryButton}" Content="Edit" Tag="{Binding}"
-                                                    Click="EditRunner_Click" Padding="8,5" Margin="6,0,0,0" IsVisible="{Binding IsCustom}"/>
-                                            <Button Grid.Column="3" Theme="{StaticResource CardIconButton}" Content="✕" Tag="{Binding}"
-                                                    Click="RemoveRunner_Click" Margin="7,0,0,0" ToolTip.Tip="Remove from launcher"/>
-                                        </Grid>
-                                    </StackPanel>
-                                </StackPanel>
-                            </Border>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-            </StackPanel>
             <StackPanel x:Name="RunnersListedSection" Spacing="8" IsVisible="False">
                 <TextBlock Classes="RunnerSection" Text="Available to add"/>
                 <TextBlock Text="Not added unless you choose to. Adding one puts it under Your runners; nothing is downloaded until you install it."
@@ -122,7 +75,7 @@
             </StackPanel>
             <StackPanel Spacing="8">
                 <TextBlock Classes="RunnerSection" Text="Your runners"/>
-                <TextBlock x:Name="CustomRunnersEmptyText" Text="No custom runners yet. Add a repository above to make it available in the launcher."
+                <TextBlock x:Name="CustomRunnersEmptyText" Text="No runners yet. Install one from Community runners on Play, or add a repository above."
                            FontSize="12" Foreground="{StaticResource TextDimBrush}" Margin="0,0,0,8"/>
                 <ItemsControl x:Name="RunnersCustomList">
                     <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
@@ -154,25 +107,6 @@
                                                     Click="RemoveRunner_Click" Margin="6,0,0,0" ToolTip.Tip="Remove runner"/>
                                         </Grid>
                                     </StackPanel>
-                                </StackPanel>
-                            </Border>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-            </StackPanel>
-            <StackPanel x:Name="RunnersRemovedSection" Spacing="8" IsVisible="False">
-                <TextBlock Classes="RunnerSection" Text="Removed runners"/>
-                <TextBlock Text="Restore a built-in runner to make it available again." FontSize="11.5" Foreground="{StaticResource TextDimBrush}"/>
-                <ItemsControl x:Name="RunnersRemovedList">
-                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate>
-                            <Border Background="{StaticResource CardBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1"
-                                    CornerRadius="10" Padding="12,9" Margin="0,0,8,8">
-                                <StackPanel Orientation="Horizontal" Spacing="10">
-                                    <TextBlock Text="{Binding Name}" FontSize="12.5" Foreground="{StaticResource TextDimBrush}" VerticalAlignment="Center"/>
-                                    <Button Theme="{StaticResource SecondaryButton}" Content="Restore" Tag="{Binding}"
-                                            Click="RestoreRunner_Click" Padding="10,4"/>
                                 </StackPanel>
                             </Border>
                         </DataTemplate>

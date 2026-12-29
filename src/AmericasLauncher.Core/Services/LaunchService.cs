@@ -9,13 +9,6 @@ namespace AmericasLauncher.Services;
 public sealed class LaunchService
 {
     // Vodka takes 16:10 sizes directly. Its native ultrawide mode instead reads the monitor's dimensions.
-    internal static void ApplyVodkaResolution(Dictionary<string, string?> env, string resolution)
-    {
-        if (resolution == "default" || env.ContainsKey("LARP_RESOLUTION")) return;
-        if (resolution == "ultrawide") env.TryAdd("LARP_ULTRAWIDE", "1");
-        else env["LARP_RESOLUTION"] = resolution;
-    }
-
     /// <summary>
     /// Starts the game with the runner's recommended settings for <paramref name="gpu"/> ("amd" or "nvidia"), under the
     /// user's own launch options (which win over the recommended ones).
@@ -81,27 +74,14 @@ public sealed class LaunchService
         }
 
         // The runner's recommended settings for the chosen graphics card, with the user's own launch options on top.
-        // Disabled when GPU is "off" or for Darner (manages its own settings).
-        var applyRecommended = useRecommended && gpu != "off" && !string.Equals(p.Id, "nvidia", StringComparison.OrdinalIgnoreCase);
+        // Disabled when GPU is "off".
+        var applyRecommended = useRecommended && gpu != "off";
         var preset = applyRecommended ? p.PresetFor(gpu) : null;
-        var runDir = RunnerService.RunDir(p);
-        var linked = RunnerService.LinkedExe(p) != null;
         var userOptions = options;
         var merged = new RunnerLaunchOptions();
         if (preset != null)
         {
-            foreach (var e in preset.Env)
-            {
-                var value = e.Value;
-                // The player's own copy may be a plain release folder: its files sit beside the exe, and a
-                // recommended file or folder it does not have is left unset rather than pointed at nothing.
-                if (linked && value.StartsWith("{sourceDir}", StringComparison.OrdinalIgnoreCase))
-                {
-                    value = value.Replace(@"{sourceDir}\target\release", workDir).Replace("{sourceDir}", runDir);
-                    if (!File.Exists(value) && !Directory.Exists(value)) continue;
-                }
-                merged.Env[e.Name] = value;
-            }
+            foreach (var e in preset.Env) merged.Env[e.Name] = e.Value;
             merged.ExtraArgs = preset.Args ?? "";
         }
         if (options != null)
@@ -124,6 +104,8 @@ public sealed class LaunchService
         if (p.Id is "vodka" or "vodka-rdna") CnfService.ApplyVodkaDefaults(env);
         if (!string.IsNullOrWhiteSpace(RunnerService.CustomCacheRoot) && !env.ContainsKey("VICTORY_CACHE_DIR"))
             env["VICTORY_CACHE_DIR"] = platform.ToRunnerPath(RunnerService.CustomCacheRoot);
+        if (string.Equals(Path.GetFileName(exe), CnfService.VodkaExe, StringComparison.OrdinalIgnoreCase))
+            UseLocalVodkaShaders(workDir, env, log, platform.ToRunnerPath);
         if (preset != null)
             log($"Recommended settings: {p.Name} / {(gpu == "nvidia" ? "Nvidia" : gpu == "amd" ? "AMD" : "any card")} ({preset.Env.Count} variable(s)" +
                 (string.IsNullOrWhiteSpace(preset.Args) ? "" : $", arguments: {preset.Args}") + ")");
@@ -205,7 +187,9 @@ public sealed class LaunchService
 
     // A manual Cargo build can leave the replacement shaders in target\shader-replace. Vodka looks
     // beside the exe and two levels above it, so a target\release build misses that folder (#693).
-    private static void UseLocalVodkaShaders(string workDir, IDictionary<string, string?> env, Action<string> log)
+    // (cargo-xwin's target\x86_64-pc-windows-msvc\release is two levels below target: Vodka finds it there itself.)
+    internal static void UseLocalVodkaShaders(string workDir, IDictionary<string, string?> env, Action<string> log,
+        Func<string, string> toRunnerPath)
     {
         const string key = "LARP_SHADER_REPLACE";
         if (env.ContainsKey(key) || !string.IsNullOrEmpty(Environment.GetEnvironmentVariable(key))) return;
@@ -218,7 +202,7 @@ public sealed class LaunchService
         try
         {
             if (!Directory.EnumerateFiles(fallback, "*.dxil").Any()) return;
-            env[key] = fallback;
+            env[key] = toRunnerPath(fallback);
             log("Using replacement shaders from " + fallback);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)

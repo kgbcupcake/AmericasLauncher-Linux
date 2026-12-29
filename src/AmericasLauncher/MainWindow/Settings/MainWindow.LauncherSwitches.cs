@@ -34,7 +34,7 @@ public partial class MainWindow
         ApplyReShade();
     }
 
-    /// <summary>Renames ReShade's DLL next to the game (and Darner) to match the ReShade switch. Also run before a launch,
+    /// <summary>Renames ReShade's DLL next to the game to match the ReShade switch. Also run before a launch,
     /// so a ReShade copied in while the switch is off stays off.</summary>
     private void ApplyReShade()
     {
@@ -43,13 +43,12 @@ public partial class MainWindow
         UpdateReShadeStatus();
     }
 
-    /// <summary>The game exe's folder first (where ReShade is installed), then the game folder and Darner's.</summary>
+    /// <summary>The game exe's folder first (where ReShade is installed), then the game folder.</summary>
     private List<string> ReShadeFolders()
     {
         var folders = new List<string>();
         if (!string.IsNullOrWhiteSpace(_config.GameExe) && Path.GetDirectoryName(_config.GameExe) is { Length: > 0 } exeDir) folders.Add(exeDir);
         if (!string.IsNullOrWhiteSpace(_config.GameFolder)) folders.Add(_config.GameFolder);
-        if (!string.IsNullOrWhiteSpace(_config.NvidiaFolder)) folders.Add(_config.NvidiaFolder);
         return folders;
     }
 
@@ -135,7 +134,6 @@ public partial class MainWindow
     /// <summary>The name Discord shows while a runner runs.</summary>
     private static string DiscordBuildName(RunnerProfile profile) => profile.Id switch
     {
-        "nvidia" => "Darner",
         _ => string.IsNullOrWhiteSpace(profile.Name) ? profile.Id : profile.Name
     };
 

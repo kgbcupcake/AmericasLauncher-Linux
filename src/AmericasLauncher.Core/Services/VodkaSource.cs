@@ -106,10 +106,4 @@ public static class VodkaSource
             $"built={state.Built}",
         });
 
-    /// <summary>Marks the source at its current head as built.</summary>
-    public static void MarkBuilt(string dir)
-    {
-        var state = ReadState(dir);
-        WriteState(dir, state with { Built = state.Head });
-    }
 }

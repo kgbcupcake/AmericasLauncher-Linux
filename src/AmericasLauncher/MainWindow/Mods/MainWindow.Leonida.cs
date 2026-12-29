@@ -73,10 +73,10 @@ public partial class MainWindow
         var failures = new List<string>();
         try
         {
-            var release = await LeonidaPackage.LatestAsync(NvidiaHttp);
+            var release = await LeonidaPackage.LatestAsync(SharedHttp);
             _leonidaLatest = release.Tag;
             Log($"[{LeonidaTitle}] Downloading {release.Tag}...");
-            var package = await LeonidaPackage.DownloadAsync(NvidiaHttp, release, work);
+            var package = await LeonidaPackage.DownloadAsync(SharedHttp, release, work);
             Log($"[{LeonidaTitle}] Downloaded and checked against its SHA-256 digest.");
             foreach (var t in targets)
             {

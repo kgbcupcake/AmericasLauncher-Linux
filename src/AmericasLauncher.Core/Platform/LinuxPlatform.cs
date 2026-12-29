@@ -432,7 +432,6 @@ public sealed class LinuxPlatform : IPlatform
         psi.ArgumentList.Add("-c");
         psi.ArgumentList.Add("exec \"$@\" >>\"$AL_LOG\" 2>&1");
         psi.ArgumentList.Add("sh");
-        PrepareFrameLog();
         foreach (var word in GameWrappers(Config, FindTool, psi.Environment, NvidiaGraphics.PerformanceCores(), LosslessDll)) psi.ArgumentList.Add(word);
         psi.ArgumentList.Add(FindTool("umu-run") ?? "umu-run");
         psi.ArgumentList.Add(exe);
@@ -528,7 +527,6 @@ public sealed class LinuxPlatform : IPlatform
     {
         Directory.CreateDirectory(Prefix);
         var psi = new ProcessStartInfo { WorkingDirectory = workDir, UseShellExecute = false };
-        if (game) PrepareFrameLog();
         var words = game ? GameWrappers(Config, FindTool, psi.Environment, NvidiaGraphics.PerformanceCores(), LosslessDll) : [];
         words.Add(FindTool("umu-run") ?? "umu-run");
         psi.FileName = words[0];
@@ -571,42 +569,10 @@ public sealed class LinuxPlatform : IPlatform
         if (config.UsePerformanceCores && performanceCores != null && findTool("taskset") is { } taskset)
             words.AddRange([taskset, "-c", performanceCores]);
         if (config.UseGameMode && findTool("gamemoded") is { } gamemoded) words.AddRange(GameModeWords(gamemoded));
-        foreach (var (name, value) in MangoHudEnvironment(config, findTool, FrameLog.Dir, Environment.GetEnvironmentVariable("MANGOHUD_CONFIG")))
-            environment[name] = value;
         // The switches that are on in Settings > NVIDIA and > Performance. The user's own values win.
         foreach (var (name, value) in NvidiaGraphics.GameEnvironment(config, insideGamescope, losslessDll))
             if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable(name))) environment[name] = value;
         return words;
-    }
-
-    /// <summary>
-    /// MangoHud as a hidden frame logger for a game start (<see cref="AppConfig.RecordFrames"/>): its log of every frame
-    /// into <paramref name="logDir"/>, nothing shown over the game. Through its Vulkan layer (MANGOHUD=1), which also
-    /// reaches the game inside Proton's container. Nothing when MangoHud is not installed. The overlay itself stays out,
-    /// as Settings > Linux has had no MangoHud switch since the Sessions page went (an old config's UseMangoHud does nothing).
-    /// </summary>
-    internal static List<(string Name, string Value)> MangoHudEnvironment(AppConfig config, Func<string, string?> findTool, string logDir, string? ownConfig)
-    {
-        // Off: MANGOHUD=1 reaches every Vulkan program in Proton's container, Proton's own Python start script too.
-        // That script opens and closes Vulkan before it starts the game, and MangoHud 0.8.2 crashes as it is unloaded
-        // there (free(): invalid pointer in its NVIDIA stats thread), so the game never started. Its blacklist and
-        // gpu_stats=0 do not prevent it. Frames are recorded only once a source that is safe under Proton is found.
-        if (!MangoHudSafeUnderProton) return [];
-        if (!config.RecordFrames || findTool("mangohud") == null) return [];
-        return FrameLog.MangoHudConfig(logDir, ownConfig, overlay: false) is { } mangoConfig
-            ? [("MANGOHUD", "1"), ("MANGOHUD_CONFIG", mangoConfig)]
-            : [];   // a folder whose path MangoHud cannot take: no log, and nothing to show
-    }
-
-    /// <summary>Whether MangoHud's layer may be loaded into a Proton start (see <see cref="MangoHudEnvironment"/>).</summary>
-    internal const bool MangoHudSafeUnderProton = false;
-
-    /// <summary>The frame logs' folder, made before a game start that MangoHud logs.</summary>
-    private void PrepareFrameLog()
-    {
-        if (!Config.RecordFrames || !MangoHudSafeUnderProton) return;
-        try { Directory.CreateDirectory(FrameLog.Dir); }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { /* the run is not measured */ }
     }
 
     /// <summary>Lossless Scaling's file for lsfg-vk, looked for only when its switch is on.</summary>
@@ -628,7 +594,6 @@ public sealed class LinuxPlatform : IPlatform
         var on = new List<string>();
         if (Config.UseGamescope) on.Add(FindTool("gamescope") != null ? $"gamescope {Config.GamescopeArgs}".Trim() : "gamescope (not installed, left out)");
         if (Config.UseGameMode) on.Add(FindTool("gamemoded") != null ? "GameMode" : "GameMode (not installed, left out)");
-        if (MangoHudSafeUnderProton && Config.RecordFrames && FindTool("mangohud") != null) on.Add("frame-time log (MangoHud, hidden)");
         if (Config.UseIntelPreset) on.Add("Intel preset");
         var switches = StartSwitches.From(Config);
         // Said only when they do something on this PC.

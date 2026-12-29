@@ -306,27 +306,63 @@ public static partial class CnfService
     }
 
     /// <summary>
-    /// Uninstall of a runner: what goes in its folder are the entries at the top that are not the user's (the exe, bin,
-    /// cache, logs, the runtimes ...). Saves and settings (data), mods and the user's .ini files stay, as an install keeps
-    /// them (<see cref="IsKeptFile"/>), so installing the runner again finds them. Full paths; none when the folder is not there.
+    /// What an uninstall keeps at the top of a runner's folder besides <see cref="IsKeptFile"/>: the player's mod setup,
+    /// which mods and VISE put beside the exe and which no runner release brings back. VISE (its files, its loader
+    /// xinput1_4.dll and their backups), plugins, scripts, packages, profiles, Leonida Exchange and its history and backups,
+    /// companion programs, and every .ini (key bindings, VISE's and the mods' settings).
+    /// <paramref name="usedByFork"/>: a runner of the player's based on this one (VODKA Linux) runs from this folder; its
+    /// runtimes (D3D12, DLSS, FSR, XeSS, Streamline, SDL3) stay too, as that runner needs them.
     /// </summary>
-    public static IReadOnlyList<string> UninstallEntries(string folder)
+    public static bool IsKeptOnUninstall(string name, bool directory, bool usedByFork = false)
+    {
+        if (IsKeptFile(directory ? name + "/" : name)) return true;
+        var n = name.ToLowerInvariant();
+        if (directory)
+            return n is "plugins" or "scripts" or "packages" or "profiles" or "leonidaexchange" or "leonida-backups" or "mfg"
+                   || n.StartsWith("companion-", StringComparison.Ordinal) || n.StartsWith("vise-backup", StringComparison.Ordinal)
+                   || usedByFork && n is "d3d12" or "dlss" or "fsr" or "xess" or "streamline" or "streamline-off";
+        return n.EndsWith(".ini", StringComparison.Ordinal)
+               || n.StartsWith("vise", StringComparison.Ordinal) || n.StartsWith(".vise", StringComparison.Ordinal)
+               || n.StartsWith("xinput1_4.dll", StringComparison.Ordinal)
+               || n.StartsWith("leonidaexchange.history", StringComparison.Ordinal)
+               || usedByFork && n is "sdl3.dll" or "sdl3-license.txt";
+    }
+
+    /// <summary>
+    /// Uninstall of a runner: what goes in its folder are the entries at the top that are not the player's: the exe, bin,
+    /// cache, logs, the runtimes... Saves and settings (data), mods and the player's mod setup stay
+    /// (<see cref="IsKeptOnUninstall"/>), and so does every entry holding a file a mod installed
+    /// (<paramref name="modFiles"/>, from the PortWatch install record), so installing the runner again finds them.
+    /// Full paths; none when the folder is not there.
+    /// </summary>
+    public static IReadOnlyList<string> UninstallEntries(string folder, IEnumerable<string>? modFiles = null, bool usedByFork = false)
     {
         if (!Directory.Exists(folder)) return [];
+        var root = Path.GetFullPath(folder).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
+        // The top entries of the folder that hold a mod's file: "plugins/x.asi" keeps "plugins", "hid.dll" keeps itself.
+        var holdsMod = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var file in modFiles ?? [])
+        {
+            string full;
+            try { full = Path.GetFullPath(file); }
+            catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException) { continue; }
+            if (!full.StartsWith(root, StringComparison.Ordinal)) continue;
+            holdsMod.Add(full[root.Length..].Split(Path.DirectorySeparatorChar)[0]);
+        }
         return Directory.EnumerateFileSystemEntries(folder)
             .Where(path =>
             {
                 var name = Path.GetFileName(path);
-                return !IsKeptFile(Directory.Exists(path) ? name + "/" : name);
+                return !holdsMod.Contains(name) && !IsKeptOnUninstall(name, Directory.Exists(path), usedByFork);
             })
             .OrderBy(path => path, StringComparer.Ordinal)
             .ToList();
     }
 
     /// <summary>Deletes <see cref="UninstallEntries"/>. A linked folder is refused, not followed.</summary>
-    public static void Uninstall(string folder)
+    public static void Uninstall(string folder, IEnumerable<string>? modFiles = null, bool usedByFork = false)
     {
-        foreach (var path in UninstallEntries(folder))
+        foreach (var path in UninstallEntries(folder, modFiles, usedByFork))
         {
             if (Directory.Exists(path)) RunnerService.DeleteDirectorySafe(path);
             else
@@ -814,11 +850,6 @@ public static partial class CnfService
                 ["LARP_DARK_EDGES"] = false, ["LARP_HEAT_HAZE"] = false,
             }),
     ];
-
-    /// <summary>The profile whose choices are exactly the player's for the performance options, or null for a custom mix.</summary>
-    public static VodkaProfile? MatchingVodkaProfile(IReadOnlyDictionary<string, bool>? choices) =>
-        VodkaProfiles.FirstOrDefault(p => VodkaPerformanceOptions.All(o =>
-            VodkaOptionOn(o, p.Choices) == VodkaOptionOn(o, choices)));
 
     /// <summary>Whether an option is on: the player's choice, else what VODKA does without the variable.</summary>
     public static bool VodkaOptionOn(VodkaOption option, IReadOnlyDictionary<string, bool>? choices) =>

@@ -67,22 +67,6 @@ internal sealed class LarpCityBindings
     private readonly Dictionary<string, string> entries = new(StringComparer.OrdinalIgnoreCase);
     private readonly bool updatedFlightBindings;
     public string Profile { get; }
-    public string? KeyboardDriving => entries.GetValueOrDefault("keyboard_driving");
-
-    public static bool HasUpdatedFlightBindings(string folder)
-    {
-        try
-        {
-            var header = File.ReadLines(Path.Combine(folder, "BUILD.txt")).FirstOrDefault() ?? "";
-            var match = Regex.Match(header, @"^\s*(?:LarpCity|LARP)\s+v(\d+\.\d+\.\d+)(?=[\s(-]|$)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
-            return Version.TryParse(match.Groups[1].Value, out var version) && version >= new Version(1, 3, 0);
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            return false;
-        }
-    }
-
     public LarpCityBindings(IEnumerable<CnfIni.Row> rows, bool updatedFlightBindings)
     {
         this.updatedFlightBindings = updatedFlightBindings;
@@ -255,16 +239,6 @@ internal sealed class LarpCityBindings
     }
 
     public static bool SupportsAlternatives(string key) => key is not ("shoot_key" or "aim_key" or "handbrake" or "right_stick_mouse");
-
-    public static string AddAlternative(string draft, string token)
-    {
-        var current = draft.Trim();
-        if (current.Length == 0 || current.Equals("none", StringComparison.OrdinalIgnoreCase) || current.Equals("unbound", StringComparison.OrdinalIgnoreCase))
-            return token;
-        var keys = current.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
-        var code = Code(token);
-        return keys.Any(k => Code(k) == code) ? draft : string.Join(", ", keys.Append(token));
-    }
 
     public static void Validate(string value)
     {

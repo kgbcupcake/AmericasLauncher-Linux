@@ -6,14 +6,19 @@ using System.Text.RegularExpressions;
 
 namespace AmericasLauncher.Services;
 
-internal sealed record PortwatchRunner(string Build, string Name, string Exe, string? Mods, bool AllowPlugins = true)
+/// <param name="UsedByFork">The runner's folder is in use by one of the player's runners based on it (VODKA Linux on
+/// VODKA), which runs from a folder that links to it: installed although the runner's own exe is not there.</param>
+internal sealed record PortwatchRunner(string Build, string Name, string Exe, string? Mods, bool AllowPlugins = true,
+    bool UsedByFork = false)
 {
+    /// <summary>The runner is there to install into: its exe, or its folder in use by a runner based on it.</summary>
+    internal bool Installed => Path.IsPathFullyQualified(Exe) && (UsedByFork || File.Exists(Exe));
+
     // VISE loads plugins/scripts next to the executable. A runner's mods directory may be elsewhere.
     /// <param name="asi">For a lone .asi: the loader the file itself was built for (<see cref="AsiLoader"/>).</param>
     internal string Destination(string relative, AsiLoaderKind asi = AsiLoaderKind.Standalone)
     {
-        if (!Path.IsPathFullyQualified(Exe) || !File.Exists(Exe))
-            throw new IOException("The selected runner is no longer installed.");
+        if (!Installed) throw new IOException("The selected runner is no longer installed.");
         string bin = Path.GetDirectoryName(Exe)!;
         string? mods = Mods;
         bool vise = File.Exists(Path.Combine(bin, "vise.ini")) && File.Exists(Path.Combine(bin, "vise_core.dll"));
@@ -689,6 +694,8 @@ internal sealed class PortwatchPackage : IDisposable
             // else there (a config.json or a companion program the mod needs) still stops the install below.
             // The creator's installer manifest at the top (HonorEditor's mods.json and setup.json): the launcher's job.
             if (!relative.Contains('/') && relative.ToLowerInvariant() is "mod.json" or "mods.json" or "setup.json" or "manifest.json") continue;
+            // FasterMP's note of where its mod host's source is pinned (host-source.json beside sixm_host.dll): for people, not the mod.
+            if (!relative.Contains('/') && relative.Equals("host-source.json", StringComparison.OrdinalIgnoreCase)) continue;
             if (!relative.Contains('/') && (IsNote(relative) ||
                 Path.GetExtension(relative).ToLowerInvariant() is ".txt" or ".tsv" or ".bat" or ".cmd" or ".ps1" or ".sh" or ".pdf" or ".url")) continue;
             // The mod's companion program (a Discord bridge beside its VISE script), its runtime and its data at the top.

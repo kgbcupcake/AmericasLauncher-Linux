@@ -38,9 +38,6 @@ public static partial class Localizer
 
     public static bool RightToLeft => Language is Persian or Arabic;
 
-    /// <summary>The language tag of the window while a right-to-left language is on (shaping, line breaking and fonts).</summary>
-    private static string RightToLeftTag => Language == Arabic ? "ar" : "fa-IR";
-
     public static string Language { get; private set; } = English;
 
     // ---------------------------------------------------------------- translation

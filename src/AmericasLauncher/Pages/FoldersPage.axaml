@@ -13,58 +13,6 @@
             </StackPanel>
 
             <UniformGrid x:Name="ModsFoldersPanel" Columns="3">
-                <!-- Darner -->
-                <Border Classes="FolderCard">
-                    <Panel>
-                        <Border x:Name="DarnerFolderArt" Classes="FolderArt"/>
-                        <StackPanel>
-                            <Grid Classes="FolderHead" ColumnDefinitions="Auto,*,Auto">
-                                <Border x:Name="DarnerFolderIcon" Classes="FolderIcon"><TextBlock Text="D"/></Border>
-                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                    <TextBlock Classes="FolderTitle" Text="Darner"/>
-                                    <TextBlock Classes="FolderKind" Text="Runner mods folder"/>
-                                </StackPanel>
-                                <Button x:Name="ModsCountBadge" Grid.Column="2" Classes="FolderBadge Files" IsVisible="False"
-                                        ToolTip.Tip="Show the files in this folder">
-                                    <StackPanel Orientation="Horizontal" Spacing="7">
-                                        <TextBlock Classes="Fa" Text="&#xF15B;"/>
-                                        <TextBlock x:Name="ModsCountText"/>
-                                    </StackPanel>
-                                    <Button.Flyout>
-                                        <Flyout Placement="BottomEdgeAlignedRight">
-                                            <Border Classes="FolderList"><TextBox x:Name="ModsListBox" Classes="ModList" IsReadOnly="True"/></Border>
-                                        </Flyout>
-                                    </Button.Flyout>
-                                </Button>
-                            </Grid>
-                            <TextBlock Classes="FolderDescription" Text="Loads every .dll in this folder when the runner starts."
-                                       ToolTip.Tip="The runner loads every .dll in it at the next start. The launcher creates the folder if it is missing."/>
-                            <Grid Classes="FolderPathField">
-                                <TextBox x:Name="ModsPathBox" Classes="FolderPath" IsReadOnly="True" Theme="{StaticResource ModernTextBox}"/>
-                                <Button Classes="FolderCopy" Click="CopyPath_Click" ToolTip.Tip="Copy the path"><TextBlock Classes="Fa" Text="&#xF0C5;"/></Button>
-                            </Grid>
-                            <StackPanel Classes="FolderActions">
-                                <Button x:Name="ModsOpenButton" Classes="FolderPrimary" Theme="{StaticResource PatriotBlueButton}" Click="ModsOpen_Click">
-                                    <StackPanel Orientation="Horizontal" Spacing="8"><TextBlock Classes="Fa" Text="&#xF07B;"/><TextBlock Text="Open folder"/></StackPanel>
-                                </Button>
-                                <Button Classes="FolderSecondary" Theme="{StaticResource SecondaryButton}" Tag="darner" Click="LocalModBuild_Click">
-                                    <StackPanel Orientation="Horizontal" Spacing="8"><TextBlock Classes="Fa" Text="&#xF121;"/><TextBlock Text="Build from source"/><TextBlock Classes="Fa Chevron" Text="&#xF078;"/></StackPanel>
-                                </Button>
-                                <Button Classes="FolderMore" Theme="{StaticResource SecondaryButton}" ToolTip.Tip="More">
-                                    <TextBlock Classes="Fa" Text="&#xF141;"/>
-                                    <Button.Flyout>
-                                        <MenuFlyout Placement="BottomEdgeAlignedRight">
-                                            <MenuItem Header="Install local mod…" Tag="darner" Click="LocalModInstall_Click"/>
-                                            <MenuItem Header="Refresh" Click="ModsRefresh_Click"/>
-                                        </MenuFlyout>
-                                    </Button.Flyout>
-                                </Button>
-                            </StackPanel>
-                            <TextBlock x:Name="ModsInfoText" Classes="FolderStatus" IsVisible="False"/>
-                        </StackPanel>
-                    </Panel>
-                </Border>
-
                 <!-- VIctory based runners (shared folder) -->
                 <Border Classes="FolderCard">
                     <Panel>

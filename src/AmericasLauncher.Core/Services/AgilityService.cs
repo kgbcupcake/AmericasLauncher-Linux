@@ -353,29 +353,6 @@ public static class AgilityService
     }
 
     /// <summary>
-    /// Copies the <c>D3D12\</c> runtime folder beside <paramref name="fromExe"/> to beside <paramref name="toExe"/> when the
-    /// target has none (a second copy of the runner, e.g. target\release next to target\diag). Nothing is
-    /// overwritten.
-    /// </summary>
-    public static void CopyRuntimeFolder(string fromExe, string toExe, Action<string> log)
-    {
-        try
-        {
-            var from = Path.Combine(Path.GetDirectoryName(fromExe)!, "D3D12");
-            var to = Path.Combine(Path.GetDirectoryName(toExe)!, "D3D12");
-            if (!File.Exists(Path.Combine(from, "D3D12Core.dll")) || File.Exists(Path.Combine(to, "D3D12Core.dll"))) return;
-            Directory.CreateDirectory(to);
-            foreach (var file in Directory.EnumerateFiles(from))
-                File.Copy(file, Path.Combine(to, Path.GetFileName(file)), overwrite: false);
-            log($"[ok] Windows 10: D3D12 runtime copied to {to}");
-        }
-        catch (Exception e)
-        {
-            log($"[!!] Could not copy the D3D12 runtime: {e.Message}");
-        }
-    }
-
-    /// <summary>
     /// Whether the executable exports <c>D3D12SDKVersion</c> (it was built with the exports).
     /// Reads the PE export table; false for anything it cannot read.
     /// </summary>

@@ -68,9 +68,6 @@ public static partial class LmbPackage
     /// <summary>LMB 0.8.0 and later start through their own launcher: larp-launcher.exe --play [--hardware JSON] [--profile NAME].</summary>
     public const string LauncherExe = "larp-launcher.exe";
 
-    /// <summary>The five presets larp-launcher.exe takes after --profile (upstream v3.5.2).</summary>
-    public static readonly string[] Presets = ["Series S", "Series X", "PS5 Pro", "Low-Spec 8GB", "High-End PC"];
-
     /// <summary>A 0.8.0+ install: larp-launcher.exe and bin\larp.exe in the folder.</summary>
     public static bool HasLauncher(string folder) =>
         File.Exists(Path.Combine(folder, LauncherExe)) && File.Exists(Path.Combine(folder, "bin", "larp.exe"));

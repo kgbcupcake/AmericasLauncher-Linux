@@ -31,26 +31,9 @@ public static class FrameLog
 {
     public static string Dir => Path.Combine(Paths.Root, "frame-logs");
 
-    /// <summary>MangoHud's log interval: 0 is a line for every frame, so a single slow frame (a stutter) is seen. An
-    /// hour at 60 fps is about 20 MB, deleted once read.</summary>
-    public const int IntervalMs = 0;
-
     /// <summary>A frame that takes this many times the usual (median) frame time, and at least <see cref="StutterMinMs"/>, is a stutter.</summary>
     public const double StutterFactor = 2.0;
     public const double StutterMinMs = 25.0;
-
-    /// <summary>
-    /// MANGOHUD_CONFIG for a start that is logged, or null when the folder's path cannot be written into it (a comma
-    /// ends an option). "read_cfg" keeps the user's own MangoHud.conf in use; their own MANGOHUD_CONFIG goes first.
-    /// <paramref name="overlay"/> false: MangoHud only logs, and shows nothing over the game.
-    /// </summary>
-    public static string? MangoHudConfig(string dir, string? own, bool overlay = true)
-    {
-        if (dir.Contains(',') || dir.Contains('\n')) return null;
-        var ours = $"output_folder={dir},autostart_log=1,log_interval={IntervalMs.ToString(CultureInfo.InvariantCulture)}";
-        if (!overlay) ours += ",no_display";
-        return string.IsNullOrWhiteSpace(own) ? "read_cfg," + ours : own.Trim().TrimEnd(',') + "," + ours;
-    }
 
     /// <summary>
     /// Reads MangoHud's log: two lines about the system, a line with the column names (fps, frametime, …), then one

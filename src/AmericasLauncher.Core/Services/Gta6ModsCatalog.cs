@@ -138,7 +138,7 @@ internal sealed class Gta6ModsCatalog
         for (int attempt = 1; ; attempt++)
         {
             try { return await FetchListingOnceAsync(page, perPage, category, search, sortByName, token).ConfigureAwait(false); }
-            catch (Exception e) when (attempt < 3 && !token.IsCancellationRequested &&
+            catch (Exception e) when (attempt < 3 && !token.IsCancellationRequested && e is not Gta6ModsClosedException &&
                                       e is HttpRequestException or OperationCanceledException or IOException)
             {
                 await Task.Delay(TimeSpan.FromSeconds(2 * attempt), token).ConfigureAwait(false);
@@ -158,6 +158,9 @@ internal sealed class Gta6ModsCatalog
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         request.Headers.UserAgent.ParseAdd("AmericasLauncher");
         using var response = await _http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, timeout.Token).ConfigureAwait(false);
+        // The site answers, and refuses: its catalog is closed to apps (since 12/29/2026: 401 "Accès réservé").
+        if (response.StatusCode is System.Net.HttpStatusCode.Unauthorized or System.Net.HttpStatusCode.Forbidden)
+            throw new Gta6ModsClosedException(response.StatusCode);
         response.EnsureSuccessStatusCode();
         if (response.Content.Headers.ContentLength is > 8_000_000) throw new InvalidDataException("The GTA6 Mods catalog response is too large.");
         await using var stream = await response.Content.ReadAsStreamAsync(timeout.Token).ConfigureAwait(false);
@@ -269,3 +272,10 @@ internal sealed class Gta6ModsCatalog
     private static int Number(JsonElement item, string key) =>
         Field(item, key) is { ValueKind: JsonValueKind.Number } value && value.TryGetInt32(out var n) && n > 0 ? n : 0;
 }
+
+/// <summary>
+/// GTA6 Mods answered but refused the catalog (401 or 403): its list of mods is closed to apps. Not retried: asking again
+/// gets the same answer.
+/// </summary>
+internal sealed class Gta6ModsClosedException(System.Net.HttpStatusCode status)
+    : HttpRequestException($"GTA6 Mods refused the catalog ({(int)status}).", null, status);

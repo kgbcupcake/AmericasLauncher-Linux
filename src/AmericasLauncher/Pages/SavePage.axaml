@@ -43,19 +43,6 @@
             <WrapPanel>
             <Border Background="{StaticResource CardBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="14" Padding="14,12" Margin="0,0,0,0">
                 <StackPanel>
-                    <TextBlock Text="Darner" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}"/>
-                    <TextBlock Text="Located automatically: %LOCALAPPDATA%\darner\data\&lt;TITLE_ID&gt;\saves. The launcher finds the title ID automatically. This folder cannot be changed here."
-                               FontSize="12" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" IsVisible="False" Margin="0,4,0,8"/>
-                    <TextBox x:Name="SavePathBox" IsReadOnly="True" Theme="{StaticResource ModernTextBox}" FontFamily="Cascadia Mono,Consolas,DejaVu Sans Mono,monospace" FontSize="12" Margin="0,0,0,8"/>
-                    <WrapPanel Margin="0,0,0,8">
-                        <Button x:Name="SaveOpenButton" Theme="{StaticResource PatriotBlueButton}" Content="Open save folder" Margin="0,0,10,0" Click="SaveOpen_Click"/>
-                        <Button Theme="{StaticResource SecondaryButton}" Content="Refresh" Click="SaveRefresh_Click"/>
-                    </WrapPanel>
-                    <TextBlock x:Name="SaveInfoText" FontSize="12" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" IsVisible="False"/>
-                </StackPanel>
-            </Border>
-            <Border Background="{StaticResource CardBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="14" Padding="14,12" Margin="0,0,0,0">
-                <StackPanel>
                     <TextBlock Text="VIctory Based" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}"/>
                     <TextBlock Text="Located automatically: %LOCALAPPDATA%\victory\data\&lt;TITLE_ID&gt;\saves. The launcher finds the title ID automatically. This folder cannot be changed here."
                                FontSize="12" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" IsVisible="False" Margin="0,4,0,8"/>

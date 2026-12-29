@@ -33,9 +33,6 @@ public static class ForkRunFolder
     /// <summary>The name of a custom runner's run folder ("CNF-" + its id), beside its base runner's folder.</summary>
     public static string FolderName(string runnerId) => "CNF-" + runnerId;
 
-    /// <summary>A custom runner's run folder: not an install of its own (its exe is a copy), so install searches skip it.</summary>
-    public static bool IsRunFolder(string name) => name.StartsWith("CNF-custom-", StringComparison.OrdinalIgnoreCase);
-
     /// <summary>
     /// Removes a run folder: its links first (never what they lead to: the base runner's files stay), then the copied exe
     /// and its logs.

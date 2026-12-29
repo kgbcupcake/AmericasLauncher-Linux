@@ -6,26 +6,12 @@
          with its state, name, Open FoxHound and install buttons beside the cover art, then its settings).
          MainWindow.Standalone.cs puts the cover art in and keeps the state pill and the list's dots. -->
     <Grid ColumnDefinitions="260,*">
-        <!-- ═════════════ The standalone runners (the same list on the Darner and FoxHound pages) ═════════════ -->
+        <!-- ═════════════ The standalone runners  ═════════════ -->
         <Border Grid.Column="0" Background="{StaticResource CardBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1"
                 CornerRadius="14" Padding="8" Margin="0,0,14,0" VerticalAlignment="Top">
             <StackPanel Spacing="4">
                 <TextBlock Text="Standalone" FontSize="18" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}" Margin="8,6,8,0"/>
                 <TextBlock Text="Runners that run on their own, without larp. Pick one." FontSize="12" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" Margin="8,2,8,8"/>
-                <Border x:Name="StandaloneDarnerRow" Classes="LarpRow" Tapped="StandaloneDarner_Tapped">
-                    <Grid ColumnDefinitions="Auto,*">
-                        <Grid Width="44" Height="44">
-                            <Border x:Name="StandaloneDarnerArt" CornerRadius="10" Background="{StaticResource AccentSubtleBrush}">
-                                <TextBlock Text="D" FontWeight="Bold" FontSize="18" Foreground="{StaticResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                            </Border>
-                            <Ellipse x:Name="StandaloneDarnerDot" Classes="LarpDot"/>
-                        </Grid>
-                        <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
-                            <TextBlock Text="Darner" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource TextBrightBrush}"/>
-                            <TextBlock Text="by TrustNo1-Coder, best with NVIDIA" FontSize="11.5" Foreground="{StaticResource TextDimBrush}" TextTrimming="CharacterEllipsis"/>
-                        </StackPanel>
-                    </Grid>
-                </Border>
                 <Border x:Name="StandaloneFoxHoundRow" Classes="LarpRow Open" Tapped="StandaloneFoxHound_Tapped">
                     <Grid ColumnDefinitions="Auto,*">
                         <Grid Width="44" Height="44">

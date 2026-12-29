@@ -105,7 +105,7 @@ public sealed class NewFeatureTests : IDisposable
     [Fact]
     public void A_profile_names_its_Proton()
     {
-        Assert.Equal("MangoHud, GE-Proton10-4", new PlayProfile { UseMangoHud = true, ProtonVersion = "GE-Proton10-4" }.ToolsText());
+        Assert.Equal("GE-Proton10-4", new PlayProfile { ProtonVersion = "GE-Proton10-4" }.ToolsText());
         Assert.Equal("", new PlayProfile { ProtonVersion = "" }.ToolsText());   // the newest GE-Proton: nothing to name
         Assert.Null(new PlayProfile().ProtonVersion);                            // a profile of an older version keeps none
     }
@@ -292,49 +292,5 @@ public sealed class NewFeatureTests : IDisposable
         Assert.True(config is { UseNvidiaSmoothMotion: true, UseFrameLimit: true, FrameLimit: 72, UsePerformanceCores: true, UseLowLatency: false });
         Assert.Equal(["Smooth Motion", "at most 72 fps", "performance cores"], saved.Names());
         Assert.Empty(StartSwitches.From(new AppConfig()).Names());
-    }
-
-    // ---- A build that runs slower than the one before
-
-    private static GameSession Run(string sha, int day, double average, double low, int seconds = 600, bool preload = false) => new()
-    {
-        Runner = "Darner", Build = "build-" + sha, BuildSha = sha, StartedUtc = new DateTime(2026, 12, day, 20, 0, 0, DateTimeKind.Utc),
-        Seconds = seconds, AverageFps = average, Low1Fps = low, Preload = preload,
-    };
-
-    [Fact]
-    public void A_build_that_lost_a_tenth_against_the_build_before_is_said()
-    {
-        var sessions = new[] { Run("old", 1, 60, 40), Run("new", 2, 51, 39) };
-        var slower = SessionStore.FindRegression(sessions, "new");
-        Assert.NotNull(slower);
-        Assert.Equal("old", slower.PreviousSha);
-        Assert.Equal("build-new runs slower than build-old: average 51 fps, was 60 (-15%).", slower.Text());
-        Assert.Null(SessionStore.FindRegression(sessions, "old"));   // the faster one has nothing before it
-    }
-
-    [Fact]
-    public void A_drop_of_the_1_percent_low_alone_is_said_too()
-    {
-        var slower = SessionStore.FindRegression([Run("old", 1, 60, 40), Run("new", 2, 59, 30)], "new");
-        Assert.Equal("build-new runs slower than build-old: 1% low 30 fps, was 40 (-25%).", slower?.Text());
-    }
-
-    [Fact]
-    public void Small_drops_short_runs_and_preloads_say_nothing()
-    {
-        Assert.Null(SessionStore.FindRegression([Run("old", 1, 60, 40), Run("new", 2, 57, 38)], "new"));
-        Assert.Null(SessionStore.FindRegression([Run("old", 1, 60, 40), Run("new", 2, 30, 20, seconds: 60)], "new"));
-        Assert.Null(SessionStore.FindRegression([Run("old", 1, 60, 40), Run("new", 2, 30, 20, preload: true)], "new"));
-        Assert.Null(SessionStore.FindRegression([Run("new", 2, 30, 20)], "new"));
-        Assert.Null(SessionStore.FindRegression([Run("old", 1, 60, 40)], ""));
-    }
-
-    [Fact]
-    public void The_build_before_is_the_one_measured_last_before_it()
-    {
-        var sessions = new[] { Run("a", 1, 90, 70), Run("b", 2, 60, 40), Run("c", 3, 58, 39) };
-        Assert.Null(SessionStore.FindRegression(sessions, "c"));        // against b, not against a
-        Assert.Equal("a", SessionStore.FindRegression(sessions, "b")?.PreviousSha);
     }
 }

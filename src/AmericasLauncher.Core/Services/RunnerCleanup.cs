@@ -7,17 +7,6 @@ internal static class RunnerCleanup
 {
     // Some runners store player files beside the compiled executable. A folder without
     // a top-level data directory can still contain saves, mods or a failed restore.
-    internal static void RemoveBuild(string path)
-    {
-        if (!Path.IsPathFullyQualified(path)) throw new IOException("Expected a full runner path.");
-        var root = new DirectoryInfo(path);
-        if (root.Parent == null) throw new IOException("Cannot remove a drive.");
-        for (var part = root; part != null; part = part.Parent)
-            if ((part.Attributes & FileAttributes.ReparsePoint) != 0)
-                throw new IOException("Cannot remove a build through a linked folder: " + part.FullName);
-        RemoveFiles(root);
-    }
-
     private static bool RemoveFiles(DirectoryInfo folder)
     {
         var retained = false;

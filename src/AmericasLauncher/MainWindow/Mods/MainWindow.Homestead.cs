@@ -120,7 +120,7 @@ public partial class MainWindow
                     + (release.Prerelease ? "\n\n" + Localizer.T("This is a release candidate. Back up your saves before you play with it.") : "")
                     + "\n\n" + Localizer.T("The launcher checks it against the release's SHA-256 and then opens Homestead's own setup, where you pick the runner and your saves.");
                 if (await LocBox.Show(ask, HomesteadTitle, MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
-                setup = await HomesteadPackage.DownloadAsync(NvidiaHttp, release, CnfLog, note => Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+                setup = await HomesteadPackage.DownloadAsync(SharedHttp, release, CnfLog, note => Avalonia.Threading.Dispatcher.UIThread.Post(() =>
                 {
                     _homestead!.Status.Text = Localizer.T("Downloading Homestead...") + "  " + note;
                     _homestead.Status.IsVisible = true;
@@ -286,12 +286,12 @@ public partial class MainWindow
         try
         {
             Note(Localizer.T("Finding WebView2..."));
-            var page = await NvidiaHttp.GetStringAsync(HomesteadPackage.WebView2Page);
+            var page = await SharedHttp.GetStringAsync(HomesteadPackage.WebView2Page);
             var (url, version) = HomesteadPackage.FixedRuntime(page)
                 ?? throw new InvalidDataException(Localizer.T("Microsoft's WebView2 page lists no Fixed Version runtime for x64."));
             var cab = Path.Combine(work, $"Microsoft.WebView2.FixedVersionRuntime.{version}.x64.cab");
             CnfLog($"Downloading WebView2 {version} from Microsoft...");
-            await ReleaseDownload.DownloadAsync(NvidiaHttp, url, cab,
+            await ReleaseDownload.DownloadAsync(SharedHttp, url, cab,
                 (done, total) => Note(Localizer.T("Downloading WebView2...") + "  " + (total is > 0 ? $"{done * 100 / total}%" : $"{done / 1048576} MB")));
             Note(Localizer.T("Unpacking WebView2..."));
             var folder = await HomesteadPackage.UnpackFixedRuntimeAsync(cab, version, prefix, ModFindTool);

@@ -5,14 +5,14 @@ namespace AmericasLauncher.Services;
 
 /// <summary>
 /// Windows PowerShell for the runners' Wine prefix. Wine and Proton have none, and programs that run their steps as
-/// PowerShell scripts (SixM's Prepare and Join: "powershell.exe -NoLogo -NoProfile -NonInteractive -ExecutionPolicy
+/// PowerShell scripts (for example "powershell.exe -NoLogo -NoProfile -NonInteractive -ExecutionPolicy
 /// Bypass -File script") then wait for nothing. Three parts, as found under Proton:
 /// <list type="bullet">
 /// <item>Microsoft's PowerShell 7.2.21 (the MSI winetricks pins for Wine, checked against the same SHA-256), installed
 /// into the prefix with msiexec.</item>
 /// <item>powershell.exe at Windows PowerShell's place (system32\WindowsPowerShell\v1.0), built from powershell-shim.c:
 /// it passes its command line to pwsh.exe unchanged, gives it a hidden console of its own (pwsh's console host stops
-/// without a real one), starts it as a child of its own caller (scripts may check their parent: SixM's compares it with
+/// without a real one), starts it as a child of its own caller (scripts may check their parent: some compare it with
 /// the launcher's process id) and returns its exit code.</item>
 /// <item>Get-CimInstance through Wine's WMI (WineWmi.psm1, loaded by PowerShell's own CimCmdlets manifest): PowerShell
 /// 7's cmdlet needs Microsoft's MI client, which Wine does not have, and fails with "FAILED".</item>

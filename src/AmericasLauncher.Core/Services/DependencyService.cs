@@ -227,22 +227,6 @@ public sealed class DependencyService
         return false;
     }
 
-    internal static async Task<VodkaToolset?> FindVodkaToolsetAsync(CancellationToken ct)
-    {
-        var roots = await VswhereAsync("-products * -prerelease -property installationPath", ct);
-        foreach (var folder in new[] { Environment.SpecialFolder.ProgramFiles, Environment.SpecialFolder.ProgramFilesX86 })
-        {
-            var vs = Path.Combine(Environment.GetFolderPath(folder), "Microsoft Visual Studio");
-            try
-            {
-                if (Directory.Exists(vs))
-                    roots.AddRange(Directory.EnumerateDirectories(vs).SelectMany(Directory.EnumerateDirectories));
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
-        }
-        return VodkaToolset.Find(roots);
-    }
-
     /// <summary>Path of vcvars64.bat of the newest Visual Studio / Build Tools install (any year or edition), or null.</summary>
     public static async Task<string?> FindVcvars64Async(CancellationToken ct)
     {

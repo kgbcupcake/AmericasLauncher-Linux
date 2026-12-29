@@ -13,13 +13,6 @@
     <InternalsVisibleTo Include="AmericasLauncher.Core.Tests" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Content Include="Data\runners.json">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-      <Link>Data\runners.json</Link>
-    </Content>
-  </ItemGroup>
-
   <!-- Windows PowerShell for a Wine prefix (WinePowerShell): powershell.exe (built from powershell-shim.c with
        scripts/build-powershell-shim.sh) and Get-CimInstance through Wine's WMI. -->
   <ItemGroup>
@@ -31,7 +24,7 @@
 
   <ItemGroup>
     <PackageReference Include="DiscordRichPresence" Version="1.2.1.24" />
-    <!-- BLAKE3 and Ed25519, to check AmericasM's signed releases (AmericasMSignature). -->
+    <!-- Ed25519, to check the launcher's own signed updates (LauncherReleaseSignature). -->
     <PackageReference Include="BouncyCastle.Cryptography" Version="2.6.2" />
     <!-- D-Bus, to keep the screen awake while a game runs (IdleInhibitor). Avalonia already ships this version on Linux. -->
     <PackageReference Include="Tmds.DBus.Protocol" Version="0.21.3" />

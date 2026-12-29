@@ -46,7 +46,6 @@ public partial class SettingsPage : UserControl
         GamePathsCard.IsVisible = general || game || linux;
         GraphicsCard.IsVisible = _linuxAvailable && (general || graphics);
         LinuxCard.IsVisible = _linuxAvailable && linux;
-        CustomRunnerCard.IsVisible = storage;
         LaunchOptionsCard.IsVisible = storage;
         StorageCard.IsVisible = storage;
 
@@ -79,7 +78,6 @@ public partial class SettingsPage : UserControl
     private void CheckLauncherUpdate_Click(object? sender, RoutedEventArgs e) => Host?.CheckLauncherUpdate_Click(sender!, e);
     private void CoolStart_Click(object? sender, RoutedEventArgs e) => Host?.CoolStart_Click(sender!, e);
     private void CopyEnvList_Click(object? sender, RoutedEventArgs e) => Host?.CopyEnvList_Click(sender!, e);
-    private void CustomRunnerUrlSave_Click(object? sender, RoutedEventArgs e) => Host?.CustomRunnerUrlSave_Click(sender!, e);
     private void DeleteCnfCache_Click(object? sender, RoutedEventArgs e) => Host?.DeleteCnfCache_Click(sender!, e);
     private void DeletePipelineCache_Click(object? sender, RoutedEventArgs e) => Host?.DeletePipelineCache_Click(sender!, e);
     private void DeleteRunner_Click(object? sender, RoutedEventArgs e) => Host?.DeleteRunner_Click(sender!, e);

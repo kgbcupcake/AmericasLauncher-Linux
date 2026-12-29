@@ -12,35 +12,26 @@ using AmericasLauncher.Services;
 namespace AmericasLauncher;
 
 /// <summary>
-/// The Darner and FoxHound pages, laid out as Larp Based: the same "Standalone" list on the left of both (a tap on the
-/// other runner opens its page), and on the right a banner with the cover art, a state pill and the runner's buttons.
+/// The FoxHound page, laid out as Larp Based: a "Standalone" list on the left, and on the right a banner with the cover
+/// art, a state pill and the runner's buttons.
 /// </summary>
 public partial class MainWindow
 {
     // Subjects of the cover collage for the list's pictures, in the pixels of the 1672x941 collage (as Portraits).
-    private static readonly (double X, double Y, double Side) DarnerPortrait = (1000, 185, 300);   // the speedboat and flamingo
+    // The speedboat and flamingo: the game screen's picture, and that of a mod made for Darner.
+    private static readonly (double X, double Y, double Side) BoatPortrait = (1000, 185, 300);
     private static readonly (double X, double Y, double Side) FoxHoundPortrait = (165, 215, 300);  // the helicopter
 
     private bool _standaloneArtApplied;
 
-    internal void StandaloneDarner_Tapped(object? sender, TappedEventArgs e) => NvidiaNavButton.IsChecked = true;
-
     internal void StandaloneFoxHound_Tapped(object? sender, TappedEventArgs e) => FoxHoundNavButton.IsChecked = true;
-
-    internal void DarnerReleases_Click(object? sender, RoutedEventArgs e) =>
-        Platforms.Current.OpenUrl($"{NvidiaSite}/{NvidiaRepo}/releases");
 
     /// <summary>The cover art in both banners and the pictures in both lists, once.</summary>
     private void ApplyStandaloneArt()
     {
-        if (_standaloneArtApplied || NvidiaView == null || FoxHoundView == null || CoverArt.Value is not { } cover) return;
+        if (_standaloneArtApplied || FoxHoundView == null || CoverArt.Value is not { } cover) return;
         _standaloneArtApplied = true;
-        foreach (var page in new Control[] { NvidiaView, FoxHoundView })
-        {
-            if (page.FindControl<Border>("StandaloneDarnerArt") is { } darner) PortraitInto(darner, cover, DarnerPortrait);
-            if (page.FindControl<Border>("StandaloneFoxHoundArt") is { } fox) PortraitInto(fox, cover, FoxHoundPortrait);
-        }
-        HeroArt(NvidiaView.DarnerHero, NvidiaView.DarnerHeroArt, NvidiaView.DarnerHeroText, cover, DarnerPortrait);
+        if (FoxHoundView.FindControl<Border>("StandaloneFoxHoundArt") is { } fox) PortraitInto(fox, cover, FoxHoundPortrait);
         HeroArt(FoxHoundView.FoxHoundHero, FoxHoundView.FoxHoundHeroArt, FoxHoundView.FoxHoundHeroText, cover, FoxHoundPortrait);
     }
 
@@ -99,17 +90,27 @@ public partial class MainWindow
         text.Text = Localizer.T(label);
     }
 
-    /// <summary>The banners' pills and the dots in both lists (green: installed).</summary>
+    /// <summary>The banner's pill and the list's dot (green: installed).</summary>
     private void UpdateStandaloneState()
     {
-        if (NvidiaView == null || FoxHoundView == null) return;
+        if (FoxHoundView == null) return;
         ApplyStandaloneArt();
-        SetStandalonePill(NvidiaView.DarnerStateDot, NvidiaView.DarnerStateText, NvidiaInstalled, _nvidiaRunning, _nvidiaBusy);
         SetStandalonePill(FoxHoundView.FoxHoundStateDot, FoxHoundView.FoxHoundStateText, FoxHoundInstalled, false, _foxBusy);
-        foreach (var page in new Control[] { NvidiaView, FoxHoundView })
-        {
-            if (page.FindControl<Ellipse>("StandaloneDarnerDot") is { } d) d.Fill = ThemeBrush(NvidiaInstalled ? "OnlineBrush" : "MutedBrush");
-            if (page.FindControl<Ellipse>("StandaloneFoxHoundDot") is { } f) f.Fill = ThemeBrush(FoxHoundInstalled ? "OnlineBrush" : "MutedBrush");
-        }
+        if (FoxHoundView.FindControl<Ellipse>("StandaloneFoxHoundDot") is { } f) f.Fill = ThemeBrush(FoxHoundInstalled ? "OnlineBrush" : "MutedBrush");
+    }
+
+    /// <summary>The tag of a combo box's chosen item, or "".</summary>
+    private static string SelectedTag(ComboBox box) => (box.SelectedItem as ComboBoxItem)?.Tag as string ?? "";
+
+    /// <summary>Chooses the item whose tag is <paramref name="tag"/>, else the one of <paramref name="fallback"/>.</summary>
+    private static void SelectTag(ComboBox box, string tag, string fallback)
+    {
+        foreach (var o in box.Items)
+            if (o is ComboBoxItem it && string.Equals(it.Tag as string, tag, StringComparison.Ordinal))
+            {
+                box.SelectedItem = it;
+                return;
+            }
+        if (tag != fallback) SelectTag(box, fallback, fallback);
     }
 }

@@ -71,33 +71,11 @@ public class SessionTests : IDisposable
     }
 
     [Fact]
-    public void MangoHud_is_asked_for_a_log_beside_the_users_own_settings()
-    {
-        Assert.Equal("read_cfg,output_folder=/data/frame-logs,autostart_log=1,log_interval=0", FrameLog.MangoHudConfig("/data/frame-logs", null));
-        Assert.Equal("fps_limit=60,no_display,output_folder=/d,autostart_log=1,log_interval=0", FrameLog.MangoHudConfig("/d", "fps_limit=60,no_display,"));
-        // Every run is logged; the overlay is shown only when MangoHud is turned on.
-        Assert.Equal("read_cfg,output_folder=/d,autostart_log=1,log_interval=0,no_display", FrameLog.MangoHudConfig("/d", null, overlay: false));
-        Assert.Null(FrameLog.MangoHudConfig("/home/a,b/x", null));
-    }
-
-    [Fact]
     public void Steady_frames_have_no_stutters_and_one_slow_frame_is_one()
     {
         Assert.Equal(0, FrameLog.Parse(Log(Enumerable.Repeat(60.0, 600)))!.Stutters);
         // At 144 fps a 20 ms frame is three times the usual, but under 25 ms it is not felt as a stutter; 40 ms is.
         Assert.Equal(1, FrameLog.Parse(Log(Enumerable.Repeat(144.0, 600).Concat([50.0, 25.0])))!.Stutters);
-    }
-
-    [Fact]
-    public void MangoHud_is_never_loaded_into_a_Proton_start()
-    {
-        // MangoHud 0.8.2 crashes Proton's Python start script as it is unloaded there, so no game started.
-        string? Found(string tool) => "/usr/bin/" + tool;
-        Assert.Empty(LinuxPlatform.MangoHudEnvironment(new AppConfig(), Found, "/d", null));
-        Assert.Empty(LinuxPlatform.MangoHudEnvironment(new AppConfig { UseMangoHud = true }, Found, "/d", null));
-        Assert.Empty(LinuxPlatform.MangoHudEnvironment(new AppConfig { RecordFrames = false }, Found, "/d", null));
-        Assert.Empty(LinuxPlatform.MangoHudEnvironment(new AppConfig(), _ => null, "/d", null));   // not installed
-        Assert.Empty(LinuxPlatform.MangoHudEnvironment(new AppConfig(), Found, "/a,b", null));     // a path MangoHud cannot take
     }
 
     [Fact]
@@ -229,45 +207,8 @@ public class SessionTests : IDisposable
     [Fact]
     public void A_profiles_tools_as_text()
     {
-        Assert.Equal("gamescope -f -r 120, MangoHud, GameMode",
-            new PlayProfile { UseGamescope = true, GamescopeArgs = "-f -r 120", UseMangoHud = true, UseGameMode = true }.ToolsText());
+        Assert.Equal("gamescope -f -r 120, GameMode",
+            new PlayProfile { UseGamescope = true, GamescopeArgs = "-f -r 120", UseGameMode = true }.ToolsText());
         Assert.Equal("", new PlayProfile().ToolsText());
-    }
-
-    // ---- preload queue
-
-    [Fact]
-    public void Builds_wait_for_their_preload_in_order_each_once()
-    {
-        var queue = new PreloadQueue();
-        Assert.True(queue.Add("a"));
-        Assert.True(queue.Add("b"));
-        Assert.False(queue.Add("a"));
-        Assert.False(queue.Add(""));
-        Assert.True(queue.Add("c"));
-        Assert.Equal(3, queue.Count);
-        Assert.Equal("b", queue.Next(sha => sha != "a"));   // a was preloaded in the meantime: dropped
-        Assert.True(queue.Contains("c"));
-        Assert.True(queue.Remove("c"));
-        Assert.Null(queue.Next(_ => true));
-    }
-}
-
-public sealed class PlayTimeByRunnerTests
-{
-    [Fact]
-    public void Each_runners_sessions_are_added_up_the_one_played_last_first()
-    {
-        var t = new DateTime(2026, 12, 1, 0, 0, 0, DateTimeKind.Utc);
-        var rows = AmericasLauncher.Services.SessionStore.PlayTimeByRunner(new[]
-        {
-            new AmericasLauncher.Services.GameSession { Runner = "VODKA", StartedUtc = t, Seconds = 600 },
-            new AmericasLauncher.Services.GameSession { Runner = "Darner", StartedUtc = t.AddDays(2), Seconds = 60 },
-            new AmericasLauncher.Services.GameSession { Runner = "VODKA", StartedUtc = t.AddDays(1), Seconds = 1200 },
-            new AmericasLauncher.Services.GameSession { Runner = "", StartedUtc = t.AddDays(3), Seconds = 5 },
-        });
-        Assert.Equal(new[] { "Darner", "VODKA" }, rows.Select(r => r.Runner).ToArray());
-        Assert.Equal(TimeSpan.FromMinutes(30), rows[1].Played);
-        Assert.Equal(t.AddDays(1), rows[1].LastUtc);
     }
 }

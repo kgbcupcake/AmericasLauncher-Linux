@@ -266,7 +266,7 @@
                                 </StackPanel>
                             </RadioButton>
 
-                            <!-- Larp Based, Darner and FoxHound: sub-pages of Launch -->
+                            <!-- Larp Based and FoxHound: sub-pages of Launch -->
                             <!-- Larp Based (the CNF page): the runners built on larp, as upstream names it -->
                             <RadioButton x:Name="CnfNavButton" GroupName="Nav" Theme="{StaticResource NavRadioStyle}"
                                          Margin="16,0,0,0" Height="32" FontSize="12.5" IsVisible="False" Checked="Nav_Checked">
@@ -274,14 +274,6 @@
                                     <TextBlock Classes="Glyph" Text="↳" VerticalAlignment="Center"/>
                                     <TextBlock Text="Runner settings" VerticalAlignment="Center"/>
                                     <Border x:Name="CnfUpdateBadge" Classes="Badge" IsVisible="False"><TextBlock Text="UPDATE"/></Border>
-                                </StackPanel>
-                            </RadioButton>
-                            <RadioButton x:Name="NvidiaNavButton" GroupName="Nav" Theme="{StaticResource NavRadioStyle}"
-                                         Margin="16,0,0,0" Height="32" FontSize="12.5" IsVisible="False" Checked="Nav_Checked">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Classes="Glyph" Text="↳" VerticalAlignment="Center"/>
-                                    <TextBlock Text="Darner" VerticalAlignment="Center"/>
-                                    <Border x:Name="DarnerUpdateBadge" Classes="Badge" IsVisible="False"><TextBlock Text="UPDATE"/></Border>
                                 </StackPanel>
                             </RadioButton>
                             <RadioButton x:Name="FoxHoundNavButton" GroupName="Nav" Theme="{StaticResource NavRadioStyle}"
@@ -516,8 +508,6 @@
                     <pages:GamesPage x:Name="GamesView" IsVisible="False"/>
                     <pages:HomePage x:Name="HomeView" IsVisible="True"/>
                     <pages:GtaHubPage x:Name="GtaHubView" IsVisible="False"/>
-                    <!-- NVIDIA - Victory Based (a sub-page of Launch; darner.exe runs here and logs to its own log) -->
-                    <pages:DarnerPage x:Name="NvidiaView" IsVisible="False"/>
                     <!-- The top 10 of "The race" on portwatch-vi.xyz -->
                     <pages:PortStatusPage x:Name="PortStatusView" IsVisible="False"/>
                     <pages:RunnersPage x:Name="RunnersView" IsVisible="False"/>
@@ -578,7 +568,7 @@
                                                 <Button Theme="{StaticResource SecondaryButton}" Content="Game folder" Margin="0,0,8,8" Click="GameScreenGameFolder_Click"/>
                                             </WrapPanel>
                                             <TextBlock FontSize="12" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap" Margin="0,4,0,0"
-                                                       Text="In the game: F9 shows the performance panel on the larp runners, F10 (larp) or F1 (Darner) the settings menu."/>
+                                                       Text="In the game: F9 shows the performance panel on the larp runners, F10 (larp) the settings menu."/>
                                         </StackPanel>
                                     </Border>
                                     <!-- Session details -->

@@ -4,7 +4,7 @@ using System.Text.RegularExpressions;
 namespace AmericasLauncher.Services;
 
 /// <summary>
-/// A repository the multiplayer launchers (SixM, AmericasM, VI:MP) install and update from: on GitHub, or on a Forgejo
+/// A repository a player types (a runner's, a mod's or a launcher's): on GitHub, or on a Forgejo
 /// or Gitea server such as git.gtahub.st, whose release API has the same shape (tag_name, assets with name, size and
 /// browser_download_url under /releases/download/). Read from what a player types: a full HTTPS URL (with or without
 /// .git, a trailing slash or a deeper path such as /releases), host/owner/name, or owner/name for GitHub.

@@ -33,9 +33,6 @@ public static class MenyooService
     /// <summary>Where the downloaded packages are kept, one folder per release tag.</summary>
     public static string Root => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AmericasLauncher", "menyoo");
 
-    /// <summary>The launcher's log folder; each Menyoo run writes a transcript here.</summary>
-    public static string LogDir => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AmericasLauncher", "logs");
-
     public sealed record Release(string Tag, string ZipUrl);
 
     /// <summary>The newest (non-draft, non-prerelease) release and its Windows x64 zip.</summary>

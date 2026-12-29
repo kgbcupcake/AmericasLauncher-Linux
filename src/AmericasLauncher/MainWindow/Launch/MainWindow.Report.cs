@@ -8,7 +8,7 @@ using System.IO;
 namespace AmericasLauncher;
 
 /// <summary>
-/// "Save report" on the Launch and Darner pages: a text file with the last run, the system, the checks and the end
+/// "Save report" on the Launch page: a text file with the last run, the system, the checks and the end
 /// of the page's log, for finding out (or asking someone) why a start went wrong.
 /// </summary>
 public partial class MainWindow
@@ -103,21 +103,19 @@ public partial class MainWindow
 
     internal async void Report_Click(object? sender, RoutedEventArgs e)
     {
-        var darner = ReferenceEquals(sender, NvReportButton);
-        Action<string> log = darner ? NvidiaLog : Log;
-        var box = darner ? NvidiaLogBox : LogBox;
+        Action<string> log = Log;
+        var box = LogBox;
         if (sender is not Avalonia.Controls.Button button) return;
         button.IsEnabled = false;
         try
         {
             // What is still waiting to be shown belongs in the report too.
-            FlushLog(darner ? _nvidiaLogQueue : _logQueue, box);
+            FlushLog(_logQueue, box);
             var lines = box.LastLines(ProblemReport.LogLines);
             var checks = await RefreshChecksAsync();
             var run = _lastRun;
-            if (_nvidiaRunning || _launchCts != null)
-                run = new RunInfo(_nvidiaRunning ? "Darner" : _launchProfile?.Name ?? "", _nvidiaRunning ? NvidiaExe : _config.GameExe,
-                    _nvidiaRunning ? NvActiveBuild()?.Name : null, null, DateTime.UtcNow, TimeSpan.Zero, StoppedByUser: false, StillRunning: true);
+            if (_launchCts != null)
+                run = new RunInfo(_launchProfile?.Name ?? "", _config.GameExe, null, null, DateTime.UtcNow, TimeSpan.Zero, StoppedByUser: false, StillRunning: true);
             var now = DateTime.Now;
             var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
             var text = ProblemReport.Compose(now, run, ProblemReport.SystemFacts(Linux), checks, lines, home);

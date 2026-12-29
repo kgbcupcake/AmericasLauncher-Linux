@@ -178,16 +178,4 @@ public sealed class UpstreamV348Tests : IDisposable
         Assert.Equal("10% (10 MB / 100 MB, 10 MB/s)", shown[^1]);
     }
 
-    [Fact]
-    public void A_custom_runner_named_like_its_repository_is_found()
-    {
-        var repos = new Dictionary<string, string> { ["custom2"] = "https://github.com/recompdev/tequila.git/" };
-        foreach (var name in new[] { "tequila.exe", "tequila-launcher.exe", "SDL3.dll" }) Put(Path.Combine("own", name), "x");
-        var own = InstallFinder.Find("custom2", Path.Combine(_root, "own"), repos);
-        Assert.Equal(Path.Combine(_root, "own", "tequila.exe"), own?.Exe);
-        Assert.Null(InstallFinder.Find("custom", Path.Combine(_root, "own"), repos));
-        Assert.Equal(["tequila.exe"], InstallFinder.Programs(Path.Combine(_root, "own")).Select(Path.GetFileName));
-        Put("other/setup.exe", "x");
-        Assert.Empty(InstallFinder.Programs(Path.Combine(_root, "other")));
-    }
 }
