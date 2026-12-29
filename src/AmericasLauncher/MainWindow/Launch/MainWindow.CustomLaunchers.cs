@@ -13,7 +13,7 @@ using AmericasLauncher.Services;
 namespace AmericasLauncher;
 
 /// <summary>
-/// Play > Launchers: the launchers the player added (AppConfig.Launchers), each a card after PengVIn's with Open
+/// Play > Launchers: the launchers the player added (AppConfig.Launchers), each a card after PengVIn's and Tequila's with Open
 /// launcher and a ··· menu (Arguments, Rename, Remove). How each one starts: Services/CustomLaunchers.cs.
 /// Experimental: added after VODKA's own launcher could no longer be offered, so players can add such a launcher themselves.
 /// </summary>
@@ -34,6 +34,10 @@ public partial class MainWindow
         foreach (var card in _customLauncherCards) tiles.Children.Remove(card);
         _customLauncherCards.Clear();
         _customLauncherStatusLabels.Clear();
+        // Tequila's card first, after PengVIn's (MainWindow.TequilaLauncher.cs): one of the launcher's own.
+        var tequila = TequilaLauncherCard();
+        _customLauncherCards.Add(tequila);
+        tiles.Children.Add(tequila);
         foreach (var launcher in _config.Launchers)
         {
             var card = CustomLauncherCard(launcher);
@@ -46,7 +50,8 @@ public partial class MainWindow
     private void UpdateLaunchersEmptyText()
     {
         if (LaunchView?.LaunchersEmptyText is not { } text) return;
-        text.IsVisible = PengvinLauncherTile?.IsVisible != true && (_config.Launchers?.Count ?? 0) == 0;
+        // Tequila's card is always there, so this only shows a hint about Add launcher when nothing of the player's is.
+        text.IsVisible = false;
     }
 
     private Control CustomLauncherCard(CustomLauncher launcher)

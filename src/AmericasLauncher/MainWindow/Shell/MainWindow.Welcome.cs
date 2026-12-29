@@ -374,7 +374,7 @@ internal sealed class WelcomeSetup
     {
         var page = new StackPanel();
         page.Children.Add(Heading("Setup your Runner"));
-        page.Children.Add(Lead("Click one of the runners below: Larp Based opens on it and installs it. Other runners opens the Launch page, where the runners built from source are."));
+        page.Children.Add(Lead("Click one of the runners below to set up your runner, or click Other runners to install other runners."));
         page.Children.Add(new TextBlock { Text = "Recommended Runners for now", FontSize = 15, FontWeight = FontWeight.SemiBold, Foreground = Dialogs.Hex("#fff5f8"), Margin = new Thickness(0, 22, 0, 12) });
         var columns = new Grid { ColumnDefinitions = new ColumnDefinitions("*,16,*") };
         columns.Children.Add(Column("NVIDIA", [(CnfRunner.Vodka, "VODKA"), (CnfRunner.Community, "Larpcity"), (CnfRunner.Original, "Original CNF"), (CnfRunner.Gimzzy, "Gimzzy"), (CnfRunner.MiniXs, "MiniXS")]));
@@ -406,7 +406,7 @@ internal sealed class WelcomeSetup
                 {
                     Children =
                     {
-                        new TextBlock { Text = Localizer.T("Larp Based"), FontSize = 12, Foreground = Dialogs.Hex("#7d6c85"), VerticalAlignment = VerticalAlignment.Center, [DockPanel.DockProperty] = Dock.Right },
+                        new TextBlock { Text = Localizer.T("Install"), FontSize = 12, Foreground = Dialogs.Hex("#7d6c85"), VerticalAlignment = VerticalAlignment.Center, [DockPanel.DockProperty] = Dock.Right },
                         new TextBlock { Text = name, VerticalAlignment = VerticalAlignment.Center },
                     },
                 },
@@ -448,8 +448,8 @@ internal sealed class WelcomeSetup
         (string Title, string Text)[] cards =
         [
             ("Home", "Press Play to start the game with your runner. If you skipped the runner, press Start setup here first."),
-            ("Larp Based", "Install, update and start VODKA, Vodka-RDNA, Larpcity, Gimzzy, VIctory - Bogdy, MiniXS and the original CNF."),
-            ("Launchers", "Open the other launchers, and install, update and build the other runners."),
+            ("Runners", "Install, update and start VODKA, Vodka-RDNA, Larpcity, Gimzzy, VIctory - Bogdy, MiniXS and the original CNF."),
+            ("Launchers", "Open the multiplayer launchers and launchers of your own."),
             ("Mods", "Add mods to your runners and open their mod folders."),
             ("Save", "Back up your saves and move them between runners."),
             ("Settings", "Change the game folder, the exe, Proton, the language and more."),

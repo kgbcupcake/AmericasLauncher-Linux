@@ -107,8 +107,8 @@
                     </Border>
                 </UniformGrid>
 
-                <!-- Launchers: the runners' own launchers (PengVIn once it is installed). VODKA's launcher was dropped: its dev stopped working on it. -->
-                <!-- The player's own launchers follow PengVIn in LauncherTiles (MainWindow.CustomLaunchers.cs). -->
+                <!-- Launchers: the runners' own launchers, PengVIn (Linux) and Tequila, each installed from its card. VODKA's launcher was dropped: its dev stopped working on it. -->
+                <!-- Tequila's card and the player's own launchers follow PengVIn in LauncherTiles (MainWindow.CustomLaunchers.cs, MainWindow.TequilaLauncher.cs). -->
                 <StackPanel x:Name="LaunchersArea" Spacing="8">
                 <TextBlock x:Name="LaunchersEmptyText" IsVisible="False" FontSize="12.5" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap"
                            Text="No launchers yet. Press Add launcher and select a program: a runner's own launcher, a tool or a script. A Windows .exe runs through Proton. Your own launchers are experimental."/>
@@ -128,9 +128,10 @@
                                 </Grid>
                                 <TextBlock Classes="CardDescription" Text="Runs natively on Linux, with a launcher of its own. NVIDIA support is experimental."/>
                                 <StackPanel Classes="CardActions">
-                                    <Button Classes="CardPrimary" Theme="{StaticResource PatriotBlueButton}" Click="PengvinLauncher_Click"
+                                    <!-- Install until PengVIn is installed (its signed installer), then Open launcher (MainWindow.Pengvin.cs) -->
+                                    <Button x:Name="PengvinLauncherButton" Classes="CardPrimary" Theme="{StaticResource PatriotBlueButton}" Click="PengvinLauncher_Click"
                                             AutomationProperties.Name="Open PengVIn launcher" ToolTip.Tip="PengVIn runs natively on Linux. NVIDIA support is experimental.">
-                                        <StackPanel Orientation="Horizontal" Spacing="8"><TextBlock Classes="Fa" Text="&#xF04B;"/><TextBlock Text="Open launcher"/></StackPanel>
+                                        <StackPanel Orientation="Horizontal" Spacing="8"><TextBlock Classes="Fa" Text="&#xF04B;"/><TextBlock x:Name="PengvinLauncherButtonText" Text="Open launcher"/></StackPanel>
                                     </Button>
                                 </StackPanel>
                             </StackPanel>
@@ -162,7 +163,10 @@
             </StackPanel>
         </ScrollViewer>
 
-        <Expander x:Name="LaunchConsoleExpander" Grid.Row="1" Header="Runner console" IsExpanded="False" Margin="0,0,12,0">
+        <!-- Stretched to the page: aligned to its content, the console took the width of the log lines on screen and
+             changed size while it was scrolled. -->
+        <Expander x:Name="LaunchConsoleExpander" Grid.Row="1" Header="Runner console" IsExpanded="False" Margin="0,0,12,0"
+                  HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
             <Border Background="{StaticResource InputBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="4" Height="230">
                 <Grid RowDefinitions="Auto,*">
                     <ProgressBar x:Name="Progress" Height="7" Margin="4,0,4,4" Background="{StaticResource SidebarGlassBrush}"
@@ -170,12 +174,16 @@
                     <Grid Grid.Row="1" RowDefinitions="*,Auto">
                         <controls:AnsiLogBox x:Name="LogBox" Background="Transparent" Foreground="{StaticResource TextBrush}"
                                              BorderThickness="0" FontFamily="Cascadia Mono,Consolas,DejaVu Sans Mono,monospace" FontSize="11.5" Padding="8"/>
-                        <Grid x:Name="LogInputPanel" Grid.Row="1" Margin="4,3,4,3" ColumnDefinitions="*,Auto">
+                        <Grid x:Name="LogInputPanel" Grid.Row="1" Margin="4,3,4,3" ColumnDefinitions="*,Auto,Auto">
                             <TextBox x:Name="LogInputBox" Grid.Column="0" Background="{StaticResource SidebarGlassBrush}"
                                      Foreground="{StaticResource TextBrightBrush}" CaretBrush="{StaticResource TextBrightBrush}"
                                      BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" FontFamily="Cascadia Mono,Consolas,DejaVu Sans Mono,monospace"
                                      FontSize="12" Padding="8,5" KeyDown="LogInputBox_KeyDown"/>
                             <Button Grid.Column="1" Content="Send" Theme="{StaticResource PatriotBlueButton}" Padding="14,5" Margin="8,0,0,0" Click="LogInputSend_Click"/>
+                            <!-- Shown while a runner's Install / Update runs: stops its download or build -->
+                            <Button x:Name="LogStopButton" Grid.Column="2" Content="Stop install" Theme="{StaticResource PatriotRedButton}" Padding="14,5" Margin="8,0,0,0"
+                                    IsVisible="False" ToolTip.Tip="Stops the download or the build. Install / Update starts again where it stopped."
+                                    Click="LogStop_Click"/>
                         </Grid>
                     </Grid>
                 </Grid>

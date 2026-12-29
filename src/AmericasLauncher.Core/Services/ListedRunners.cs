@@ -12,6 +12,10 @@ public sealed record ListedRunner(
 {
     /// <summary>The repository without scheme and ".git" ("git.gtahub.st/owner/name"), as RunnerProfile.RepoLabel shows it.</summary>
     public string RepoLabel => new RunnerProfile { GitUrl = GitUrl }.RepoLabel;
+
+    /// <summary>The card's small heading: its base runner, and "Linux only" for one listed on Linux alone.</summary>
+    public string Tag => (RunnerBase.RunnerFor(BasedOn) is { } based ? "BASED ON " + RunnerBase.NameOf(based).ToUpperInvariant() : "OWN RUNNER")
+                         + (LinuxOnly ? " · LINUX ONLY" : "");
 }
 
 /// <summary>

@@ -40,11 +40,7 @@ public partial class MainWindow
     private static string CustomRunFolder(RunnerProfile profile) => Path.Combine(Platforms.Current.RunnerLocalAppData, ForkRunFolder.FolderName(profile.Id));
 
     /// <summary>The replacement shaders its build made (target\shader-replace), or null when it made none.</summary>
-    private static string? CustomShaderFolder(RunnerProfile profile)
-    {
-        var folder = Path.Combine(RunnerService.SourceDir(profile), "target", ForkRunFolder.ShaderFolder);
-        return Directory.Exists(folder) ? folder : null;
-    }
+    private static string? CustomShaderFolder(RunnerProfile profile) => RunnerService.ShaderFolder(profile);
 
     private static string CustomPageRepoUrl(RunnerProfile profile)
     {
@@ -55,7 +51,7 @@ public partial class MainWindow
     private string CustomPageDescription(RunnerProfile profile)
     {
         var baseName = RunnerBase.RunnerOf(profile) is { } runner ? RunnerBase.NameOf(runner) : "VODKA";
-        return $"Your runner, built from {profile.RepoLabel}. Install builds it from its source; Check for updates looks for new commits. " +
+        return $"Your runner, from {profile.RepoLabel}. Install downloads its newest published release, or builds it from its source when the repository publishes none; Check for updates looks for something newer. " +
                $"Play starts its own {Path.GetFileName(profile.Exe.Replace('\\', '/'))} with the settings on this page, " +
                $"and with everything in {baseName}'s folder below: saves, mods, VISE and its plugins, DLSS, FSR and Streamline.";
     }
@@ -67,28 +63,43 @@ public partial class MainWindow
         _ => "Built from its source" + (string.IsNullOrWhiteSpace(profile.Branch) ? "." : $" ({profile.Branch}).")
     };
 
-    /// <summary>Install on the page: downloads the source (or its new commits) and builds it, as the Runners page does.</summary>
+    /// <summary>
+    /// Install on the page, as the Runners page does: the repository's newest published release when there is one,
+    /// else its source (or its new commits), built. Stop install on Play > Runners stops it.
+    /// </summary>
     private async Task CustomPageInstallAsync(RunnerProfile profile)
     {
-        if (_cnfBusy || _cnfRunning) return;
+        if (_cnfBusy || _cnfRunning || _installCts != null) return;
+        var cts = new CancellationTokenSource();
+        _installCts = cts;
+        _installingId = profile.Id;
         _cnfBusy = true;
-        _cnfNote = "Building " + profile.Name + "...";
+        _cnfNote = "Installing " + profile.Name + "...";
         UpdateCnfState();
         try
         {
-            var ok = _config.ReviewBeforeBuild
-                ? await _runners.BuildAsync(profile, _config, CnfLog)
-                : await _runners.InstallOrUpdateAsync(profile, _config, CnfLog);
-            _cnfNote = ok ? null : "The build did not finish. Check the messages below.";
+            var ok = await _runners.InstallLatestReleaseAsync(profile, ReleaseHttp, CnfLog, cts.Token)
+                ?? (_config.ReviewBeforeBuild
+                    ? await _runners.BuildAsync(profile, _config, CnfLog, cts.Token)
+                    : await _runners.InstallOrUpdateAsync(profile, _config, CnfLog, cts.Token));
+            _cnfNote = ok ? null : "The install did not finish. Check the messages below.";
             if (ok) CnfLog("Done. " + profile.Name + " is ready to play.");
+        }
+        catch (OperationCanceledException) when (cts.IsCancellationRequested)
+        {
+            CnfLog($"[..] Stopped. {profile.Name} was not installed. Install starts again where it stopped.");
+            _cnfNote = "Stopped.";
         }
         catch (Exception ex)
         {
             CnfLog("ERROR: " + ex.Message);
-            _cnfNote = "The build did not finish. Check the messages below.";
+            _cnfNote = "The install did not finish. Check the messages below.";
         }
         finally
         {
+            _installCts = null;
+            _installingId = null;
+            cts.Dispose();
             _cnfBusy = false;
             SyncCardInstallState(profile, RunnerInstalled(profile), checkedUpstream: true);
             UpdateCnfState();

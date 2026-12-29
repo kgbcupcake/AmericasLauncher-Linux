@@ -469,9 +469,31 @@ public partial class MainWindow
                 ToolTip.SetTip(primary, IsLaunchCatalogInstalled(entry)
                     ? "Opens PengVIn's own launcher. It keeps PengVIn up to date."
                     : "Installs PengVIn with its signed installer. It builds from source, which takes a while.");
-            primary.Click += IsLaunchCatalogInstalled(entry) ? PortwatchLaunchPlay_Click : PortwatchLaunchInstall_Click;
+            if (IsInstallingRunner(entry.Profile))
+            {
+                // Its Install / Update is running: the button stops it (the download, or the build).
+                primary.Content = "Stop install";
+                primary.Theme = Dialogs.Theme("PatriotRedButton");
+                primary.IsEnabled = true;
+                ToolTip.SetTip(primary, "Stops the download or the build. Install / Update starts again where it stopped.");
+                primary.Click += (_, _) => StopRunnerInstall();
+            }
+            else primary.Click += IsLaunchCatalogInstalled(entry) ? PortwatchLaunchPlay_Click : PortwatchLaunchInstall_Click;
             Grid.SetColumn(primary, 1);
             buttons.Children.Add(primary);
+        }
+        else if (LaunchCardRepoUrl(build) is { } repoUrl)
+        {
+            // Not one of the player's runners yet: Install adds it and installs it (its release, else a build).
+            var install = new Button
+            {
+                Content = "Install", Theme = Dialogs.Theme("PatriotBlueButton"), Padding = new Thickness(10, 5),
+                Margin = new Thickness(6, 0, 0, 0), IsEnabled = _installCts == null && !_cnfBusy
+            };
+            ToolTip.SetTip(install, "Adds this runner to Your runners and installs it: its newest published release, or a build from its source when it publishes none.");
+            install.Click += (_, _) => _ = AddAndInstallRunnerAsync(build.Name, repoUrl);
+            Grid.SetColumn(install, 1);
+            buttons.Children.Add(install);
         }
         var updateRepo = new Button
         {
@@ -495,19 +517,9 @@ public partial class MainWindow
             CornerRadius = new CornerRadius(12), ClipToBounds = true, Child = card
         };
         // Right-click anywhere on the card: the same menu as ···, so the player installs, updates or removes it themselves.
+        // A plain click on the card does nothing: it used to open the runner's settings, which for a runner from a
+        // repository is the launcher's own Settings page. Settings stays in the menu.
         cardBorder.ContextMenu = BuildLaunchCatalogMenu(entry);
-        if (entry.Supported)
-        {
-            cardBorder.Cursor = new Cursor(StandardCursorType.Hand);
-            cardBorder.PointerPressed += (_, e) =>
-            {
-                if (!e.GetCurrentPoint(cardBorder).Properties.IsLeftButtonPressed) return;
-                for (Control? source = e.Source as Control; source != null && source != cardBorder; source = source.Parent as Control)
-                    if (source is Button) return; // Keep Play, repository and menu controls on their own actions.
-                OpenLaunchRunnerSettings(entry);
-                e.Handled = true;
-            };
-        }
         return cardBorder;
     }
 
@@ -550,7 +562,10 @@ public partial class MainWindow
             else Add("Install runner", () => PortwatchLaunchInstall_Click(asButton, new RoutedEventArgs()));
         }
         else if (LaunchCardRepoUrl(entry.Build) is { } repoUrl)
+        {
+            Add("Install runner", () => _ = AddAndInstallRunnerAsync(entry.Build.Name, repoUrl));
             Add("Add to my runners…", () => _ = AddCustomRunnerAsync(entry.Build.Name, repoUrl));
+        }
 
         if (menu.Items.Count > 0) menu.Items.Add(new Separator());
         Add("Update repository…", () => UpdateLaunchRepository(entry));

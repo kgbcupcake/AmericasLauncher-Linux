@@ -466,6 +466,37 @@ public partial class MainWindow
     }
 
     /// <summary>
+    /// Install on a community runner card that is not one of the player's runners yet: after one question, the runner is
+    /// added with the default setup (as Add runner fills it in) and installed straight away: its newest published
+    /// release when the repository has one (nothing is compiled), else its source, built.
+    /// </summary>
+    internal async Task AddAndInstallRunnerAsync(string name, string url)
+    {
+        var template = _profiles.FirstOrDefault(p => p.Id == "custom");
+        if (template == null || string.IsNullOrWhiteSpace(url)) return;
+        var question = $"Add {name} to Your runners and install it?\n\n{url}\n\n" +
+                       "The launcher installs its newest published release. If the repository publishes none, it downloads the source and builds it, which takes a while. " +
+                       "Runners are made by their own developers: only install the ones you trust.";
+        if (await LocBox.Show(question, "Runners", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+        var profile = new RunnerProfile
+        {
+            Id = "custom-" + Guid.NewGuid().ToString("N"),
+            Name = name, GitUrl = url.Trim().TrimEnd('/'),
+            Dependencies = template.Dependencies.ToList(), BuildCommands = template.BuildCommands.ToList(),
+            Exe = template.Exe, LaunchArgs = template.LaunchArgs,
+            BasedOn = RunnerBase.Suggest(template.Exe), Notes = "Custom GitHub repository"
+        };
+        _config.CustomRunners.Add(profile);
+        _profiles.Add(profile);
+        _configService.Save(_config);
+        Log($"[Runners] Added {name} ({url}). Installing it…");
+        RefreshRunnerLists();
+        UpdateOneClickState();
+        RunnerBox.SelectedItem = profile;
+        if (Selected?.Id == profile.Id) Install_Click(null, new RoutedEventArgs());
+    }
+
+    /// <summary>
     /// Adds a listed runner (VODKA Linux) as a custom runner, only when the user asks. It is not selected, installed or
     /// built here: it shows under Your runners, Not installed, and the selected runner stays as it was.
     /// </summary>

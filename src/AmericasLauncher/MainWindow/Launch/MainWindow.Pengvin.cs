@@ -23,14 +23,31 @@ public partial class MainWindow
 
     private static string Home => Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
 
+    /// <summary>
+    /// PengVIn's card on Launchers: there on every Linux PC that can run it. Install (its signed installer) until it is
+    /// installed, what the install is doing while it runs, then Open launcher.
+    /// </summary>
     internal void UpdatePengvinTile()
     {
-        if (PengvinLauncherTile is { } tile)
+        if (PengvinLauncherTile is { } tile && LaunchView is { } page)
         {
-            tile.IsVisible = PengvinService.InstalledExe() != null;
-            tile.ContextMenu ??= CardMenu(("Open launcher", OpenPengvinLauncher), null, ("Uninstall runner", () => _ = UninstallPengvinAsync()));
+            tile.IsVisible = PengvinService.Available;
+            var installed = PengvinService.InstalledExe() != null;
+            page.PengvinLauncherButtonText.Text = _pengvinStage ?? (installed ? "Open launcher" : "Install");
+            page.PengvinLauncherButton.IsEnabled = _pengvinStage == null;
+            Avalonia.Automation.AutomationProperties.SetName(page.PengvinLauncherButton, installed ? "Open PengVIn launcher" : "Install PengVIn");
+            tile.ContextMenu = installed
+                ? CardMenu(("Open launcher", OpenPengvinLauncher), null, ("Uninstall runner", () => _ = UninstallPengvinAsync()))
+                : CardMenu(("Install", () => _ = InstallPengvinAsync()));
         }
         UpdateLaunchersEmptyText();   // MainWindow.CustomLaunchers.cs
+    }
+
+    /// <summary>The card's button: Open launcher once PengVIn is installed, else Install.</summary>
+    internal void PengvinTile_Click()
+    {
+        if (PengvinService.InstalledExe() != null) OpenPengvinLauncher();
+        else _ = InstallPengvinAsync();
     }
 
     internal void OpenPengvinLauncher()

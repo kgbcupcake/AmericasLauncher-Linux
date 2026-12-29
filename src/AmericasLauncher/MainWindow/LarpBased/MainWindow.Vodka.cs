@@ -33,7 +33,7 @@ public partial class MainWindow
         var installed = File.Exists(VodkaExe);
         VodkaStatusText.Text = installed
             ? $"Installed in {Win(CnfVodkaFolder)}" + (VodkaInstalledTag is { Length: > 0 } tag ? $" (release {tag})" : "")
-            : "Not installed yet. Install it on the Larp Based page.";
+            : "Not installed yet. Install it from Play > Runners.";
         VodkaFolderButton.IsEnabled = Directory.Exists(CnfVodkaFolder);
 
         // One chip per runtime: teal when it is there, red when it is missing.

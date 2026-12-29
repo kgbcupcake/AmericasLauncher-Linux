@@ -44,17 +44,43 @@ public partial class MainWindow
         }
     }
 
-    /// <summary>"Install / Update" (download and build), or "Build" (build only) with Review Before Build on.</summary>
+    /// <summary>Release downloads of Install / Update: long, so no overall time limit (a stalled read still fails).</summary>
+    private static readonly System.Net.Http.HttpClient ReleaseHttp = new() { Timeout = Timeout.InfiniteTimeSpan };
+
+    /// <summary>The Install / Update that is running (its Stop), and the runner it is for.</summary>
+    private CancellationTokenSource? _installCts;
+    private string? _installingId;
+
+    /// <summary>Whether Install / Update of this runner is running and can be stopped.</summary>
+    internal bool IsInstallingRunner(RunnerProfile? profile) => profile != null && _installCts != null && _installingId == profile.Id;
+
+    /// <summary>Stops the running Install / Update: the download or the build (cargo with everything it started).</summary>
+    internal void StopRunnerInstall()
+    {
+        if (_installCts is not { IsCancellationRequested: false } cts) return;
+        Log("Stopping…");
+        cts.Cancel();
+    }
+
+    /// <summary>
+    /// "Install / Update": a runner added from a repository installs its newest published release when there is one
+    /// (nothing is compiled); otherwise its source is downloaded and built. "Build" (build only) with Review Before Build on.
+    /// </summary>
     internal async void Install_Click(object? sender, RoutedEventArgs e)
     {
         if (Selected is not { } profile) return;
         if (IsLeila(profile)) { await LeilaInstallAsync(null, null); return; }   // prebuilt: nothing is built
+        if (_installCts != null) return;   // one at a time
+        var cts = new CancellationTokenSource();
+        _installCts = cts;
+        _installingId = profile.Id;
         SetBusy(true);
         try
         {
-            var ok = _config.ReviewBeforeBuild
-                ? await _runners.BuildAsync(profile, _config, Log)
-                : await _runners.InstallOrUpdateAsync(profile, _config, Log);
+            var ok = await _runners.InstallLatestReleaseAsync(profile, ReleaseHttp, Log, cts.Token)
+                ?? (_config.ReviewBeforeBuild
+                    ? await _runners.BuildAsync(profile, _config, Log, cts.Token)
+                    : await _runners.InstallOrUpdateAsync(profile, _config, Log, cts.Token));
             _config.SelectedRunnerId = profile.Id;
             _configService.Save(_config);
 
@@ -71,12 +97,20 @@ public partial class MainWindow
             await RefreshVersionAsync();
             await CheckAllRunnersHealthAsync();   // recolours the cards (yellow -> green after an update)
         }
+        catch (OperationCanceledException) when (cts.IsCancellationRequested)
+        {
+            // cargo keeps what it compiled, so Install / Update carries on from there next time.
+            Log($"[..] Stopped. {profile.Name} was not installed. Install / Update starts again where it stopped.");
+        }
         catch (Exception ex)
         {
             Log("ERROR: " + ex.Message);
         }
         finally
         {
+            _installCts = null;
+            _installingId = null;
+            cts.Dispose();
             SetBusy(false);
         }
     }

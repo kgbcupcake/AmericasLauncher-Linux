@@ -81,7 +81,7 @@ public partial class LaunchPage : UserControl
         if (Host is { } host) await host.OpenVimpCardAsync(setup: true);
     }
 
-    private void PengvinLauncher_Click(object? sender, RoutedEventArgs e) => Host?.OpenPengvinLauncher();
+    private void PengvinLauncher_Click(object? sender, RoutedEventArgs e) => Host?.PengvinTile_Click();
     private void AddLauncher_Click(object? sender, RoutedEventArgs e) => Host?.AddCustomLauncher_Click();
 
     private void RunnerCatalogSearch_Changed(object? sender, TextChangedEventArgs e) => Host?.PortwatchLaunchSearchChanged();
@@ -97,6 +97,7 @@ public partial class LaunchPage : UserControl
     private void LeilaInstallOld_Click(object? sender, RoutedEventArgs e) => Host?.LeilaInstallOld_Click(sender!, e);
     private void LogInputBox_KeyDown(object? sender, KeyEventArgs e) => Host?.LogInputBox_KeyDown(sender!, e);
     private void LogInputSend_Click(object? sender, RoutedEventArgs e) => Host?.LogInputSend_Click(sender!, e);
+    private void LogStop_Click(object? sender, RoutedEventArgs e) => Host?.StopRunnerInstall();
     private void OpenRunnerSettings_Click(object? sender, RoutedEventArgs e) => Host?.OpenRunnerSettings_Click(sender!, e);
     private void RenameRunner_Click(object? sender, RoutedEventArgs e) => Host?.RenameRunner_Click(sender!, e);
     private void Report_Click(object? sender, RoutedEventArgs e) => Host?.Report_Click(sender!, e);

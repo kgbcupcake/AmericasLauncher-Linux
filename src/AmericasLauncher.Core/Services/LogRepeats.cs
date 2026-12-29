@@ -6,9 +6,9 @@ namespace AmericasLauncher.Services;
 /// frame (Streamline's "setDynamicMFGParams failed" when a frame generation setting does not take): dozens a second
 /// push everything else out of the box. The first one is shown, the rest are counted, and the count is shown when a
 /// different line comes, or every <see cref="ReportEvery"/> lines while it goes on. Lines count as the same when
-/// they differ only in their digits (time stamps, counters, thread ids).
+/// they differ only in their digits (time stamps, counters, thread ids), but not when a percentage differs (progress).
 /// </summary>
-public sealed class LogRepeats
+public sealed partial class LogRepeats
 {
     public const int ReportEvery = 1000;
 
@@ -39,6 +39,12 @@ public sealed class LogRepeats
     private static string Key(string line)
     {
         var text = TerminalText.StripControlSequences(line).Trim();
+        // A percentage keeps its number (spelled with letters, so the digit filter below leaves it): progress such as
+        // "10 %", "20 %" of a download is not one line coming again. The same percentage again still folds.
+        text = Percent().Replace(text, m => "%" + string.Concat(m.Groups[1].Value.Select(c => char.IsAsciiDigit(c) ? (char)('a' + c - '0') : c)));
         return string.Concat(text.Where(c => !char.IsAsciiDigit(c)));
     }
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"(\d+(?:[.,]\d+)?)\s*%")]
+    private static partial System.Text.RegularExpressions.Regex Percent();
 }

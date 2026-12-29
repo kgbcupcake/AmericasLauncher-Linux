@@ -177,7 +177,7 @@ public partial class MainWindow
     private void MirrorCnfLog(string msg)
     {
         if (LaunchNavButton?.IsChecked == true)
-            _logQueue.Enqueue("[Larp Based] " + msg);
+            _logQueue.Enqueue("[Runner] " + msg);
     }
 
     /// <summary>
@@ -1379,7 +1379,7 @@ public partial class MainWindow
                 PlayLine($"log:  {Win(Path.Combine(logs, "play.log"))}");
                 if (!vodka && !miniXs && !gimzzy && !seriesS && CnfResolution is not ("default" or "ultrawide"))
                     PlayLine($"picture size {CnfResolution} is left out as a Series X: there a custom size stops the game at startup (Larpcity's note); it is used as a Series S");
-                if (CnfWatchdogOff) PlayLine("watchdog: off (LARP_TITLE_WATCHDOG=0, chosen on the Larp Based page): a long stall no longer closes the game");
+                if (CnfWatchdogOff) PlayLine("watchdog: off (LARP_TITLE_WATCHDOG=0, chosen in the runner settings): a long stall no longer closes the game");
                 if (GraphicsMemory.Note(await GraphicsMemory.TotalMibAsync(cts.Token), CnfVodkaIni(folder),
                         CnfResolution) is { } memoryNote)
                     PlayLine(memoryNote);
@@ -1410,7 +1410,7 @@ public partial class MainWindow
             var cmd = Platforms.Current.ExeStartInfo("cmd.exe", $"/c {name}", folder, game: true);
             var scriptEnv = new Dictionary<string, string?>();
             CnfService.ApplyTitleWatchdog(scriptEnv, CnfWatchdogOff);
-            if (CnfWatchdogOff) CnfLog("watchdog: off (LARP_TITLE_WATCHDOG=0, chosen on the Larp Based page)");
+            if (CnfWatchdogOff) CnfLog("watchdog: off (LARP_TITLE_WATCHDOG=0, chosen in the runner settings)");
             var result = await ProcessRunner.RunInteractiveAsync(cmd, Line, send => { _cnfSend = send; }, cts.Token, scriptEnv.Count > 0 ? scriptEnv : null);
             CnfLog(autoStopped ? $"{name} closed: the game has exited, so the window was stopped." : $"{name} finished with code {result}.");
         }

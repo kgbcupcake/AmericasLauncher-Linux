@@ -174,6 +174,7 @@ public partial class MainWindow
         LaunchButton.IsEnabled = !busy && !missingCustom;
         RunnerBox.IsEnabled = !busy;
         Progress.IsIndeterminate = busy;
+        if (LaunchView is { } launch) launch.LogStopButton.IsVisible = busy && _installCts != null;
         UpdateLeilaButtons();
         ApplyPlayLock();
         RenderPortwatchRunnerCards();

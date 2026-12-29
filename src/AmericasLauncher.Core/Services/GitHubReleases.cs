@@ -15,15 +15,26 @@ public static class GitHubReleases
     public sealed record Release(string Tag, bool Prerelease, Asset? Usable);
 
     /// <summary>
-    /// Every published release (pre-releases included, drafts left out), newest first. Empty for a URL that is not a
-    /// GitHub repository. Throws on network errors.
+    /// Every published release (pre-releases included, drafts left out), newest first: from GitHub, or from a Forgejo
+    /// or Gitea server (git.gtahub.st, codefloe.com), whose release API has the same shape. Empty for a URL that is not a
+    /// repository, or a server that answers with something else. Throws on network errors.
     /// </summary>
     public static async Task<IReadOnlyList<Release>> ListAsync(string gitUrl, CancellationToken ct = default)
     {
-        var repo = VodkaSource.RepoPath(gitUrl);
-        if (repo == null) return Array.Empty<Release>();
-        var repoName = repo[(repo.IndexOf('/') + 1)..];
-        var json = await VodkaSource.Http.GetStringAsync($"https://api.github.com/repos/{repo}/releases?per_page=50", ct);
+        if (ApiUrl(gitUrl) is not { } api) return Array.Empty<Release>();
+        var repoName = RepoAddress.Parse(gitUrl)!.Name;
+        var json = await VodkaSource.Http.GetStringAsync(api, ct);
+        return Parse(json, repoName);
+    }
+
+    /// <summary>The address that lists a repository's releases, on GitHub or a Forgejo/Gitea server; null for no repository.</summary>
+    internal static string? ApiUrl(string gitUrl) => RepoAddress.Parse(gitUrl) is not { } repo ? null
+        : repo.IsGitHub ? $"https://api.github.com/repos/{repo.Owner}/{repo.Name}/releases?per_page=50"
+        : $"https://{repo.Host}/api/v1/repos/{repo.Owner}/{repo.Name}/releases?limit=50";
+
+    /// <summary>The releases in a release list from GitHub's or a Forgejo/Gitea server's API.</summary>
+    internal static IReadOnlyList<Release> Parse(string json, string repoName)
+    {
         using var doc = JsonDocument.Parse(json);
         var list = new List<Release>();
         if (doc.RootElement.ValueKind != JsonValueKind.Array) return list;

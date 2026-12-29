@@ -272,7 +272,7 @@
                                          Margin="16,0,0,0" Height="32" FontSize="12.5" IsVisible="False" Checked="Nav_Checked">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Classes="Glyph" Text="↳" VerticalAlignment="Center"/>
-                                    <TextBlock Text="Larp Based" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Runner settings" VerticalAlignment="Center"/>
                                     <Border x:Name="CnfUpdateBadge" Classes="Badge" IsVisible="False"><TextBlock Text="UPDATE"/></Border>
                                 </StackPanel>
                             </RadioButton>

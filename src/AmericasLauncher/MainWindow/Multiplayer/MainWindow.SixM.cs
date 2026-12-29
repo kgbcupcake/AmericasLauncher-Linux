@@ -91,7 +91,7 @@ public partial class MainWindow
         {
             SixMFolderList.Children.Add(new TextBlock
             {
-                Text = Localizer.T("No runner is installed yet. Install LarpCity or VODKA on the Larp Based page first."),
+                Text = Localizer.T("No runner is installed yet. Install LarpCity or VODKA from Play > Runners first."),
                 FontSize = 12, TextWrapping = TextWrapping.Wrap, Foreground = ThemeBrush("TextDimBrush"),
             });
             return;

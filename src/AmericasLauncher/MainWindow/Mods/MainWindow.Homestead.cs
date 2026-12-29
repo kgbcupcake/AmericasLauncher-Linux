@@ -99,7 +99,7 @@ public partial class MainWindow
         {
             await LocBox.Show(Localizer.T(OperatingSystem.IsWindows()
                     ? "Homestead runs on Vodka, Vodka RDNA, LarpCity and VIctory - Bogdy. Install one of them first."
-                    : "On Linux, Homestead runs on VODKA and Vodka-RDNA. Install one of them on the Larp Based page first."),
+                    : "On Linux, Homestead runs on VODKA and Vodka-RDNA. Install one of them from Play > Runners first."),
                 HomesteadTitle, MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }

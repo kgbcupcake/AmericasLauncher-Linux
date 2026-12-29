@@ -101,7 +101,7 @@
                                                    TextTrimming="CharacterEllipsis" VerticalAlignment="Bottom" Margin="12,0,12,12"/>
                                     </Grid>
                                     <StackPanel Margin="12,10,12,12" Spacing="7">
-                                        <TextBlock Text="BASED ON VODKA · LINUX ONLY" FontSize="10.5" Foreground="{StaticResource AccentBrush}"/>
+                                        <TextBlock Text="{Binding Tag}" FontSize="10.5" Foreground="{StaticResource AccentBrush}"/>
                                         <TextBlock Text="{Binding Description}" FontSize="11.5" Foreground="{StaticResource TextDimBrush}"
                                                    TextWrapping="Wrap"/>
                                         <TextBlock Text="{Binding RepoLabel}" FontSize="10.5" Foreground="{StaticResource TextDimBrush}"

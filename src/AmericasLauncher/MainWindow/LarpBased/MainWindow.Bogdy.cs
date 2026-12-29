@@ -207,7 +207,7 @@ public partial class MainWindow
     {
         if (!File.Exists(BogdyPackage.ExePath))
         {
-            await LocBox.Show("Install VIctory - Bogdy on the Larp Based page first.", "VIctory - Bogdy", MessageBoxButton.OK, MessageBoxImage.Information);
+            await LocBox.Show("Install VIctory - Bogdy from Play > Runners first.", "VIctory - Bogdy", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
         var file = await Dialogs.PickFileAsync(this, "Choose a VIctory - Bogdy mod", "Mods (zip, dll, asi)", ["*.zip", "*.dll", "*.asi"]);

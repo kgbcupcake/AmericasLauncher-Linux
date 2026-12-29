@@ -328,6 +328,80 @@ public sealed class RunnerService
         }
     }
 
+    /// <summary>What Install / Update does for a runner whose repository publishes releases.</summary>
+    public enum ReleaseChoice { Build, AlreadyInstalled, Install }
+
+    /// <summary>
+    /// For Install / Update: the newest stable release with a Windows zip or exe (<see cref="GitHubReleases.Latest"/>),
+    /// unless that one is installed and in use already. <see cref="ReleaseChoice.Build"/> when no release has a usable
+    /// file: then the runner is compiled from its source as before.
+    /// </summary>
+    public static (ReleaseChoice Choice, GitHubReleases.Release? Release) ChooseRelease(
+        IReadOnlyList<GitHubReleases.Release> releases, ReleaseState? installed, bool installedExeExists)
+    {
+        if (GitHubReleases.Latest(releases) is not { Usable: not null } latest) return (ReleaseChoice.Build, null);
+        if (installed is { Active: true } && installedExeExists
+            && string.Equals(installed.Tag, latest.Tag, StringComparison.OrdinalIgnoreCase))
+            return (ReleaseChoice.AlreadyInstalled, latest);
+        return (ReleaseChoice.Install, latest);
+    }
+
+    /// <summary>
+    /// Install / Update of a runner from a repository (yours, a community card's, or a built-in one): its newest published release, downloaded,
+    /// checked against the SHA-256 its publisher lists and unpacked, so nothing has to be compiled. Null when the
+    /// repository publishes no release with a Windows zip or exe (or could not be asked): the caller builds it then.
+    /// </summary>
+    public async Task<bool?> InstallLatestReleaseAsync(RunnerProfile p, System.Net.Http.HttpClient http, Action<string> log,
+        CancellationToken ct = default)
+    {
+        // VODKA and VIctory - Bogdy have release channels of their own (UpdateVodkaSourceAsync).
+        if (IsChannelRunner(p) || LinkedExe(p) != null || string.IsNullOrWhiteSpace(p.GitUrl)) return null;
+        IReadOnlyList<GitHubReleases.Release> releases;
+        try
+        {
+            using var limit = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            limit.CancelAfter(TimeSpan.FromSeconds(20));
+            releases = await GitHubReleases.ListAsync(p.GitUrl, limit.Token);
+        }
+        catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+        {
+            log("[..] The repository's releases did not answer in time. Building from source instead.");
+            return null;
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            log("[..] Could not read the repository's releases (" + ex.Message + "). Building from source instead.");
+            return null;
+        }
+        var installed = ReadRelease(p);
+        var (choice, release) = ChooseRelease(releases, installed,
+            installed != null && File.Exists(Path.Combine(ReleaseDir(p), installed.Exe)));
+        switch (choice)
+        {
+            case ReleaseChoice.Build:
+                return null;
+            case ReleaseChoice.AlreadyInstalled:
+                log($"[ok] {p.Name} release {release!.Tag} is installed and is the newest. Nothing was downloaded.");
+                return true;
+            default:
+                log($"{p.Name} publishes ready-made builds: installing release {release!.Tag} instead of compiling it.");
+                return await InstallReleaseAsync(p, release, http, log, ct);
+        }
+    }
+
+    /// <summary>
+    /// The replacement shaders of a runner based on VODKA (ForkRunFolder links them beside its exe): beside the installed
+    /// release's exe when the release is in use (tequila-win64.zip: shader-replace\ next to tequila.exe), else the source
+    /// build's target\shader-replace. Null when there are none.
+    /// </summary>
+    public static string? ShaderFolder(RunnerProfile p)
+    {
+        var folder = UsesRelease(p)
+            ? Path.Combine(Path.GetDirectoryName(ExePath(p))!, ForkRunFolder.ShaderFolder)
+            : Path.Combine(SourceDir(p), "target", ForkRunFolder.ShaderFolder);
+        return Directory.Exists(folder) ? folder : null;
+    }
+
     /// <summary>
     /// The program in an unpacked release: an exe named like the runner's own (victory.exe) or its repository (larp.exe),
     /// else the largest exe that is not an installer or helper. Relative to <paramref name="root"/>.

@@ -153,7 +153,7 @@
                             </StackPanel>
                             <StackPanel x:Name="BogdyUnavailableNote" Classes="FolderNote" IsVisible="False">
                                 <TextBlock Classes="Fa" Text="&#xF05A;"/>
-                                <TextBlock Text="Not available. Install VIctory - Bogdy on the Larp Based page first."/>
+                                <TextBlock Text="Not available. Install VIctory - Bogdy from Play &gt; Runners first."/>
                             </StackPanel>
                         </StackPanel>
                     </Panel>

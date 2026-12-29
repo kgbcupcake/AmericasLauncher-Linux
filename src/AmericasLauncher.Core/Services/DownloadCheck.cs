@@ -28,6 +28,9 @@ internal static class DownloadCheck
         content.Position = 0;
 
         var published = await PublishedAsync(http, api, file, ct);
+        // The release lookup is GitHub's API, which allows 60 requests an hour without a sign-in (update checks use it
+        // too), or a server that lists no hash. The release's SHA256SUMS file next to the download is no API call.
+        if (published.Length == 0) published = await SiblingSumsAsync(http, url, file, ct);
         if (published.Length > 0)
         {
             if (!published.Contains(actual))
@@ -96,6 +99,67 @@ internal static class DownloadCheck
         return all.Count == 1 && assets.GetArrayLength() == 1 ? [all[0].Value.ToLowerInvariant()] : [];
     }
 
+    /// <summary>The download address of the release's checksum file (SHA256SUMS, SHA256SUMS.txt, sha256sums.txt); null when it has none.</summary>
+    internal static string? SumsAsset(string releaseJson)
+    {
+        using var doc = JsonDocument.Parse(releaseJson);
+        if (doc.RootElement.ValueKind != JsonValueKind.Object || !doc.RootElement.TryGetProperty("assets", out var assets)
+            || assets.ValueKind != JsonValueKind.Array) return null;
+        foreach (var asset in assets.EnumerateArray())
+        {
+            var name = asset.TryGetProperty("name", out var n) ? n.GetString() ?? "" : "";
+            if (name.ToLowerInvariant() is "sha256sums" or "sha256sums.txt"
+                && asset.TryGetProperty("browser_download_url", out var url) && url.GetString() is { Length: > 0 } u)
+                return u;
+        }
+        return null;
+    }
+
+    /// <summary>The hashes a sha256sum list gives for <paramref name="file"/> ("hash  name" or "hash *name"), lower case.</summary>
+    internal static string[] HashesFromSums(string sums, string file) =>
+        Regex.Matches(sums, $@"^[ \t]*([0-9a-fA-F]{{64}})[ \t]+\*?(?:\./)?{Regex.Escape(file)}[ \t\r]*$", RegexOptions.Multiline)
+            .Select(m => m.Groups[1].Value.ToLowerInvariant()).Distinct().ToArray();
+
+    /// <summary>
+    /// The hashes the release's checksum file gives for <paramref name="file"/>, read from beside the download itself
+    /// (.../releases/download/TAG/SHA256SUMS.txt, or SHA256SUMS): the same release, no API. Empty when it has none.
+    /// </summary>
+    internal static async Task<string[]> SiblingSumsAsync(HttpClient http, string url, string file, CancellationToken ct)
+    {
+        foreach (var sums in SiblingSumsUrls(url))
+        {
+            var hashes = await SumsAsync(http, sums, file, ct);
+            if (hashes.Length > 0) return hashes;
+        }
+        return [];
+    }
+
+    /// <summary>The checksum files a release may have beside the release file at <paramref name="url"/>.</summary>
+    internal static IEnumerable<Uri> SiblingSumsUrls(string url)
+    {
+        if (!TryReleaseApi(url, out _, out _) || !Uri.TryCreate(url, UriKind.Absolute, out var uri) || uri.Scheme != Uri.UriSchemeHttps)
+            yield break;
+        var folder = uri.GetLeftPart(UriPartial.Path);
+        folder = folder[..(folder.LastIndexOf('/') + 1)];
+        foreach (var name in new[] { "SHA256SUMS.txt", "SHA256SUMS", "sha256sums.txt" })
+            yield return new Uri(folder + name);
+    }
+
+    /// <summary>A small checksum file's hashes for <paramref name="file"/>; empty when it is missing, too big or unreadable.</summary>
+    private static async Task<string[]> SumsAsync(HttpClient http, Uri sums, string file, CancellationToken ct)
+    {
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Get, sums);
+            request.Headers.UserAgent.ParseAdd("AmericasLauncher");
+            using var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, ct);
+            if (!response.IsSuccessStatusCode || response.Content.Headers.ContentLength > 64 * 1024) return [];
+            var text = await response.Content.ReadAsStringAsync(ct);
+            return text.Length > 64 * 1024 ? [] : HashesFromSums(text, file);
+        }
+        catch (Exception ex) when (ex is HttpRequestException or IOException) { return []; }
+    }
+
     private static async Task<string[]> PublishedAsync(HttpClient http, string api, string file, CancellationToken ct)
     {
         try
@@ -103,7 +167,18 @@ internal static class DownloadCheck
             using var request = new HttpRequestMessage(HttpMethod.Get, api);
             request.Headers.UserAgent.ParseAdd("AmericasLauncher");
             using var response = await http.SendAsync(request, ct);
-            return response.IsSuccessStatusCode ? PublishedHashes(await response.Content.ReadAsStringAsync(ct), file) : [];
+            if (!response.IsSuccessStatusCode) return [];
+            var json = await response.Content.ReadAsStringAsync(ct);
+            var hashes = PublishedHashes(json, file);
+            if (hashes.Length > 0 || SumsAsset(json) is not { } sums) return hashes;
+            // A SHA256SUMS file beside it in the same release (tequila, VODKA Linux on git.gtahub.st, whose server
+            // lists no digest of its own). Only from the release's own address, and small.
+            if (!Uri.TryCreate(sums, UriKind.Absolute, out var sumsUri) || !Uri.TryCreate(api, UriKind.Absolute, out var apiUri)
+                || !string.Equals(sumsUri.Host, apiUri.Host.Replace("api.github.com", "github.com"), StringComparison.OrdinalIgnoreCase)
+                    && !sumsUri.Host.EndsWith("githubusercontent.com", StringComparison.OrdinalIgnoreCase)
+                || sumsUri.Scheme != Uri.UriSchemeHttps)
+                return [];
+            return await SumsAsync(http, sumsUri, file, ct);
         }
         // Offline, rate limited or an unreadable answer: the file counts as unchecked, never as passed.
         catch (Exception ex) when (ex is HttpRequestException or JsonException or IOException) { return []; }

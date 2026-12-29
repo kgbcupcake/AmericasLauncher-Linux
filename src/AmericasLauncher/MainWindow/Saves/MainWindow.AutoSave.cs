@@ -95,6 +95,20 @@ public partial class MainWindow
         return runner.Length > 0 ? SaveProfileSaves(runner, data) : FindSavesFolderIn(data);
     }
 
+    /// <summary>
+    /// Where a save goes for a runner that is set up but has not saved yet (its data folder is there, its
+    /// data\TITLE_ID\saves is not): the folder an install makes first. Null when it has saves, or is not set up.
+    /// </summary>
+    private string? AutoSaveSavesToCreate(string label)
+    {
+        if (AutoSaveSavesFolder(label) != null) return null;
+        var runner = AutoSaveRunnerId(label);
+        string? dataRoot;
+        try { dataRoot = runner.Length > 0 ? SaveProfilePaths.SelectedDataRoot(_config, runner) ?? AutoSaveDefaultData(label) : AutoSaveDefaultData(label); }
+        catch (Exception ex) when (ex is InvalidDataException or IOException) { return null; }
+        return SaveFolders.SavesToCreate(dataRoot);
+    }
+
     /// <summary>The runner's own data folder, used when its Default profile is selected.</summary>
     private string AutoSaveDefaultData(string label) => label switch
     {
@@ -228,20 +242,22 @@ public partial class MainWindow
 
         AutoSaveLog($"Install \"{save.Name}\" pressed ({save.Url})");
         // Detect save destinations each time the picker opens; stale folders are checked again before installation.
-        var destinations = AutoSaveLabels.Select(label => (Label: label, Folder: AutoSaveSavesFolder(label)))
+        // A runner that is set up but has not saved yet is a destination too: its saves folder is made on install.
+        var destinations = AutoSaveLabels.Select(label => (Label: label, Folder: AutoSaveSavesFolder(label), New: AutoSaveSavesToCreate(label)))
             .ToList();
-        var readyCount = destinations.Count(d => d.Folder is { } folder && Directory.Exists(folder));
+        var readyCount = destinations.Count(d => d.Folder is { } folder && Directory.Exists(folder) || d.New != null);
         var boxes = destinations.Select(d =>
         {
             var ready = d.Folder is { } folder && Directory.Exists(folder);
+            var usable = ready || d.New != null;
             var box = new CheckBox
             {
-                Content = AutoSaveDisplayLabel(d.Label) + (ready ? " · Ready" : " · No save folder yet"),
-                IsEnabled = ready,
-                IsChecked = ready && readyCount == 1,
+                Content = AutoSaveDisplayLabel(d.Label) + (ready ? " · Ready" : d.New != null ? " · No saves yet: its saves folder is made" : " · Not set up yet"),
+                IsEnabled = usable,
+                IsChecked = usable && readyCount == 1,
                 Margin = new Thickness(0, 0, 0, 8), FontSize = 13
             };
-            ToolTip.SetTip(box, ready ? Win(d.Folder!) : "Install and start this runner once, then reopen this picker.");
+            ToolTip.SetTip(box, ready ? Win(d.Folder!) : d.New != null ? Win(d.New) : "Install and start this runner once, then reopen this picker.");
             return (box, d.Label);
         }).ToArray();
         var ok = Dialogs.NewButton("Install", primary: true);
@@ -269,7 +285,7 @@ public partial class MainWindow
         var detection = new TextBlock
         {
             Text = readyCount > 0 ? $"{readyCount} save destinations detected. Choose where to install."
-                : "No save destinations detected. Install and start a runner once, then try again.",
+                : "No runner is set up yet. Install and start a runner once, then try again.",
             TextWrapping = Avalonia.Media.TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 12)
         };
         win.Content = Dialogs.Layout([title, detection, new ScrollViewer { Content = choices, MaxHeight = 340 }], ok, cancel);
@@ -282,6 +298,20 @@ public partial class MainWindow
         }
 
         var targets = boxes.Where(b => b.Item1.IsChecked == true).Select(b => b.Item2).ToList();
+        // Runners that have not saved yet: their saves folder is made now, as the Profiles page does.
+        foreach (var label in targets)
+            if (AutoSaveSavesToCreate(label) is { } made)
+            {
+                try
+                {
+                    Directory.CreateDirectory(made);
+                    AutoSaveLog($"  made {made} for {label}: it had no saves yet");
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                {
+                    AutoSaveLog($"  could not make {made}: {ex.Message}");
+                }
+            }
         var missing = targets.Where(t => AutoSaveSavesFolder(t) == null).ToList();
         AutoSaveLog($"  runners: {string.Join(", ", targets)}" + (missing.Count > 0 ? $"; no saves folder yet: {string.Join(", ", missing)}" : ""));
         if (missing.Count > 0)

@@ -56,10 +56,21 @@ internal sealed record PortwatchRunner(string Build, string Name, string Exe, st
         }
         // A plugin's own script in its folder (plugins/vi-stance/ui/vi_stance.luau), loaded by the plugin, is its data.
         bool pluginScript = ext == ".luau" && area == "plugins" && name.Contains('/');
-        if (ext == ".luau" && area != "scripts" && !pluginScript || ext == ".asi" && area == "scripts" || ext == ".dll" && area != "mods")
+        if (area != PortwatchPackage.PackagesArea
+            && (ext == ".luau" && area != "scripts" && !pluginScript || ext == ".asi" && area == "scripts" || ext == ".dll" && area != "mods"))
             throw Manual(relative);
         string folder;
-        if (area == "mods")
+        if (area == PortwatchPackage.PackagesArea)
+        {
+            // A VISE package (packages/atm_mod/vise.mod.json with its own plugins/ and scripts/): VISE loads the whole
+            // folder beside the executable, so it is installed there as it is.
+            if (!AllowPlugins || !name.Contains('/')) throw Manual(relative);
+            if (!vise) throw new ViseMissingException("This mod is a VISE package. Install VISE in this runner first.");
+            if (!PortwatchPackage.ViseLoadsPackages(bin))
+                throw new InvalidDataException("This mod is a VISE package, which this runner's VISE is too old to load. Update VISE in this runner, then install the mod again.");
+            folder = Path.Combine(bin, PortwatchPackage.PackagesArea);
+        }
+        else if (area == "mods")
         {
             if (mods == null || !Path.IsPathFullyQualified(mods) ||
                 !Path.GetFileName(mods).Equals("mods", StringComparison.OrdinalIgnoreCase))
@@ -220,7 +231,7 @@ internal sealed class PortwatchPackage : IDisposable
                 // A data file or folder at the top (NativeQuit.asi + NativeQuit.ini, WheelBridge.asi + WheelBridge/,
                 // companion-pets.dll + companion-pets/) has no install folder of its own: it goes beside the top-level
                 // plugin or script it belongs to, so those are placed first.
-                bool Loose(string r) => !IsCompanionPath(r) && !IsCode(r) && (!r.Contains('/') || !IsArea(Area(r)));
+                bool Loose(string r) => !IsCompanionPath(r) && !IsCode(r) && Area(r) != PackagesArea && (!r.Contains('/') || !IsArea(Area(r)));
                 foreach (var (entry, relative) in entries.Where(e => !Loose(e.Relative)).Concat(entries.Where(e => Loose(e.Relative))))
                 {
                     token.ThrowIfCancellationRequested();
@@ -241,7 +252,8 @@ internal sealed class PortwatchPackage : IDisposable
                 throw package._present > 0 ? new IOException("Every file of this mod is already in the runner.") : PortwatchRunner.Manual();
             var placed = package._parts.Where(p => p.Beside == null).ToList();
             var roots = placed.Select(p => Area(p.Relative)).Distinct().ToArray();
-            var lone = roots.FirstOrDefault(area => !area.StartsWith(CompanionPrefix, StringComparison.Ordinal) && !placed.Any(p =>
+            // A VISE package's manifest names its own entry point and plugins (checked in VisePackageFiles).
+            var lone = roots.FirstOrDefault(area => area != PackagesArea && !area.StartsWith(CompanionPrefix, StringComparison.Ordinal) && !placed.Any(p =>
                 Area(p.Relative) == area && IsCode(p.Relative) && p.Relative.Count(c => c == '/') <= 1)
                 // A shared loader the runner already has (Riptide's mods/ViceHook.dll) still counts as the area's entry point.
                 && !package._presentAreas.Contains(area)
@@ -304,6 +316,114 @@ internal sealed class PortwatchPackage : IDisposable
             && Path.GetFileNameWithoutExtension(p) is { Length: >= 3 } stem
             && name.StartsWith(stem, StringComparison.OrdinalIgnoreCase)
             && name.Length > stem.Length && name[stem.Length] is '_' or '-' or '.');
+    }
+
+    // ---- VISE packages ------------------------------------------------------------------------------------------------
+
+    /// <summary>The folder beside the runner's exe that holds VISE packages, one folder each (packages/atm_mod/).</summary>
+    internal const string PackagesArea = "packages";
+    private const string ViseManifest = "vise.mod.json";
+    private static readonly Regex PackageId = new(@"^[A-Za-z0-9_][A-Za-z0-9_.-]{0,63}$", RegexOptions.CultureInvariant);
+
+    /// <summary>
+    /// A VISE package (Better ATMs: packages/atm_mod/vise.mod.json, plugins/atm-mod.asi, scripts/main.luau, …): one
+    /// folder that VISE loads by its manifest. Every file in it goes to packages/ID/ as it is, so its scripts never mix
+    /// with other mods' scripts. Outside that folder only the creator's notes and install scripts may be, left out.
+    /// Null when the archive has no manifest.
+    /// </summary>
+    private static List<(ZipArchiveEntry, string)>? VisePackageFiles(List<(ZipArchiveEntry Entry, string Path)> files)
+    {
+        var manifests = files.Where(f => Path.GetFileName(f.Path).Equals(ViseManifest, StringComparison.OrdinalIgnoreCase)).ToList();
+        if (manifests.Count == 0) return null;
+        if (manifests.Count > 1) throw PortwatchRunner.Manual(manifests[1].Path);
+        var (manifestEntry, manifestPath) = manifests[0];
+        var (id, needed) = ReadViseManifest(manifestEntry) ?? throw PortwatchRunner.Manual(manifestPath);
+        string dir = manifestPath[..(manifestPath.LastIndexOf('/') + 1)];
+        var segments = dir.Split('/', StringSplitOptions.RemoveEmptyEntries);
+        // VISE's own layout (packages/atm_mod/): the folder carries the package's id.
+        if (segments.Length >= 2 && segments[^2].Equals(PackagesArea, StringComparison.OrdinalIgnoreCase)
+            && !segments[^1].Equals(id, StringComparison.OrdinalIgnoreCase))
+            throw PortwatchRunner.Manual(manifestPath);
+        var result = new List<(ZipArchiveEntry, string)>();
+        var inside = new HashSet<string>(IgnoreCase);
+        foreach (var (entry, path) in files)
+        {
+            if (!path.StartsWith(dir, StringComparison.OrdinalIgnoreCase))
+            {
+                if (IsNote(path) || Path.GetExtension(path).ToLowerInvariant() is ".txt" or ".bat" or ".cmd" or ".ps1" or ".sh" or ".pdf" or ".url")
+                    continue;
+                throw PortwatchRunner.Manual(path);
+            }
+            var relative = path[dir.Length..];
+            if (relative.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) throw PortwatchRunner.Manual(path);
+            if (result.Count >= MaxFiles) throw new InvalidDataException("Too many files to install.");
+            inside.Add(relative);
+            result.Add((entry, PackagesArea + "/" + id + "/" + relative));
+        }
+        // The entry script and plugins the manifest names are in the package.
+        var missing = needed.FirstOrDefault(n => !inside.Contains(n));
+        if (missing != null) throw PortwatchRunner.Manual(dir + missing);
+        return result;
+    }
+
+    /// <summary>A vise.mod.v1 manifest's id and the files it names (entry, plugins); null when it is not one.</summary>
+    private static (string Id, List<string> Needed)? ReadViseManifest(ZipArchiveEntry entry)
+    {
+        if (entry.Length is 0 or > 64 * 1024) return null;
+        try
+        {
+            using var stream = entry.Open();
+            using var json = System.Text.Json.JsonDocument.Parse(stream);
+            var root = json.RootElement;
+            if (root.ValueKind != System.Text.Json.JsonValueKind.Object
+                || !root.TryGetProperty("schema", out var schema) || schema.GetString() != "vise.mod.v1"
+                || !root.TryGetProperty("id", out var idValue) || idValue.GetString() is not { } id
+                || !PackageId.IsMatch(id) || id.EndsWith('.'))
+                return null;
+            var needed = new List<string>();
+            if (root.TryGetProperty("entry", out var main))
+                needed.Add(main.GetString() ?? throw new InvalidDataException());
+            if (root.TryGetProperty("plugins", out var plugins))
+                foreach (var plugin in plugins.EnumerateArray())
+                    needed.Add(plugin.GetString() ?? throw new InvalidDataException());
+            needed = needed.Select(n => n.Replace('\\', '/')).ToList();
+            foreach (var n in needed) ValidatePath(n);
+            return (id, needed);
+        }
+        catch (Exception e) when (e is System.Text.Json.JsonException or InvalidOperationException or InvalidDataException)
+        {
+            return null;
+        }
+    }
+
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<(string, DateTime, DateTime), bool> PackageSupport = new();
+
+    /// <summary>
+    /// Whether the runner's VISE loads packages/: its vise-bundle.json lists the "packages" feature (VISE 1.2.0), or,
+    /// without that file, its vise_core.dll reads vise.mod.json manifests.
+    /// </summary>
+    internal static bool ViseLoadsPackages(string bin)
+    {
+        string bundle = Path.Combine(bin, "vise-bundle.json"), core = Path.Combine(bin, "vise_core.dll");
+        var key = (bin, File.Exists(bundle) ? File.GetLastWriteTimeUtc(bundle) : default, File.Exists(core) ? File.GetLastWriteTimeUtc(core) : default);
+        return PackageSupport.GetOrAdd(key, _ =>
+        {
+            if (File.Exists(bundle) && new FileInfo(bundle).Length < 1024 * 1024)
+            {
+                try
+                {
+                    using var json = System.Text.Json.JsonDocument.Parse(File.ReadAllText(bundle));
+                    if (json.RootElement.ValueKind == System.Text.Json.JsonValueKind.Object
+                        && json.RootElement.TryGetProperty("features", out var features)
+                        && features.ValueKind == System.Text.Json.JsonValueKind.Array)
+                        return features.EnumerateArray().Any(f => f.ValueKind == System.Text.Json.JsonValueKind.String && f.GetString() == "packages");
+                }
+                catch (Exception e) when (e is System.Text.Json.JsonException or IOException or UnauthorizedAccessException) { }
+            }
+            if (!File.Exists(core) || new FileInfo(core).Length > 128L * 1024 * 1024) return false;
+            try { return File.ReadAllBytes(core).AsSpan().IndexOf("vise.mod.json"u8) >= 0; }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return false; }
+        });
     }
 
     private static bool IsCode(string path) =>Path.GetExtension(path).ToLowerInvariant() is ".dll" or ".asi" or ".luau";
@@ -521,6 +641,8 @@ internal sealed class PortwatchPackage : IDisposable
             total += entry.Length;
             if (!directory) files.Add((entry, path));
         }
+
+        if (VisePackageFiles(files) is { } visePackage) return visePackage;
 
         // A release often has one versioned wrapper folder. Never flatten arbitrary subdirectories.
         string prefix = files.Count == 0 ? "" : files[0].Path.Split('/')[0] + "/";

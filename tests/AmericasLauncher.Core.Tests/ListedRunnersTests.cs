@@ -32,13 +32,13 @@ public sealed class ListedRunnersTests
     {
         var mine = Custom(url);
         Assert.Same(mine, ListedRunners.Existing(ListedRunners.VodkaLinux, [mine]));
-        Assert.Empty(ListedRunners.Offered([mine], linux: true));
+        Assert.DoesNotContain(ListedRunners.VodkaLinux, ListedRunners.Offered([mine], linux: true));
     }
 
     [Fact]
     public void Added_with_a_branch_it_is_still_the_one_entry()
     {
-        Assert.Empty(ListedRunners.Offered([Custom("https://git.gtahub.st/googlebing/Vodka_Linux", "test/v0.9.3")], linux: true));
+        Assert.DoesNotContain(ListedRunners.VodkaLinux, ListedRunners.Offered([Custom("https://git.gtahub.st/googlebing/Vodka_Linux", "test/v0.9.3")], linux: true));
     }
 
     [Fact]
@@ -86,7 +86,7 @@ public sealed class ListedRunnersTests
         // Its own command is kept as it is on Linux: it is already fetch-release.sh.
         Assert.Equal(["bash linux/fetch-release.sh"], LinuxPlatform.LinuxBuildCommands(p, Path.GetTempPath()));
         // Once added, it is no longer offered.
-        Assert.Empty(ListedRunners.Offered([p], linux: true));
+        Assert.DoesNotContain(ListedRunners.VodkaLinux, ListedRunners.Offered([p], linux: true));
         Assert.NotEqual(p.Id, ListedRunners.CreateProfile(ListedRunners.VodkaLinux, deps).Id);
     }
 

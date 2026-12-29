@@ -1162,19 +1162,34 @@ public partial class MainWindow
             return;
         }
 
-        // Where to: every place that has a saves folder; the place the backup came from first.
-        var targets = SaveBackupSources().Where(s => s.Saves != null && Directory.Exists(s.Saves)).ToList();
+        // Where to: every place that has a saves folder, and every runner that is set up (its data folder is there) but
+        // has not saved yet: its saves folder (data\TITLE_ID\saves, with the backup's own title id) is made on restore.
+        // The place the backup came from first.
+        var targets = new List<BackupSource>();
+        var toCreate = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var source in SaveBackupSources())
+        {
+            if (source.Saves != null && Directory.Exists(source.Saves)) targets.Add(source);
+            else if (!source.Custom && source.Saves == null && SaveFolders.SavesToCreate(source.Hint, e.SourcePath) is { } made)
+            {
+                targets.Add(source with { Saves = made });
+                toCreate.Add(made);
+            }
+        }
         if (targets.Count == 0)
         {
-            await LocBox.Show("No runner has a saves folder yet. Start a runner once so its saves folder (data/TITLE_ID/saves) is created.", "Restore", MessageBoxButton.OK, MessageBoxImage.Information);
+            await LocBox.Show("No runner is set up yet. Install and start a runner once, then restore into it.", "Restore", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
         targets = targets.OrderByDescending(s => string.Equals(s.Saves, e.SourcePath, StringComparison.OrdinalIgnoreCase) || s.Label == e.Source).ToList();
-        var target = await PickRestoreTargetAsync(targets, e);
+        var target = await PickRestoreTargetAsync(targets, e, toCreate);
         if (target == null) return;
+        var create = toCreate.Contains(target.Saves!);
 
         if (await LocBox.Show(Localizer.T("Restore this save into " + target.Label + "?") + "\n\n"
-                + Localizer.T("The current save there is backed up first, then replaced. The replaced folder is also kept as saves.replaced until the next restore or install."),
+                + (create
+                    ? "It has no saves yet, so its saves folder is made first:\n" + target.Saves
+                    : Localizer.T("The current save there is backed up first, then replaced. The replaced folder is also kept as saves.replaced until the next restore or install.")),
                 "Restore", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
             return;
 
@@ -1185,7 +1200,9 @@ public partial class MainWindow
             File.Copy(zip, copy, true);
             try
             {
-                var safety = await BackupSourceCoreAsync(target, manual: true, note: "Before restore");
+                // A runner that has not saved yet: its saves folder is made first (as the Profiles page does).
+                if (create) Directory.CreateDirectory(target.Saves!);
+                var safety = create ? "" : await BackupSourceCoreAsync(target, manual: true, note: "Before restore");
                 await Task.Run(() => SaveZip.ReplaceSavesFolder(copy, target.Saves!));
                 _saveBackupSeen.Remove(target.Saves!);
                 if (target.AutoSaveLabel != null && _config.AutoSaveInstalled.Remove(target.AutoSaveLabel)) _configService.Save(_config);
@@ -1198,7 +1215,7 @@ public partial class MainWindow
         });
     }
 
-    private async Task<BackupSource?> PickRestoreTargetAsync(List<BackupSource> targets, SaveBackupStore.Entry e)
+    private async Task<BackupSource?> PickRestoreTargetAsync(List<BackupSource> targets, SaveBackupStore.Entry e, IReadOnlySet<string> toCreate)
     {
         BackupSource? result = null;
         var win = NewDialog("Restore", 440, 0);
@@ -1209,7 +1226,8 @@ public partial class MainWindow
             var target = t;
             var button = new Button
             {
-                Content = target.Label + (target.Label == e.Source ? "  (where it came from)" : ""),
+                Content = target.Label + (target.Label == e.Source ? "  (where it came from)" : "")
+                          + (toCreate.Contains(target.Saves!) ? "  (no saves yet)" : ""),
                 Theme = Dialogs.Theme("SecondaryButton"),
                 HorizontalContentAlignment = HorizontalAlignment.Left,
                 Padding = new Thickness(14, 8), Margin = new Thickness(0, 6, 0, 0),

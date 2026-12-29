@@ -36,7 +36,7 @@ public partial class MainWindow
             ("vodka-rdna", "Vodka-RDNA"), ("minixs", "MiniXS"), ("gimzzy", "Gimzzy"),
             ("victory-bogdy", "VIctory - Bogdy"), ("lmb", "Larp More Better")
         })
-            all.Add(("cnf-" + id, name + " (Larp Based)", LarpLaunchRunner(id) is { } cnf && CnfInstalledFor(cnf)));
+            all.Add(("cnf-" + id, name + " (built-in)", LarpLaunchRunner(id) is { } cnf && CnfInstalledFor(cnf)));
         // Only installed runners. With none, a disabled placeholder says so (it has no Tag, so no runner is chosen).
         foreach (var r in all.Where(r => r.Installed))
             box.Items.Add(new ComboBoxItem { Content = r.Name, Tag = r.Tag });
