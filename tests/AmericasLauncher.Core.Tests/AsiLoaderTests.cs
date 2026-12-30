@@ -120,6 +120,27 @@ public sealed class AsiLoaderTests : IDisposable
         Assert.Equal("plugins/show-me-the-logos.asi", Path.GetRelativePath(_runnerDir, Assert.Single(package.Paths)).Replace('\\', '/'));
     }
     [Fact]
+    public void A_lone_asi_in_a_wrapper_folder_installs()
+    {
+        // GoreVI+BrutalFistfights-FeedbackPatch.zip: the plugin, its settings and a readme in one folder.
+        var runner = Runner(vise: true, viceHook: true);
+        var zip = new MemoryStream();
+        using (var archive = new ZipArchive(zip, ZipArchiveMode.Create, leaveOpen: true))
+        {
+            using (var s = archive.CreateEntry("GoreVI+BrutalFistfights-FeedbackPatch/BrutalFistfightsVI.asi").Open()) s.Write(Dll(import: "KERNEL32.dll"));
+            using (var s = archive.CreateEntry("GoreVI+BrutalFistfights-FeedbackPatch/BrutalFistfightsVI.ini").Open()) s.Write("[x]"u8);
+            using (var s = archive.CreateEntry("GoreVI+BrutalFistfights-FeedbackPatch/README.txt").Open()) s.Write("x"u8);
+        }
+        zip.Position = 0;
+        var path = Environment.GetEnvironmentVariable("GORE_VI_ZIP");
+        using var file = path != null ? File.OpenRead(path) : (Stream)zip;
+        using var package = PortwatchPackage.Prepare(file, "GoreVI+BrutalFistfights-FeedbackPatch.zip", runner, CancellationToken.None);
+        var placed = package.Paths.Select(p => Path.GetRelativePath(_runnerDir, p).Replace('\\', '/')).Order().ToList();
+        if (path == null) Assert.Equal(["mods/BrutalFistfightsVI.asi", "mods/BrutalFistfightsVI.ini"], placed);
+        else Assert.Equal(4, placed.Count);
+    }
+
+    [Fact]
     public void A_loose_ini_goes_beside_its_plugin()
     {
         // NativeQuit-v0.1.2.zip: NativeQuit.asi and NativeQuit.ini at the top of the zip.

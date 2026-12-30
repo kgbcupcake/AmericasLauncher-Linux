@@ -649,11 +649,14 @@ internal sealed class PortwatchPackage : IDisposable
 
         if (VisePackageFiles(files) is { } visePackage) return visePackage;
 
-        // A release often has one versioned wrapper folder. Never flatten arbitrary subdirectories.
-        string prefix = files.Count == 0 ? "" : files[0].Path.Split('/')[0] + "/";
-        if (prefix.ToLowerInvariant() is "bin/" or "mods/" or "plugins/" or "scripts/" or "larp/" ||
+        // A release often has one versioned wrapper folder. Never flatten arbitrary subdirectories: the wrapper holds the
+        // install folders (Mod-v1/plugins/…), or the mod's plugin itself (GoreVI+BrutalFistfights-FeedbackPatch/
+        // BrutalFistfightsVI.asi), as a release without a wrapper would.
+        string prefix = files.Count == 0 || !files[0].Path.Contains('/') ? "" : files[0].Path.Split('/')[0] + "/";
+        if (prefix.ToLowerInvariant() is "" or "bin/" or "mods/" or "plugins/" or "scripts/" or "larp/" ||
             !files.All(x => x.Path.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)) ||
-            !files.Any(x => Area(x.Path[prefix.Length..]) is "bin" or "mods" or "plugins" or "scripts" or "larp"))
+            !files.Any(x => Area(x.Path[prefix.Length..]) is "bin" or "mods" or "plugins" or "scripts" or "larp"
+                            || !x.Path[prefix.Length..].Contains('/') && IsCode(x.Path)))
             prefix = "";
 
         // A mod pack can keep its files in one folder (FruitBowl/payload/plugins, …/scripts) beside its own installer
