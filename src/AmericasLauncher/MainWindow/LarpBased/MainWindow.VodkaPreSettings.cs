@@ -107,10 +107,8 @@ public partial class MainWindow
 
             // 3. The game's graphics settings: now if settings.ini is there, else as soon as the game makes it.
             var values = PreSettingsGameValues(nvidiaCard);
-            var data = SaveProfilePaths.SelectedDataRoot(_config, CnfSaveProfileKey) ?? Path.Combine(folder, "data");
-            var existing = Directory.Exists(data)
-                ? Directory.EnumerateFiles(data, "settings.ini", SearchOption.AllDirectories).FirstOrDefault()
-                : null;
+            var data = RunnerGameData.Resolve(_config, _cnfCustom?.Id, CnfRunnerKey, folder).DataRoot;
+            var existing = RunnerGameData.ExistingSettingsFile(data);
             // VODKA's settings.ini takes every key; another runner's file gets only the keys it already has (the game
             // writes all it reads on its first run), so nothing it does not know is added.
             PreSettingsOnlyKnownKeys = !vodka;

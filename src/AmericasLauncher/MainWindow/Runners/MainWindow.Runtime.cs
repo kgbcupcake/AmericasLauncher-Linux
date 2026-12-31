@@ -158,8 +158,8 @@ public partial class MainWindow
     {
         try
         {
-            var data = SaveProfilePaths.SelectedDataRoot(_config, CnfSaveProfileKey) ?? Path.Combine(folder, "data");
-            var ini = Directory.Exists(data) ? Directory.EnumerateFiles(data, "settings.ini", SearchOption.AllDirectories).FirstOrDefault() : null;
+            var data = RunnerGameData.Resolve(_config, _cnfCustom?.Id, CnfRunnerKey, folder).DataRoot;
+            var ini = RunnerGameData.ExistingSettingsFile(data);
             return ini == null ? null : CnfService.ParseIniValues(File.ReadAllText(ini));
         }
         catch (Exception ex) when (ex is IOException or InvalidDataException) { return null; }

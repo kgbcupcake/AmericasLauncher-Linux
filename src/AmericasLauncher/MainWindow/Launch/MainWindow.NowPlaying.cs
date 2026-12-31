@@ -54,7 +54,7 @@ public partial class MainWindow
         if (_cnfRunning && _cnfRunningRunner is { } runner)
         {
             var folder = CnfFolderFor(runner);
-            return new PlayingGame("cnf", CnfDisplayName(runner), CnfTagFor(runner), CnfExeFor(runner), folder, CnfSavesIn(folder),
+            return new PlayingGame("cnf", CnfDisplayName(runner), CnfTagFor(runner), CnfExeFor(runner), folder, CnfSavesIn(folder, _cnfRunningCustom),
                 () => _cnfCts?.Cancel(), () => { CnfNavButton.IsChecked = true; CnfSelectRunner(runner); },
                 Portraits.TryGetValue(runner, out var at) ? at : null);
         }

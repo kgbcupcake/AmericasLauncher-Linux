@@ -514,6 +514,8 @@ public partial class MainWindow
         _configService.Save(_config);
         var name = (CnfSaveProfileBox.SelectedItem as ComboBoxItem)?.Content as string ?? "Default";
         CnfLog($"{CnfRunnerName}: the next Play uses the \"{name}\" save profile.");
+        UpdateCnfState();   // the Folder line names the profile's data
+        LoadCnfSettings();  // Game settings now show that profile's settings.ini, the one Play passes
     }
 
     /// <summary>Opens the Profiles page with this runner chosen.</summary>

@@ -266,6 +266,9 @@ public partial class MainWindow
         CnfOriginalFolderItems.IsVisible = CnfIsOriginal;
         CnfSetDefaultFolderButton.IsVisible = CnfIsOriginal && !string.IsNullOrWhiteSpace(_config.CnfFolder);
         CnfFolderText.Text = Localizer.T("Folder:") + " " + Win(CnfFolderPath);
+        // A save profile's data is elsewhere: say where the game settings and saves of the next Play are.
+        if (TryCnfGameData(out _) is { FromProfile: true } gameData)
+            CnfFolderText.Text += "\n" + Localizer.T("Game data:") + " " + Win(gameData.DataRoot);
         if (CnfView?.CnfOpenFolderButton is { } openFolder)
         {
             openFolder.IsEnabled = Directory.Exists(CnfFolderPath);
@@ -1234,8 +1237,8 @@ public partial class MainWindow
 
     private void CnfSetVodkaPs5Pro(bool enabled)
     {
-        var settings = Path.Combine(SaveProfilePaths.SelectedDataRoot(_config, CnfSaveProfileKey) ?? Path.Combine(CnfFolderPath, "data"), "settings.ini");
-        if (!File.Exists(settings))
+        var settings = RunnerGameData.ExistingSettingsFile(CnfGameData.DataRoot);
+        if (settings == null)
         {
             CnfLog("VODKA has no data/settings.ini yet; start it once to create game settings before applying the PS5 Pro preset.");
             return;
@@ -1279,7 +1282,8 @@ public partial class MainWindow
     {
         if (!CnfInstalled || _cnfRunning || _cnfBusy) return;
         string? saveDataRoot;
-        try { saveDataRoot = SaveProfilePaths.SelectedDataRoot(_config, CnfSaveProfileKey); }
+        // The same data the page's Game settings edit (CnfGameData): a selected profile is passed as LARP_DATA_DIR.
+        try { saveDataRoot = CnfGameData is { FromProfile: true } data ? data.DataRoot : null; }
         catch (Exception ex) when (ex is InvalidDataException or IOException) { CnfLog("ERROR: " + ex.Message); return; }
         if (ps5Pro && CnfActive != CnfRunner.Vodka && !CnfIsLmb) return;
         if (CnfActive == CnfRunner.Vodka)
@@ -1495,7 +1499,12 @@ public partial class MainWindow
     /// <summary>A runner's saves folder (data\TITLE_ID\saves), or null until the game has made it.</summary>
     private static string? CnfDefaultSavesIn(string folder) => FindSavesFolderIn(Path.Combine(folder, "data"));
 
-    private string? CnfSavesIn(string folder)
+    /// <summary>
+    /// The saves folder of the runner whose folder this is, in the data its game reads (<see cref="RunnerGameData"/>).
+    /// <paramref name="customRunnerId"/>: a custom runner that runs from this folder (VODKA Linux on CNF-Vodka); its own
+    /// save profile is used, not its base runner's.
+    /// </summary>
+    private string? CnfSavesIn(string folder, string? customRunnerId = null)
     {
         var key = string.Equals(folder, CnfOriginalFolder, StringComparison.OrdinalIgnoreCase) ? "original"
             : string.Equals(folder, CnfCommunityFolder, StringComparison.OrdinalIgnoreCase) ? "community"
@@ -1507,14 +1516,11 @@ public partial class MainWindow
             : string.Equals(folder, BogdyPackage.Root, StringComparison.OrdinalIgnoreCase) ? "victory-bogdy" : null;
         try
         {
-            return FindSavesFolderIn(key == null ? Path.Combine(folder, "data")
-                : SaveProfilePaths.SelectedDataRoot(_config, "cnf-" + key) ?? Path.Combine(folder, "data"));
+            return FindSavesFolderIn(key == null && customRunnerId == null ? Path.Combine(folder, "data")
+                : RunnerGameData.Resolve(_config, customRunnerId, key ?? "", folder).DataRoot);
         }
         catch (Exception ex) when (ex is InvalidDataException or IOException) { return null; }
     }
-
-    /// <summary>The saves folder of the runner that is shown.</summary>
-    private string? CnfSavesPath => CnfSavesIn(CnfFolderPath);
 
     /// <summary>
     /// Shows each runner's saves and mods folder on the Save and Mods pages. A mods folder is created once its runner is

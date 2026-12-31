@@ -21,7 +21,21 @@ public partial class MainWindow
     private string? _cnfRunningCustom;
 
     /// <summary>The save profile key of the shown runner: a custom runner's own id (as Library > Profiles has it), else "cnf-" + its key.</summary>
-    private string CnfSaveProfileKey => _cnfCustom?.Id ?? "cnf-" + CnfRunnerKey;
+    private string CnfSaveProfileKey => RunnerGameData.ProfileKey(_cnfCustom?.Id, CnfRunnerKey);
+
+    /// <summary>
+    /// Where the shown runner's game keeps its data: what its Folder line, Profile pill and Game settings show and
+    /// what Play passes (LARP_DATA_DIR). Throws as <see cref="SaveProfilePaths.SelectedDataRoot"/> does.
+    /// </summary>
+    private RunnerGameData.Target CnfGameData => RunnerGameData.Resolve(_config, _cnfCustom?.Id, CnfRunnerKey, CnfFolderPath);
+
+    /// <summary><see cref="CnfGameData"/>, or null (with the reason) when its selected profile is missing or unsafe.</summary>
+    private RunnerGameData.Target? TryCnfGameData(out string? error)
+    {
+        error = null;
+        try { return CnfGameData; }
+        catch (Exception ex) when (ex is InvalidDataException or IOException) { error = ex.Message; return null; }
+    }
 
     /// <summary>Opens the page of a custom runner based on VODKA or Vodka-RDNA. False when it is based on none.</summary>
     private bool CnfSelectCustom(RunnerProfile profile)

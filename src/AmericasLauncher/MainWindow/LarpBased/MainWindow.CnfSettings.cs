@@ -24,7 +24,8 @@ public partial class MainWindow
     private readonly List<Control> _cnfVodkaRows = new();   // VODKA's own picture options, shown for the VODKA family only
 
     /// <summary>The title's data folder (data\TITLE_ID), where settings.ini and saves are. Null until the game has made it.</summary>
-    private string? CnfTitleFolder() => CnfSavesPath is { } saves ? Path.GetDirectoryName(saves) : null;
+    /// <remarks>Resolved through <see cref="CnfGameData"/>, the data Play passes, never from the runner's folder alone.</remarks>
+    private string? CnfTitleFolder() => TryCnfGameData(out _) is { } data ? RunnerGameData.TitleFolder(data.DataRoot) : null;
 
     private void BuildCnfSettings()
     {
@@ -79,6 +80,11 @@ public partial class MainWindow
         var title = CnfTitleFolder();
         CnfPicturePanel.IsEnabled = title != null;
         CnfOtherExpander.IsEnabled = title != null;
+        if (TryCnfGameData(out var profileError) == null)
+        {
+            CnfSettingsStatusText.Text = profileError;
+            return;
+        }
         if (title == null)
         {
             CnfSettingsStatusText.Text = "Not found yet. Start CNF once, so its data\\TITLE_ID folder is made, then open this page again.";
