@@ -434,6 +434,33 @@ public sealed class RunnerService
     /// <summary>Running processes that were started from this runner's own built exe. The caller disposes them.</summary>
     private static List<Process> FindRunnerProcesses(RunnerProfile p) => Platform.FindRunnerProcesses(ExePath(p));
 
+    /// <summary>
+    /// The commit of <paramref name="remoteRef"/> in the lines of <c>git ls-remote</c> (which may list tags too), or ""
+    /// when it is not there.
+    /// </summary>
+    internal static string RemoteHead(IEnumerable<string> lsRemoteLines, string remoteRef) =>
+        lsRemoteLines.Select(l => l.Trim().Split('\t', 2))
+            .FirstOrDefault(c => c.Length == 2 && c[1] == remoteRef && c[0].Length >= 40 && c[0][..40].All(Uri.IsHexDigit))?[0][..40] ?? "";
+
+    /// <summary>
+    /// What the Runners page shows as a custom runner's installed version: the release tag it was installed from
+    /// (a release download, or VODKA Linux's checkout whose code is that release's), else the short commit it was
+    /// built from. "" when it is not installed or git cannot tell.
+    /// </summary>
+    public async Task<string> InstalledLabelAsync(RunnerProfile p, CancellationToken ct = default)
+    {
+        if (UsesRelease(p)) return ReadRelease(p)?.Tag ?? "";
+        if (!IsInstalled(p)) return "";
+        try
+        {
+            if (HasSource(p) && ReleaseBackedSource.Applies(SourceDir(p)) && await CustomSourceProblemAsync(p, ct) == null
+                && await ReleaseBackedSource.ReleaseOfHeadAsync(SourceDir(p), ct) is { } tag)
+                return tag;
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException) { }
+        return await GetSourceVersionAsync(p, ct);
+    }
+
     /// <summary>Short git revision of the installed source, or "" if unknown.</summary>
     public Task<string> GetInstalledVersionAsync(RunnerProfile p, CancellationToken ct = default) =>
         GetSourceVersionAsync(p, ct);
@@ -462,22 +489,25 @@ public sealed class RunnerService
             using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
             cts.CancelAfter(TimeSpan.FromSeconds(20));
 
-            var local = await GetHeadAsync(SourceDir(p), cts.Token, full: true);
+            var dir = SourceDir(p);
+            var local = await GetHeadAsync(dir, cts.Token, full: true);
             if (local == "") return UpdateStatus.Unknown;
 
+            var releaseBacked = ReleaseBackedSource.Applies(dir);
             var lines = new List<string>();
             var code = await ProcessRunner.RunAsync(
-                "git", $"ls-remote \"{p.GitUrl}\" {RemoteRef(p)}", null,
+                "git", $"ls-remote \"{p.GitUrl}\" {RemoteRef(p)}" + (releaseBacked ? " \"refs/tags/v*\"" : ""), null,
                 s => { lock (lines) lines.Add(s); }, cts.Token);
             if (code != 0) return UpdateStatus.Unknown;
 
-            string remote;
-            lock (lines)
-            {
-                remote = lines.Select(l => l.Trim())
-                    .FirstOrDefault(l => l.Length >= 40 && l[..40].All(Uri.IsHexDigit))?[..40] ?? "";
-            }
+            List<string> answer;
+            lock (lines) answer = lines.ToList();
+            var remote = RemoteHead(answer, RemoteRef(p));
             if (remote == "") return UpdateStatus.Unknown;
+            // VODKA Linux: a newer release, or new code; not commits that change only its docs and scripts.
+            if (releaseBacked)
+                return await ReleaseBackedSource.CheckAsync(dir, p.GitUrl, RemoteRef(p), local, remote,
+                    ReleaseBackedSource.RemoteReleaseTags(answer), cts.Token);
 
             return string.Equals(local, remote, StringComparison.OrdinalIgnoreCase)
                 ? UpdateStatus.UpToDate
@@ -529,9 +559,10 @@ public sealed class RunnerService
             using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
             cts.CancelAfter(TimeSpan.FromSeconds(15));
 
+            var releaseBacked = !UsesRelease(p) && !IsChannelRunner(p) && ReleaseBackedSource.Applies(SourceDir(p));
             var lines = new List<string>();
             var code = await ProcessRunner.RunAsync(
-                "git", $"ls-remote \"{p.GitUrl}\" {RemoteRef(p)}", null,
+                "git", $"ls-remote \"{p.GitUrl}\" {RemoteRef(p)}" + (releaseBacked ? " \"refs/tags/v*\"" : ""), null,
                 s => { lock (lines) lines.Add(s); }, cts.Token);
 
             if (code != 0)
@@ -567,14 +598,19 @@ public sealed class RunnerService
             }
 
             var local = await GetHeadAsync(SourceDir(p), cts.Token, full: true);
-            string remote;
-            lock (lines)
-            {
-                remote = lines.Select(l => l.Trim())
-                    .FirstOrDefault(l => l.Length >= 40 && l[..40].All(Uri.IsHexDigit))?[..40] ?? "";
-            }
+            List<string> answer;
+            lock (lines) answer = lines.ToList();
+            var remote = RemoteHead(answer, RemoteRef(p));
 
             if (local == "" || remote == "") return RunnerHealthState.Installed;
+            if (releaseBacked)
+                return await ReleaseBackedSource.CheckAsync(SourceDir(p), p.GitUrl, RemoteRef(p), local, remote,
+                        ReleaseBackedSource.RemoteReleaseTags(answer), cts.Token) switch
+                {
+                    UpdateStatus.UpToDate => RunnerHealthState.UpToDate,
+                    UpdateStatus.UpdateAvailable => RunnerHealthState.UpdateAvailable,
+                    _ => RunnerHealthState.Installed
+                };
             return string.Equals(local, remote, StringComparison.OrdinalIgnoreCase)
                 ? RunnerHealthState.UpToDate : RunnerHealthState.UpdateAvailable;
         }

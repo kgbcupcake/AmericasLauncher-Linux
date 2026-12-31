@@ -211,6 +211,12 @@ public sealed class RunnerProfile : INotifyPropertyChanged
     /// </summary>
     [JsonIgnore] public string? ListedDescription { get; set; }
 
+    /// <summary>
+    /// The installed version the Runners page shows beside the state: a release tag (v0.9.2-linux.6) or the short commit
+    /// it was built from. Found by the health check (RunnerService.InstalledLabelAsync), never saved.
+    /// </summary>
+    [JsonIgnore] public string InstalledLabel { get; set; } = "";
+
     /// <summary>The text under the name on the Runners page.</summary>
     [JsonIgnore] public string? CardNotes => ListedDescription ?? Notes;
 

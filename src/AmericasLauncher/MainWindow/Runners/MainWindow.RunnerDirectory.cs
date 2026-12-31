@@ -180,7 +180,9 @@ public partial class MainWindow
             var body = new StackPanel { Margin = new Thickness(12, 10, 12, 12), Spacing = 7 };
             body.Children.Add(new TextBlock
             {
-                Text = profile.StatusLabel.ToUpperInvariant(), FontSize = 10, FontWeight = FontWeight.SemiBold,
+                // As the launcher's own cards: "INSTALLED · v0.9.2-linux.6" (or the short commit it was built from).
+                Text = profile.StatusLabel.ToUpperInvariant() + (profile.InstalledLabel.Length > 0 && profile.IsHealthInstalled ? " · " + profile.InstalledLabel : ""),
+                FontSize = 10, FontWeight = FontWeight.SemiBold,
                 Foreground = ThemeBrush("AccentBrush")
             });
             // The repository is the link itself (no separate button that the card's width cut off).

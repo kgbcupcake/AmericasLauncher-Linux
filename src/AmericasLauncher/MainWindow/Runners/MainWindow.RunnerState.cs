@@ -129,6 +129,8 @@ public partial class MainWindow
 
             var status = await _runners.CheckForUpdateAsync(profile);
             if (ticket != _refreshCounter) return;
+            profile.InstalledLabel = await _runners.InstalledLabelAsync(profile);   // the card, rendered again below
+            if (ticket != _refreshCounter) return;
             SyncCardInstallState(profile, installed: true,
                 updateAvailable: status == UpdateStatus.UpdateAvailable || needsBuild,
                 checkedUpstream: status != UpdateStatus.Unknown);
@@ -235,6 +237,8 @@ public partial class MainWindow
         var tasks = _launchProfiles.Select(async p =>
         {
             var state = await _runners.CheckHealthAsync(p);
+            // After the check: it may have fetched the release tag that names what is installed.
+            var label = state == RunnerHealthState.NotInstalled ? "" : await _runners.InstalledLabelAsync(p);
             // Source already updated but not built yet: show it like an update (yellow).
             if (state == RunnerHealthState.UpToDate && BuiltVersion(p) is { } built)
             {
@@ -244,6 +248,7 @@ public partial class MainWindow
             }
             Dispatcher.UIThread.Invoke(() =>
             {
+                p.InstalledLabel = label;
                 p.HealthState = state;
                 if (Selected?.Id == p.Id)
                     UpdateRunnerLegendAndButtons(p);
