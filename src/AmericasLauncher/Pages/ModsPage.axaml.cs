@@ -36,17 +36,37 @@ public partial class ModsPage : UserControl
     {
         var text = ModSearchBox?.Text ?? "";
         if (PortwatchBrowserHost.IsVisible && PortwatchBrowserHost.Content is PortwatchBrowser portwatch) portwatch.SetSearch(text);
+        Gta6ModsSearchText.Text = text.Trim().Length > 0 ? $"Search \"{text.Trim()}\" on gta6-mods.fr" : "Search on gta6-mods.fr";
     }
 
     private static MainWindow? Host => MainWindow.Current;
 
-    // GTA6 Mods' tab is gone: gta6-mods.fr closed its catalog to apps (12/29/2026). PortWatch is the one catalog.
-    private void PortwatchSource_Click(object? sender, RoutedEventArgs e)
+    // Portwatch: the catalog the launcher installs from. GTA6 Mods: gta6-mods.fr closed its catalog to apps (12/29/2026),
+    // so its tab only sends the player to the site and installs a file they downloaded there.
+    private void PortwatchSource_Click(object? sender, RoutedEventArgs e) => ShowSource(portwatch: true);
+    private void Gta6ModsSource_Click(object? sender, RoutedEventArgs e) => ShowSource(portwatch: false);
+
+    private void ShowSource(bool portwatch)
     {
-        PortwatchBrowserHost.IsVisible = true;
-        PortwatchSourceButton.Classes.Set("Active", true);
+        PortwatchBrowserHost.IsVisible = portwatch;
+        Gta6ModsHost.IsVisible = !portwatch;
+        PortwatchSourceButton.Classes.Set("Active", portwatch);
+        Gta6ModsSourceButton.Classes.Set("Active", !portwatch);
         PushSearch();
     }
+
+    private const string Gta6ModsSite = "https://gta6-mods.fr/en/";
+
+    private void Gta6ModsOpen_Click(object? sender, RoutedEventArgs e) => ExternalLink.Open(Gta6ModsSite);
+
+    private void Gta6ModsSearch_Click(object? sender, RoutedEventArgs e)
+    {
+        var text = ModSearchBox?.Text?.Trim() ?? "";
+        ExternalLink.Open(text.Length > 0 ? Gta6ModsSite + "?s=" + Uri.EscapeDataString(text) : Gta6ModsSite);
+    }
+
+    /// <summary>Install local mod, with the runner picker under this button.</summary>
+    private void Gta6ModsInstall_Click(object? sender, RoutedEventArgs e) => Host?.LocalModInstall_Click(Gta6ModsInstallButton, e);
 
     private void CnfModsOpen_Click(object? sender, RoutedEventArgs e) => Host?.CnfModsOpen_Click(sender!, e);
     private void CnfCommunityModsOpen_Click(object? sender, RoutedEventArgs e) => Host?.CnfCommunityModsOpen_Click(sender!, e);

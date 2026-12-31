@@ -239,6 +239,12 @@ public partial class MainWindow
             OperatingSystem.IsLinux() ? ["*.zip", "*.tar.gz", "*.tgz", "*.dll", "*.asi", "*.luau"] : ["*.zip", "*.dll", "*.asi", "*.luau"],
             Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads"));
         if (string.IsNullOrEmpty(path)) return;
+        // A Real Miami Suite ZIP (installer/setup.json, bin, SHA256SUMS.txt): installed as its own installer would (MainWindow.RealFlorida.cs).
+        if (path.EndsWith(".zip", StringComparison.OrdinalIgnoreCase) && await Task.Run(() => RealFloridaSetup.IsPackage(path)))
+        {
+            await InstallRealFloridaPackAsync(build, button, path);
+            return;
+        }
         await RunLocalModAsync(build, button, null, async runner =>
         {
             var name = Path.GetFileName(path);
@@ -248,7 +254,11 @@ public partial class MainWindow
             var package = await Task.Run(() =>
             {
                 using var file = File.OpenRead(path);
-                if (file.Length is <= 0 or > 128L * 1024 * 1024) throw new InvalidDataException(Localizer.T("The file is empty or too large."));
+                // The same limit as a PortWatch release download (PortwatchClient.MaxBytes): VC Network 1.9.0 is 148 MB.
+                if (file.Length <= 0) throw new InvalidDataException(Localizer.T("The file is empty."));
+                if (file.Length > PortwatchClient.MaxBytes)
+                    throw new InvalidDataException(string.Format(Localizer.T("The file is too large ({0} MB). The launcher installs mod files of up to {1} MB."),
+                        file.Length / (1024 * 1024), PortwatchClient.MaxBytes / (1024 * 1024)));
                 return PortwatchPackage.Prepare(file, name, runner, CancellationToken.None);
             });
             return (package, name, Localizer.T("local file"), "");

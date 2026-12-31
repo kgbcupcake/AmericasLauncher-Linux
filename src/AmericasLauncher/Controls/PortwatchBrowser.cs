@@ -1357,7 +1357,11 @@ internal sealed class PortwatchBrowser : UserControl
             if (Path.GetExtension(name).ToLowerInvariant() is not (".zip" or ".dll" or ".asi" or ".luau"))
                 throw new InvalidDataException(T("Choose a .zip, .dll, .asi or .luau file."));
             await using var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, 81920, FileOptions.Asynchronous);
-            if (file.Length is <= 0 or > 128L * 1024 * 1024) throw new InvalidDataException(T("The file is empty or too large."));
+            // The same limit as a release download (PortwatchClient.MaxBytes): VC Network 1.9.0 is 148 MB.
+            if (file.Length <= 0) throw new InvalidDataException(T("The file is empty."));
+            if (file.Length > PortwatchClient.MaxBytes)
+                throw new InvalidDataException(string.Format(T("The file is too large ({0} MB). The launcher installs mod files of up to {1} MB."),
+                    file.Length / (1024 * 1024), PortwatchClient.MaxBytes / (1024 * 1024)));
             var hash = Convert.ToHexString(await System.Security.Cryptography.SHA256.HashDataAsync(file, token));
             file.Position = 0;
             var ready = await PrepareAsync(file, name, runner, build, token);

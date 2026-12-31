@@ -134,8 +134,24 @@ public partial class MainWindow
         }
 
         foreach (var found in PortwatchDetect.FindUnlisted(runner, claimed))
+        {
             entries.Add(new(null, "local:" + found.Name, found.Name, "Manually installed mod file in this runner's load folder.",
                 "Manual install", runner, found.Files, null));
+            foreach (var file in found.Files) claimed.Add(file);
+        }
+
+        // Mods that are only a folder (game data VISE loads, or a VISE package), matched to the catalog by name when it lists them.
+        foreach (var (found, package) in PortwatchDetect.FindFolders(runner, claimed, entries.Select(e => e.Name).Concat(entries.Select(e => e.ModId))))
+        {
+            var mod = _installedModsCatalog?.Mods.FirstOrDefault(m => m.BuiltIn == null && (PortwatchDetect.Key(m.Name) == PortwatchDetect.Key(found.Name)
+                || PortwatchDetect.Key(m.Repo.Split('/').Last()) == PortwatchDetect.Key(found.Name)));
+            if (mod != null && !installedKeys.Add(mod.Id)) continue;
+            entries.Add(mod != null
+                ? new(mod, mod.Id, mod.Name, mod.Description, "Detected in runner folder", runner, found.Files, null)
+                : new(null, "local:" + found.Name, found.Name,
+                    package ? "VISE package in this runner's packages folder." : "Folder in this runner's mods folder (game data that VISE loads).",
+                    "Manual install", runner, found.Files, null));
+        }
 
         // Some Windows installers use VODKA's own AppData folder, while this launcher keeps its VODKA runner
         // in CNF-Vodka. Show those files without claiming that this runner loads them or allowing an unsafe switch.
@@ -514,7 +530,7 @@ public partial class MainWindow
                 _portwatchBrowser?.ShowMod(catalogMod.Id, entry.Runner.Build);
             }));
         if (homestead)
-            items.Add(("Open Homestead setup", async () =>
+            items.Add(("Install / update Homestead…", async () =>
             {
                 await HomesteadInstallAsync();
                 RefreshInstalledModsCards();
@@ -535,7 +551,13 @@ public partial class MainWindow
                     RefreshInstalledModsCards();
                 }));
         }
-        if (!homestead) items.Add(("Remove", () => _ = RemoveInstalledModAsync(entry)));
+        if (homestead)
+            items.Add(("Remove", async () =>
+            {
+                await HomesteadRemoveAsync();
+                RefreshInstalledModsCards();
+            }));
+        else items.Add(("Remove", () => _ = RemoveInstalledModAsync(entry)));
         return items;
     }
 
@@ -650,7 +672,7 @@ public partial class MainWindow
                 ? "Only these detected mod files will be removed. Companion data and settings folders will remain."
                 : "Files changed since installation will be kept.";
             var question = $"Remove {entry.Name} from {entry.Runner.Name}?\n\n{note}\n\n"
-                + string.Join("\n", files.Select(Win));
+                + string.Join("\n", files.Take(20).Select(Win)) + (files.Count > 20 ? $"\n… and {files.Count - 20} more" : "");
             if (await LocBox.Show(question, "Remove mod", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
                 return;
 
@@ -660,9 +682,15 @@ public partial class MainWindow
                 return;
             }
 
-            var kept = await Task.Run(() => entry.Install != null
-                ? PortwatchInstalls.Remove(entry.Install)
-                : PortwatchDetect.Remove(new PortwatchFound(entry.ModId, entry.Runner.Build, entry.Runner.Name, files)));
+            var kept = await Task.Run(() =>
+            {
+                var left = entry.Install != null
+                    ? PortwatchInstalls.Remove(entry.Install)
+                    : PortwatchDetect.Remove(new PortwatchFound(entry.ModId, entry.Runner.Build, entry.Runner.Name, files));
+                // A folder mod (mods/BriansMarina): its folders go too once they are empty.
+                if (entry.Install == null) PortwatchDetect.RemoveEmptyFolders(files, entry.Runner);
+                return left;
+            });
             RefreshInstalledModsCards();
             _portwatchBrowser?.RefreshInstalled();
             InstalledModsStatus.Text = kept.Count == 0

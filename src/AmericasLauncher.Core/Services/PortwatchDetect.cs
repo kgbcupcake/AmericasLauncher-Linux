@@ -84,6 +84,48 @@ internal static class PortwatchDetect
     internal static List<LocalModFound> FindUnlisted(PortwatchRunner runner, ISet<string> claimed)
         => FindUnlistedFiles(Candidates(runner), claimed);
 
+    /// <summary>The most files a folder mod is read with: a guard for a huge or looping folder.</summary>
+    private const int MaxFolderFiles = 50000;
+
+    /// <summary>
+    /// Mods that are only a folder: game data in the runner's mods folder that VISE loads (Brian's Marina's
+    /// mods/BriansMarina/stream, sound replacements in mods/audio) and VISE packages in packages\ next to its exe. A folder
+    /// counts when none of its files is already claimed (an install record or a mod found by its files) and its name is
+    /// not that of a mod already listed (mods/Homestead beside homestead.dll belongs to Homestead).
+    /// </summary>
+    internal static List<(LocalModFound Mod, bool Package)> FindFolders(PortwatchRunner runner, ISet<string> claimed, IEnumerable<string> listedNames)
+    {
+        var known = new HashSet<string>(listedNames.Select(Key).Where(k => k.Length > 0));
+        foreach (var file in claimed) known.Add(Key(Path.GetFileNameWithoutExtension(file)));
+        var bin = Path.GetDirectoryName(runner.Exe);
+        var places = new List<(string? Dir, bool Package)> { (runner.Mods, false), (bin == null ? null : Path.Combine(bin, "packages"), true) };
+        var found = new List<(LocalModFound, bool)>();
+        foreach (var (dir, package) in places)
+        {
+            if (dir == null || !Directory.Exists(dir)) continue;
+            string[] folders;
+            try { folders = Directory.GetDirectories(dir); }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { continue; }
+            foreach (var folder in folders)
+            {
+                var name = Path.GetFileName(folder);
+                if (known.Contains(Key(name)) || new DirectoryInfo(folder).LinkTarget != null) continue;
+                List<string> files;
+                try
+                {
+                    files = Directory.EnumerateFiles(folder, "*", new EnumerationOptions { RecurseSubdirectories = true, AttributesToSkip = FileAttributes.ReparsePoint })
+                        .Take(MaxFolderFiles + 1).ToList();
+                }
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException) { continue; }
+                if (files.Count == 0 || files.Count > MaxFolderFiles) continue;
+                if (files.Any(f => claimed.Contains(f) || claimed.Contains(f.EndsWith(PortwatchModSwitches.DisabledSuffix, StringComparison.OrdinalIgnoreCase)
+                        ? f[..^PortwatchModSwitches.DisabledSuffix.Length] : PortwatchModSwitches.DisabledPath(f)))) continue;
+                found.Add((new LocalModFound(name, files), package));
+            }
+        }
+        return found;
+    }
+
     internal static List<LocalModFound> FindUnlistedInModsFolder(string folder, ISet<string> claimed)
         => FindUnlistedFiles(ModsFolderCandidates(folder), claimed);
 
@@ -118,6 +160,28 @@ internal static class PortwatchDetect
         "Leonida Exchange" => [Key("LeonidaExchange")],
         _ => []
     };
+
+    /// <summary>
+    /// Deletes the now empty folders the removed <paramref name="files"/> were in, up to (not including) the runner's mods,
+    /// packages, plugins and scripts folders.
+    /// </summary>
+    internal static void RemoveEmptyFolders(IEnumerable<string> files, PortwatchRunner runner)
+    {
+        var bin = Path.GetDirectoryName(runner.Exe);
+        var stops = new HashSet<string>(new[] { runner.Mods, bin, bin == null ? null : Path.Combine(bin, "packages"),
+            bin == null ? null : Path.Combine(bin, "plugins"), bin == null ? null : Path.Combine(bin, "scripts") }
+            .OfType<string>().Select(p => Path.GetFullPath(p).TrimEnd(Path.DirectorySeparatorChar)));
+        foreach (var dir in files.Select(Path.GetDirectoryName).OfType<string>().Distinct().OrderByDescending(d => d.Length))
+            for (var d = Path.GetFullPath(dir).TrimEnd(Path.DirectorySeparatorChar); !stops.Contains(d) && stops.Any(s => d.StartsWith(s + Path.DirectorySeparatorChar)); d = Path.GetDirectoryName(d)!)
+            {
+                try
+                {
+                    if (!Directory.Exists(d) || Directory.EnumerateFileSystemEntries(d).Any()) break;
+                    Directory.Delete(d);
+                }
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException) { break; }
+            }
+    }
 
     /// <summary>Deletes the files found for a mod. Returns those that could not be deleted.</summary>
     internal static List<string> Remove(PortwatchFound found)

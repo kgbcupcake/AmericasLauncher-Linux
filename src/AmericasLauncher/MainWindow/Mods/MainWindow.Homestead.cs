@@ -7,11 +7,12 @@ using AmericasLauncher.Services;
 namespace AmericasLauncher;
 
 /// <summary>
-/// Mods > Homestead: the launcher downloads the creator's release for the player (never a copy of its own: the licence
-/// allows downloading it from the creator, not passing it on), checks it against SHA256SUMS.txt, unpacks it and opens the
-/// creator's own setup app, Homestead.exe, which installs, updates and removes Homestead. On Linux the setup runs through
-/// the same Wine prefix as the runners, so it finds them where it looks; it needs Microsoft's WebView2 runtime there,
-/// which the launcher offers to install first. The card shows the runners whose mods folder has Homestead (HomesteadStart.dll, or homestead.dll from RC17 on).
+/// Mods > Homestead: the launcher downloads the mod's release ZIP from the creator's page (never a copy of its own: the
+/// licence allows downloading it from the creator, not passing it on), checks it against the release's SHA256SUMS.txt
+/// and every file against the ZIP's own MANIFEST.txt, and puts it into the runner's mods folder as the creator's
+/// installer does (Services/HomesteadFiles.cs). No setup window, PowerShell or WebView2 is involved, so it works the
+/// same under Wine. Update installs a newer release over it; Delete takes out the files its list names (homes and
+/// settings are in the saves and stay). The card shows the runners whose mods folder has Homestead.
 /// </summary>
 public partial class MainWindow
 {
@@ -22,28 +23,11 @@ public partial class MainWindow
 
     private void BuildHomesteadCard()
     {
-        // On Linux Homestead is unpacked on the prefix's C: drive: its setup refuses paths through Wine's other drives.
-        if (Platforms.Current is LinuxPlatform linux)
-        {
-            var inPrefix = HomesteadPackage.PrefixRoot(linux.Prefix);
-            // Downloads from before (outside the prefix, then C:\AmericasLauncher): same drive, so a rename.
-            foreach (var old in new[] { Path.Combine(Paths.Root, "homestead"), Path.Combine(linux.Prefix, "drive_c", "AmericasLauncher", "Homestead") })
-                try
-                {
-                    if (Directory.Exists(old) && !Directory.Exists(inPrefix))
-                    {
-                        Directory.CreateDirectory(Path.GetDirectoryName(inPrefix)!);
-                        Directory.Move(old, inPrefix);
-                    }
-                }
-                catch (Exception e) when (e is IOException or UnauthorizedAccessException) { /* it is downloaded again */ }
-            HomesteadPackage.Root = inPrefix;
-        }
         _homestead = BuildModCard(HomesteadTitle,
-            "Buy, furnish and sell 13 homes in single-player free roam (by svnvs). Install downloads the newest release from the creator's page, checks its SHA-256 and opens Homestead's own setup, where you pick the runner and your saves. " +
-            "Update does the same with a newer release; Delete opens the setup to remove it (Installation > Uninstall Homestead). On Linux the setup runs in the runners' Wine prefix and needs Microsoft WebView2 there, which Install offers to add.",
-            HomesteadPackage.InstallerPageUrl, HomesteadInstallAsync, HomesteadInstallAsync, HomesteadOpenSetupAsync,
-            "Release candidate: back up your saves first. Tested by its creator with Vodka 0.7.6/0.7.7, Vodka RDNA 1.4.1 and VIctory Bogdy 2.5.0; in Vodka, turn on Native mods.");
+            "Buy, furnish and sell homes in single-player free roam (by svnvs). Install downloads the newest release from the creator's page, checks it against its SHA-256 and every file against Homestead's own list, and puts it into the runner's mods folder, as Homestead's installer does. " +
+            "Update installs a newer release over it; Delete takes Homestead's files out again. Your homes and settings are in your saves and stay.",
+            HomesteadPackage.PageUrl, HomesteadInstallAsync, HomesteadInstallAsync, HomesteadRemoveAsync,
+            "Back up your saves first. In Vodka, turn on Native mods.");
         _modRefreshers.Add(RefreshHomestead);
         RefreshHomestead();
     }
@@ -74,17 +58,13 @@ public partial class MainWindow
     {
         if (_homestead == null) return;
         var installed = HomesteadInstalled();
-        var downloaded = HomesteadPackage.DownloadedTag;
         _homestead.Install.IsEnabled = !_homesteadBusy;
-        _homestead.Update!.IsEnabled = !_homesteadBusy && (installed.Count > 0 || downloaded != null);
-        _homestead.Delete.IsEnabled = !_homesteadBusy && HomesteadPackage.DownloadedSetup != null;
-        _homestead.Delete.Content = Localizer.T("Open setup");
+        _homestead.Update!.IsEnabled = !_homesteadBusy && installed.Count > 0;
+        _homestead.Delete.IsEnabled = !_homesteadBusy && installed.Count > 0;
         _homestead.Runners.Text = installed.Count == 0 ? Localizer.T("Not installed for any runner.")
-            : string.Format(Localizer.T("Installed for: {0}"), string.Join(", ", installed.Select(t => t.Name)));
-        _homestead.Status.Text = _homesteadBusy ? Localizer.T("Working...")
-            : downloaded == null ? ModLatestText(null, _homesteadLatest)
-            : string.Format(Localizer.T("Setup downloaded: {0}"), downloaded) + (_homesteadLatest != null && !string.Equals(_homesteadLatest, downloaded, StringComparison.OrdinalIgnoreCase)
-                ? "  ·  " + string.Format(Localizer.T("Latest version: {0}"), _homesteadLatest) : "");
+            : string.Format(Localizer.T("Installed for: {0}"), string.Join(", ", installed.Select(t =>
+                HomesteadFiles.InstalledVersion(t.ModsDir) is { } version ? $"{t.Name} ({version})" : t.Name)));
+        _homestead.Status.Text = _homesteadBusy ? Localizer.T("Working...") : ModLatestText(null, _homesteadLatest);
         _homestead.Status.IsVisible = _homestead.Status.Text.Length > 0;
     }
 
@@ -110,121 +90,35 @@ public partial class MainWindow
         var target = runners.First(r => r.Target == picked.Target);
         _homesteadBusy = true;
         RefreshHomestead();
-        string? setup = null;
+        void Note(string text) => Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+        {
+            _homestead!.Status.Text = text;
+            _homestead.Status.IsVisible = true;
+        });
+        var work = Directory.CreateTempSubdirectory("AmericasLauncher-homestead-").FullName;
         try
         {
-            var release = HomesteadPackage.NewestInstaller(await GetJsonAsync(HomesteadPackage.InstallerReleasesApi))
-                          ?? throw new InvalidDataException("No Homestead installer release with Homestead.exe and SHA256SUMS.txt was found.");
+            var release = HomesteadFiles.NewestMod(await GetJsonAsync(HomesteadPackage.ReleasesApi))
+                          ?? throw new InvalidDataException("No Homestead release with its ZIP and SHA256SUMS.txt was found on the creator's page.");
             _homesteadLatest = release.Tag;
-            if (!string.Equals(HomesteadPackage.DownloadedTag, release.Tag, StringComparison.OrdinalIgnoreCase) || HomesteadPackage.DownloadedSetup == null)
-            {
-                var ask = string.Format(Localizer.T("Download Homestead {0} ({1} MB) from {2}?"), release.Tag, release.Size / (1024 * 1024), HomesteadPackage.InstallerPageUrl)
-                    + (release.Prerelease ? "\n\n" + Localizer.T("This is a release candidate. Back up your saves before you play with it.") : "")
-                    + "\n\n" + Localizer.T("The launcher checks it against the release's SHA-256 and then opens Homestead's own setup, where you pick the runner and your saves.");
-                if (await LocBox.Show(ask, HomesteadTitle, MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
-                setup = await HomesteadPackage.DownloadAsync(SharedHttp, release, CnfLog, note => Avalonia.Threading.Dispatcher.UIThread.Post(() =>
-                {
-                    _homestead!.Status.Text = Localizer.T("Downloading Homestead...") + "  " + note;
-                    _homestead.Status.IsVisible = true;
-                }));
-                CnfLog($"Homestead {release.Tag} downloaded to {Path.GetDirectoryName(setup)}.");
-            }
-            else setup = HomesteadPackage.DownloadedSetup;
-        }
-        catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException
-                                      or System.Net.Http.HttpRequestException or TaskCanceledException or System.Text.Json.JsonException)
-        {
-            await LocBox.Show(Localizer.T("Homestead was not downloaded:") + " " + ex.Message, HomesteadTitle, MessageBoxButton.OK, MessageBoxImage.Warning);
-            return;
-        }
-        finally
-        {
-            _homesteadBusy = false;
-            RefreshHomestead();
-        }
-        if (setup != null) await HomesteadRunSetupAsync(setup, target);
-    }
-
-    private async Task HomesteadOpenSetupAsync()
-    {
-        if (HomesteadPackage.DownloadedSetup is { } setup) await HomesteadRunSetupAsync(setup);
-    }
-
-    /// <summary>
-    /// Opens the creator's setup app. On Linux it runs in the runners' Wine prefix with WebView2 there: the prefix's own
-    /// install if it has one, else Microsoft's Fixed Version runtime the launcher unpacks into the prefix, which the setup
-    /// is pointed at (WEBVIEW2_BROWSER_EXECUTABLE_FOLDER). WebView2 runs in Windows 7 mode there, as winetricks sets it
-    /// (Wine bug 58921).
-    /// </summary>
-    private async Task HomesteadRunSetupAsync(string setup, (ModTarget Target, string Kind)? runner = null)
-    {
-        if (_homesteadBusy) return;
-        if (ModInstallBusy)
-        {
-            await LocBox.Show("Close the game first: Homestead's setup must not run while the game does.", HomesteadTitle, MessageBoxButton.OK, MessageBoxImage.Information);
-            return;
-        }
-        if (runner is { } r)
-        {
-            // The setup cannot be told the folder, so the player gets it ready to paste.
-            // The setup searches only where the official launchers install, so it may not list the runner: the folder
-            // is copied for the player to paste in its Select Folder window (Wine's, so pasting is the easy way).
-            var folder = Win(r.Target.RootDir);
-            try { if (Clipboard != null) await Clipboard.SetTextAsync(folder); }
-            catch (Exception) { /* no clipboard: the path is shown below */ }
-            await LocBox.Show(string.Format(Localizer.T("Homestead's setup opens next. Choose Next and pick {0} if it is listed. If not, choose Browse for a game, click File name in the Select Folder window, paste this folder (it is copied) and choose Open:"), r.Kind)
-                + "\n\n" + folder + "\n\n" + Localizer.T("Then choose Install Homestead. Start the game from this launcher afterwards, so it uses the game path Homestead checks."),
+            var current = HomesteadFiles.InstalledVersion(target.Target.ModsDir);
+            var ask = string.Format(Localizer.T("Install Homestead {0} ({1} MB) from {2} for {3}?"), release.Tag, release.Size / (1024 * 1024), HomesteadPackage.PageUrl, target.Target.Name)
+                + (current != null ? "\n\n" + string.Format(Localizer.T("It replaces Homestead {0} there. Your homes and settings are in your saves and stay."), current) : "")
+                + (release.Prerelease ? "\n\n" + Localizer.T("This is a release candidate. Back up your saves before you play with it.") : "")
+                + "\n\n" + Localizer.T("Close the game first. The launcher checks the download against the release's SHA-256 and every file against Homestead's own list before it changes the mods folder.");
+            if (await LocBox.Show(ask, HomesteadTitle, MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+            var zip = await HomesteadFiles.DownloadAsync(SharedHttp, release, work, CnfLog, note => Note(Localizer.T("Downloading Homestead...") + "  " + note));
+            var mods = target.Target.ModsDir;
+            var version = await Task.Run(() => HomesteadFiles.Install(zip, mods, note => Note(Localizer.T(note))));
+            CnfLog($"Homestead {version} installed into {mods}.");
+            WriteHomesteadVodkaSettings();
+            await LocBox.Show(string.Format(Localizer.T("Homestead {0} is installed for {1}. Start the game, pause in free roam and choose Homestead (or press H)."), version, target.Target.Name),
                 HomesteadTitle, MessageBoxButton.OK, MessageBoxImage.Information);
         }
-        _homesteadBusy = true;
-        RefreshHomestead();
-        var work = Directory.CreateTempSubdirectory("AmericasLauncher-homestead-run-").FullName;
-        var opened = false;
-        try
+        catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or InvalidOperationException
+                                      or System.Net.Http.HttpRequestException or TaskCanceledException or System.Text.Json.JsonException)
         {
-            var env = new Dictionary<string, string?>
-            {
-                // Chromium-based WebView2 is steadier under Wine without its GPU process and sandbox.
-                ["WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS"] = "--disable-gpu --no-sandbox",
-            };
-            if (Platforms.Current is LinuxPlatform linux)
-            {
-                if (!HomesteadPackage.HasWebView2(linux.Prefix))
-                {
-                    var runtime = HomesteadPackage.FixedRuntimeFolder(linux.Prefix) ?? await HomesteadWebView2Async(linux.Prefix);
-                    if (runtime == null) return;
-                    env["WEBVIEW2_BROWSER_EXECUTABLE_FOLDER"] = Win(runtime);
-                }
-                // Vodka's settings for its runners, as Vodka's own launcher writes them: the setup reads them.
-                var roaming = Path.Combine(linux.Prefix, "drive_c", "users", "steamuser", "AppData", "Roaming");
-                // The game as Homestead must see it: its hard-link copy on C: (GameMirror), as VODKA then starts it.
-                var mirror = GameMirror.Sync(linux.Prefix, _config.GameFolder, CnfLog);
-                foreach (var (target, kind) in HomesteadRunners().Where(x => HomesteadPackage.VodkaSettingsApp(x.Kind) != null))
-                {
-                    var gameDirFile = Path.Combine(target.RootDir, "game-dir.txt");
-                    var gameDir = mirror != null ? Win(mirror) : File.Exists(gameDirFile) ? File.ReadAllText(gameDirFile).Trim() : Win(_config.GameFolder);
-                    try
-                    {
-                        if (gameDir.Length > 0 && HomesteadPackage.WriteVodkaSettings(roaming, kind, gameDir,
-                                Win(Path.Combine(target.RootDir, "vodka.exe")), Win(Path.Combine(target.RootDir, "data"))))
-                            CnfLog($"Homestead: wrote {kind}'s launcher settings (game, saves, native mods on) for its setup.");
-                        else if (mirror != null && HomesteadPackage.PointVodkaGame(roaming, kind, Win(_config.GameFolder), Win(mirror)))
-                            CnfLog($"Homestead: {kind}'s settings now name the game's copy on C: ({Win(mirror)}).");
-                    }
-                    catch (Exception e) when (e is IOException or UnauthorizedAccessException) { CnfLog($"Homestead: {kind}'s settings not written: {e.Message}"); }
-                }
-                // WebView2 in Windows 7 mode (Wine bug 58921, as winetricks sets it), then the setup app itself.
-                await HomesteadWine7Async(work);
-                CnfLog("Opening Homestead's setup: " + setup);
-                opened = true;
-                await RunModScriptAsync(HomesteadTitle + " setup", new ModScript(setup, [], Path.GetDirectoryName(setup)!, env));
-            }
-            else
-            {
-                CnfLog("Opening Homestead's setup: " + setup);
-                opened = true;
-                await RunModScriptAsync(HomesteadTitle + " setup", new ModScript(setup, [], Path.GetDirectoryName(setup)!, env));
-            }
+            await LocBox.Show(Localizer.T("Homestead was not installed:") + " " + ex.Message, HomesteadTitle, MessageBoxButton.OK, MessageBoxImage.Warning);
         }
         finally
         {
@@ -234,13 +128,64 @@ public partial class MainWindow
             RefreshHomestead();
             RefreshRunnerModCards();
         }
-        if (opened && runner is { } done)
+    }
+
+    /// <summary>Delete: takes Homestead's listed files, its list and its log out of one runner's mods folder.</summary>
+    private async Task HomesteadRemoveAsync()
+    {
+        if (_homesteadBusy) return;
+        if (ModInstallBusy)
         {
-            var installed = HomesteadPackage.IsInstalledIn(done.Target.ModsDir);
-            await LocBox.Show(installed
-                    ? string.Format(Localizer.T("Homestead is installed for {0}. Start the game, pause in free roam and choose Homestead (or press H)."), done.Target.Name)
-                    : string.Format(Localizer.T("Homestead's setup closed without installing for {0} (no {1} in its mods folder). Open setup again to finish, or see the setup's Help."), done.Target.Name, HomesteadPackage.ModDll),
-                HomesteadTitle, MessageBoxButton.OK, installed ? MessageBoxImage.Information : MessageBoxImage.Warning);
+            await LocBox.Show("Wait for the current operation or game to finish.", HomesteadTitle, MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+        var installed = HomesteadInstalled();
+        if (installed.Count == 0) return;
+        var choice = await AskModInstallAsync("Remove " + HomesteadTitle, installed, ask: "Which runner should Homestead be removed from?");
+        if (choice is not { } picked) return;
+        if (await LocBox.Show(string.Format(Localizer.T("Remove Homestead from {0}? Its files in the mods folder are deleted. Your homes and settings are in your saves and stay."), picked.Target.Name),
+                HomesteadTitle, MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
+        _homesteadBusy = true;
+        RefreshHomestead();
+        try
+        {
+            await Task.Run(() => HomesteadFiles.Remove(picked.Target.ModsDir));
+            CnfLog($"Homestead removed from {picked.Target.ModsDir}.");
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            await LocBox.Show(Localizer.T("Homestead was not removed:") + " " + ex.Message, HomesteadTitle, MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+        finally
+        {
+            _homesteadBusy = false;
+            RefreshHomestead();
+            RefreshRunnerModCards();
+        }
+    }
+
+    /// <summary>
+    /// Linux: the settings Vodka's own launcher would have written for its runners (game, saves, native mods on), which
+    /// Homestead reads to find the saves, naming the game's hard-link copy on C: (GameMirror) that Homestead checks.
+    /// </summary>
+    private void WriteHomesteadVodkaSettings()
+    {
+        if (Platforms.Current is not LinuxPlatform linux) return;
+        var roaming = Path.Combine(linux.Prefix, "drive_c", "users", "steamuser", "AppData", "Roaming");
+        var mirror = GameMirror.Sync(linux.Prefix, _config.GameFolder, CnfLog);
+        foreach (var (target, kind) in HomesteadRunners().Where(x => HomesteadPackage.VodkaSettingsApp(x.Kind) != null))
+        {
+            var gameDirFile = Path.Combine(target.RootDir, "game-dir.txt");
+            var gameDir = mirror != null ? Win(mirror) : File.Exists(gameDirFile) ? File.ReadAllText(gameDirFile).Trim() : Win(_config.GameFolder);
+            try
+            {
+                if (gameDir.Length > 0 && HomesteadPackage.WriteVodkaSettings(roaming, kind, gameDir,
+                        Win(Path.Combine(target.RootDir, "vodka.exe")), Win(Path.Combine(target.RootDir, "data"))))
+                    CnfLog($"Homestead: wrote {kind}'s launcher settings (game, saves, native mods on).");
+                else if (mirror != null && HomesteadPackage.PointVodkaGame(roaming, kind, Win(_config.GameFolder), Win(mirror)))
+                    CnfLog($"Homestead: {kind}'s settings now name the game's copy on C: ({Win(mirror)}).");
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { CnfLog($"Homestead: {kind}'s settings not written: {e.Message}"); }
         }
     }
 
@@ -262,19 +207,6 @@ public partial class MainWindow
             // Not fatal: the setup may still run without it.
         }
     }
-
-    /// <summary>
-    /// Offers to put Microsoft's WebView2 Fixed Version runtime into the prefix (downloaded from Microsoft, unpacked with
-    /// cabextract or 7z). Returns its msedgewebview2.exe folder, or null.
-    /// </summary>
-    private Task<string?> HomesteadWebView2Async(string prefix) => WebView2IntoPrefixAsync(prefix, HomesteadTitle,
-        Localizer.T("Homestead's setup needs Microsoft WebView2, which the runners' Wine prefix does not have yet. Add it now? The launcher downloads Microsoft's WebView2 runtime (about 450 MB, once) from microsoft.com and unpacks it into the prefix.")
-        + "\n\n" + Localizer.T("WebView2 does not always work under Wine. If the setup window stays empty, Homestead cannot be set up on this PC yet."),
-        text => Avalonia.Threading.Dispatcher.UIThread.Post(() =>
-        {
-            _homestead!.Status.Text = text;
-            _homestead.Status.IsVisible = true;
-        }));
 
     /// <summary>
     /// Puts Microsoft's WebView2 Fixed Version runtime into the prefix, with progress to <paramref name="note"/>.

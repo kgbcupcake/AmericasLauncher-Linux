@@ -8,97 +8,99 @@ namespace AmericasLauncher.Core.Tests;
 public sealed class HomesteadPackageTests
 {
     private const string Dl = "https://git.gtahub.st/seven/homestead/releases/download/";
-    private const string InstallerDl = "https://git.gtahub.st/seven/homestead-installer/releases/download/";
-
     private static string Asset(string name, string url, long size = 1000) => $$"""{"name":"{{name}}","size":{{size}},"browser_download_url":"{{url}}"}""";
 
     private static string Release(string tag, bool pre, params string[] assets) =>
         $$"""{"tag_name":"{{tag}}","draft":false,"prerelease":{{(pre ? "true" : "false")}},"assets":[{{string.Join(",", assets)}}]}""";
 
     [Fact]
-    public void Current_standalone_installer_is_selected_from_its_own_repository()
+    public void The_newest_release_with_the_mod_zip_and_sums_is_picked_not_the_pengvin_zip()
     {
-        var json = "[" + Release("app-v1.2.0", false,
-                       Asset("Homestead.exe", InstallerDl + "app-v1.2.0/Homestead.exe", 6291456),
-                       Asset("SHA256SUMS.txt", InstallerDl + "app-v1.2.0/SHA256SUMS.txt"))
-                   + "," + Release("app-v1.1.0", false,
-                       Asset("Homestead.exe", InstallerDl + "app-v1.1.0/Homestead.exe", 6000000),
-                       Asset("SHA256SUMS.txt", InstallerDl + "app-v1.1.0/SHA256SUMS.txt")) + "]";
-
-        var release = HomesteadPackage.NewestInstaller(JsonDocument.Parse(json).RootElement);
-
-        Assert.NotNull(release);
-        Assert.Equal("app-v1.2.0", release!.Tag);
-        Assert.Equal("Homestead.exe", release.ZipName);
-        Assert.True(release.IsSetup);
-        Assert.Null(HomesteadPackage.NewestInstaller(JsonDocument.Parse("[" + Release("app-v1.3.0", false,
-            Asset("Homestead.exe", Dl + "app-v1.3.0/Homestead.exe", 1000),
-            Asset("SHA256SUMS.txt", InstallerDl + "app-v1.3.0/SHA256SUMS.txt")) + "]").RootElement));
+        var json = "[" + Release("v0.6.0", false,
+                       Asset("Homestead-0.6.0-pengvin.zip", Dl + "v0.6.0/Homestead-0.6.0-pengvin.zip"),
+                       Asset("Homestead-0.6.0.zip", Dl + "v0.6.0/Homestead-0.6.0.zip", 52_000_000),
+                       Asset("SHA256SUMS.txt", Dl + "v0.6.0/SHA256SUMS.txt"))
+                   + "," + Release("v0.5.8", false,
+                       Asset("Homestead-0.5.8.zip", Dl + "v0.5.8/Homestead-0.5.8.zip"),
+                       Asset("SHA256SUMS.txt", Dl + "v0.5.8/SHA256SUMS.txt")) + "]";
+        var r = HomesteadFiles.NewestMod(JsonDocument.Parse(json).RootElement)!;
+        Assert.Equal(("v0.6.0", "Homestead-0.6.0.zip", 52_000_000L, false), (r.Tag, r.ZipName, r.Size, r.Prerelease));
+        Assert.Equal(Dl + "v0.6.0/SHA256SUMS.txt", r.SumsUrl);
     }
 
     [Fact]
-    public void The_newest_release_with_one_windows_zip_and_sums_is_picked()
+    public void A_release_without_sums_or_from_another_site_is_skipped()
     {
-        var json = "[" + Release("v0.2.0-rc.13", true,
-                       Asset("Homestead-0.2.0-rc.13-windows-x64.zip", Dl + "v0.2.0-rc.13/Homestead-0.2.0-rc.13-windows-x64.zip", 84257282),
-                       Asset("SHA256SUMS.txt", Dl + "v0.2.0-rc.13/SHA256SUMS.txt"))
-                   + "," + Release("v0.2.0-rc.11", true,
-                       Asset("Homestead-0.2.0-rc.11-windows-x64-1-setup.zip", Dl + "v0.2.0-rc.11/a.zip"),
-                       Asset("SHA256SUMS.txt", Dl + "v0.2.0-rc.11/SHA256SUMS.txt")) + "]";
+        var json = "[" + Release("v0.7.0", false, Asset("Homestead-0.7.0.zip", Dl + "v0.7.0/Homestead-0.7.0.zip"))
+                   + "," + Release("v0.6.1", false,
+                       Asset("Homestead-0.6.1.zip", "https://evil.example/seven/homestead/releases/download/v0.6.1/Homestead-0.6.1.zip"),
+                       Asset("SHA256SUMS.txt", Dl + "v0.6.1/SHA256SUMS.txt"))
+                   + "," + Release("v0.6.0", false,
+                       Asset("Homestead-0.6.0.zip", Dl + "v0.6.0/Homestead-0.6.0.zip"),
+                       Asset("SHA256SUMS.txt", Dl + "v0.6.0/SHA256SUMS.txt")) + "]";
+        Assert.Equal("v0.6.0", HomesteadFiles.NewestMod(JsonDocument.Parse(json).RootElement)!.Tag);
+    }
 
-        var r = HomesteadPackage.Newest(JsonDocument.Parse(json).RootElement);
+    private static string Sha(string text) =>
+        Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(text))).ToLowerInvariant();
 
-        Assert.NotNull(r);
-        Assert.Equal("v0.2.0-rc.13", r!.Tag);
-        Assert.Equal(84257282, r.Size);
-        Assert.True(r.Prerelease);
+    /// <summary>A release ZIP as Homestead publishes it: its files and Homestead/MANIFEST.txt listing them.</summary>
+    private static string ModZip(string folder, string version, Dictionary<string, string> files, string? tamper = null)
+    {
+        var manifest = $"Homestead {version} | abc123\n" + string.Concat(files.Select(f =>
+            $"{Sha(f.Value)} {System.Text.Encoding.UTF8.GetByteCount(f.Value),10}  {f.Key}\n"));
+        var path = Path.Combine(folder, $"Homestead-{version}.zip");
+        using var zip = System.IO.Compression.ZipFile.Open(path, System.IO.Compression.ZipArchiveMode.Create);
+        foreach (var (name, text) in files.Append(new("Homestead/MANIFEST.txt", manifest)))
+            using (var w = new StreamWriter(zip.CreateEntry(name).Open()))
+                w.Write(name == tamper ? text + "!" : text);
+        return path;
     }
 
     [Fact]
-    public void From_rc17_on_the_setup_app_is_downloaded_on_its_own()
+    public void An_update_replaces_the_listed_files_drops_old_ones_and_keeps_the_players()
     {
-        // As the creator's page lists them on 2026-12-18: RC17 and RC18 have no Windows zip any more, only the setup
-        // app beside the mod's zip; app-v1.0.0 is the app alone, without sums.
-        var json = "[" + Release("v0.2.0-rc.18", false,
-                       Asset("Homestead-0.2.0-rc.18.zip", Dl + "v0.2.0-rc.18/Homestead-0.2.0-rc.18.zip", 65949209),
-                       Asset("Homestead.exe", Dl + "v0.2.0-rc.18/Homestead.exe", 6140928),
-                       Asset("phone.jpg", Dl + "v0.2.0-rc.18/phone.jpg"),
-                       Asset("SHA256SUMS.txt", Dl + "v0.2.0-rc.18/SHA256SUMS.txt"),
-                       Asset("THIRD-PARTY.txt", Dl + "v0.2.0-rc.18/THIRD-PARTY.txt"))
-                   + "," + Release("v0.2.0-rc.16", false,
-                       Asset("Homestead-0.2.0-rc.16-windows-x64.zip", Dl + "v0.2.0-rc.16/Homestead-0.2.0-rc.16-windows-x64.zip", 72322969),
-                       Asset("Homestead-0.2.0-rc.16.zip", Dl + "v0.2.0-rc.16/Homestead-0.2.0-rc.16.zip"),
-                       Asset("Homestead.exe", Dl + "v0.2.0-rc.16/Homestead.exe", 6140928),
-                       Asset("SHA256SUMS.txt", Dl + "v0.2.0-rc.16/SHA256SUMS.txt"))
-                   + "," + Release("app-v1.0.0", false, Asset("Homestead.exe", Dl + "app-v1.0.0/Homestead.exe")) + "]";
+        var root = Directory.CreateTempSubdirectory("al-hsinstall-").FullName;
+        try
+        {
+            var mods = Path.Combine(root, "mods");
+            var v1 = ModZip(root, "0.5.0", new() { ["homestead.dll"] = "dll 1", ["Homestead/a.tsv"] = "a1", ["Homestead/old.tsv"] = "old" });
+            Assert.Equal("0.5.0", HomesteadFiles.Install(v1, mods));
+            Assert.True(HomesteadPackage.IsInstalledIn(mods));
+            File.WriteAllText(Path.Combine(mods, "Homestead", "homestead.log"), "log");
+            File.WriteAllText(Path.Combine(mods, "Other.asi"), "another mod");
 
-        var r = HomesteadPackage.Newest(JsonDocument.Parse(json).RootElement);
+            var v2 = ModZip(root, "0.6.0", new() { ["homestead.dll"] = "dll 2", ["Homestead/a.tsv"] = "a2", ["Homestead/new.tsv"] = "new" });
+            Assert.Equal("0.6.0", HomesteadFiles.Install(v2, mods));
+            Assert.Equal("0.6.0", HomesteadFiles.InstalledVersion(mods));
+            Assert.Equal("dll 2", File.ReadAllText(Path.Combine(mods, "homestead.dll")));
+            Assert.Equal("a2", File.ReadAllText(Path.Combine(mods, "Homestead", "a.tsv")));
+            Assert.True(File.Exists(Path.Combine(mods, "Homestead", "new.tsv")));
+            Assert.False(File.Exists(Path.Combine(mods, "Homestead", "old.tsv")));      // only the old list named it
+            Assert.True(File.Exists(Path.Combine(mods, "Homestead", "homestead.log"))); // no list names it
 
-        Assert.NotNull(r);
-        Assert.Equal("v0.2.0-rc.18", r!.Tag);
-        Assert.Equal("Homestead.exe", r.ZipName);
-        Assert.True(r.IsSetup);
-        Assert.Equal(6140928, r.Size);
-
-        // RC16 still has its Windows zip, which is what is unpacked for it.
-        var rc16 = HomesteadPackage.Newest(JsonDocument.Parse("[" + json[(json.IndexOf("},{\"tag_name\":\"v0.2.0-rc.16") + 2)..]).RootElement);
-        Assert.Equal("Homestead-0.2.0-rc.16-windows-x64.zip", rc16!.ZipName);
-        Assert.False(rc16.IsSetup);
+            HomesteadFiles.Remove(mods);
+            Assert.False(HomesteadPackage.IsInstalledIn(mods));
+            Assert.False(Directory.Exists(Path.Combine(mods, "Homestead")));
+            Assert.True(File.Exists(Path.Combine(mods, "Other.asi")));
+        }
+        finally { Directory.Delete(root, recursive: true); }
     }
 
     [Fact]
-    public void A_release_without_sums_or_in_split_zips_or_from_another_site_is_skipped()
+    public void A_changed_file_in_the_download_stops_the_install_before_the_mods_folder_changes()
     {
-        var json = "[" + Release("v1.0.0", false, Asset("Homestead-1.0.0-windows-x64.zip", Dl + "v1.0.0/Homestead-1.0.0-windows-x64.zip")) + ","
-                   + Release("v0.9.0", false,
-                       Asset("Homestead-0.9.0-windows-x64.zip", "https://example.com/Homestead-0.9.0-windows-x64.zip"),
-                       Asset("SHA256SUMS.txt", Dl + "v0.9.0/SHA256SUMS.txt")) + ","
-                   + Release("v0.2.0-rc.11", true,
-                       Asset("Homestead-0.2.0-rc.11-windows-x64-1-setup.zip", Dl + "v0.2.0-rc.11/a.zip"),
-                       Asset("Homestead-0.2.0-rc.11-windows-x64-2-artwork.zip", Dl + "v0.2.0-rc.11/b.zip"),
-                       Asset("SHA256SUMS.txt", Dl + "v0.2.0-rc.11/SHA256SUMS.txt")) + "]";
-
-        Assert.Null(HomesteadPackage.Newest(JsonDocument.Parse(json).RootElement));
+        var root = Directory.CreateTempSubdirectory("al-hsinstall-").FullName;
+        try
+        {
+            var mods = Path.Combine(root, "mods");
+            Directory.CreateDirectory(mods);
+            var bad = ModZip(root, "0.6.0", new() { ["homestead.dll"] = "dll", ["Homestead/a.tsv"] = "a" }, tamper: "Homestead/a.tsv");
+            var e = Assert.Throws<InvalidDataException>(() => HomesteadFiles.Install(bad, mods));
+            Assert.Contains("Homestead/a.tsv", e.Message);
+            Assert.Empty(Directory.EnumerateFileSystemEntries(mods));
+        }
+        finally { Directory.Delete(root, recursive: true); }
     }
 
     [Fact]

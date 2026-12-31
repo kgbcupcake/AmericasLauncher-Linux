@@ -19,6 +19,8 @@
             </StackPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" Margin="20,0,16,0" VerticalAlignment="Center">
                 <Button x:Name="PortwatchSourceButton" Classes="ModSource Active" Theme="{StaticResource SecondaryButton}" Content="Portwatch" Click="PortwatchSource_Click"/>
+                <Button x:Name="Gta6ModsSourceButton" Classes="ModSource" Theme="{StaticResource SecondaryButton}" Content="GTA6 Mods" Click="Gta6ModsSource_Click"
+                        ToolTip.Tip="gta6-mods.fr: browse and download there, then install the file here."/>
             </StackPanel>
             <Border Grid.Column="2" Classes="ModSearch" MaxWidth="360" MinWidth="150" Height="44" Margin="0,0,16,0"
                     HorizontalAlignment="Right" VerticalAlignment="Center">
@@ -50,6 +52,47 @@
             </Button>
         </Grid>
         <ContentControl x:Name="PortwatchBrowserHost" Grid.Row="2" Margin="0,18,12,16" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/>
+        <!-- GTA6 Mods: gta6-mods.fr does not let apps list or download its mods (its catalog answers "Accès réservé", and its
+             own app, 6Mods, signs in), so this tab sends the player to the site and installs what they downloaded there. -->
+        <ScrollViewer x:Name="Gta6ModsHost" Grid.Row="2" IsVisible="False" Margin="0,18,12,16">
+            <Border Background="{StaticResource SidebarGlassBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
+                    CornerRadius="12" Padding="28,24" MaxWidth="760" HorizontalAlignment="Left">
+                <StackPanel Spacing="14">
+                    <StackPanel Orientation="Horizontal" Spacing="12">
+                        <TextBlock Text="&#xf0ac;" FontFamily="{x:Static local:Program.IconFont}" FontSize="24"
+                                   Foreground="{StaticResource AccentBrush}" VerticalAlignment="Center"/>
+                        <TextBlock Text="GTA6 Mods" FontSize="22" FontWeight="Bold" Foreground="{StaticResource TextBrightBrush}" VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <TextBlock TextWrapping="Wrap" FontSize="13.5" Foreground="{StaticResource TextBrush}"
+                               Text="gta6-mods.fr keeps its list of mods for its own site and app, so the launcher can't show or download them here. Browse and download on the site, then install the file you downloaded with the button below: the launcher shows its files first, installs it into the runner you pick and lists it under Installed, where you can turn it off or remove it."/>
+                    <WrapPanel Orientation="Horizontal">
+                        <Button Theme="{StaticResource PatriotBlueButton}" Padding="16,9" Margin="0,0,10,10" Click="Gta6ModsOpen_Click"
+                                ToolTip.Tip="https://gta6-mods.fr/en/">
+                            <StackPanel Orientation="Horizontal" Spacing="9">
+                                <TextBlock Text="&#xf35d;" FontFamily="{x:Static local:Program.IconFont}" VerticalAlignment="Center"/>
+                                <TextBlock Text="Open gta6-mods.fr" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="Gta6ModsSearchButton" Theme="{StaticResource SecondaryButton}" Padding="16,9" Margin="0,0,10,10" Click="Gta6ModsSearch_Click"
+                                ToolTip.Tip="Searches gta6-mods.fr for what is in the search box above.">
+                            <StackPanel Orientation="Horizontal" Spacing="9">
+                                <TextBlock Text="&#xf002;" FontFamily="{x:Static local:Program.IconFont}" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="Gta6ModsSearchText" Text="Search on gta6-mods.fr" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="Gta6ModsInstallButton" Theme="{StaticResource SecondaryButton}" Padding="16,9" Margin="0,0,10,10" Click="Gta6ModsInstall_Click"
+                                ToolTip.Tip="Installs a mod file you downloaded (.zip, .dll, .asi or .luau) into one of your runners. The files are shown first; nothing is replaced.">
+                            <StackPanel Orientation="Horizontal" Spacing="9">
+                                <TextBlock Text="&#xf093;" FontFamily="{x:Static local:Program.IconFont}" VerticalAlignment="Center"/>
+                                <TextBlock Text="Install a mod I downloaded…" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                    </WrapPanel>
+                    <TextBlock TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource TextDimBrush}"
+                               Text="Downloads from gta6-mods.fr come with no SHA-256 to check them against, so only install mods from creators you trust. A mod that is also on PortWatch is better installed from the Portwatch tab, where its release is checked."/>
+                </StackPanel>
+            </Border>
+        </ScrollViewer>
         <!-- Retained controls back the dedicated installers and update status. -->
         <StackPanel IsVisible="False">
 

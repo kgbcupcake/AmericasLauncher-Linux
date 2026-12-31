@@ -20,7 +20,8 @@ internal sealed class PortwatchClient
 {
     // Vice Living's photo-heavy release is already over 200 MB. Keep a bounded download while
     // allowing that package through release discovery and the verified download path.
-    private const long MaxBytes = 512L * 1024 * 1024;
+    /// <summary>The largest mod file the launcher takes: a release download, or a file the player installs.</summary>
+    internal const long MaxBytes = 512L * 1024 * 1024;
     // The outer handler answers a release check from GitHub's release pages when the API's request limit is used up.
     private static readonly HttpClient Shared = new(new GitHubRateLimitHandler(new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false }));
     private readonly HttpClient _http;
