@@ -54,7 +54,9 @@ public partial class MainWindow
     /// </summary>
     private List<(ModTarget Target, string Kind)> HomesteadRunners() => ModTargets().Select(t => (t, t.Name switch
     {
-        "VODKA" or "Vodka-RDNA" when File.Exists(Path.Combine(t.RootDir, "vodka.exe")) && File.Exists(Path.Combine(t.RootDir, "vodka-launcher.exe"))
+        // vodka.exe alone, as Homestead's own installer (discover.rs) recognises Vodka: vodka-launcher.exe was dropped
+        // with VODKA's launcher, so a current VODKA folder does not have it.
+        "VODKA" or "Vodka-RDNA" when File.Exists(Path.Combine(t.RootDir, "vodka.exe"))
             => t.Name == "VODKA" ? "Vodka" : "Vodka RDNA",
         "Larpcity (Community)" when File.Exists(Path.Combine(t.RootDir, "BUILD.txt")) && File.Exists(Path.Combine(t.RootDir, "bin", "launch.ps1")) => "LarpCity",
         "VIctory - Bogdy" when File.Exists(Path.Combine(t.RootDir, BogdyPackage.Exe)) => "VIctory Bogdy",
