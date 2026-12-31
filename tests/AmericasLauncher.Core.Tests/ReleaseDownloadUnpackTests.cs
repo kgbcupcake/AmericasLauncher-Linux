@@ -139,6 +139,46 @@ public sealed class ReleaseDownloadUnpackTests : IDisposable
     }
 
     [Fact]
+    public void In_a_folder_the_release_also_has_the_players_files_are_kept()
+    {
+        // Tequila: native\render.pack and native\tequila.exe are made from the player's game beside the release's native\.
+        var root = Root(("tequila.exe", "old"), ("native/tequila-native.exe", "old native"), ("native/render.pack", "baked"),
+            ("native/tequila.exe", "made here"), ("native/cache/a.bin", "cache"), ("scripts/my_mod.luau", "mine"),
+            ("scripts/get-runtimes.ps1", "old script"));
+        var zip = Zip(("tequila.exe", "new"), ("native/tequila-native.exe", "new native"), ("scripts/get-runtimes.ps1", "new script"));
+
+        ReleaseDownload.UnpackInto(zip, root, NotSingleFolder, "not found",
+            keepFromOld: name => !name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase));
+
+        Assert.Equal("new", Read(root, "tequila.exe"));
+        Assert.Equal("new native", Read(root, "native/tequila-native.exe"));   // the release's own file wins
+        Assert.Equal("baked", Read(root, "native/render.pack"));
+        Assert.Equal("made here", Read(root, "native/tequila.exe"));           // the filter is for the top only
+        Assert.Equal("cache", Read(root, "native/cache/a.bin"));               // a folder inside is kept whole
+        Assert.Equal("mine", Read(root, "scripts/my_mod.luau"));
+        Assert.Equal("new script", Read(root, "scripts/get-runtimes.ps1"));
+        AssertNoLeftovers(root);
+    }
+
+    [Fact]
+    [System.Runtime.Versioning.UnsupportedOSPlatform("windows")]
+    public void A_linked_folder_is_not_merged_into()
+    {
+        if (OperatingSystem.IsWindows()) return;
+        var elsewhere = Path.Combine(_dir, "elsewhere");
+        Directory.CreateDirectory(elsewhere);
+        File.WriteAllText(Path.Combine(elsewhere, "theirs.txt"), "not ours");
+        var root = Root(("game.exe", "old"));
+        Directory.CreateSymbolicLink(Path.Combine(root, "data"), elsewhere);
+        var zip = Zip(("game.exe", "new"), ("data/x.txt", "x"));
+
+        ReleaseDownload.UnpackInto(zip, root, NotSingleFolder, "not found", keepFromOld: _ => true);
+
+        Assert.True(File.Exists(Path.Combine(elsewhere, "theirs.txt")));   // nothing was moved out of the link's folder
+        Assert.False(File.Exists(Path.Combine(root, "data", "theirs.txt")));
+    }
+
+    [Fact]
     public void A_zip_without_the_program_leaves_the_old_copy_and_the_players_files()
     {
         var root = Root(("game.exe", "old exe"), ("settings.ini", "mine"), ("saves/slot1.sav", "slot"));
@@ -176,9 +216,9 @@ public sealed class ReleaseDownloadUnpackTests : IDisposable
         // Unix only: the install folder's parent is made read-only after unpacking, so the old copy cannot be moved
         // aside. Moving the player's files to the new copy and back still works (it needs the two folders, not the parent).
         if (OperatingSystem.IsWindows() || Environment.UserName == "root") return;
-        var root = Root(("game.exe", "old exe"), ("settings.ini", "mine"), ("saves/slot1.sav", "slot"));
+        var root = Root(("game.exe", "old exe"), ("settings.ini", "mine"), ("saves/slot1.sav", "slot"), ("native/render.pack", "baked"));
         var parent = Path.GetDirectoryName(root)!;
-        var zip = Zip(("game.exe", "new exe"));
+        var zip = Zip(("game.exe", "new exe"), ("native/tool.exe", "tool"));
         var mode = File.GetUnixFileMode(parent);
         try
         {
@@ -196,5 +236,6 @@ public sealed class ReleaseDownloadUnpackTests : IDisposable
         Assert.Equal("old exe", Read(root, "game.exe"));
         Assert.Equal("mine", Read(root, "settings.ini"));
         Assert.Equal("slot", Read(root, "saves/slot1.sav"));
+        Assert.Equal("baked", Read(root, "native/render.pack"));   // a file kept from inside a folder goes back too
     }
 }

@@ -94,7 +94,8 @@ public static class ReleaseDownload
     /// one level down: <paramref name="isRoot"/> says whether a folder is the one that holds the program, and the
     /// first sub-folder for which it is true is used when the zip's top is not. <paramref name="keepFromOld"/> names
     /// the entries at the top of the old folder that move into the new one when the zip has none of that name
-    /// (settings, caches, saves the program wrote there). If anything fails they are moved back first.
+    /// (settings, caches, saves the program wrote there); in a folder the zip has too, the player's files it lacks are
+    /// kept one by one. If anything fails they are moved back first.
     /// </summary>
     public static void UnpackInto(string zip, string root, Func<string, bool> isRoot, string notFound,
         Func<string, bool>? keepFromOld = null)
@@ -147,19 +148,31 @@ public static class ReleaseDownload
     }
 
     /// <summary>
-    /// Moves the top-level entries of <paramref name="oldRoot"/> that the new copy lacks into it, adding each name to
-    /// <paramref name="moved"/> as it goes.
+    /// Moves the entries of <paramref name="oldRoot"/> that the new copy lacks into it, adding each path (relative to
+    /// the roots) to <paramref name="moved"/> as it goes. <paramref name="keep"/> decides at the top only. A folder both
+    /// copies have is merged file by file: the player's files in it that the release does not ship are kept (Tequila's
+    /// native\render.pack and native\tequila.exe, made from the player's game, beside the release's own native\ files),
+    /// and the release's own files win. A link is never followed: it is kept or left as a whole.
     /// </summary>
-    private static void KeepFromOld(string oldRoot, string newRoot, Func<string, bool> keep, List<string> moved)
+    private static void KeepFromOld(string oldRoot, string newRoot, Func<string, bool> keep, List<string> moved, string relative = "")
     {
-        if (!Directory.Exists(oldRoot)) return;
-        foreach (var entry in Directory.GetFileSystemEntries(oldRoot))
+        var from = relative.Length == 0 ? oldRoot : Path.Combine(oldRoot, relative);
+        if (!Directory.Exists(from)) return;
+        foreach (var entry in Directory.GetFileSystemEntries(from))
         {
             var name = Path.GetFileName(entry);
-            var target = Path.Combine(newRoot, name);
-            if (!keep(name) || File.Exists(target) || Directory.Exists(target)) continue;
+            if (relative.Length == 0 && !keep(name)) continue;
+            var path = relative.Length == 0 ? name : Path.Combine(relative, name);
+            var target = Path.Combine(newRoot, path);
+            if (File.Exists(target)) continue;   // the release's own file
+            if (Directory.Exists(target))
+            {
+                if (Directory.Exists(entry) && new DirectoryInfo(entry).LinkTarget == null)
+                    KeepFromOld(oldRoot, newRoot, keep, moved, path);
+                continue;
+            }
             MoveEntry(entry, target);
-            moved.Add(name);
+            moved.Add(path);
         }
     }
 
