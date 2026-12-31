@@ -315,16 +315,27 @@ public partial class MainWindow
         }
     }
 
-    /// <summary>Browsing does not check for mod updates; those controls live on Installed Mods.</summary>
+    /// <summary>Browsing does not check for mod updates; those controls live on Installed Mods (checked once a session there).</summary>
     private void OnModsPageShown() => _ = ShowPortwatchPageAsync();
 
-    private void OnInstalledModsPageShown()
+    private async void OnInstalledModsPageShown()
     {
         EnsureModInstallerCards();
         ApplyModUpdateMarks();
-        _ = ShowPortwatchPageAsync();
-        if (_modUpdatesAutoChecked) return;
+        var browser = ShowPortwatchPageAsync();
+        if (_modUpdatesAutoChecked)
+        {
+            await browser;
+            return;
+        }
         _modUpdatesAutoChecked = true;
         if (ModUpdaters().Any(m => m.Installed().Count > 0)) _ = CheckModUpdatesAsync();
+        // Mods installed from PortWatch releases are checked too, once a session, so their rows offer Update by themselves.
+        await browser;
+        if (_portwatchBrowser is { } portwatch && PortwatchInstalls.Load().Count > 0)
+        {
+            try { await portwatch.CheckUpdatesAsync(); }
+            finally { if (InstalledModsView?.IsVisible == true) RefreshInstalledModsCards(); }
+        }
     }
 }

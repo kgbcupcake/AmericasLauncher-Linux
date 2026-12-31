@@ -908,6 +908,19 @@ internal sealed class PortwatchBrowser : UserControl
         });
     }
 
+    /// <summary>
+    /// The files of a mod found in a runner that the launcher did not install, for installing its release over them; null
+    /// when there are none (or the launcher installed it, whose own update path applies). Their original contents are
+    /// unknown, so a settings file there counts as changed by the player and is kept; program files are replaced.
+    /// </summary>
+    private IReadOnlyDictionary<string, string>? ReplacingFound(string modId, string build)
+    {
+        if (_installs.Any(i => i.ModId == modId && i.Build == build)) return null;
+        var files = _found.Where(f => f.ModId == modId && f.Build == build).SelectMany(f => f.Files).ToList();
+        return files.Count == 0 ? null
+            : files.Distinct(StringComparer.OrdinalIgnoreCase).ToDictionary(f => f, _ => "", StringComparer.OrdinalIgnoreCase);
+    }
+
     /// <summary>Looks at what is installed again (after a mod's own card installed or removed it) and redraws.</summary>
     internal void RefreshInstalled()
     {
@@ -948,8 +961,19 @@ internal sealed class PortwatchBrowser : UserControl
             _installed.Children.Add(InstalledLine(
                 "✓ " + T("Installed on") + " " + install.RunnerName + "  ·  " + install.Version + "  ·  " + install.Installed.LocalDateTime.ToString("d"),
                 () => RemoveAsync(install), string.Join("\n", install.Files.Select(f => f.Path))));
+        // Found in this runner but not installed by the launcher (by hand, or bundled with another mod): Install puts the
+        // newest release over those files (ReplacingFound), so the mod can be updated and is recorded from then on.
+        if (Build != null && mod.CanCheckRelease && !mine.Any(i => i.Build == Build) && detected.Any(f => f.Build == Build))
+        {
+            _review.IsVisible = true;
+            _review.Content = ModCatalogKit.IconText(ModCatalogKit.Download, T("Update / reinstall…"), 14, ModCatalogKit.OnAccent, ModCatalogKit.OnAccent);
+            _fromFile.IsVisible = false;
+            _build.IsVisible = false;
+            _runnerNote.Text = T("Installs its newest release over the files already in this runner. Its program files are replaced; settings files there are kept.");
+            _runnerNote.IsVisible = true;
+        }
         // The files are already there for this runner: installing again would only stop at the first existing file.
-        if (Build != null && (mine.Any(i => i.Build == Build) || detected.Any(f => f.Build == Build)))
+        else if (Build != null && (mine.Any(i => i.Build == Build) || detected.Any(f => f.Build == Build)))
         {
             _review.IsVisible = !mod.CanCheckRelease;
             _fromFile.IsVisible = false;
@@ -1297,7 +1321,7 @@ internal sealed class PortwatchBrowser : UserControl
                 if (_operation?.Token == token) _progress.Value = (double)bytes / asset.Size;
             });
             using var file = await _client.DownloadAsync(asset, progress, token);
-            var ready = await PrepareAsync(file, asset.Name, runner, build, token);
+            var ready = await PrepareAsync(file, asset.Name, runner, build, token, ReplacingFound(mod.Id, build));
             try
             {
                 token.ThrowIfCancellationRequested();

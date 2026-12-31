@@ -108,4 +108,31 @@ public sealed class PortwatchInstallsTests : IDisposable
         Assert.Null(PortwatchPackage.PayloadRoot(["Pack/payload/plugins/a.asi", "Pack/tools/helper.dll"]));  // code outside it
         Assert.Null(PortwatchPackage.PayloadRoot(["Pack/README.md"]));
     }
+
+    [Fact]
+    public void A_release_installed_over_found_files_replaces_the_code_and_keeps_the_settings()
+    {
+        // A mod the launcher did not install (by hand, or bundled with another mod): its files are already there.
+        var runner = new PortwatchRunner("vodka", "VODKA", Path.Combine(Bin, "runner.exe"), null);
+        var script = Path.Combine(Bin, "scripts", "demo.luau");
+        var settings = Path.Combine(Bin, "scripts", "demo.json");
+        Directory.CreateDirectory(Path.GetDirectoryName(script)!);
+        File.WriteAllText(script, "old code");
+        File.WriteAllText(settings, "{\"mine\":true}");
+
+        using var zip = new MemoryStream();
+        using (var archive = new ZipArchive(zip, ZipArchiveMode.Create, leaveOpen: true))
+            foreach (var (name, text) in new[] { ("scripts/demo.luau", "new code"), ("scripts/demo.json", "{}") })
+                using (var w = new StreamWriter(archive.CreateEntry(name).Open(), new UTF8Encoding(false)))
+                    w.Write(text);
+        zip.Position = 0;
+        // What the browser passes for found files: their original contents are unknown ("").
+        var found = new Dictionary<string, string> { [script] = "", [settings] = "" };
+        using var package = PortwatchPackage.Prepare(zip, "mod.zip", runner, CancellationToken.None, found);
+        package.Install(() => runner, CancellationToken.None);
+
+        Assert.Equal("new code", File.ReadAllText(script));
+        Assert.Equal("{\"mine\":true}", File.ReadAllText(settings));
+        Assert.Contains(settings, package.Kept);
+    }
 }

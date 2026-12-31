@@ -504,11 +504,14 @@ public partial class MainWindow
 
         bool homestead = entry.ExternalFolder == null && IsHomestead(entry);
         bool viceLiving = entry.ExternalFolder == null && entry.Mod?.Name.Equals("Vice Living", StringComparison.OrdinalIgnoreCase) == true;
-        if (row.Update == null && viceLiving && entry.Mod is { } viceMod)
-            items.Add(("Install / update…", () =>
+        // A catalog mod the launcher did not install (by hand, or bundled with another mod, like ViceHook with Kerosene)
+        // has no version to compare: its catalog page installs the newest release over its files.
+        bool unrecorded = entry.ExternalFolder == null && entry.Install == null && entry.Mod is { CanCheckRelease: true, BuiltIn: null };
+        if (row.Update == null && (viceLiving || unrecorded) && entry.Mod is { } catalogMod)
+            items.Add(("Update / reinstall…", () =>
             {
                 ModsNavButton.IsChecked = true;
-                _portwatchBrowser?.ShowMod(viceMod.Id, entry.Runner.Build);
+                _portwatchBrowser?.ShowMod(catalogMod.Id, entry.Runner.Build);
             }));
         if (homestead)
             items.Add(("Open Homestead setup", async () =>
