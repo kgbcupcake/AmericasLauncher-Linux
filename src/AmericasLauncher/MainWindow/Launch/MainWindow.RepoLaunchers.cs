@@ -31,7 +31,7 @@ public partial class MainWindow
     {
         bool? result = null;
         var win = NewDialog(multiplayer ? "Add MP launcher" : "Add launcher", 520, 0);
-        var repo = new Button { Content = "From a GitHub repository…", Theme = Dialogs.Theme("PatriotBlueButton"), Padding = new Thickness(16, 8), IsDefault = true, Margin = new Thickness(0, 0, 8, 0) };
+        var repo = new Button { Content = "From a repository…", Theme = Dialogs.Theme("PatriotBlueButton"), Padding = new Thickness(16, 8), IsDefault = true, Margin = new Thickness(0, 0, 8, 0) };
         var file = new Button { Content = "A program on this PC…", Theme = Dialogs.Theme("SecondaryButton"), Padding = new Thickness(16, 8), Margin = new Thickness(0, 0, 8, 0) };
         var cancel = new Button { Content = "Cancel", Theme = Dialogs.Theme("SecondaryButton"), Padding = new Thickness(16, 8), IsCancel = true };
         repo.Click += (_, _) => { result = true; win.Close(); };
@@ -40,7 +40,7 @@ public partial class MainWindow
         win.Content = DialogLayout(new Control[]
         {
             Txt((multiplayer ? "For a multiplayer project (a free-roam server's launcher or client). " : "") +
-                "From a GitHub repository: paste the address of the launcher's official repository (copy it from the " +
+                "From a repository (GitHub or git.gtahub.st): paste the address of the launcher's official repository (copy it from the " +
                 "project's own page, not from a re-upload). The launcher installs its newest release only after checking " +
                 "the file against the SHA-256 its publisher put out, and later updates only from that same publisher."),
             Txt("A program on this PC: any program, tool or script you already have. Nothing is checked."),
@@ -59,11 +59,12 @@ public partial class MainWindow
         if (text == null) return;
         if (RepoLauncherRelease.ParseRepo(text) is not { } repo)
         {
-            await LocBox.Show("That is not a GitHub repository. Use owner/name or https://github.com/owner/name.",
+            await LocBox.Show("That is not a repository address. Use owner/name for GitHub, or the full address, such as https://git.gtahub.st/owner/name.",
                 LaunchersCaption, MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
-        var key = $"{repo.Owner}/{repo.Name}";
+        var key = repo.ToString();   // owner/name on GitHub, host/owner/name elsewhere
+        var label = RepoLauncherRelease.Label(repo);
         if (_config.Launchers.FirstOrDefault(l => string.Equals(l.Repo, key, StringComparison.OrdinalIgnoreCase)) is { } existing)
         {
             await LocBox.Show($"{key} is already on {(existing.Multiplayer ? "MP" : "Launchers")} as {existing.Name}. Use Update in its ··· menu.",
@@ -77,7 +78,7 @@ public partial class MainWindow
         var publishers = string.Join(" and ", release.Publishers);
         var size = release.Asset.Size > 0 ? $" ({release.Asset.Size / 1048576.0:0.#} MB)" : "";
         var message =
-            $"Install {repo.Name} from github.com/{key}?\n\n" +
+            $"Install {repo.Name} from {label}?\n\n" +
             $"Release {release.Tag}{(release.Prerelease ? " (pre-release)" : "")}: {release.Asset.Name}{size}\n" +
             $"Published by: {publishers}\n" +
             $"Checked against: {RepoLauncherRelease.HashSource(release)}\n\n" +
@@ -107,7 +108,7 @@ public partial class MainWindow
     {
         var box = new TextBox
         {
-            Watermark = "owner/name or https://github.com/owner/name", MaxLength = 200, Background = Hex("#131823"),
+            Watermark = "owner/name, or https://git.gtahub.st/owner/name", MaxLength = 200, Background = Hex("#131823"),
             Foreground = Hex("#F8FAFC"), CaretBrush = Hex("#F8FAFC"), BorderBrush = Hex("#2E3A52"), Padding = new Thickness(10, 8), FontSize = 13
         };
         string? result = null;
@@ -119,7 +120,7 @@ public partial class MainWindow
         box.KeyDown += (_, e) => { if (e.Key == Key.Enter) { e.Handled = true; result = box.Text?.Trim(); win.Close(); } };
         win.Content = DialogLayout(new Control[]
         {
-            Txt("The launcher's official GitHub repository. Copy it from the project's own page or announcement."),
+            Txt("The launcher's official repository, on GitHub or git.gtahub.st. Copy it from the project's own page or announcement."),
             box,
         }, ok, cancel);
         win.Opened += (_, _) => box.Focus();
@@ -142,15 +143,16 @@ public partial class MainWindow
             {
                 var json = await response.Content.ReadAsStringAsync(limit.Token);
                 if (RepoLauncherRelease.Newest(json, repo) is { } release) return release;
-                why = $"github.com/{repo.Owner}/{repo.Name} has no release with a Windows zip or exe to install.";
+                why = $"{RepoLauncherRelease.Label(repo)} has no release with a Windows zip or exe to install.";
             }
             else why = response.StatusCode == System.Net.HttpStatusCode.NotFound
-                ? $"github.com/{repo.Owner}/{repo.Name} was not found."
-                : $"GitHub answered {(int)response.StatusCode}. It allows 60 requests an hour without a sign-in; try again later.";
+                ? $"{RepoLauncherRelease.Label(repo)} was not found."
+                : repo.IsGitHub ? $"GitHub answered {(int)response.StatusCode}. It allows 60 requests an hour without a sign-in; try again later."
+                : $"{repo.Host} answered {(int)response.StatusCode}. Try again later.";
         }
         catch (Exception ex) when (ex is System.Net.Http.HttpRequestException or OperationCanceledException or IOException or System.Text.Json.JsonException)
         {
-            why = "GitHub could not be reached: " + ex.Message;
+            why = $"{repo.Host} could not be reached: " + ex.Message;
         }
         await LocBox.Show(why, LaunchersCaption, MessageBoxButton.OK, MessageBoxImage.Warning);
         return null;
@@ -184,8 +186,8 @@ public partial class MainWindow
             }
             if (!RepoLauncherRelease.IsOwnDownload(release.Asset.Url, repo, release.Tag))
             {
-                Log($"[!!] {launcher.Name}: {release.Asset.Name} is not a download of github.com/{launcher.Repo}'s own release. Not installed.");
-                await LocBox.Show($"{release.Asset.Name} does not come from github.com/{launcher.Repo}'s own release, so it was not installed.",
+                Log($"[!!] {launcher.Name}: {release.Asset.Name} is not a download of {RepoLauncherRelease.Label(repo)}'s own release. Not installed.");
+                await LocBox.Show($"{release.Asset.Name} does not come from {RepoLauncherRelease.Label(repo)}'s own release, so it was not installed.",
                     launcher.Name, MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
@@ -200,7 +202,7 @@ public partial class MainWindow
             if (expected.Length == 0)
             {
                 var none = $"{launcher.Name} {release.Tag} was not installed: its release gives no SHA-256 from {string.Join(" or ", release.Publishers)} " +
-                           "(no GitHub digest and no SHA256SUMS file they uploaded), so the file cannot be checked.";
+                           "(no digest from the server and no SHA256SUMS file they uploaded), so the file cannot be checked.";
                 Log("[!!] " + none);
                 await LocBox.Show(none, launcher.Name, MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;

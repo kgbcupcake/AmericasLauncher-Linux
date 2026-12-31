@@ -44,11 +44,30 @@ public sealed class LauncherSuggestionsTests
         {
             var repo = RepoLauncherRelease.ParseRepo(s.Repo);
             Assert.NotNull(repo);
-            Assert.Equal(s.Repo, $"{repo!.Owner}/{repo.Name}");
+            Assert.Equal(s.Repo, repo!.ToString());
         }
     }
 
     [Fact]
     public void Projects_portwatch_dropped_are_not_suggested() =>
         Assert.DoesNotContain(LauncherSuggestions.All, s => s.Name is "SixM" or "AmericasM");
+
+    [Fact]
+    public void The_built_in_runners_launchers_are_on_launchers()
+    {
+        var offered = LauncherSuggestions.Offered([], multiplayer: false).Select(s => s.Repo).ToList();
+        Assert.Equal(["git.gtahub.st/ClemEsBot1/vodka-continued", "recompdev/tequila", "git.gtahub.st/larp-more-better/larp-more-better"], offered);
+        var mine = new CustomLauncher { Id = "a", Name = "VODKA Continued", Repo = "git.gtahub.st/ClemEsBot1/vodka-continued" };
+        Assert.DoesNotContain("git.gtahub.st/ClemEsBot1/vodka-continued", LauncherSuggestions.Offered([mine], multiplayer: false).Select(s => s.Repo));
+    }
+
+    [Fact]
+    public void Built_in_launchers_have_their_own_bundled_icon()
+    {
+        var assets = Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "src", "AmericasLauncher", "assets", "launchers");
+        foreach (var s in LauncherSuggestions.All.Where(s => s.Icon != null))
+            Assert.True(File.Exists(Path.Combine(assets, s.Icon + ".png")), s.Icon);
+        Assert.Equal("tequila", LauncherSuggestions.IconFor("RecompDev/Tequila"));   // a launcher added from it keeps it
+        Assert.Null(LauncherSuggestions.IconFor("someone/else"));
+    }
 }

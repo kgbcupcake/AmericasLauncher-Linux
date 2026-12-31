@@ -26,7 +26,7 @@
                      (MainWindow.CustomLaunchers.cs, CustomLauncher.Multiplayer). None is built in: SixM, AmericasM and VI:MP were dropped. -->
                 <StackPanel x:Name="MpArea" Spacing="8">
                 <TextBlock x:Name="MpEmptyText" IsVisible="False" FontSize="12.5" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap"
-                           Text="No multiplayer launchers yet. Press Add MP launcher: paste the GitHub repository of the multiplayer project and the launcher installs its release after checking it, or pick a program on this PC. A Windows .exe runs through Proton."/>
+                           Text="No multiplayer launchers yet. Press Add MP launcher: paste the repository of the multiplayer project (GitHub or git.gtahub.st) and the launcher installs its release after checking it, or pick a program on this PC. A Windows .exe runs through Proton."/>
                 <UniformGrid x:Name="MpTiles" Columns="3" Margin="0,4,0,6"/>
                 </StackPanel>
 
@@ -34,7 +34,7 @@
                      None is built in: PengVIn and Tequila were dropped, and VODKA's launcher before them. -->
                 <StackPanel x:Name="LaunchersArea" Spacing="8">
                 <TextBlock x:Name="LaunchersEmptyText" IsVisible="False" FontSize="12.5" Foreground="{StaticResource TextDimBrush}" TextWrapping="Wrap"
-                           Text="No launchers yet. Press Add launcher: paste the GitHub repository of a runner's own launcher and the launcher installs its release after checking it, or pick a program on this PC. A Windows .exe runs through Proton. Your own launchers are experimental."/>
+                           Text="The ones marked Built in install from their card. Press Add launcher for another: paste the repository of a runner's own launcher (GitHub or git.gtahub.st) and the launcher installs its release after checking it, or pick a program on this PC. A Windows .exe runs through Proton. Your own launchers are experimental."/>
                 <UniformGrid x:Name="LauncherTiles" Columns="3" Margin="0,4,0,6">
                 </UniformGrid>
                 </StackPanel>

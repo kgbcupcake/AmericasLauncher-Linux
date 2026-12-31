@@ -105,10 +105,38 @@ public sealed class RepoLauncherReleaseTests
     [Theory]
     [InlineData("someone/tool", true)]
     [InlineData("https://github.com/someone/tool", true)]
-    [InlineData("https://codeberg.org/someone/tool", false)]
+    [InlineData("https://git.gtahub.st/ClemEsBot1/vodka-continued", true)]
+    [InlineData("git.gtahub.st/larp-more-better/larp-more-better", true)]
+    [InlineData("http://git.gtahub.st/someone/tool", false)]
     [InlineData("rad:z2K8fticzSEZb5PF9YDFk2GHY3V3b", false)]
-    public void Only_github_repositories_can_be_added(string text, bool accepted) =>
+    public void Github_and_forgejo_repositories_can_be_added(string text, bool accepted) =>
         Assert.Equal(accepted, RepoLauncherRelease.ParseRepo(text) != null);
+
+    private static readonly RepoAddress Gtahub = new("git.gtahub.st", "ClemEsBot1", "vodka-continued");
+
+    /// <summary>A Forgejo release as git.gtahub.st sends it: the author, and files without an uploader or digest.</summary>
+    private const string ForgejoRelease = """
+        [{"tag_name":"vodka-continued-1.1.5","draft":false,"prerelease":false,"author":{"login":"ClemEsBot1"},"assets":[
+          {"name":"SHA256SUMS.txt","size":196,"browser_download_url":"https://git.gtahub.st/ClemEsBot1/vodka-continued/releases/download/vodka-continued-1.1.5/SHA256SUMS.txt"},
+          {"name":"vodka-continued-linux-x86_64.tar.gz","size":32175923,"browser_download_url":"https://git.gtahub.st/ClemEsBot1/vodka-continued/releases/download/vodka-continued-1.1.5/vodka-continued-linux-x86_64.tar.gz"},
+          {"name":"vodka-continued-win64.zip","size":39701481,"browser_download_url":"https://git.gtahub.st/ClemEsBot1/vodka-continued/releases/download/vodka-continued-1.1.5/vodka-continued-win64.zip"}]}]
+        """;
+
+    [Fact]
+    public async Task A_forgejo_release_is_checked_against_its_authors_sums_file()
+    {
+        Assert.Equal("https://git.gtahub.st/api/v1/repos/ClemEsBot1/vodka-continued/releases?limit=30", RepoLauncherRelease.ReleasesApi(Gtahub));
+        var release = RepoLauncherRelease.Newest(ForgejoRelease, Gtahub)!;
+        Assert.Equal("vodka-continued-win64.zip", release.Asset.Name);
+        Assert.Equal(["ClemEsBot1"], release.Publishers);
+        Assert.True(RepoLauncherRelease.PublishedByOwner(release, Gtahub));
+        Assert.True(RepoLauncherRelease.IsOwnDownload(release.Asset.Url, Gtahub, release.Tag));
+        Assert.False(RepoLauncherRelease.IsOwnDownload(release.Asset.Url.Replace("git.gtahub.st", "github.com"), Gtahub, release.Tag));
+        using var http = new HttpClient(new Sums($"{Hash(Content)}  vodka-continued-win64.zip\n"));
+        Assert.Equal([Hash(Content)], await RepoLauncherRelease.ExpectedHashesAsync(http, release, Gtahub));
+        Assert.Equal("https://git.gtahub.st/ClemEsBot1/vodka-continued",
+            RepoLauncherRelease.Profile(new CustomLauncher { Id = "x", Repo = Gtahub.ToString() }).GitUrl);
+    }
 
     [Fact]
     public void The_program_opened_is_the_one_named_launcher_when_the_release_has_one()

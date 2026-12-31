@@ -40,7 +40,32 @@ public static class ListedRunners
         BasedOn: RunnerBase.Vodka,
         LinuxOnly: true);
 
-    public static readonly IReadOnlyList<ListedRunner> All = [VodkaLinux];
+    /// <summary>VODKA Continued: its releases have vodka-continued-win64.zip (vodka-continued.exe), checked against SHA256SUMS.txt.</summary>
+    public static readonly ListedRunner VodkaContinued = new(
+        Name: "VODKA Continued",
+        GitUrl: "https://git.gtahub.st/ClemEsBot1/vodka-continued",
+        Description: "A maintained version of VODKA, with lower memory use and a new launcher of its own. " +
+                     "Installs its newest ready-made release.",
+        // Install takes the release (RunnerService.InstallLatestReleaseAsync); this builds it only when there is none.
+        BuildCommands: CustomRunnerDefaults.BuildCommands(),
+        Exe: @"target\release\vodka-continued.exe",
+        LaunchArgs: CustomRunnerDefaults.LaunchArgs,
+        BasedOn: RunnerBase.Vodka,
+        LinuxOnly: false);
+
+    /// <summary>Tequila: its releases have tequila-win64.zip (tequila.exe and its shader-replace folder), checked against SHA256SUMS.txt.</summary>
+    public static readonly ListedRunner Tequila = new(
+        Name: "Tequila",
+        GitUrl: "https://github.com/recompdev/tequila",
+        Description: "Based on VODKA, focused on clean visuals, smooth frame pacing and stability on NVIDIA RTX cards. " +
+                     "Has a launcher of its own. Installs its newest ready-made release.",
+        BuildCommands: CustomRunnerDefaults.BuildCommands(),
+        Exe: @"target\release\tequila.exe",
+        LaunchArgs: CustomRunnerDefaults.LaunchArgs,
+        BasedOn: RunnerBase.Vodka,
+        LinuxOnly: false);
+
+    public static readonly IReadOnlyList<ListedRunner> All = [VodkaLinux, VodkaContinued, Tequila];
 
     /// <summary>"https://Host/Owner/Name.git/" and "host/owner/name" are the same repository: no scheme, ".git" or trailing slash, any case.</summary>
     public static string RepoKey(string? url)

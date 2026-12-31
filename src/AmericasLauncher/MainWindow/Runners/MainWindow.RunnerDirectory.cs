@@ -108,8 +108,10 @@ public partial class MainWindow
         var installedCnf = Enum.GetValues<CnfRunner>().Where(CnfInstalledFor).ToList();
         var installedProfiles = _launchProfiles.Where(p => !p.IsCustom && RunnerInstalled(p)).ToList();
         var custom = _launchProfiles.Where(p => p.IsCustom).ToList();
+        // Built-in suggestions (ListedRunners: VODKA Continued, Tequila, VODKA Linux on Linux) until the player has them.
+        var listed = ListedRunners.Offered(_profiles, OperatingSystem.IsLinux());
         LaunchView.YourRunnersSection.IsVisible =
-            installedCnf.Count + installedProfiles.Count + custom.Count > 0;
+            installedCnf.Count + installedProfiles.Count + custom.Count + listed.Count > 0;
         // Each card its own picture from the Larp Based cover: the runner's portrait (as on its page and its Community card),
         // or, when another card already has that one (VODKA Linux beside VODKA), the next picture no card in the row uses.
         var usedArt = new HashSet<(double, double, double)>();
@@ -152,8 +154,9 @@ public partial class MainWindow
             if (custom.FirstOrDefault(p => RunnerBase.RunnerOf(p) == cnf) is not { } fork) continue;
             void Install() { CnfSelectRunner(cnf); CnfNavButton.IsChecked = true; CnfInstallLast_Click(null, new RoutedEventArgs()); }
             void Open() { CnfSelectRunner(cnf); CnfNavButton.IsChecked = true; }
-            panel.Children.Add(BuildInstalledRunnerCard(CnfDisplayName(cnf), $"Not installed · {fork.Name} uses its folder", "Install",
-                Install, Open, ArtFor(Portraits[cnf], "cnf-" + cnf), menu: CardMenu(("Install", Install), ("Settings", Open))));
+            panel.Children.Add(BuildInstalledRunnerCard(CnfDisplayName(cnf), "", "Install",
+                Install, Open, ArtFor(Portraits[cnf], "cnf-" + cnf), menu: CardMenu(("Install", Install), ("Settings", Open)),
+                state: $"Not installed · {fork.Name} uses its folder"));
         }
         foreach (var profile in installedProfiles.Concat(custom))
         {
@@ -272,6 +275,43 @@ public partial class MainWindow
                 ClipToBounds = true, Child = content, ContextMenu = ProfileCardMenu(profile)
             });
         }
+        foreach (var r in listed)
+        {
+            void Install() => _ = InstallListedRunnerAsync(r);
+            void Repo() => OpenListedRunnerRepo_Click(new Button { Tag = r }, new RoutedEventArgs());
+            var based = RunnerBase.RunnerFor(r.BasedOn);
+            panel.Children.Add(BuildInstalledRunnerCard(r.Name, "", "Install", Install, null,
+                ArtFor(based is { } b && Portraits.TryGetValue(b, out var at) ? at : null, "listed-" + r.Name),
+                menu: CardMenu(("Install", Install), ("View repository", Repo)),
+                state: "Built in · not installed", details: [r.Description, r.RepoLabel + "  ↗"], openDetail: Repo));
+        }
+    }
+
+    /// <summary>
+    /// Install on a built-in runner's card (VODKA Continued, Tequila): after the player says yes, it becomes one of their
+    /// runners (ListedRunners.CreateProfile) and its newest release is installed, exactly like a repository they added.
+    /// </summary>
+    private async Task InstallListedRunnerAsync(ListedRunner listed)
+    {
+        if (_installCts != null) return;   // one install at a time
+        var profile = ListedRunners.Existing(listed, _profiles);
+        if (profile == null)
+        {
+            var question = $"Install {listed.Name}?\n\n{listed.Description}\n\nIt downloads the newest release from {listed.RepoLabel} " +
+                           "and checks it against the checksums its publisher lists. It uses VODKA's saves, mods and settings page. " +
+                           "It is then one of your runners: Update, Edit and Remove work as for any other.";
+            if (await LocBox.Show(question, "Runners", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+            profile = ListedRunners.CreateProfile(listed, CustomRunnerDefaults.Dependencies());
+            _config.CustomRunners.Add(profile);
+            _profiles.Add(profile);
+            _configService.Save(_config);
+            Log($"[Runners] Added {listed.Name} ({listed.RepoLabel}).");
+            RefreshRunnerLists();
+            ApplyPlayLock();
+        }
+        RunnerBox.SelectedItem = profile;
+        if (LaunchConsoleExpander is { } console) console.IsExpanded = true;
+        Install_Click(null, new RoutedEventArgs());
     }
 
     /// <summary>
@@ -317,7 +357,7 @@ public partial class MainWindow
 
     /// <summary>A card in Your runners for a runner found installed in its folder: its name, Settings (its page) and Play.</summary>
     private Control BuildInstalledRunnerCard(string name, string version, string playLabel, Action play, Action? settings, IBrush? art,
-        bool running = false, ContextMenu? menu = null)
+        bool running = false, ContextMenu? menu = null, string? state = null, IReadOnlyList<string>? details = null, Action? openDetail = null)
     {
         var cover = new Grid { Height = 110, ClipToBounds = true, Background = art ?? ThemeBrush("AccentSubtleBrush") };
         if (art == null) cover.Children.Add(new Image { Source = Pages.RunnersPage.FallbackFor(name), Stretch = Stretch.UniformToFill, Opacity = 0.7 });
@@ -330,8 +370,28 @@ public partial class MainWindow
         var body = new StackPanel { Margin = new Thickness(12, 10, 12, 12), Spacing = 7 };
         body.Children.Add(new TextBlock
         {
-            Text = (running ? "RUNNING" : "INSTALLED") + (version.Length > 0 ? " · " + version : ""), FontSize = 10, FontWeight = FontWeight.SemiBold, Foreground = ThemeBrush("AccentBrush")
+            Text = (state ?? (running ? "RUNNING" : "INSTALLED")).ToUpperInvariant() + (version.Length > 0 ? " · " + version : ""),
+            FontSize = 10, FontWeight = FontWeight.SemiBold, Foreground = ThemeBrush("AccentBrush")
         });
+        // Extra lines (a built-in runner's description, then its repository, which opens it).
+        if (details is { Count: > 0 })
+            for (var i = 0; i < details.Count; i++)
+            {
+                var last = i == details.Count - 1;
+                var line = new TextBlock
+                {
+                    Text = details[i], FontSize = 11, TextWrapping = last ? TextWrapping.NoWrap : TextWrapping.Wrap,
+                    TextTrimming = TextTrimming.CharacterEllipsis,
+                    Foreground = ThemeBrush(last && openDetail != null ? "AccentBrush" : "TextDimBrush"),
+                };
+                if (last && openDetail != null)
+                {
+                    line.Cursor = new Cursor(StandardCursorType.Hand);
+                    ToolTip.SetTip(line, "Open the repository");
+                    line.PointerPressed += (_, _) => openDetail();
+                }
+                body.Children.Add(line);
+            }
         var buttons = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto") };
         if (settings != null)
         {
@@ -341,7 +401,7 @@ public partial class MainWindow
         }
         var primary = new Button
         {
-            Content = playLabel, Theme = Dialogs.Theme(running ? "PatriotRedButton" : "PlayButton"),
+            Content = playLabel, Theme = Dialogs.Theme(running ? "PatriotRedButton" : playLabel == "Install" ? "PatriotBlueButton" : "PlayButton"),
             Padding = new Thickness(9, 5), Margin = new Thickness(6, 0, 0, 0), IsEnabled = !_cnfBusy
         };
         primary.Click += (_, _) => play();

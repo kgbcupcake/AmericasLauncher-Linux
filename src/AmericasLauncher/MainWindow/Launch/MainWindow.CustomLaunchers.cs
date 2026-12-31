@@ -5,6 +5,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Media.Imaging;
 using AmericasLauncher.Controls;
 using AmericasLauncher.Models;
 using AmericasLauncher.Platform;
@@ -64,11 +65,12 @@ public partial class MainWindow
         var art = new Border();
         art.Classes.Add("CardArt");
         CornerArt(art, picture);
-        var icon = new Border { Background = picture };
+        var icon = new Border { Background = BundledIconBrush(suggestion.Icon) ?? picture };
         icon.Classes.Add("CardIcon");
         var title = new TextBlock { Text = suggestion.Name };
         title.Classes.Add("CardTitle");
-        var kind = new TextBlock { Text = "Suggested · github.com/" + suggestion.Repo };
+        var repoLabel = RepoAddress.Parse(suggestion.Repo) is { } address ? RepoLauncherRelease.Label(address) : suggestion.Repo;
+        var kind = new TextBlock { Text = "Built in · " + repoLabel };
         kind.Classes.Add("CardKind");
         var names = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
         names.Children.Add(title);
@@ -81,14 +83,14 @@ public partial class MainWindow
         var description = new TextBlock { Text = suggestion.Description };
         description.Classes.Add("CardDescription");
 
-        var add = new Button { Theme = Dialogs.Theme("PatriotBlueButton"), Content = IconLabel("", "Add") };
+        var add = new Button { Theme = Dialogs.Theme("PatriotBlueButton"), Content = IconLabel("", "Install") };
         add.Classes.Add("CardPrimary");
         AutomationPropertiesName(add, "Add " + suggestion.Name);
-        ToolTip.SetTip(add, $"Installs {suggestion.Name}'s newest release from github.com/{suggestion.Repo}, after showing who published it and checking its SHA-256.");
+        ToolTip.SetTip(add, $"Installs {suggestion.Name}'s newest release from {repoLabel}, after showing who published it and checking its SHA-256.");
         add.Click += async (_, _) => await AddRepoLauncherAsync(suggestion.Multiplayer, suggestion.Repo, suggestion.Name);
         var page = new Button { Theme = Dialogs.Theme("SecondaryButton"), Content = "Repository ↗" };
         page.Classes.Add("CardSecondary");
-        page.Click += (_, _) => Platforms.Current.OpenUrl("https://github.com/" + suggestion.Repo);
+        page.Click += (_, _) => Platforms.Current.OpenUrl("https://" + repoLabel);
         var actions = new StackPanel();
         actions.Classes.Add("CardActions");
         actions.Children.Add(add);
@@ -106,10 +108,29 @@ public partial class MainWindow
         return card;
     }
 
+    private static readonly Dictionary<string, Bitmap?> BundledLauncherIcons = new();
+
+    /// <summary>A project's own icon bundled in assets/launchers (VODKA Continued, Tequila, Larp More Better), or null.</summary>
+    private static IBrush? BundledIconBrush(string? file)
+    {
+        if (string.IsNullOrEmpty(file)) return null;
+        if (!BundledLauncherIcons.TryGetValue(file, out var bitmap))
+        {
+            try
+            {
+                using var stream = Avalonia.Platform.AssetLoader.Open(new Uri($"avares://AmericasLauncher/assets/launchers/{file}.png"));
+                bitmap = Bitmap.DecodeToWidth(stream, 128, Avalonia.Media.Imaging.BitmapInterpolationMode.HighQuality);
+            }
+            catch (Exception e) when (e is IOException or InvalidOperationException or ArgumentException) { bitmap = null; }
+            BundledLauncherIcons[file] = bitmap;
+        }
+        return bitmap == null ? null : new ImageBrush(bitmap) { Stretch = Stretch.UniformToFill };
+    }
+
     private void UpdateLaunchersEmptyText()
     {
         if (LaunchView is not { LaunchersEmptyText: { } text, MpEmptyText: { } mpText }) return;
-        text.IsVisible = !_config.Launchers.Any(l => !l.Multiplayer);
+        text.IsVisible = !_config.Launchers.Any(l => !l.Multiplayer) || LauncherSuggestions.Offered(_config.Launchers, false).Count > 0;
         mpText.IsVisible = !_config.Launchers.Any(l => l.Multiplayer);
     }
 
@@ -120,7 +141,7 @@ public partial class MainWindow
         art.Classes.Add("CardArt");
         CornerArt(art, picture);
 
-        var icon = new Border { Background = picture };
+        var icon = new Border { Background = BundledIconBrush(LauncherSuggestions.IconFor(launcher.Repo)) ?? picture };
         icon.Classes.Add("CardIcon");
         var title = new TextBlock { Text = launcher.Name };
         title.Classes.Add("CardTitle");
@@ -291,7 +312,7 @@ public partial class MainWindow
         if (!launcher.FromRepo) return common;
         return [("Update", () => _ = InstallRepoLauncherAsync(launcher)),
                 ("Open folder", () => OpenFolder(RepoLauncherFolder(launcher))),
-                ("Releases page", () => Platforms.Current.OpenUrl($"https://github.com/{launcher.Repo}/releases")),
+                ("Releases page", () => Platforms.Current.OpenUrl(RepoLauncherRelease.Profile(launcher).GitUrl + "/releases")),
                 null, .. common];
     }
 

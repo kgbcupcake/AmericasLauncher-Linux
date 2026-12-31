@@ -102,4 +102,26 @@ public sealed class ListedRunnersTests
         mine.ListedDescription = null;
         Assert.Equal("Custom GitHub repository", mine.CardNotes);
     }
+
+    [Fact]
+    public void Vodka_continued_and_tequila_are_built_in_everywhere_and_install_their_release()
+    {
+        Assert.Equal([ListedRunners.VodkaContinued, ListedRunners.Tequila], ListedRunners.Offered([], linux: false));
+        foreach (var listed in new[] { ListedRunners.VodkaContinued, ListedRunners.Tequila })
+        {
+            var p = ListedRunners.CreateProfile(listed, []);
+            Assert.Equal(CnfRunner.Vodka, RunnerBase.RunnerOf(p));
+            Assert.Equal("run \"{gameExe}\" --execute", p.LaunchArgs);
+            Assert.DoesNotContain(listed, ListedRunners.Offered([p], linux: true));
+        }
+        Assert.Equal("vodka-continued.exe", Path.GetFileName(ListedRunners.VodkaContinued.Exe.Replace('\\', '/')));
+        Assert.Equal("tequila.exe", Path.GetFileName(ListedRunners.Tequila.Exe.Replace('\\', '/')));
+        // Their releases: the Windows zip is what Install takes, not the Linux archive or the checksums.
+        Assert.Equal("vodka-continued-win64.zip", GitHubReleases.PickAsset(
+        [
+            new("SHA256SUMS.txt", "https://x/SHA256SUMS.txt", 196),
+            new("vodka-continued-linux-x86_64.tar.gz", "https://x/l.tar.gz", 32175923),
+            new("vodka-continued-win64.zip", "https://x/w.zip", 39701481),
+        ], "vodka-continued")?.Name);
+    }
 }

@@ -38,11 +38,19 @@ public static class RepoLauncherRelease
             new[] { Author, Uploader }.Where(a => a.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
     }
 
-    /// <summary>The repository the player typed, when it is on GitHub (the only host whose releases say who uploaded each file).</summary>
-    public static RepoAddress? ParseRepo(string? text) => RepoAddress.Parse(text) is { IsGitHub: true } repo ? repo : null;
+    /// <summary>
+    /// The repository the player typed: on GitHub, or on a Forgejo or Gitea server (git.gtahub.st). Such a server does
+    /// not say who uploaded each file: the release's author is taken as its publisher there, and the files as theirs.
+    /// </summary>
+    public static RepoAddress? ParseRepo(string? text) => RepoAddress.Parse(text);
 
     /// <summary>The address that lists the repository's releases.</summary>
-    public static string ReleasesApi(RepoAddress repo) => $"https://api.github.com/repos/{repo.Owner}/{repo.Name}/releases?per_page=30";
+    public static string ReleasesApi(RepoAddress repo) => repo.IsGitHub
+        ? $"https://api.github.com/repos/{repo.Owner}/{repo.Name}/releases?per_page=30"
+        : $"https://{repo.Host}/api/v1/repos/{repo.Owner}/{repo.Name}/releases?limit=30";
+
+    /// <summary>"github.com/owner/name" or "git.gtahub.st/owner/name": the repository as the player is shown it.</summary>
+    public static string Label(RepoAddress repo) => $"{repo.Host}/{repo.Owner}/{repo.Name}";
 
     /// <summary>
     /// The release to install from a release list: the newest stable one with a Windows zip or exe
@@ -64,20 +72,21 @@ public static class RepoLauncherRelease
         if (r.TryGetProperty("draft", out var draft) && draft.ValueKind == JsonValueKind.True) return null;
         var tag = Text(r, "tag_name");
         if (tag.Length == 0 || !r.TryGetProperty("assets", out var assets) || assets.ValueKind != JsonValueKind.Array) return null;
+        var author = Login(r, "author");
         var list = new List<(GitHubReleases.Asset Asset, string Uploader, string? Digest)>();
         foreach (var a in assets.EnumerateArray())
         {
             var size = a.TryGetProperty("size", out var s) && s.TryGetInt64(out var n) ? n : 0;
             var digest = Text(a, "digest");
             list.Add((new GitHubReleases.Asset(Text(a, "name"), Text(a, "browser_download_url"), size),
-                Login(a, "uploader"),
+                repo.IsGitHub ? Login(a, "uploader") : author,   // Forgejo lists no uploader: the release's author
                 digest.StartsWith("sha256:", StringComparison.OrdinalIgnoreCase) && digest.Length == 71 ? digest[7..].ToLowerInvariant() : null));
         }
         if (GitHubReleases.PickAsset(list.Select(x => x.Asset), repo.Name) is not { } pick) return null;
         var chosen = list.First(x => x.Asset == pick);
         var sums = list.FirstOrDefault(x => x.Asset.Name.ToLowerInvariant() is "sha256sums" or "sha256sums.txt");
         var pre = r.TryGetProperty("prerelease", out var p) && p.ValueKind == JsonValueKind.True;
-        return new Info(tag, pre, Login(r, "author"), pick, chosen.Uploader, chosen.Digest,
+        return new Info(tag, pre, author, pick, chosen.Uploader, chosen.Digest,
             sums.Asset, sums.Uploader ?? "");
     }
 
@@ -88,7 +97,7 @@ public static class RepoLauncherRelease
     /// </summary>
     public static string? PublisherProblem(Info release, IReadOnlyCollection<string> pinned)
     {
-        if (release.Publishers.Count == 0) return "GitHub does not say who published this release, so it cannot be checked.";
+        if (release.Publishers.Count == 0) return "The repository's server does not say who published this release, so it cannot be checked.";
         if (pinned.Count == 0) return null;
         var stranger = release.Publishers.FirstOrDefault(p => !pinned.Contains(p, StringComparer.OrdinalIgnoreCase));
         return stranger == null ? null
@@ -101,12 +110,12 @@ public static class RepoLauncherRelease
         release.Publishers.All(p => string.Equals(p, repo.Owner, StringComparison.OrdinalIgnoreCase));
 
     /// <summary>
-    /// The release file is that repository's own release download on github.com over https; false for anything else,
-    /// such as a link to another repository or website.
+    /// The release file is that repository's own release download on its own server (github.com, git.gtahub.st) over
+    /// https; false for anything else, such as a link to another repository or website.
     /// </summary>
     public static bool IsOwnDownload(string url, RepoAddress repo, string tag) =>
         Uri.TryCreate(url, UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps
-        && uri.Host.Equals("github.com", StringComparison.OrdinalIgnoreCase) && uri.UserInfo.Length == 0
+        && uri.Host.Equals(repo.Host, StringComparison.OrdinalIgnoreCase) && uri.UserInfo.Length == 0
         && uri.AbsolutePath.StartsWith($"/{repo.Owner}/{repo.Name}/releases/download/{Uri.EscapeDataString(tag)}/", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>Where the expected SHA-256 comes from, for the player: GitHub's digest or the release's SHA256SUMS.</summary>
@@ -149,7 +158,8 @@ public static class RepoLauncherRelease
     /// <summary>What the release installer works with for a launcher: its own release folder, releases\launcher-ID.</summary>
     public static RunnerProfile Profile(CustomLauncher launcher) => new()
     {
-        Id = "launcher-" + launcher.Id, Name = launcher.Name, GitUrl = "https://github.com/" + launcher.Repo,
+        Id = "launcher-" + launcher.Id, Name = launcher.Name,
+        GitUrl = RepoAddress.Parse(launcher.Repo)?.PageUrl ?? "https://github.com/" + launcher.Repo,
     };
 
     /// <summary>
