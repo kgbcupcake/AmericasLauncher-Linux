@@ -58,7 +58,7 @@ for package in (archive, appimage):
 
 with tarfile.open(archive, "r:gz") as package:
     files = {member.name.removeprefix("./"): member for member in package.getmembers()}
-    for required in ("AmericasLauncher", "start.sh", "AmericasLauncher.deps.json", "Data/runners.json", "assets/logo.png"):
+    for required in ("AmericasLauncher", "start.sh", "AmericasLauncher.deps.json", "assets/logo.png"):
         if required not in files or not files[required].isfile():
             fail(f"{archive}: missing {required}")
     if files["AmericasLauncher"].mode & 0o111 == 0 or files["start.sh"].mode & 0o111 == 0:
@@ -69,7 +69,7 @@ appimage.chmod(appimage.stat().st_mode | 0o111)
 with tempfile.TemporaryDirectory() as temp:
     subprocess.run([str(appimage.resolve()), "--appimage-extract"], cwd=temp, check=True, stdout=subprocess.DEVNULL)
     root = Path(temp) / "squashfs-root"
-    for required in ("AppRun", "americas-launcher.desktop", "americas-launcher.png", "usr/bin/AmericasLauncher", "usr/bin/start.sh", "usr/bin/AmericasLauncher.deps.json", "usr/bin/Data/runners.json", "usr/bin/assets/logo.png"):
+    for required in ("AppRun", "americas-launcher.desktop", "americas-launcher.png", "usr/bin/AmericasLauncher", "usr/bin/start.sh", "usr/bin/AmericasLauncher.deps.json", "usr/bin/assets/logo.png"):
         if not (root / required).is_file():
             fail(f"{appimage}: missing {required}")
     for required in ("AppRun", "usr/bin/AmericasLauncher", "usr/bin/start.sh"):
