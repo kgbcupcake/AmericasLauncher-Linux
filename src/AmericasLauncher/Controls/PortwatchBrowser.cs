@@ -40,6 +40,8 @@ internal sealed class PortwatchBrowser : UserControl
     private readonly TaskCompletionSource _closed = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly Func<IReadOnlyList<PortwatchRunner>> _runners;
     private readonly Func<PortwatchRunner, Task<bool>>? _installVise;
+    /// <summary>Runs a mod's own installer (its path, the folder it was unpacked into) for a runner, in a window with an answer box.</summary>
+    private readonly Func<PortwatchRunner, string, string, Task>? _runCreatorSetup;
     private readonly List<string> _favourites;
     private readonly Action _saveFavourites;
     private readonly Button _favourite = ModCatalogKit.Outline("", "☆ Add to favourites");
@@ -181,9 +183,11 @@ internal sealed class PortwatchBrowser : UserControl
     internal PortwatchBrowser(Func<IReadOnlyList<PortwatchRunner>> runners, Func<string, PortwatchRunner?> current,
         Func<string, IReadOnlyList<string>>? builtInInstalled = null, Func<string, Task>? builtInRemove = null, PortwatchClient? client = null,
         Func<PortwatchRunner, Task<bool>>? installVise = null, List<string>? favourites = null, Action? saveFavourites = null,
-        string? initialSearch = null, Func<string, Task>? installBuiltIn = null)
+        string? initialSearch = null, Func<string, Task>? installBuiltIn = null,
+        Func<PortwatchRunner, string, string, Task>? runCreatorSetup = null)
     {
         _installBuiltIn = installBuiltIn;
+        _runCreatorSetup = runCreatorSetup;
         _installVise = installVise;
         _favourites = favourites ?? [];
         _saveFavourites = saveFavourites ?? (() => { });
@@ -1422,6 +1426,24 @@ internal sealed class PortwatchBrowser : UserControl
             var fresh = _current(build) ?? throw new IOException("The runner changed or is busy. Check the selection and try again.");
             file.Position = 0;
             return await Task.Run(() => PortwatchPackage.Prepare(file, name, fresh, token, replacing), token);
+        }
+        catch (InvalidDataException error) when (_runCreatorSetup != null && file.CanSeek && replacing == null
+                                                 && CreatorSetup.InstallerOf(error) is { } installer)
+        {
+            // Real Car Logos and the like: the creator's installer builds the mod from the player's own game files.
+            var owner = TopLevel.GetTopLevel(this) as Window;
+            var folder = CreatorSetup.FolderFor(name);
+            var ask = error.Message + "\n\n"
+                + string.Format(T("Run {0} for {1} now? The launcher unpacks the mod into {2} and runs its installer there, in the launcher's Wine prefix, in a window where you can answer its questions."),
+                    Path.GetFileName(installer), runner.Name, folder) + "\n\n"
+                + T("The installer can change your runner's files and read your game's. Only run installers from creators you trust. The launcher does not track what it installs: remove the mod with its own uninstaller, in that folder.");
+            if (await LocBox.Show(owner, ask, T("Mod installer"), MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) throw;
+            _busyLabel.Text = T("Unpacking the mod…") + "  " + runner.Name;
+            file.Position = 0;
+            var exe = await Task.Run(() => CreatorSetup.Unpack(file, installer, folder, token), token);
+            await _runCreatorSetup(runner, exe, folder);
+            throw new InvalidDataException(string.Format(T("{0} ran in its own window. This mod is not listed under Installed: to remove it, run its uninstaller in {1}."),
+                Path.GetFileName(installer), folder));
         }
     }
 

@@ -185,7 +185,7 @@ public partial class MainWindow
     /// Runs the script in a log window (its output, and a line to answer its questions). Returns its exit code, or -1
     /// when it could not be started. The window stays open for the player to read.
     /// </summary>
-    private async Task<int> RunModScriptAsync(string title, ModScript script)
+    private async Task<int> RunModScriptAsync(string title, ModScript script, IReadOnlyList<string>? hints = null)
     {
         var psi = ModStartInfo(script, out var problem);
         if (psi == null)
@@ -230,6 +230,8 @@ public partial class MainWindow
         win.Show(this);
 
         Append($"{title}\n> {System.IO.Path.GetFileName(script.Path)} {string.Join(" ", script.Args)}\n");
+        foreach (var hint in hints ?? []) Append(hint);
+        if (hints is { Count: > 0 }) Append("");
         try
         {
             var code = await ProcessRunner.RunInteractiveAsync(psi, Append, send2 => sendLine = send2, default, script.Env, closeInput: false, partial: Append);

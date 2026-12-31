@@ -29,7 +29,7 @@ public partial class MainWindow
         var browser = new PortwatchBrowser(PortwatchRunners, CheckPortwatchRunner, BuiltInInstalled, BuiltInRemoveAsync,
             installVise: runner => InstallViseAsync(runner.Name, Path.GetDirectoryName(runner.Exe)!),
             favourites: _config.PortwatchFavourites, saveFavourites: () => _configService.Save(_config),
-            installBuiltIn: InstallPortwatchBuiltInAsync);
+            installBuiltIn: InstallPortwatchBuiltInAsync, runCreatorSetup: RunCreatorSetupAsync);
         _portwatchBrowser = browser;
         ModsView.FindControl<ContentControl>("PortwatchBrowserHost")!.Content = browser;
         InstalledModsView.FindControl<ContentControl>("PortwatchUpdatesHost")!.Content = browser.BuildUpdateControls();

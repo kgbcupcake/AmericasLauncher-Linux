@@ -99,7 +99,7 @@ internal sealed record PortwatchRunner(string Build, string Name, string Exe, st
 
     /// <param name="path">The file in the package that the launcher cannot place, shown on a second line.</param>
     internal static InvalidDataException Manual(string? path = null) =>
-        new("This package needs a custom setup. Open the creator’s page for installation instructions." + (path == null ? "" : "\n" + path));
+        CreatorSetup.Manual("This package needs a custom setup. Open the creator’s page for installation instructions." + (path == null ? "" : "\n" + path));
 }
 
 /// <summary>Inspect the entire release in temporary files before asking to create anything under a runner.</summary>
@@ -202,6 +202,8 @@ internal sealed class PortwatchPackage : IDisposable
         IReadOnlyDictionary<string, string>? replacing = null)
     {
         var package = new PortwatchPackage(runner, replacing);
+        // The creator's installer in the package (logos-installer.exe), when a file turns out not to be placeable.
+        string? installer = null;
         try
         {
             token.ThrowIfCancellationRequested();
@@ -212,6 +214,7 @@ internal sealed class PortwatchPackage : IDisposable
                 // A Linux build's .tar.gz is read as a zip, so it goes through every check below the same way.
                 using var converted = tarball ? TarballAsZip(file, token) : null;
                 using var zip = new ZipArchive(converted ?? file, ZipArchiveMode.Read, leaveOpen: true);
+                installer = CreatorSetup.Installer(zip.Entries.Select(e => e.FullName));
                 var entries = SelectFiles(zip, assetName, out var needsCreatorFollowup, out var binMods);
                 // Marina's native DLL carries its phone icon. The copy in scripts is only for older VISE;
                 // without VISE it is unnecessary and must not cause a loader installation prompt.
@@ -273,6 +276,12 @@ internal sealed class PortwatchPackage : IDisposable
             if (lone != null) throw PortwatchRunner.Manual(placed.First(p => Area(p.Relative) == lone).Relative);
             token.ThrowIfCancellationRequested();
             return package;
+        }
+        catch (InvalidDataException error) when (installer != null && CreatorSetup.IsManual(error))
+        {
+            // A file the launcher cannot place, in a mod that brings its own installer: that installer is the way.
+            package.Dispose();
+            throw CreatorSetup.NeedsInstaller(installer);
         }
         catch { package.Dispose(); throw; }
     }
@@ -626,7 +635,9 @@ internal sealed class PortwatchPackage : IDisposable
             .OrderBy(n => n.Count(c => c == '/')).FirstOrDefault();
         // Only a setup program (and nothing the launcher can place): the creator's installer is the way.
         if (setup != null && !zip.Entries.Any(e => IsCode(e.FullName)))
-            throw new InvalidDataException(string.Format(Localizer.T("This mod comes with its own setup program ({0}). Run it as the creator describes; the launcher installs only mod files."), Path.GetFileName(setup)));
+            throw CreatorSetup.Installer(zip.Entries.Select(e => e.FullName)) is { } installer
+                ? CreatorSetup.NeedsInstaller(installer)
+                : new InvalidDataException(string.Format(Localizer.T("This mod comes with its own setup program ({0}). Run it as the creator describes; the launcher installs only mod files."), Path.GetFileName(setup)));
         // Asset-heavy mods (ViceLiving: 4,890 phone pictures; PersistentCars: 2,183) ship thousands of small data files.
         if (zip.Entries.Count > MaxFiles * 2) throw new InvalidDataException("Too many files in the mod archive.");
         var files = new List<(ZipArchiveEntry Entry, string Path)>();

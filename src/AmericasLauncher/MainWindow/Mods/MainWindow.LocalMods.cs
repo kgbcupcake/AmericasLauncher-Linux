@@ -450,4 +450,28 @@ public partial class MainWindow
         RefreshRunnerModCards();
         foreach (var refresh in _modRefreshers) refresh();
     }
+
+    /// <summary>
+    /// A mod's own installer (PortWatch's Install on a mod that brings one, such as Real Car Logos' logos-installer.exe),
+    /// run in the log window with an answer box. Such installers ask for the game folder and the runner's mods folder:
+    /// both are shown, in the form Wine gives them, and the mods folder is copied to paste.
+    /// </summary>
+    private async Task RunCreatorSetupAsync(PortwatchRunner runner, string exe, string folder)
+    {
+        var mods = runner.Mods ?? System.IO.Path.Combine(System.IO.Path.GetDirectoryName(runner.Exe)!, "mods");
+        try { if (Clipboard != null) await Clipboard.SetTextAsync(Win(mods)); }
+        catch (Exception) { /* no clipboard: the path is shown */ }
+        var hints = new List<string>
+        {
+            string.Format(Localizer.T("Installing for {0}. Type an answer in the box below and press Enter."), runner.Name),
+            string.Format(Localizer.T("If it asks for the game folder (the one with game_scarlett_master.exe): {0}"),
+                string.IsNullOrWhiteSpace(_config.GameFolder) ? Localizer.T("set it in Settings first") : Win(_config.GameFolder)),
+            string.Format(Localizer.T("If it asks for the mods folder (copied, paste it): {0}"), Win(mods)),
+            string.Format(Localizer.T("The mod stays unpacked in {0}: its uninstaller is there."), Win(folder)),
+        };
+        CnfLog($"Running the installer of a mod for {runner.Name}: {exe}");
+        await RunModScriptAsync(System.IO.Path.GetFileNameWithoutExtension(exe), new ModScript(exe, [], folder), hints);
+        RefreshRunnerModCards();
+        foreach (var refresh in _modRefreshers) refresh();
+    }
 }
